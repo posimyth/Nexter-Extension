@@ -1,0 +1,37 @@
+# Release-only repo: source and build tooling never belong here.
+# Source lives in posimyth/Nexter-Extension. Only production files are committed.
+node_modules/
+**/src/
+!vendor/**/src/
+package.json
+package-lock.json
+**/package.json
+**/package-lock.json
+**/webpack.config.js
+**/tailwind.config.js
+**/postcss.config.js
+.babelrc*
+.eslintrc*
+.prettierrc*
+.editorconfig
+phpcs.xml
+phpcs.xml.dist
+phpunit.xml*
+.phpcs.cache
+tests/
+.github/
+.claude/
+.cursor/
+.vscode/
+.dev/
+composer.lock
+dashboard/design-system/
+dashboard/scripts/
+code-snippets/
+*.log
+*.bak
+*.orig
+*.rej
+*~
+.DS_Store
+Thumbs.db
