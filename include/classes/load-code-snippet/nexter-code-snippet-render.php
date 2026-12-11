@@ -122,7 +122,7 @@ if ( ! class_exists( 'Nexter_Builder_Code_Snippets_Render' ) ) {
 			if ( function_exists( 'wp_is_writable' ) ) {
 				return wp_is_writable( WP_CONTENT_DIR );
 			}
-			return is_writable( WP_CONTENT_DIR );
+			return wp_is_writable( WP_CONTENT_DIR );
 		}
 
 
@@ -1522,7 +1522,7 @@ if ( ! class_exists( 'Nexter_Builder_Code_Snippets_Render' ) ) {
 
 			check_ajax_referer( 'nxt-code-snippet', 'nonce' );
 			if ( isset( $_POST['post_id'] ) && ! empty( $_POST['post_id'] ) ) {
-				$post_id    = isset( $_POST['post_id'] ) ? sanitize_text_field( $_POST['post_id'] ) : '';
+				$post_id    = isset( $_POST['post_id'] ) ? sanitize_text_field( wp_unslash( $_POST['post_id'] ) ) : '';
 				$file_based = $this->get_file_based_instance();
 
 				if ( $file_based && ! empty( $post_id ) ) {
@@ -1858,11 +1858,11 @@ if ( ! class_exists( 'Nexter_Builder_Code_Snippets_Render' ) ) {
 			$post_ids = array();
 			if ( isset( $_GET['post_id'] ) && is_array( $_GET['post_id'] ) ) {
 				// Multiple IDs passed as array
-				$post_ids = array_map( 'sanitize_text_field', $_GET['post_id'] );
+				$post_ids = array_map( 'sanitize_text_field', wp_unslash( $_GET['post_id'] ) );
 				$post_ids = array_filter( $post_ids ); // Remove invalid IDs
 			} elseif ( isset( $_GET['post_id'] ) && ! empty( $_GET['post_id'] ) ) {
 				// Single ID passed as string/number
-				$post_id = is_numeric( $_GET['post_id'] ) ? intval( $_GET['post_id'] ) : sanitize_text_field( $_GET['post_id'] );
+				$post_id = is_numeric( $_GET['post_id'] ) ? intval( $_GET['post_id'] ) : sanitize_text_field( wp_unslash( $_GET['post_id'] ) );
 				if ( ! empty( $post_id ) ) {
 					$post_ids = array( $post_id );
 				}
@@ -2318,7 +2318,7 @@ if ( ! class_exists( 'Nexter_Builder_Code_Snippets_Render' ) ) {
 					wp_send_json_error( array( 'message' => __( 'Invalid post or post type', 'nexter-extension' ) ) );
 				}
 			} elseif ( isset( $_POST['post_id'] ) && ! empty( $_POST['post_id'] ) ) {
-				$post_id = isset( $_POST['post_id'] ) ? sanitize_text_field( $_POST['post_id'] ) : '';
+				$post_id = isset( $_POST['post_id'] ) ? sanitize_text_field( wp_unslash( $_POST['post_id'] ) ) : '';
 
 				// Security: Validate post_id format to prevent path traversal
 				if ( ! preg_match( '/^[a-zA-Z0-9_-]+$/', $post_id ) ) {
@@ -2342,7 +2342,7 @@ if ( ! class_exists( 'Nexter_Builder_Code_Snippets_Render' ) ) {
 						}
 
 						if ( is_file( $existingFile ) ) {
-							unlink( $existingFile );
+							wp_delete_file( $existingFile );
 							$this->clear_file_based_cache(); // Clear cache after deletion
 							// update index
 							$file_based->snippetIndexData();
@@ -2396,7 +2396,7 @@ if ( ! class_exists( 'Nexter_Builder_Code_Snippets_Render' ) ) {
 					wp_send_json_error( array( 'message' => __( 'Invalid post or post type', 'nexter-extension' ) ) );
 				}
 			} elseif ( isset( $_POST['post_id'] ) && ! empty( $_POST['post_id'] ) ) {
-				$post_id = isset( $_POST['post_id'] ) ? sanitize_text_field( $_POST['post_id'] ) : '';
+				$post_id = isset( $_POST['post_id'] ) ? sanitize_text_field( wp_unslash( $_POST['post_id'] ) ) : '';
 				if ( class_exists( 'Nexter_Code_Snippets_File_Based' ) && ! empty( $post_id ) ) {
 
 					$file_based = $this->get_file_based_instance();
@@ -3030,7 +3030,7 @@ if ( ! class_exists( 'Nexter_Builder_Code_Snippets_Render' ) ) {
 					} else {
 						$html = get_post_meta( $id, 'nxt-htmlmixed-code', true );
 						if ( $html !== '' ) {
-							echo apply_filters( 'nexter_html_snippets_executed', $html, $id );
+							echo apply_filters( 'nexter_html_snippets_executed', $html, $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 						}
 					}
 				};
@@ -3381,7 +3381,7 @@ if ( ! class_exists( 'Nexter_Builder_Code_Snippets_Render' ) ) {
 									self::$snippet_loaded_ids['php'][] = $post_id;
 									$file_based                        = $this->get_file_based_instance();
 									if ( $file_based ) {
-										$is_ajax            = ( defined( 'DOING_AJAX' ) && DOING_AJAX ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( ! empty( $_SERVER['HTTP_X_REQUESTED_WITH'] ) && strtolower( $_SERVER['HTTP_X_REQUESTED_WITH'] ) === 'xmlhttprequest' );
+										$is_ajax            = ( defined( 'DOING_AJAX' ) && DOING_AJAX ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( ! empty( $_SERVER['HTTP_X_REQUESTED_WITH'] ) && strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_REQUESTED_WITH'] ) ) ) === 'xmlhttprequest' );
 										$on_ajax_work       = isset( $file_data['on_ajax_work'] ) ? $file_data['on_ajax_work'] : false;
 										$request_action     = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 										$restricted_actions = array(

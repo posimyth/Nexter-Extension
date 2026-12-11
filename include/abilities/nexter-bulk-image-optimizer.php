@@ -382,7 +382,7 @@ function nexter_mcp_optimize_single_attachment( int $attachment_id ): array {
 	if ( ! file_exists( $backup_path ) && file_exists( $original_path ) ) {
 		// Native copy mirrors how Nexter Extension persists its backup files.
 		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_copy
-		@copy( $original_path, $backup_path );
+		@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
 	}
 	$backup_relative = file_exists( $backup_path )
 		? Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $backup_path )
@@ -442,7 +442,7 @@ function nexter_mcp_optimize_single_attachment( int $attachment_id ): array {
 			}
 			if ( ! file_exists( $size_backup_path ) ) {
 				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_copy
-				@copy( $size_file_path, $size_backup_path );
+				@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
 			}
 			$size_backup_rel = file_exists( $size_backup_path )
 				? Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $size_backup_path )

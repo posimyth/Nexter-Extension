@@ -168,6 +168,18 @@ class Nexter_Ext_Local_Google_Font {
 
 		// Start buffering and process the output for local fonts
 		ob_start( array($this, 'nxt_process_local_google_fonts') );
+
+		// Close this buffer explicitly at shutdown so the start is always paired with an end (the callback then runs on flush).
+		$nxt_ob_level = ob_get_level();
+		add_action(
+			'shutdown',
+			function () use ( $nxt_ob_level ) {
+				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
+					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
+				}
+			},
+			0
+		);
 	}
 
 	/**
@@ -348,6 +360,18 @@ class Nexter_Ext_Local_Google_Font {
 	 */
 	public function nxt_disable_google_fonts() {
 		ob_start( array($this, 'nxt_remove_google_fonts') );
+
+		// Close this buffer explicitly at shutdown so the start is always paired with an end (the callback then runs on flush).
+		$nxt_ob_level = ob_get_level();
+		add_action(
+			'shutdown',
+			function () use ( $nxt_ob_level ) {
+				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
+					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
+				}
+			},
+			0
+		);
 	}
 
 	/**
@@ -414,6 +438,18 @@ class Nexter_Ext_Local_Google_Font {
 	public function nxt_start_buffering_for_display_swap() {
 		// Start buffering and process the output for Google Fonts display swap
 		ob_start( array($this, 'nxt_process_display_swap') );
+
+		// Close this buffer explicitly at shutdown so the start is always paired with an end (the callback then runs on flush).
+		$nxt_ob_level = ob_get_level();
+		add_action(
+			'shutdown',
+			function () use ( $nxt_ob_level ) {
+				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
+					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
+				}
+			},
+			0
+		);
 	}
 
 	/**

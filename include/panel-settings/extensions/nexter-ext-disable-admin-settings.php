@@ -18,15 +18,23 @@ class Nexter_Ext_Disable_Admin_Settings {
 			$disable_values = $extension_option['disable-admin-setting']['values'];
 			
 			if ( is_admin() && ! empty( $disable_values ) ) {
+				// Only the visible notices are hidden. The WordPress update checks themselves are never disabled or altered.
+				$hide_css = '';
 				if ( in_array( "disable_theme_up_noti",$disable_values ) ) {
-					remove_action( 'load-update-core.php', 'wp_update_themes' );
-					add_filter( 'pre_site_transient_update_themes', '__return_null' );
 					add_filter( 'auto_theme_update_send_email', '__return_false' );
+					$hide_css .= '.theme-update-message,.update-message.notice-warning.theme-update-message,.theme-browser .theme .update-message,#menu-appearance .update-plugins{display:none!important;}';
 				}
 				if ( in_array( "disable_plugin_up_noti",$disable_values ) ) {
-					remove_action( 'load-update-core.php', 'wp_update_plugins' );
-					add_filter( 'pre_site_transient_update_plugins', '__return_null' );
 					add_filter( 'auto_plugin_update_send_email', '__return_false' );
+					$hide_css .= '.plugin-update-tr,#menu-plugins .update-plugins,.plugins .update .plugin-title ~ .update-message{display:none!important;}';
+				}
+				if ( '' !== $hide_css ) {
+					add_action(
+						'admin_head',
+						function () use ( $hide_css ) {
+							echo '<style id="nxt-hide-update-notices">' . esc_html( $hide_css ) . '</style>';
+						}
+					);
 				}
 				if ( in_array( "disable_admin_notice",$disable_values ) ) {
 					add_action(
@@ -39,20 +47,15 @@ class Nexter_Ext_Disable_Admin_Settings {
 					);
 				}
 				if ( in_array( "disable_core_up_noti",$disable_values ) ) {
-					add_filter( 'update_footer', '__return_false' );
-					add_filter( 'pre_site_transient_update_core','__return_false' );
-					//add_filter('site_transient_update_core','__return_false');
-
-					// A closure: the common snippet name remove_core_updates() is often already defined by another plugin (fatal on redeclare).
-					add_filter(
-						'pre_site_transient_update_core',
+					// Hide the core update nag and footer version only; the core update check is untouched.
+					add_filter( 'update_footer', '__return_false', 11 );
+					add_action(
+						'admin_init',
 						function () {
-							global $wp_version;
-							return (object) array(
-								'last_checked'    => time(),
-								'version_checked' => $wp_version,
-								'updates'         => array(),
-							);
+							remove_action( 'admin_notices', 'update_nag', 3 );
+							remove_action( 'network_admin_notices', 'update_nag', 3 );
+							remove_action( 'admin_notices', 'maintenance_nag', 10 );
+							remove_action( 'network_admin_notices', 'maintenance_nag', 10 );
 						}
 					);
 				}

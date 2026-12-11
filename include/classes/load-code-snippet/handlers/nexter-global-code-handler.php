@@ -204,7 +204,7 @@ class Nexter_Global_Code_Handler {
 					}
 				}
 		   
-				echo '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $css . '</style>';
+				echo '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $css . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 			},
 			$priority
 		);
@@ -254,7 +254,7 @@ class Nexter_Global_Code_Handler {
 					}
 				}
 
-				echo '<script id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $js . '</script>';
+				echo '<script id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $js . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 			},
 			$priority
 		);
@@ -287,7 +287,7 @@ class Nexter_Global_Code_Handler {
 						return;
 					}
 
-					echo $html;
+					echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 				},
 				$priority
 			);

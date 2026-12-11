@@ -21,9 +21,7 @@ class Nexter_Ext_Activation {
 		// Prepare charset and collation
 		$charset_collate = $wpdb->get_charset_collate();
 
-		// Drop the existing table (optional: comment out in production)
-		$wpdb->query( "DROP TABLE IF EXISTS `$table_name`" );
-
+		// Never drop an existing table: dbDelta() creates it once and only alters it when the schema changes.
 		// SQL to create the table
 		$sql = "
             CREATE TABLE $table_name (
@@ -35,8 +33,8 @@ class Nexter_Ext_Activation {
                 request_uri     VARCHAR(255) NOT NULL DEFAULT '',
                 unixtime        INT(10) NOT NULL DEFAULT 0,
                 cur_datetime    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                UNIQUE KEY ip_address (ip_address),
-                PRIMARY KEY (id)
+                PRIMARY KEY  (id),
+                UNIQUE KEY ip_address (ip_address)
             ) $charset_collate;
         ";
 

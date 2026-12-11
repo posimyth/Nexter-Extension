@@ -10,7 +10,9 @@ if ( ! defined( 'WP_LOAD_IMPORTERS' ) )
 define( 'IMPORT_DEBUG', false );
 
 // Load Importer API
-require_once ABSPATH . 'wp-admin/includes/import.php';
+if ( ! function_exists( 'wp_import_cleanup' ) ) {
+	require_once ABSPATH . 'wp-admin/includes/import.php';
+}
 
 if ( ! class_exists( 'WP_Importer' ) ) {
 	$class_wp_importer = ABSPATH . 'wp-admin/includes/class-wp-importer.php';
@@ -82,7 +84,6 @@ class WP_Import extends WP_Importer {
 				$this->fetch_attachments = ( ! empty( $_POST['fetch_attachments'] ) && $this->allow_fetch_attachments() );
 				$this->id                = (int) $_POST['import_id'];
 				$file                    = get_attached_file( $this->id );
-				set_time_limit( 0 );
 				$this->import( $file, array( 'rewrite_urls' => '1' === $_POST['rewrite_urls'] ) );
 				break;
 		}
@@ -127,7 +128,7 @@ class WP_Import extends WP_Importer {
 		 * WordPress version.
 		 */
 		if ( $this->options['rewrite_urls'] && version_compare( get_bloginfo( 'version' ), '6.7', '<' ) ) {
-			echo '<div class="error"><p><strong>' . __( 'URL rewriting requires WordPress 6.7 or newer. The import will continue without rewriting URLs.', 'nexter-extension' ) . '</strong></p></div>';
+			echo '<div class="error"><p><strong>' . esc_html__( 'URL rewriting requires WordPress 6.7 or newer. The import will continue without rewriting URLs.', 'nexter-extension' ) . '</strong></p></div>';
 			$this->options['rewrite_urls'] = false;
 		}
 		// URL rewriting is only possible when we have the previous site base URL
@@ -210,7 +211,7 @@ class WP_Import extends WP_Importer {
 		wp_defer_term_counting( false );
 		wp_defer_comment_counting( false );
 
-		echo '<p>' . esc_html__( 'All done.', 'nexter-extension' ) . ' <a href="' . admin_url() . '">' . esc_html__( 'Have fun!', 'nexter-extension' ) . '</a>' . '</p>';
+		echo '<p>' . esc_html__( 'All done.', 'nexter-extension' ) . ' <a href="' . esc_url( admin_url() ) . '">' . esc_html__( 'Have fun!', 'nexter-extension' ) . '</a>' . '</p>';
 		echo '<p>' . esc_html__( 'Remember to update the passwords and roles of imported users.', 'nexter-extension' ) . '</p>';
 
 		do_action( 'import_end' );
@@ -297,9 +298,9 @@ class WP_Import extends WP_Importer {
 	function import_options() {
 		$j = 0;
 		?>
-<form action="<?php echo admin_url( 'admin.php?import=wordpress&amp;step=2' ); ?>" method="post">
+<form action="<?php echo esc_url( admin_url( 'admin.php?import=wordpress&step=2' ) ); ?>" method="post">
 		<?php wp_nonce_field( 'import-wordpress' ); ?>
-	<input type="hidden" name="import_id" value="<?php echo $this->id; ?>" />
+	<input type="hidden" name="import_id" value="<?php echo esc_attr( $this->id ); ?>" />
 
 		<?php if ( ! empty( $this->authors ) ) : ?>
 	<h3><?php echo esc_html__( 'Assign Authors', 'nexter-extension' ); ?></h3>
@@ -355,10 +356,10 @@ class WP_Import extends WP_Importer {
 				$value = '';
 			} else {
 				echo esc_html__( 'as a new user:', 'nexter-extension' );
-				$value = esc_attr( sanitize_user( $author['author_login'], true ) );
+				$value = sanitize_user( $author['author_login'], true );
 			}
 
-			echo ' <input type="text" name="user_new['.$n.']" value="'. $value .'" /><br />';
+			echo ' <input type="text" name="user_new[' . esc_attr( $n ) . ']" value="' . esc_attr( $value ) . '" /><br />';
 		}
 
 		if ( ! $create_users && $this->version == '1.0' )
@@ -375,7 +376,7 @@ class WP_Import extends WP_Importer {
 				'echo'            => 0,
 				) 
 			);
-		echo '<input type="hidden" name="imported_authors['.$n.']" value="' . esc_attr( $author['author_login'] ) . '" />';
+		echo '<input type="hidden" name="imported_authors[' . esc_attr( $n ) . ']" value="' . esc_attr( $author['author_login'] ) . '" />';
 
 		if ( $this->version != '1.0' )
 			echo '</div>';
@@ -675,7 +676,7 @@ class WP_Import extends WP_Importer {
 			if ( ! post_type_exists( $post['post_type'] ) ) {
 				printf(
 					/* translators: 1: post title, 2: post type */
-					__( 'Failed to import &#8220;%1$s&#8221;: Invalid post type %2$s', 'nexter-extension' ),
+					esc_html__( 'Failed to import &#8220;%1$s&#8221;: Invalid post type %2$s', 'nexter-extension' ),
 					esc_html( $post['post_title'] ),
 					esc_html( $post['post_type'] ) 
 				); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -1097,10 +1098,10 @@ class WP_Import extends WP_Importer {
 	 */
 	function fetch_remote_file( $url, $post ) {
 		// extract the file name and extension from the url
-		$file_name = basename( parse_url( $url, PHP_URL_PATH ) );
+		$file_name = basename( wp_parse_url( $url, PHP_URL_PATH ) );
 
 		// get placeholder file in the upload dir with a unique, sanitized filename
-		$upload = wp_upload_bits( $file_name, 0, '', $post['upload_date'] );
+		$upload = wp_upload_bits( $file_name, null, '', $post['upload_date'] );
 		if ( $upload['error'] )
 			return new WP_Error( 'upload_dir_error', $upload['error'] );
 
@@ -1121,7 +1122,7 @@ class WP_Import extends WP_Importer {
 
 		// request failed
 		if ( ! $headers ) {
-			@unlink( $upload['file'] );
+			@wp_delete_file( $upload['file'] );
 			return new WP_Error( 'import_file_error', __( 'Remote server did not respond', 'nexter-extension' ) );
 		}
 
@@ -1129,7 +1130,7 @@ class WP_Import extends WP_Importer {
 
 		// make sure the fetch was successful
 		if ( $remote_response_code != '200' ) {
-			@unlink( $upload['file'] );
+			@wp_delete_file( $upload['file'] );
 			/* translators: 1: HTTP response code, 2: HTTP status description */
 			return new WP_Error( 'import_file_error', sprintf( __( 'Remote server returned error response %1$d %2$s', 'nexter-extension' ), esc_html( $remote_response_code ), get_status_header_desc( $remote_response_code ) ) );
 		}
@@ -1137,18 +1138,18 @@ class WP_Import extends WP_Importer {
 		$filesize = (int) filesize( $upload['file'] );
 
 		if ( isset( $headers['content-length'] ) && $filesize != $headers['content-length'] ) {
-			@unlink( $upload['file'] );
+			@wp_delete_file( $upload['file'] );
 			return new WP_Error( 'import_file_error', __( 'Remote file is incorrect size', 'nexter-extension' ) );
 		}
 
 		if ( 0 == $filesize ) {
-			@unlink( $upload['file'] );
+			@wp_delete_file( $upload['file'] );
 			return new WP_Error( 'import_file_error', __( 'Zero size file downloaded', 'nexter-extension' ) );
 		}
 
 		$max_size = (int) $this->max_attachment_size();
 		if ( ! empty( $max_size ) && $filesize > $max_size ) {
-			@unlink( $upload['file'] );
+			@wp_delete_file( $upload['file'] );
 			/* translators: %s: Maximum file size limit */
 			return new WP_Error( 'import_file_error', sprintf( __( 'Remote file is too large, limit is %s', 'nexter-extension' ), size_format( $max_size ) ) );
 		}

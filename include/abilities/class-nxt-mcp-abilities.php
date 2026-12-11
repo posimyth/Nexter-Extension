@@ -31,6 +31,21 @@ if ( ! function_exists( 'nexter_mcp_permission_callback' ) ) {
 	}
 }
 
+if ( ! function_exists( 'nexter_mcp_code_permission_callback' ) ) {
+	/**
+	 * Permission callback for abilities that create, change or run PHP / JS / CSS / HTML code.
+	 *
+	 * Code that runs on the site needs more than manage_options: unfiltered_html is not granted
+	 * to administrators on multisite (super admins only) or when DISALLOW_UNFILTERED_HTML is set.
+	 *
+	 * @param mixed $input Ability input arguments (unused).
+	 * @return bool
+	 */
+	function nexter_mcp_code_permission_callback( $input = null ) {
+		return current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
+	}
+}
+
 /**
  * Registers the Nexter Extension ability category and loads each ability file.
  */

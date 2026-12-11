@@ -132,9 +132,6 @@ class Nexter_Ext_Image_Size {
 		// Only ever act on sizes WordPress currently has registered.
 		$requested_sizes = array_values( array_intersect( $requested_sizes, array_keys( $this->image_sizes() ) ) );
 
-		// Allow more time for large images or sites with many registered sizes.
-		@set_time_limit( 300 );
-
 		$regenerated = array();
 		$failed      = array();
 		foreach ( $ids as $id ) {

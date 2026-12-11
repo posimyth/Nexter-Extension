@@ -55,7 +55,7 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 			if ( function_exists( 'wp_is_writable' ) ) {
 				return wp_is_writable( WP_CONTENT_DIR );
 			}
-			return is_writable( WP_CONTENT_DIR );
+			return wp_is_writable( WP_CONTENT_DIR );
 		}
 
 		/**
@@ -177,7 +177,7 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 			if ( ! is_dir( $storage_dir ) ) {
 				// Check parent directory is writable before creating
 				$parent_dir = dirname( $storage_dir );
-				if ( ! is_writable( $parent_dir ) ) {
+				if ( ! wp_is_writable( $parent_dir ) ) {
 					return false;
 				}
 
@@ -188,7 +188,7 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 			}
 
 			// Verify directory is writable
-			if ( ! is_writable( $storage_dir ) ) {
+			if ( ! wp_is_writable( $storage_dir ) ) {
 				return false;
 			}
 
@@ -231,7 +231,7 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 				array(
 					'title'        => esc_html__( 'Add Google Analytics Tracking Code', 'nexter-extension' ),
 					'type'         => 'php',
-					'code'         => "add_action('wp_head', function() { ?>\n<!-- Replace with your Google Analytics Code -->\n<script async src='https://www.googletagmanager.com/gtag/js?id=YOUR-ID'></script>\n<script>\n\twindow.dataLayer = window.dataLayer || [];\n\tfunction gtag(){dataLayer.push(arguments);}\n\tgtag('js', new Date());\n\tgtag('config', 'YOUR-ID');\n</script>\n<?php });",
+					'code'         => "add_action('wp_head', function() { ?>\n<!-- Replace with your Google Analytics Code -->\n<script async src='https://www.googletagmanager.com/gtag/js?id=YOUR-ID'></script>\n<script>\n\twindow.dataLayer = window.dataLayer || [];\n\tfunction gtag(){dataLayer.push(arguments);}\n\tgtag('js', new Date());\n\tgtag('config', 'YOUR-ID');\n</script>\n<?php });", // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- sample snippet text shown to administrators, not output by the plugin.
 					'code-execute' => 'front-end',
 					'desc'         => esc_html__( 'Insert Google Analytics script directly without extra plugins.', 'nexter-extension' ),
 					'tags'         => array( 'Analytics', 'Tracking', 'Frontend' ),

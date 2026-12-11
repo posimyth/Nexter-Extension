@@ -58,7 +58,7 @@ if ( ! function_exists( 'nexter_ext_register_ability' ) ) {
 			);
 		}
 
-		return wp_register_ability( $name, $args );
+		return function_exists( 'wp_register_ability' ) ? call_user_func( 'wp_register_ability', $name, $args ) : null; // Abilities API exists on WP 6.9+ only; resolved at runtime so older cores are unaffected.
 	}
 }
 
@@ -451,7 +451,7 @@ if ( ! function_exists( 'nexter_ext_ability_exposure' ) ) {
 		$public = array();
 		$closed = array();
 
-		foreach ( wp_get_abilities() as $ability ) {
+		foreach ( function_exists( 'wp_get_abilities' ) ? wp_get_abilities() : array() as $ability ) {
 			if ( ! is_object( $ability ) || ! method_exists( $ability, 'get_name' ) ) {
 				continue;
 			}

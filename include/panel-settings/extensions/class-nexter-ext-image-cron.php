@@ -139,9 +139,6 @@ class Nexter_Ext_Image_Cron {
 	 * Process scheduled batch.
 	 */
 	public function process_scheduled_optimization() {
-		if ( function_exists( 'set_time_limit' ) ) {
-			set_time_limit( 0 );
-		}
 		
 		$settings = Nexter_Ext_Image_Upload_Optimization::get_instance()->get_settings();
 		if ( empty( $settings['enabled'] ) || empty( $settings['run_in_background'] ) ) {
@@ -306,7 +303,7 @@ class Nexter_Ext_Image_Cron {
 				wp_mkdir_p( $backup_parent );
 			}
 			if ( ! file_exists( $backup_path ) && file_exists( $original_path ) ) {
-				@copy( $original_path, $backup_path );
+				@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
 			}
 			$backup_relative = file_exists( $backup_path ) ? Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $backup_path ) : '';
 
@@ -361,7 +358,7 @@ class Nexter_Ext_Image_Cron {
 						wp_mkdir_p( $size_backup_parent );
 					}
 					if ( ! file_exists( $size_backup_path ) ) {
-						@copy( $size_file_path, $size_backup_path );
+						@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
 					}
 					$size_backup_rel = file_exists( $size_backup_path ) ? Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $size_backup_path ) : '';
 

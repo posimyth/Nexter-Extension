@@ -214,7 +214,7 @@ class Nexter_Ext_Cloudflare_Captcha {
 
 	public function enqueue_scripts(){
 		$defer = array( 'strategy' => 'defer' );
-		wp_enqueue_script( 'nxt-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, $defer );
+		wp_enqueue_script( 'nxt-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, $defer ); // phpcs:ignore PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent,PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- documented external service (see readme External services); loaded only when the feature is enabled.
 
 		$inline_js  = "function nxt_CloudflareWPCallback() {\n";
 		$inline_js .= "    document.querySelectorAll('#wp-submit').forEach(function(el) {\n";
@@ -790,8 +790,9 @@ class Nexter_Ext_Cloudflare_Captcha {
 		}
 
 		// Prepare request to Cloudflare API
+		// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- server-side siteverify call to the documented Cloudflare Turnstile service (see readme External services).
 		$response = wp_remote_post(
-			'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+			'https://challenges.cloudflare.com/turnstile/v0/siteverify', // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- documented Cloudflare Turnstile verification endpoint.
 			[
 				'body'    => [
 					'secret'   => $secret_key,

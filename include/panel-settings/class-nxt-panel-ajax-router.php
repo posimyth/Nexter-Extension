@@ -542,7 +542,7 @@ class Nxt_Panel_Ajax_Router {
 						$allowed_2fa_roles_raw = ( isset( $_POST['allowed_2fa_roles'] ) ) ? wp_unslash( $_POST['allowed_2fa_roles'] ) : '';
 						// Security: Safe JSON decode
 						$allowed_2fa_roles_decoded                            = $this->parent->safe_json_decode( $allowed_2fa_roles_raw, true );
-						$allowed_2fa_roles                                    = is_array( $allowed_2fa_roles_decoded ) ? $allowed_2fa_roles_decoded : array();
+						$allowed_2fa_roles                                    = is_array( $allowed_2fa_roles_decoded ) ? map_deep( $allowed_2fa_roles_decoded, 'sanitize_text_field' ) : array();
 						$email_customisation                                  = array();
 						$email_customisation['subject']                       = ( isset( $_POST["customEmailSubject"] ) ) ? wp_kses_post( wp_unslash( $_POST['customEmailSubject'] ) ) : '';
 						$email_customisation['body']                          = ( isset( $_POST["customEmailBody"] ) ) ? wp_kses_post( wp_unslash( $_POST['customEmailBody'] ) ) : '';
@@ -805,7 +805,8 @@ class Nxt_Panel_Ajax_Router {
 	public function nexter_ext_theme_install_ajax(){
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 
-		if ( ! current_user_can( 'manage_options' ) ) {
+		// Installing a theme requires the install_themes capability (not only manage_options; matters on multisite).
+		if ( ! current_user_can( 'install_themes' ) ) {
 			wp_send_json_error( __( 'You are not allowed to do this action', 'nexter-extension' ) );
 		}
 
@@ -871,32 +872,18 @@ class Nxt_Panel_Ajax_Router {
 			if ( ! self::is_wordpress_org_package( $theme_zip_url ) ) {
 				wp_send_json_error( array( 'content' => __( 'Refusing to install a package from an unexpected host.', 'nexter-extension' ) ) );
 			}
-			global $wp_filesystem;
-			// Install the theme
-			$theme = wp_remote_get( $theme_zip_url );
-			// Security: verify the package downloaded successfully before writing it. Without this a
-			// transport error, non-200 response, or empty body would write a corrupt/empty ZIP and
-			// still report success.
-			if ( is_wp_error( $theme ) || (int) wp_remote_retrieve_response_code( $theme ) !== 200 || '' === wp_remote_retrieve_body( $theme ) ) {
-				wp_send_json_error( array( 'content' => __( 'Could not download the theme package.', 'nexter-extension' ) ) );
+			// Install through WordPress' own upgrader (no manual extraction into wp-content/themes).
+			if ( ! wp_get_theme( 'nexter' )->exists() ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+				require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+				require_once ABSPATH . 'wp-admin/includes/theme.php';
+
+				$upgrader  = new \Theme_Upgrader( new \Automatic_Upgrader_Skin() );
+				$installed = $upgrader->install( $theme_zip_url );
+				if ( true !== $installed ) {
+					wp_send_json_error( array( 'content' => __( 'Could not install the theme package.', 'nexter-extension' ) ) );
+				}
 			}
-			if ( ! function_exists( 'WP_Filesystem' ) ) {
-				require_once wp_normalize_path( ABSPATH . '/wp-admin/includes/file.php' );
-			}
-
-			WP_Filesystem();
-
-			$active_theme = wp_get_theme();
-			$theme_name   = $active_theme->get( 'Name' );
-
-			$wp_filesystem->put_contents( WP_CONTENT_DIR.'/themes/'.$theme_slug . '.zip', wp_remote_retrieve_body( $theme ) );
-			$zip = new ZipArchive();
-			if ( $zip->open( WP_CONTENT_DIR . '/themes/' . $theme_slug . '.zip' ) === true ) {
-				$zip->extractTo( WP_CONTENT_DIR . '/themes/' );
-				$zip->close();
-			}
-			$wp_filesystem->delete( WP_CONTENT_DIR . '/themes/' . $theme_slug . '.zip' );
-
 
 			wp_send_json( ['Sucees' => true] );
 		}
@@ -917,7 +904,8 @@ class Nxt_Panel_Ajax_Router {
 	public function nexter_ext_plugin_install_ajax(){
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 
-		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
+		// Installing and activating plugins needs the matching core capabilities (not only manage_options).
+		if ( ! is_user_logged_in() || ! current_user_can( 'install_plugins' ) || ! current_user_can( 'activate_plugins' ) ) {
 			wp_send_json_error( array( 'content' => __( 'Insufficient permissions.', 'nexter-extension' ) ) );
 		}
 
@@ -928,12 +916,11 @@ class Nxt_Panel_Ajax_Router {
 			$phpFileName = 'theplus_elementor_addon';
 		}
 
-		$installed_plugins = get_plugins();
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
-		include_once ABSPATH . 'wp-admin/includes/file.php';
-		include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		include_once ABSPATH . 'wp-admin/includes/class-automatic-upgrader-skin.php';
-		include_once ABSPATH . 'wp-admin/includes/class-plugin-upgrader.php';
+		$installed_plugins = get_plugins();
 
 		$result   = array();
 		$response = wp_remote_post(
@@ -1553,7 +1540,7 @@ class Nxt_Panel_Ajax_Router {
 		$abilities = array();
 		$groups    = array();
 		foreach ( array_merge( $exposure['public'], $exposure['closed'] ) as $name ) {
-			$ability    = wp_get_ability( $name );
+			$ability    = function_exists( 'wp_get_ability' ) ? wp_get_ability( $name ) : null;
 			$mode       = nexter_ext_ability_mode( $name );
 			$reversible = '' !== nexter_ext_ability_reverses( $name );
 			$group      = $ability ? nexter_ext_ability_group( $ability ) : array(

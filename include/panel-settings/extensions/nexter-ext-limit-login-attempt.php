@@ -81,7 +81,7 @@ class Nexter_Ext_Limit_Login_Attempt {
 		$ip = $this->get_client_ip( 'ip', 'limit-login-attempt' );
 
 		// Setup login config
-		$request_uri         = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( $_SERVER['REQUEST_URI'] ) : '';
+		$request_uri         = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		$nxt_ext_limit_login = array(
 			'ip_address'               => $ip,
 			'request_uri'              => sanitize_text_field( $request_uri ),
@@ -176,7 +176,7 @@ class Nexter_Ext_Limit_Login_Attempt {
 		}
 
 		if ( ! empty( $header_key ) && isset( $_SERVER[ $header_key ] ) ) {
-			 $ip_raw = $_SERVER[ $header_key ];
+			 $ip_raw = sanitize_text_field( wp_unslash( $_SERVER[ $header_key ] ) );
 			$ips     = array_map( 'trim', explode( ',', $ip_raw ) );
 
 			foreach ( $ips as $ip ) {

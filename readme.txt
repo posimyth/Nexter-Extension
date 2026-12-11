@@ -3,7 +3,7 @@ Contributors: posimyththemes, nirmalkavaiya, sagarpatel124
 Tags: seo, security, theme-builder, code-snippet, image-optimizer
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 4.9.4
+Stable tag: 4.9.5
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
@@ -302,12 +302,33 @@ Nexter Extension may connect to external services below only when the related fe
 
 * **challenges.cloudflare.com** — Turnstile CAPTCHA, using your own site key. [Terms](https://www.cloudflare.com/website-terms/) · [Privacy](https://www.cloudflare.com/privacypolicy/)
 
+* **nexterwp.com** — "What's New" news feed in the dashboard. Off by default; it only runs after an administrator opts in (option `nxt_ext_whats_new_optin` set to `yes`). No site data is sent. [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
+
+* **vimeo.com (oEmbed)** — when Content SEO builds the video sitemap, the video ID found in your own post content is sent to Vimeo to fetch its thumbnail. [Terms](https://vimeo.com/terms) · [Privacy](https://vimeo.com/privacy)
+
+* **youtube-nocookie.com** — the dashboard welcome video loads from YouTube only after you click Play. [Terms](https://www.youtube.com/t/terms) · [Privacy](https://policies.google.com/privacy)
+
 * **api.wordpress.org, themes.svn.wordpress.org** — Rollback Manager lookups and downloads. [Privacy](https://wordpress.org/about/privacy/)
 
+
+== Source code ==
+
+Human-readable sources of all compiled/minified files (the React dashboard and the Content SEO app) are in the `dashboard/src` and `content-seo/src` folders of this plugin. Build each with `npm install` followed by `npm run build` inside its own folder (`dashboard` and `content-seo`). Bundled third-party libraries keep their original licence headers; the only minified third-party file is an unmodified upstream build of SortableJS.
+
+Third-party libraries bundled unmodified (minified builds from the upstream projects): Sortable (SortableJS, MIT, https://github.com/SortableJS/Sortable, 1.15.7) in `assets/js/extra/sortable.min.js`. The Code Snippets editor uses the code editor (CodeMirror) that ships with WordPress core, via `wp_enqueue_code_editor()`; no copy is bundled. Their original sources are available at the upstream links above.
 
 == Changelog ==
 
 ### View Complete Changelog at [changelog.nexterwp.com](https://roadmap.nexterwp.com/en/changelogs)
+
+= V4.9.5 = 11 December 2026
+- Improved : Security : Theme and plugin installs from the Nexter dashboard now require the standard WordPress install_themes / install_plugins / activate_plugins capabilities and use the WordPress upgrader.
+- Improved : Security : AI Access (MCP) code abilities now require the unfiltered_html capability.
+- Improved : Disable Update Notices now hides the notices with CSS instead of removing update checks.
+- Improved : Security : Page-specific Code Snippet CSS is now output with HTML tags stripped.
+- Improved : Image Optimization : Removed the free-plan optimization cap.
+- Improved : Output buffers opened by Local Google Fonts and Cookie Consent are now flushed safely on shutdown.
+- Fixed : Bug Fixes and Improvements
 
 = V4.9.4 = 4 December 2026
 - Fixed : Content SEO : security hardening for the SEO title, canonical URL and other SEO fields saved on posts.

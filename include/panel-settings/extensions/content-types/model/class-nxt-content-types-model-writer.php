@@ -253,7 +253,7 @@ class Nxt_Content_Types_Model_Writer {
 		}
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- both paths are inside the model directory; a direct rename is atomic where WP_Filesystem::move() may copy.
-		if ( ! @rename( $from, $to ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- the return value is checked and reported below.
+		if ( ! @rename( $from, $to ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.rename_rename -- the return value is checked and reported below.
 			return new WP_Error( 'nxt_model_move_failed', __( 'The definition file could not be moved.', 'nexter-extension' ) );
 		}
 

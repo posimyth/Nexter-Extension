@@ -227,7 +227,9 @@ class Nexter_Builder_Import_Export {
 	 */
 	private function prepare_template_export( $template_id ) {
 		
-		require_once ABSPATH . 'wp-admin/includes/export.php';
+		if ( ! function_exists( 'export_wp' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/export.php';
+		}
 		add_filter( 'query', array( $this, 'filter_query' ) );
 		export_wp( array('content' => NEXTER_EXT_CPT) );
 	}
@@ -295,7 +297,8 @@ class Nexter_Builder_Import_Export {
 				</form>
 			</div>
 			<div class="nxt-theme-builder-left-header">
-				<h1 class="wp-heading-inline"><?php echo ! empty( $theme_logo ) ? $theme_logo : '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28"><rect width="28" height="28" fill="#1717cc" rx="5.833"></rect><path fill="#fff" d="M12.834 5.32h2.917v11.958a.875.875 0 0 1-.875.875h-2.042zM12.834 19.903h2.042c.483 0 .875.391.875.875v2.041h-2.917z"></path></svg>'; ?> <?php echo esc_html__( 'Theme Builder', 'nexter-extension' ); ?></h1>
+				<h1 class="wp-heading-inline"><?php echo ! empty( $theme_logo ) ? $theme_logo : '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28"><rect width="28" height="28" fill="#1717cc" rx="5.833"></rect><path fill="#fff" d="M12.834 5.32h2.917v11.958a.875.875 0 0 1-.875.875h-2.042zM12.834 19.903h2.042c.483 0 .875.391.875.875v2.041h-2.917z"></path></svg>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted theme logo markup or static SVG.
+				?> <?php echo esc_html__( 'Theme Builder', 'nexter-extension' ); ?></h1>
 				<a id="nxt-import-template-button" class="page-title-action nxt-btn-action"><?php echo esc_html__( 'Import Templates', 'nexter-extension' ); ?></a>
 			</div>
 			<div class="nxt-theme-builder-right-header">
@@ -347,7 +350,6 @@ class Nexter_Builder_Import_Export {
 			require_once NEXTER_EXT_DIR .'include/nexter-template/importer/class.wordpress-importer.php';
 			
 			$nxt_import = new WP_Import();
-			set_time_limit( 0 );
 			
 			$nxt_import->fetch_attachments = true;
 			$nxt_import->allow_fetch_attachments();

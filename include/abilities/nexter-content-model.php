@@ -160,7 +160,7 @@ function nexter_mcp_content_model_briefing(): array {
 	$if_match = array();
 	$writes   = 0;
 
-	foreach ( wp_get_abilities() as $ability ) {
+	foreach ( function_exists( 'wp_get_abilities' ) ? wp_get_abilities() : array() as $ability ) {
 		if ( ! is_object( $ability ) || ! method_exists( $ability, 'get_name' ) ) {
 			continue;
 		}

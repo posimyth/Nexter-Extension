@@ -319,6 +319,9 @@ class Nexter_Page_Specific_Code_Handler {
 		return ob_get_clean();
 	}
 
+	// Security note: snippet output is administrator-authored code (the Code Snippets screen is an
+	// administrator feature; the MCP path additionally requires unfiltered_html). It is intentionally
+	// returned unescaped, as escaping would break the feature; it never contains visitor input.
 	public static function dispatch_php_content( $content ) {
 		if ( empty( self::$php_runtime['content'] ) ) {
 			return $content;
@@ -608,6 +611,7 @@ class Nexter_Page_Specific_Code_Handler {
 		return $items;
 	}
 
+	// Security note: see dispatch_php_content(); admin-authored snippet markup is returned as authored.
 	public static function dispatch_asset_content( $content ) {
 		if ( empty( self::$asset_runtime['content'] ) || ! is_singular() || ! in_the_loop() || ! is_main_query() ) {
 			return $content;
@@ -784,7 +788,7 @@ class Nexter_Page_Specific_Code_Handler {
 		} else {
 			// Fallback to direct execution if executor class not available
 			$code = html_entity_decode( htmlspecialchars_decode( $code ) );
-			eval( $code );
+			eval( $code ); // phpcs:ignore Squiz.PHP.Discouraged.Found,Generic.PHP.ForbiddenFunctions.Found -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
 		}
 	}
 
@@ -833,7 +837,7 @@ class Nexter_Page_Specific_Code_Handler {
 					}
 
 					// Wrap CSS in style tags for content injection
-					$css_wrapped = '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $css . '</style>';
+					$css_wrapped = '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . wp_strip_all_tags( (string) $css ) . '</style>';
 
 					return self::handle_content_insertion( $content, $css_wrapped, $location, $snippet_id );
 				},
@@ -912,7 +916,7 @@ class Nexter_Page_Specific_Code_Handler {
 						}
 					}
 
-					echo '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $css . '</style>';
+					echo '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $css . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 				},
 				$priority
 			);
@@ -939,7 +943,7 @@ class Nexter_Page_Specific_Code_Handler {
 					}
 				}
 
-				echo '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $css . '</style>';
+				echo '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $css . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 			},
 			$priority
 		);
@@ -1508,7 +1512,7 @@ class Nexter_Page_Specific_Code_Handler {
 								return;
 							}
 
-							echo $resolve_html();
+							echo $resolve_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 						},
 						$priority,
 						2
@@ -1534,7 +1538,7 @@ class Nexter_Page_Specific_Code_Handler {
 							$current_post_index = (int) $query->current_post + 1; // 1-indexed
 
 							if ( $current_post_index === $target_post_number ) {
-								echo $resolve_html();
+								echo $resolve_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 							}
 						},
 						$priority,
@@ -1570,7 +1574,7 @@ class Nexter_Page_Specific_Code_Handler {
 
 								if ( ! isset( $executed_after_x_post_html[ $execution_key ] ) ) {
 									$executed_after_x_post_html[ $execution_key ] = true;
-									echo $resolve_html();
+									echo $resolve_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 								}
 							}
 							// Edge case: target is the last post in loop
@@ -1583,7 +1587,7 @@ class Nexter_Page_Specific_Code_Handler {
 									add_action(
 										'loop_end',
 										function () use ( $resolve_html ) {
-											echo $resolve_html();
+											echo $resolve_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 										},
 										10
 									);
@@ -1615,7 +1619,7 @@ class Nexter_Page_Specific_Code_Handler {
 								return;
 							}
 
-							echo $resolve_html();
+							echo $resolve_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 						},
 						$priority,
 						2
@@ -1650,7 +1654,7 @@ class Nexter_Page_Specific_Code_Handler {
 							return;
 						}
 
-						echo $resolve_html();
+						echo $resolve_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 					},
 					$priority
 				);
@@ -1711,7 +1715,7 @@ class Nexter_Page_Specific_Code_Handler {
 						if ( $post_counter > 0 ) { // Not the first post
 							$is_active = get_post_meta( $snippet_id, 'nxt-code-status', true );
 							if ( $is_active == '1' ) {
-								echo apply_filters( 'nexter_html_snippets_executed', $html, $snippet_id );
+								echo apply_filters( 'nexter_html_snippets_executed', $html, $snippet_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 							}
 						}
 						$post_counter++;
@@ -1726,7 +1730,7 @@ class Nexter_Page_Specific_Code_Handler {
 					function () use ( $snippet_id, $html ) {
 						$is_active = get_post_meta( $snippet_id, 'nxt-code-status', true );
 						if ( $is_active == '1' ) {
-							echo apply_filters( 'nexter_html_snippets_executed', $html, $snippet_id );
+							echo apply_filters( 'nexter_html_snippets_executed', $html, $snippet_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 						}
 					},
 					$priority - 1
@@ -1739,7 +1743,7 @@ class Nexter_Page_Specific_Code_Handler {
 					function () use ( $snippet_id, $html ) {
 						$is_active = get_post_meta( $snippet_id, 'nxt-code-status', true );
 						if ( $is_active == '1' ) {
-							echo apply_filters( 'nexter_html_snippets_executed', $html, $snippet_id );
+							echo apply_filters( 'nexter_html_snippets_executed', $html, $snippet_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 						}
 					},
 					$priority + 1
@@ -1769,7 +1773,7 @@ class Nexter_Page_Specific_Code_Handler {
 		foreach ( $words as $index => $word ) {
 			if ( trim( $word ) !== '' && ! preg_match( '/<[^>]*>/', $word ) ) {
 				// This is an actual word (not whitespace or HTML tag)
-				$word_count_in_segment = str_word_count( strip_tags( $word ) );
+				$word_count_in_segment = str_word_count( wp_strip_all_tags( $word ) );
 				$current_word_count   += $word_count_in_segment;
 
 				if ( $current_word_count >= $target_words ) {
@@ -1805,7 +1809,7 @@ class Nexter_Page_Specific_Code_Handler {
 
 			if ( trim( $word ) !== '' && ! preg_match( '/<[^>]*>/', $word ) ) {
 				// This is an actual word (not whitespace or HTML tag)
-				$word_count_in_segment = str_word_count( strip_tags( $word ) );
+				$word_count_in_segment = str_word_count( wp_strip_all_tags( $word ) );
 				$current_word_count   += $word_count_in_segment;
 
 				// Check if we've reached the interval

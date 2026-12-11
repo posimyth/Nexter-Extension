@@ -223,7 +223,6 @@ class Nxt_Image_Processor {
 			return false;
 		}
 		try {
-			@set_time_limit( 300 );
 			$imagick = new Imagick();
 			$imagick->readImage( $file_path );
 			$num_frames      = (int) $imagick->getNumberImages();
@@ -432,7 +431,6 @@ class Nxt_Image_Processor {
 		$is_gif    = ( 'gif' === $ext );
 
 		try {
-			@set_time_limit( 300 );
 			$imagick = new Imagick();
 			$imagick->readImage( $file_path );
 			$num_frames      = (int) $imagick->getNumberImages();

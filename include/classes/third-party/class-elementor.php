@@ -36,7 +36,7 @@ if ( ! class_exists( 'Nexter_Elementor_Builder' ) ) {
 			if ( empty( $content ) ) {
 				$content = Elementor\Plugin::instance()->frontend->get_builder_content( $post_id );
 			}
-			echo $content;
+			echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup rendered and escaped by Elementor.
 		}
 
 		/**

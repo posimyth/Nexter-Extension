@@ -55,6 +55,6 @@ trait Nexter_Singleton {
 	 * @throws \RuntimeException Always.
 	 */
 	public function __wakeup() {
-		throw new \RuntimeException( 'Cannot unserialize a singleton.' );
+		throw new \RuntimeException( 'Cannot unserialize a singleton.' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal exception message, caught by the caller and never printed raw.
 	}
 }

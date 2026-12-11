@@ -294,8 +294,8 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 					continue;
 				}
 
-				if ( is_writable( $backup ) ) {
-					@unlink( $backup );
+				if ( wp_is_writable( $backup ) ) {
+					@wp_delete_file( $backup );
 				}
 			}
 
@@ -308,7 +308,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			}
 
 			$dir = WP_CONTENT_DIR . '/nexter-snippet-data';
-			if ( ! is_dir( $dir ) || ! is_writable( $dir ) ) {
+			if ( ! is_dir( $dir ) || ! wp_is_writable( $dir ) ) {
 				update_option( $migration_flag, defined( 'NEXTER_EXT_VER' ) ? NEXTER_EXT_VER : '1', true );
 				return;
 			}
@@ -324,7 +324,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			$changed = 0;
 
 			foreach ( $files as $file ) {
-				if ( 'nxt-snippet-list.php' === basename( $file ) || ! is_writable( $file ) ) {
+				if ( 'nxt-snippet-list.php' === basename( $file ) || ! wp_is_writable( $file ) ) {
 					continue;
 				}
 
@@ -527,7 +527,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 					'join-community' => '<a href="'.esc_url( 'https://www.facebook.com/groups/139678088029161/' ).'" target="_blank" rel="noopener noreferrer">'.esc_html__( 'Join Community', 'nexter-extension' ).'</a>',
 					'whats-new'      => '<a href="'.esc_url( 'https://roadmap.nexterwp.com/updates?filter=Nexter+Extension+-+FREE' ).'" target="_blank" rel="noopener noreferrer" style="color: orange;">'.esc_html__( 'What\'s New?', 'nexter-extension' ).'</a>',
 					'req-feature'    => '<a href="'.esc_url( 'https://roadmap.nexterwp.com/boards/feature-requests' ).'" target="_blank" rel="noopener noreferrer">'.esc_html__( 'Request Feature', 'nexter-extension' ).'</a>',
-					'rate-theme'     => '<a href="'.esc_url( 'https://wordpress.org/support/plugin/nexter-extension/reviews/?filter=5' ).'" target="_blank" rel="noopener noreferrer">'.esc_html__( 'Rate Plugin', 'nexter-extension' ).'</a>'
+					'rate-theme'     => '<a href="'.esc_url( 'https://wordpress.org/support/plugin/nexter-extension/reviews/' ).'" target="_blank" rel="noopener noreferrer">'.esc_html__( 'Rate Plugin', 'nexter-extension' ).'</a>'
 				);
 				 
 				$plugin_meta = array_merge( $plugin_meta, $new_links );
@@ -793,157 +793,34 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
 				}
 				
-				$js_url = NEXTER_EXT_URL .'assets/js/admin/codemirror/';
-				// Core's wp-codemirror stays registered: deregistering it makes every
-				// script depending on 'code-editor' silently fail to print.
-				wp_enqueue_style( 'nxt-codemirror', NEXTER_EXT_URL .'assets/css/codemirror/codemirror.min.css', array(), NEXTER_EXT_VER );
-				//Main
-				wp_enqueue_script( 'nxt-codemirror', $js_url.'codemirror.min.js', [], NEXTER_EXT_VER, true );
-				
-				//Mode
-				wp_enqueue_script( 'nexter-matchbrackets-addon', $js_url.'matchbrackets.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-htmlmixed-mode', $js_url.'htmlmixed.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-javascript', $js_url.'javascript.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-css', $js_url.'css.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-clike-mode', $js_url.'clike.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-php-mode', $js_url.'php.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-xml-mode', $js_url.'xml.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				
-				
-				//hint
-				wp_enqueue_script( 'nexter-show-hint', $js_url.'show-hint.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-anyword-hint', $js_url.'anyword-hint.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-xml-hint', $js_url.'xml-hint.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-css-hint', $js_url.'css-hint.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-html-hint', $js_url.'html-hint.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-javascript-hint', $js_url.'javascript-hint.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-jshint', $js_url.'jshint.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-csslint', $js_url.'csslint.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				
-				//lint
-				wp_enqueue_script( 'nexter-lint', $js_url.'lint.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				
-				wp_enqueue_script( 'nexter-javascript-lint', $js_url.'javascript-lint.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-coffeescript-lint', $js_url.'coffeescript-lint.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-css-lint', $js_url.'css-lint.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				
-				wp_enqueue_script( 'nexter-coffeescript-mode', $js_url.'coffeescript.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				
-				
-				wp_enqueue_script( 'nexter-autorefresh-addon', $js_url.'autorefresh.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-closebrackets-addon', $js_url.'closebrackets.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-closetag-addon', $js_url.'closetag.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				
-				wp_enqueue_script( 'nexter-matchtags-addon', $js_url.'matchtags.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-trailingspace-addon', $js_url.'trailingspace.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				wp_enqueue_script( 'nexter-selection-pointer-addon', $js_url.'selection-pointer.min.js', ['nxt-codemirror'], NEXTER_EXT_VER, true );
-				
-				//
-				/* Code Snippet Field Metabox
-				 * @since 1.0.9
-				 */
-				wp_add_inline_script(
-					'nxt-codemirror',
-					'
-					window.addEventListener("load", (event) => {
-						var jssnippet = document.getElementById("nxt-code-javascript-snippet")
-						if(jssnippet){
-							var nxtJavascript = CodeMirror.fromTextArea(jssnippet, {
-								lineNumbers: true,
-								mode: {name: "javascript", globalVars: true},
-								gutters: ["CodeMirror-lint-markers"],
-								lint: true,
-								autoRefresh:true,
-								lineWrapping:true,
-								matchBrackets:true,
-								direction: "ltr",
-								extraKeys: {"Ctrl-Space": "autocomplete"},
-							});
-						}
-						var csssnippet = document.getElementById("nxt-code-css-snippet")
-						if(csssnippet){
-							var nxtCss = CodeMirror.fromTextArea( csssnippet, {
-								lineNumbers: true,
-								mode: "css",
-								gutters: ["CodeMirror-lint-markers"],
-								lint: true,
-								autoRefresh:true,
-								lineWrapping:true,
-								matchBrackets:true,
-								direction: "ltr",
-								extraKeys: {"Ctrl-Space": "autocomplete"},
-							});
-						}
-						var htmlsnippet = document.getElementById("nxt-code-htmlmixed-snippet")
-						if(htmlsnippet){
-							var mixedMode = {
-								name: "htmlmixed",
-								scriptTypes: [{matches: /\/x-handlebars-template|\/x-mustache/i,
-											mode: null},
-											{matches: /(text|application)\/(x-)?vb(a|script)/i,
-											mode: "vbscript"}]
-							};
-							var nxtHtmlMixed = CodeMirror.fromTextArea(htmlsnippet, {
-								lineNumbers: true,
-								mode: mixedMode,
-								gutters: ["CodeMirror-lint-markers"],
-								lint: true,
-								autoRefresh:true,
-								lineWrapping:true,
-								matchBrackets:true,
-								direction: "ltr",
-								extraKeys: {"Ctrl-Space": "autocomplete"},
-							});
-						}
-					
-						var phpsnippet = document.getElementById("nxt-code-php-snippet")
-						if(phpsnippet){
-							var nxtPhp = CodeMirror.fromTextArea(document.getElementById("nxt-code-php-snippet"), {
-								lineNumbers: true,
-								mode: {
-									name: "application/x-httpd-php",
-									startOpen: !0
-								},
-								selectionPointer: true,
-								gutters: ["CodeMirror-lint-markers"],
-								lint: true,
-								autoRefresh:true,
-								direction: "ltr",
-								matchBrackets: true,
-								indentUnit: 4,
-								indentWithTabs: true
-							});
-						}
-					
-						function nxt_getUrlParameter(sParam) {
-							var sPageURL = window.location.search.substring(1),
-								sURLVariables = sPageURL.split("&"),
-								sParameterName,
-								i;
-
-							for (i = 0; i < sURLVariables.length; i++) {
-								sParameterName = sURLVariables[i].split("=");
-
-								if (sParameterName[0] === sParam) {
-									return typeof sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
-								}
-							}
-							return false;
-						}
-						if(phpsnippet){
-							nxtPhp.save();
-						}
-						if(htmlsnippet){
-							nxtHtmlMixed.save();
-						}
-						if(csssnippet){
-							nxtCss.save();
-						}
-						if(jssnippet){
-							nxtJavascript.save();
-						}
-					});'
+				// Code editor: WordPress core's bundled CodeMirror (wp_enqueue_code_editor),
+				// no bundled copy. Returns false when the user disabled syntax highlighting,
+				// in which case the plain textareas stay as they are.
+				$nxt_editor_types = array(
+					'nxt-code-javascript-snippet' => array( 'type' => 'text/javascript' ),
+					'nxt-code-css-snippet'        => array( 'type' => 'text/css' ),
+					'nxt-code-htmlmixed-snippet'  => array( 'type' => 'text/html' ),
+					'nxt-code-php-snippet'        => array( 'type' => 'application/x-httpd-php' ),
 				);
+				$nxt_editor_settings = array();
+				foreach ( $nxt_editor_types as $nxt_field_id => $nxt_editor_args ) {
+					$nxt_cfg = wp_enqueue_code_editor( $nxt_editor_args );
+					if ( false === $nxt_cfg ) {
+						continue;
+					}
+					$nxt_cfg['codemirror']['direction'] = 'ltr';
+					if ( 'nxt-code-php-snippet' === $nxt_field_id ) {
+						$nxt_cfg['codemirror']['indentUnit']     = 4;
+						$nxt_cfg['codemirror']['indentWithTabs'] = true;
+					}
+					$nxt_editor_settings[ $nxt_field_id ] = $nxt_cfg;
+				}
+				if ( ! empty( $nxt_editor_settings ) ) {
+					wp_add_inline_script(
+						'code-editor',
+						'window.addEventListener("load",function(){var cfg=' . wp_json_encode( $nxt_editor_settings ) . ';Object.keys(cfg).forEach(function(id){var el=document.getElementById(id);if(!el||!window.wp||!wp.codeEditor){return;}var ed=wp.codeEditor.initialize(el,cfg[id]);if(ed&&ed.codemirror){ed.codemirror.on("change",function(cm){cm.save();});}});});'
+					);
+				}
 			}
 
 		}
@@ -1125,7 +1002,9 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				$wdk_file    = 'wdesignkit/wdesignkit.php';
 
 				if ( file_exists( WP_PLUGIN_DIR . '/' . $wdk_file ) ) {
-					include_once ABSPATH . 'wp-admin/includes/plugin.php';
+					if ( ! function_exists( 'is_plugin_active' ) ) {
+						include_once ABSPATH . 'wp-admin/includes/plugin.php';
+					}
 					if ( is_plugin_active( $wdk_file ) ) {
 						$wdkPlugin  = true;
 						$wdkVersion = defined( 'WDKIT_VERSION' ) ? WDKIT_VERSION : '1.0.0';

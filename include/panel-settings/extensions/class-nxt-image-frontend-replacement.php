@@ -56,6 +56,18 @@ class Nxt_Image_Frontend_Replacement {
 			return;
 		}
 		ob_start( array( $this, 'filter_global_buffer' ) );
+
+		// Close this buffer explicitly at shutdown so the start is always paired with an end (the callback then runs on flush).
+		$nxt_ob_level = ob_get_level();
+		add_action(
+			'shutdown',
+			function () use ( $nxt_ob_level ) {
+				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
+					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
+				}
+			},
+			0
+		);
 	}
 
 	/**

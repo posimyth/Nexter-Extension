@@ -4,8 +4,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-include_once ABSPATH . WPINC . '/version.php';
-
 if ( defined( 'WP_INSTALLING' ) || ! is_admin() ) {
 	return false;
 }

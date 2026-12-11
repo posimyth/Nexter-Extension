@@ -115,7 +115,7 @@ add_action(
 		// Render the builder content properly
 		if ( ! empty( $post->post_content ) ) {
 			$content = apply_filters( 'the_content', $post->post_content );
-			echo $content;
+			echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Builder content already passed through the_content filters.
 		} else {
 			$layout = get_post_meta( $post->ID, 'nxt-hooks-layout-sections', true );
 			echo '<img src="' . esc_url( NEXTER_EXT_URL . 'theme-builder/assets/svg/' . esc_attr( $layout ) . '.svg' ) . '" alt="' . esc_attr( $layout ) . '" style="width: 100%;" />';

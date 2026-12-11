@@ -325,7 +325,9 @@ class Nxt_Dashboard_Data {
 		$uichemyPlugin = false;
 		$shePlugin     = false;
 
-		include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+		if ( ! function_exists( 'get_plugins' ) ) {
+			include_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
 		$pluginslist = get_plugins();
 
 		$tpgbactivate = false;

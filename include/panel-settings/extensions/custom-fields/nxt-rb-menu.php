@@ -10,9 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Sanitize and validate input parameters
 $type            = isset( $_GET['type'] ) ? sanitize_key( $_GET['type'] ) : '';
-$theme_file      = isset( $_GET['theme_file'] ) ? sanitize_text_field( $_GET['theme_file'] ) : '';
-$plugin_file     = isset( $_GET['plugin_file'] ) ? sanitize_text_field( $_GET['plugin_file'] ) : '';
-$current_version = isset( $_GET['current_version'] ) ? sanitize_text_field( $_GET['current_version'] ) : '';
+$theme_file      = isset( $_GET['theme_file'] ) ? sanitize_text_field( wp_unslash( $_GET['theme_file'] ) ) : '';
+$plugin_file     = isset( $_GET['plugin_file'] ) ? sanitize_text_field( wp_unslash( $_GET['plugin_file'] ) ) : '';
+$current_version = isset( $_GET['current_version'] ) ? sanitize_text_field( wp_unslash( $_GET['current_version'] ) ) : '';
 $rollback_name   = isset( $_GET['rollback_name'] ) ? sanitize_text_field( $_GET['rollback_name'] ) : '';
 
 // Validate required parameters
@@ -62,14 +62,14 @@ $plugins         = get_plugins();
 			<div class="nxt-versions-wrap">
 			   <?php
 				do_action( 'nxt_ext_pre_versions' );
-				echo apply_filters( 'nxt_ext_versions_output', $versions );
+				echo apply_filters( 'nxt_ext_versions_output', $versions ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup built from escaped parts.
 				do_action( 'nxt_ext_post_version' );
 				?>
 			</div>
 			<div class="nxt-rb-desc">
 			   <label class="label label-default">
 				  <?php
-					echo apply_filters(
+					echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup built from escaped parts.
 						'nxt_ext_rollback_description',
 						sprintf(
 						// Translators: %1$s is the current version, %2$s is the rollback item name.

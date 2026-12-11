@@ -90,6 +90,16 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 		}
 
 		/**
+		 * Whether the administrator opted in to fetching the What's New feed from nexterwp.com.
+		 * Disabled by default; no remote request is made unless this returns true.
+		 *
+		 * @return bool
+		 */
+		public static function is_opted_in() {
+			return (bool) apply_filters( 'nxt_ext_whats_new_remote_enabled', 'yes' === get_option( 'nxt_ext_whats_new_optin', 'no' ) );
+		}
+
+		/**
 		 * Unified function to fetch or return cached feed data
 		 */
 		private function get_or_fetch_feed_items() {
@@ -97,6 +107,11 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 			$cached = get_transient( self::TRANSIENT_FEED );
 			if ( $cached && is_array( $cached ) ) {
 				return $cached;
+			}
+
+			// Remote request only after the administrator has explicitly opted in (off by default).
+			if ( ! self::is_opted_in() ) {
+				return [];
 			}
 
 			$response = wp_remote_get( self::FEED_URL, [ 'timeout' => 15 ] );

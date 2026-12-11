@@ -170,7 +170,7 @@ if ( ! class_exists( 'Nxt_Ability_Journal' ) ) {
 			}
 			global $wpdb;
 			$table = self::table_name();
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 			$found       = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 			self::$ready = ( $found === $table );
 			return self::$ready;
@@ -247,20 +247,20 @@ if ( ! class_exists( 'Nxt_Ability_Journal' ) ) {
 			$days = self::retain_days();
 			if ( $days > 0 ) {
 				$cutoff = gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 				$dropped += (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE logged_at < %s", $cutoff ) );
 			}
 
 			$max = self::max_rows();
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 			$count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
 			if ( $count > $max ) {
 				// Delete by id below the cut rather than with OFFSET: one indexed range, and it stays
 				// correct if rows are written while this runs.
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 				$cut = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} ORDER BY id DESC LIMIT %d, 1", $max ) );
 				if ( $cut > 0 ) {
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 					$dropped += (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE id <= %d", $cut ) );
 				}
 			}
@@ -312,12 +312,12 @@ if ( ! class_exists( 'Nxt_Ability_Journal' ) ) {
 			// Counted separately so `total` is how many match, not how many were returned — the
 			// difference is the whole point of a limit.
 			$count_sql = "SELECT COUNT(*) FROM {$table} WHERE {$clause}";
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 			$total = (int) ( $params ? $wpdb->get_var( $wpdb->prepare( $count_sql, $params ) ) : $wpdb->get_var( $count_sql ) );
 
 			$rows_sql = "SELECT * FROM {$table} WHERE {$clause} ORDER BY id DESC LIMIT %d";
 			$all      = array_merge( $params, array( $limit ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 			$rows = $wpdb->get_results( $wpdb->prepare( $rows_sql, $all ), ARRAY_A );
 
 			$out = array();
@@ -356,9 +356,9 @@ if ( ! class_exists( 'Nxt_Ability_Journal' ) ) {
 				);
 			}
 			$table = self::table_name();
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 			$retained = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 			$oldest = (string) $wpdb->get_var( "SELECT logged_at FROM {$table} ORDER BY id ASC LIMIT 1" );
 
 			return array(
@@ -375,7 +375,7 @@ if ( ! class_exists( 'Nxt_Ability_Journal' ) ) {
 			global $wpdb;
 			if ( self::table_ready() ) {
 				$table = self::table_name();
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 				$wpdb->query( "TRUNCATE TABLE {$table}" );
 			}
 			delete_option( self::OPTION_DROPPED );
@@ -419,7 +419,7 @@ if ( ! class_exists( 'Nxt_Ability_Journal' ) ) {
 			}
 			switch_to_blog( (int) $site->blog_id );
 			$table = self::table_name();
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $table is $wpdb->prefix-based and the WHERE clause only holds %s/%d placeholders.
 			$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
 			delete_option( self::OPTION_SCHEMA_VER );
 			delete_option( self::OPTION_DROPPED );

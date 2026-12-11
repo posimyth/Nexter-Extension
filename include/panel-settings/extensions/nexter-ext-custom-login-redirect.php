@@ -64,7 +64,7 @@ class Nexter_Ext_Custom_Login_Redirect {
 		global $pagenow;
 		
 		// Security: Sanitize REQUEST_URI
-		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( $_SERVER['REQUEST_URI'] ) : '';
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		
 		if ( ! is_multisite() && ( strpos( $request_uri, 'wp-signup' ) !== false || strpos( $request_uri, 'wp-activate' ) !== false ) ) {
 			// Plain wp_die() answers 500; these are simply not available here, so say 404.
@@ -73,7 +73,7 @@ class Nexter_Ext_Custom_Login_Redirect {
 		}
 
 		// Security: Sanitize REQUEST_URI to prevent XSS
-		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( $_SERVER['REQUEST_URI'] ) : '';
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		$request_URI = wp_parse_url( $request_uri );
 		$path        = ! empty( $request_URI['path'] ) ? untrailingslashit( $request_URI['path'] ) : '';
 		
@@ -144,7 +144,7 @@ class Nexter_Ext_Custom_Login_Redirect {
 		}
 		
 		// Security: Sanitize REQUEST_URI
-		$request_uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( $_SERVER['REQUEST_URI'] ) : '';
+		$request_uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		$request_URI  = wp_parse_url( $request_uri );
 		$request_path = isset( $request_URI['path'] ) ? $request_URI['path'] : '';
 		
@@ -228,7 +228,7 @@ class Nexter_Ext_Custom_Login_Redirect {
 					$not_found = ! empty( $this->cusloOption['login_page_message'] )
 						? wp_kses_post( $this->cusloOption['login_page_message'] )
 						: esc_html__( 'This has been disabled.', 'nexter-extension' );
-					wp_die( $not_found, esc_html__( 'Not Found', 'nexter-extension' ), array( 'response' => 404 ) );
+					wp_die( wp_kses_post( $not_found ), esc_html__( 'Not Found', 'nexter-extension' ), array( 'response' => 404 ) );
 				}
 				// Front-end: nxt_login_plugins_loaded() has already rewritten REQUEST_URI to an
 				// unmatchable path, so we only need to force the 404 flags once the query exists
@@ -253,7 +253,7 @@ class Nexter_Ext_Custom_Login_Redirect {
 
 		// Security: Escape message output
 		$message = ! empty( $this->cusloOption['login_page_message'] ) ? wp_kses_post( $this->cusloOption['login_page_message'] ) : esc_html__( 'This has been disabled.', 'nexter-extension' );
-		wp_die( $message, esc_html__( 'Forbidden', 'nexter-extension' ), array('response' => 403) );
+		wp_die( wp_kses_post( $message ), esc_html__( 'Forbidden', 'nexter-extension' ), array('response' => 403) );
 	}
 
 	/**

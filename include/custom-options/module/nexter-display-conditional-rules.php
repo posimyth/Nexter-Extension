@@ -1712,8 +1712,8 @@ if ( ! class_exists( 'Nexter_Builder_Display_Conditional_Rules' ) ) {
 
 			foreach ( $taxonomies as $taxonomy ) {
 				$terms = get_terms(
-					$taxonomy->name,
 					array(
+						'taxonomy'   => $taxonomy->name,
 						'orderby'    => 'count',
 						'hide_empty' => 0,
 						'name__like' => $search_data,
@@ -2369,7 +2369,7 @@ if ( ! class_exists( 'Nexter_Builder_Display_Conditional_Rules' ) ) {
 
 			foreach ( $ip_headers as $header ) {
 				if ( ! empty( $_SERVER[ $header ] ) ) {
-					$ip_list = $_SERVER[ $header ];
+					$ip_list = sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) );
 					
 					// Handle comma-separated IP lists (X-Forwarded-For can contain multiple IPs)
 					if ( strpos( $ip_list, ',' ) !== false ) {
@@ -2388,7 +2388,7 @@ if ( ! class_exists( 'Nexter_Builder_Display_Conditional_Rules' ) ) {
 			}
 
 			// Fallback: return REMOTE_ADDR even if it's private (for local development)
-			return isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : '';
+			return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		}
 
 		/**

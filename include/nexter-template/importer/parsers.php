@@ -34,10 +34,10 @@ class WXR_Parser {
 			echo '<pre>';
 			if ( 'SimpleXML_parse_error' == $result->get_error_code() ) {
 				foreach ( $result->get_error_data() as $error )
-					echo $error->line . ':' . $error->column . ' ' . esc_html( $error->message ) . "\n";
+					echo (int) $error->line . ':' . (int) $error->column . ' ' . esc_html( $error->message ) . "\n";
 			} else if ( 'XML_parse_error' == $result->get_error_code() ) {
 				$error = $result->get_error_data();
-				echo $error[0] . ':' . $error[1] . ' ' . esc_html( $error[2] );
+				echo (int) $error[0] . ':' . (int) $error[1] . ' ' . esc_html( $error[2] );
 			}
 			echo '</pre>';
 			echo '<p><strong>' . esc_html__( 'There was an error when reading this WXR file', 'nexter-extension' ) . '</strong><br />';
@@ -333,9 +333,8 @@ class WXR_Parser_XML {
 		$xml = xml_parser_create( 'UTF-8' );
 		xml_parser_set_option( $xml, XML_OPTION_SKIP_WHITE, 1 );
 		xml_parser_set_option( $xml, XML_OPTION_CASE_FOLDING, 0 );
-		xml_set_object( $xml, $this );
-		xml_set_character_data_handler( $xml, 'cdata' );
-		xml_set_element_handler( $xml, 'tag_open', 'tag_close' );
+		xml_set_character_data_handler( $xml, array( $this, 'cdata' ) );
+		xml_set_element_handler( $xml, array( $this, 'tag_open' ), array( $this, 'tag_close' ) );
 
 		if ( ! xml_parse( $xml, file_get_contents( $file ), true ) ) {
 			$current_line   = xml_get_current_line_number( $xml );
@@ -783,7 +782,7 @@ class WXR_Parser_Regex {
 	function fopen( $filename, $mode = 'r' ) {
 		if ( $this->has_gzip )
 			return gzopen( $filename, $mode );
-		return fopen( $filename, $mode );
+		return fopen( $filename, $mode ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- thin wrapper for importing a user-supplied WXR file; WP_Filesystem cannot stream gz.
 	}
 
 	function feof( $fp ) {
@@ -801,6 +800,6 @@ class WXR_Parser_Regex {
 	function fclose( $fp ) {
 		if ( $this->has_gzip )
 			return gzclose( $fp );
-		return fclose( $fp );
+		return fclose( $fp ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- thin wrapper for importing a user-supplied WXR file; WP_Filesystem cannot stream gz.
 	}
 }

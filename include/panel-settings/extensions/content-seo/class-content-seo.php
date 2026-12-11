@@ -319,7 +319,7 @@ class Nexter_Content_SEO {
 		$id = esc_attr( $id );
 		echo "\n<!-- " . esc_html( self::seo_brand_label() ) . ': ' . esc_html__( 'Google Analytics', 'nexter-extension' ) . " -->\n";
 		// $id is regex-validated and esc_attr()'d above.
-		echo '<script async src="https://www.googletagmanager.com/gtag/js?id=' . $id . '"></script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<script async src="https://www.googletagmanager.com/gtag/js?id=' . $id . '"></script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped,WordPress.WP.EnqueuedResources.NonEnqueuedScript -- optional GA snippet printed on the administrator-configured, regex-validated measurement ID; inline in wp_head by design.
 		echo '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","' . $id . '");</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
@@ -482,6 +482,7 @@ class Nexter_Content_SEO {
 		if ( ! is_array( $value ) ) {
 			return array();
 		}
+		$value = self::sanitize_template_settings( $value );
 		$value = self::sanitize_social_settings( $value );
 		$value = self::sanitize_homepage_settings( $value );
 		$value = self::sanitize_robots_settings( $value );
@@ -1591,6 +1592,29 @@ class Nexter_Content_SEO {
 	/**
 	 * Sanitize Home Page SEO fields (matches Homepage.jsx field keys). Title/description allow
 	 * template tokens; OG image is a URL + attachment id.
+	 *
+	 * @param array $options Raw options array.
+	 * @return array Sanitized options.
+	 */
+	public static function sanitize_template_settings( $options ) {
+		// Title / description templates hold %variable% tokens, so tags are stripped but percent
+		// signs are kept (sanitize_text_field() would eat tokens such as %category%).
+		$clean = static function ( $val ) use ( &$clean ) {
+			if ( is_array( $val ) ) {
+				return array_map( $clean, $val );
+			}
+			return is_scalar( $val ) ? trim( wp_strip_all_tags( (string) $val ) ) : '';
+		};
+		foreach ( $options as $key => $val ) {
+			if ( is_string( $key ) && preg_match( '/_(title|description)_templates?(_by_type)?$/', $key ) ) {
+				$options[ $key ] = $clean( $val );
+			}
+		}
+		return $options;
+	}
+
+	/**
+	 * Sanitize homepage SEO fields.
 	 *
 	 * @param array $options Raw options array.
 	 * @return array Sanitized options.

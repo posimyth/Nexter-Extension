@@ -519,7 +519,7 @@ if ( ! function_exists( 'nxt_search_replace' ) ) {
 							if ( ! empty( $set_clause ) && ! empty( $where_clause ) ) {
 								// Note: update_data and where_data already use wpdb->prepare, so they're safe
 								$sqlQuery = "UPDATE `{$table_escaped}` SET {$set_clause} WHERE {$where_clause}";
-								// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+								// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
 								$wpdb->query( $sqlQuery );
 							}
 						}

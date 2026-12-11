@@ -628,7 +628,7 @@ if ( ! class_exists( 'Nexter_Builder_Condition' ) ) {
 			}
 
 			$post_id = (isset( $_POST['post_id'] ) && ! empty( $_POST['post_id'] )) ? absint( $_POST['post_id'] ) : '';
-			$updated = (isset( $_POST['updated'] ) && ! empty( $_POST['updated'] )) ? sanitize_text_field( $_POST['updated'] ) : '';
+			$updated = (isset( $_POST['updated'] ) && ! empty( $_POST['updated'] )) ? sanitize_text_field( wp_unslash( $_POST['updated'] ) ) : '';
 
 			if ( $post_id && $updated == 'trash' ) {
 				$post = get_post( $post_id );
@@ -650,7 +650,7 @@ if ( ! class_exists( 'Nexter_Builder_Condition' ) ) {
 					wp_send_json_error( ['message' => 'Invalid post or post type'] );
 				}
 			} else if ( $updated == 'switcher' ) {
-				$checked = isset( $_POST['checked'] ) ? sanitize_text_field( $_POST['checked'] ) : null;
+				$checked = isset( $_POST['checked'] ) ? sanitize_text_field( wp_unslash( $_POST['checked'] ) ) : null;
 				if ( get_option( 'nxt_builder_switcher' ) === false ) {
 					add_option( 'nxt_builder_switcher', $checked );
 				} else {

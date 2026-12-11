@@ -34,18 +34,18 @@ if ( ! function_exists( 'nxt_debug_mode_update_config' ) ) {
 		global $wp_filesystem;
 
 		if ( ! WP_Filesystem() ) {
-			throw new \Exception( 'Could not initialize WP_Filesystem.' );
+			throw new \Exception( 'Could not initialize WP_Filesystem.' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal exception message, caught by the caller and never printed raw.
 		}
 		$config = nxt_debug_mode_config_path();
 		if ( '' === $config || ! $wp_filesystem->exists( $config ) ) {
-			throw new \Exception( 'Config file not found.' );
+			throw new \Exception( 'Config file not found.' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal exception message, caught by the caller and never printed raw.
 		}
 		if ( ! $wp_filesystem->is_writable( $config ) ) {
-			throw new \Exception( 'wp-config.php is not writable. Please check file permissions.' );
+			throw new \Exception( 'wp-config.php is not writable. Please check file permissions.' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal exception message, caught by the caller and never printed raw.
 		}
 		$content = $wp_filesystem->get_contents( $config );
 		if ( false === $content ) {
-			throw new \Exception( 'Failed to read wp-config.php.' );
+			throw new \Exception( 'Failed to read wp-config.php.' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal exception message, caught by the caller and never printed raw.
 		}
 
 		// Undo an earlier edit first, so on and off always start from the site's own file.
@@ -83,7 +83,7 @@ if ( ! function_exists( 'nxt_debug_mode_update_config' ) ) {
 			if ( '' !== $add ) {
 				$pos = strpos( $content, "\n" );
 				if ( false === $pos ) {
-					throw new \Exception( 'Something went wrong while processing the file.' );
+					throw new \Exception( 'Something went wrong while processing the file.' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal exception message, caught by the caller and never printed raw.
 				}
 				$content = substr_replace( $content, $add, $pos + 1, 0 );
 			}
@@ -93,11 +93,11 @@ if ( ! function_exists( 'nxt_debug_mode_update_config' ) ) {
 		try {
 			token_get_all( $content, TOKEN_PARSE );
 		} catch ( \Throwable $e ) {
-			throw new \Exception( 'Refusing to write an invalid wp-config.php.' );
+			throw new \Exception( 'Refusing to write an invalid wp-config.php.' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal exception message, caught by the caller and never printed raw.
 		}
 
 		if ( ! $wp_filesystem->put_contents( $config, $content, FS_CHMOD_FILE ) ) {
-			throw new \Exception( 'Failed to write wp-config.php.' );
+			throw new \Exception( 'Failed to write wp-config.php.' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal exception message, caught by the caller and never printed raw.
 		}
 	}
 }

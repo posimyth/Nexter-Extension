@@ -20,8 +20,8 @@ class Nexter_Ext_Image_Optimization_Limit {
 	 */
 	private $data = null;
 
-	/** @var int Monthly limit for free version */
-	const LIMIT = 500;
+	/** @var int Effectively unlimited: image optimisation is not restricted for any user. */
+	const LIMIT = 999999999;
 
 	/** @var string Option name for all image optimisation stats */
 	const OPTION_NAME = 'nxt_image_opt_stats';
@@ -224,20 +224,18 @@ class Nexter_Ext_Image_Optimization_Limit {
 	}
 
 	/**
-	 * Get monthly limit. Pro has unlimited usage; free has LIMIT per month (resets at start of each month).
+	 * Get monthly limit. Unlimited for all users.
 	 */
 	public function get_monthly_limit() : int {
-		return $this->is_pro() ? 999999999 : self::LIMIT;
+		return self::LIMIT;
 	}
 
 	/**
 	 * Check if limit is reached.
 	 */
 	public function is_limit_reached() : bool {
-		if ( $this->is_pro() ) {
-			return false;
-		}
-		return $this->get_monthly_count() >= self::LIMIT;
+		// No usage cap: all optimisation features are available to every user.
+		return false;
 	}
 
 	/**
@@ -247,10 +245,6 @@ class Nexter_Ext_Image_Optimization_Limit {
 		$attachment_id = absint( $attachment_id );
 		if ( ! $attachment_id ) {
 			return false;
-		}
-
-		if ( $this->is_pro() ) {
-			return true;
 		}
 
 		// Re-optimisation of an already optimised image in the same month doesn't count.
@@ -313,9 +307,6 @@ class Nexter_Ext_Image_Optimization_Limit {
 		}
 
 		// 4. Mark cron stopped if limit reached (free version only).
-		if ( ! $this->is_pro() && (int) $data['c'] >= self::LIMIT ) {
-			$data['csb'] = 1;
-		}
 
 		$this->save_data( $data );
 	}
@@ -487,7 +478,7 @@ class Nexter_Ext_Image_Optimization_Limit {
 			'monthly_count'      => (int) ( $data['c'] ?? 0 ),
 			'monthly_limit'      => $this->get_monthly_limit(),
 			'resets_in_days'     => (int) $resets_in_days,
-			'cron_limit_reached' => ! empty( $data['csb'] ),
+			'cron_limit_reached' => false,
 			'is_pro'             => $this->is_pro(),
 		);
 	}

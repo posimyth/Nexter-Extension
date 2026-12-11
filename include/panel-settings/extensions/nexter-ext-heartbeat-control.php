@@ -43,7 +43,7 @@ class Nexter_Ext_HeartBeat_Control {
 
 		// Security: Sanitize server variables
 		$http_host   = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
-		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( $_SERVER['REQUEST_URI'] ) : '';
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		
 		$url = ! empty( $http_host )
 			? (is_ssl() ? 'https://' : 'http://') . $http_host . $request_uri

@@ -101,7 +101,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 				if ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) {
 					// Additional security: Check if we should allow output
 					if ( ! $this->is_sensitive_context() ) {
-						echo $output;
+						echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 					}
 				}
 			}
@@ -509,7 +509,8 @@ class Nexter_Builder_Code_Snippets_Executor {
 			}
 		}
 		
-		eval( $code ); // WARNING: eval() runs in the caller's scope, NOT in isolation — local variables here are accessible to the evaluated code.
+		// WARNING: eval() runs in the caller's scope, NOT in isolation - local variables here are accessible to the evaluated code.
+		eval( $code ); // phpcs:ignore Squiz.PHP.Discouraged.Found,Generic.PHP.ForbiddenFunctions.Found -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
 	}
 	
 
@@ -864,7 +865,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 		}
 		$written = file_put_contents( $temp_file, "<?php\n" . $code );
 		if ( $written === false ) {
-			@unlink( $temp_file );
+			@wp_delete_file( $temp_file );
 			return true; // Lint is a best-effort extra layer; token and eval checks still run.
 		}
 
@@ -879,7 +880,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 		 */
         // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- php -l syntax lint only; admin-only; path escaped via escapeshellarg(). See note above.
 		$output = shell_exec( "php -l " . escapeshellarg( $temp_file ) . " 2>&1" );
-		unlink( $temp_file );
+		wp_delete_file( $temp_file );
 		
 		if ( $output && strpos( $output, 'Parse error' ) !== false ) {
 			// Extract error details
@@ -907,7 +908,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 		try {
 			// Use eval with a condition that prevents execution
-			eval( 'return false; ' . $code );
+			eval( 'return false; ' . $code ); // phpcs:ignore Squiz.PHP.Discouraged.Found,Generic.PHP.ForbiddenFunctions.Found -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
 		} catch ( ParseError $e ) {
 			return $this->format_parse_error( $e, $code );
 		} catch ( Error $e ) {
@@ -1049,7 +1050,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 			
 			// Execute in a controlled environment with timeout protection
 			$start_time = microtime( true );
-			eval( $code );
+			eval( $code ); // phpcs:ignore Squiz.PHP.Discouraged.Found,Generic.PHP.ForbiddenFunctions.Found -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
 			$execution_time = microtime( true ) - $start_time;
 			
 			// Warn if execution took too long (potential infinite loop that was caught by timeout)
@@ -1246,7 +1247,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 		try {
 			// Wrap callback code to simulate execution
 			// If callback has try/catch, exceptions thrown inside will be caught by the callback's own catch block
-			eval( $callback_code );
+			eval( $callback_code ); // phpcs:ignore Squiz.PHP.Discouraged.Found,Generic.PHP.ForbiddenFunctions.Found -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
 		} catch ( \Throwable $e ) {
 			// Catch Throwable (PHP 7+) - includes both Error and Exception
 			// Only report if the callback doesn't have its own try/catch (unhandled exception)

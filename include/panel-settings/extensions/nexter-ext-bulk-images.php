@@ -179,8 +179,8 @@ class Nexter_Ext_Bulk_Images {
 		$monthly_count    = isset( $s['monthly_count'] ) ? (int) $s['monthly_count'] : 0;
 		$monthly_limit    = isset( $s['monthly_limit'] ) ? (int) $s['monthly_limit'] : Nexter_Ext_Image_Optimization_Limit::get_instance()->get_monthly_limit();
 		$is_pro           = ! empty( $s['is_pro'] );
-		$monthly_usage    = $is_pro ? __( 'Unlimited', 'nexter-extension' ) : $monthly_count . ' / ' . $monthly_limit;
-		$remaining        = $is_pro ? 999999 : max( 0, $monthly_limit - $monthly_count );
+		$monthly_usage    = __( 'Unlimited', 'nexter-extension' );
+		$remaining        = 999999;
 		$resets_in_days   = isset( $s['resets_in_days'] ) ? (int) $s['resets_in_days'] : 0;
 
 		// Check Nexter Pro plugin status for CTA button.
@@ -282,9 +282,7 @@ class Nexter_Ext_Bulk_Images {
 						<div class="nxt-bulk-stat-content">
 							<span class="nxt-bulk-stat-label" style="display: flex; align-items: center; gap: 5px;"><?php esc_html_e( 'Monthly Usage', 'nexter-extension' ); ?><div class='nxp-tooltip-wrap' data-position="top">
 							<span class="nxp-ftc__info-icon" tabindex="0" role="button" aria-label="About Disable Admin Settings"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="6.25" stroke="currentColor" stroke-width="1.5"></circle><path d="M7 6.5v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><circle cx="7" cy="4.25" r="0.875" fill="currentColor"></circle></svg></span>
-					<div class="nxp-tooltip"><?php echo ( $is_pro ) ? esc_html__( 'You have unlimited image optimization credits with Nexter Pro.', 'nexter-extension' ) :
-								/* translators: %d: Monthly image optimisation credit limit */
-								sprintf( esc_html__( 'Free version includes %d image optimization credits per month. This resets at the start of each month.', 'nexter-extension' ), (int) $monthly_limit ); ?></div>
+					<div class="nxp-tooltip"><?php esc_html_e( 'Image optimization is unlimited.', 'nexter-extension' ); ?></div>
 				  </div></span>
 							<span class="nxt-bulk-stat-value" id="nxt-bulk-stat-monthly-usage"><?php echo esc_html( $monthly_usage ); ?></span>
 							<?php /* if ( ! $is_pro && $resets_in_days > 0 ) : ?>
@@ -310,7 +308,7 @@ class Nexter_Ext_Bulk_Images {
 					
 				</div>
 
-				<?php if ( ! $is_pro && $remaining <= 0 ) : ?>
+				<?php if ( false ) : // Usage cap removed: no limit notice. ?>
 					<div class="nxt-bulk-limit-notice">
 						<div class="nxt-bulk-limit-icon"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 40 40"><path fill="#ff1400" fill-opacity=".1" d="M0 10C0 4.477 4.477 0 10 0h20c5.523 0 10 4.477 10 10v20c0 5.523-4.477 10-10 10H10C4.477 40 0 35.523 0 30z"/><path stroke="#ff1400" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 30c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10M20 16v4M20 24h.01"/></svg></div>
 						<div class="nxt-bulk-limit-text">
@@ -471,7 +469,7 @@ class Nexter_Ext_Bulk_Images {
 		$limit       = isset( $_POST['limit'] ) ? max( 1, min( 50, (int) $_POST['limit'] ) ) : 6;
 		$exclude_ids = array();
 		if ( isset( $_POST['exclude_ids'] ) && is_string( $_POST['exclude_ids'] ) ) {
-			$decoded = json_decode( stripslashes( $_POST['exclude_ids'] ), true );
+			$decoded = json_decode( wp_unslash( $_POST['exclude_ids'] ), true );
 			if ( is_array( $decoded ) ) {
 				$exclude_ids = array_map( 'absint', $decoded );
 				$exclude_ids = array_filter( $exclude_ids );

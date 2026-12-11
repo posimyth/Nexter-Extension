@@ -583,7 +583,7 @@ function nexter_mcp_ct_location_problems( $rules ): array {
 
 	// Read from the live schema so this list cannot drift from what nexter/get-location-choices offers.
 	$params  = array();
-	$choices = wp_get_ability( 'nexter/get-location-choices' );
+	$choices = function_exists( 'wp_get_ability' ) ? wp_get_ability( 'nexter/get-location-choices' ) : null;
 	if ( $choices ) {
 		$schema = $choices->get_input_schema();
 		$params = isset( $schema['properties']['param']['enum'] ) ? (array) $schema['properties']['param']['enum'] : array();

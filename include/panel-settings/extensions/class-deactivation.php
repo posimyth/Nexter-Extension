@@ -19,6 +19,6 @@ class Nexter_Ext_Deactivation {
 		$table_name = $wpdb->prefix . 'nxtext_login_failed';
 		$table_name = esc_sql( $table_name );
 		// Use $wpdb->query safely to drop the table if it exists
-		$wpdb->query( "DROP TABLE IF EXISTS `$table_name`" );
+		$wpdb->query( "DROP TABLE IF EXISTS `$table_name`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- plugin-owned log table; name built from $wpdb->prefix.
 	}
 }

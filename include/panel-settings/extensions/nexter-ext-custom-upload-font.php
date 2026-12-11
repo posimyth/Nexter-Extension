@@ -87,7 +87,7 @@ class Nexter_Ext_Custom_Upload_Font {
 		if ( ! empty( $fonts ) && ! defined( 'NXT_VERSION' ) ) {
 			$custom_fonts_face = $this->get_custom_fonts_face();
 			if ( ! empty( $custom_fonts_face ) ) {
-				echo '<style>'.$custom_fonts_face.'</style>';
+				echo '<style>'.$custom_fonts_face.'</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- @font-face CSS built from validated font data.
 			}
 		}
 	}

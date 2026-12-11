@@ -224,7 +224,7 @@ if ( ! class_exists( 'Nexter_Builder_Hooks_Loader' ) ) {
 				$type_url = add_query_arg( 'nxt_type', $nxt_type, $baseurl );
 				// echo apply_filters('nexter_builder_column_content', $sections_pages);    // phpcs:ignore
 
-				printf( '<a class="nexter-action-or-type-button" href="'.esc_url( $type_url ).'">' . $sections_pages . '</a>' );
+				echo '<a class="nexter-action-or-type-button" href="' . esc_url( $type_url ) . '">' . wp_kses_post( $sections_pages ) . '</a>';
 
 			} elseif ( $column == 'display_rules' ) {
 
@@ -379,13 +379,7 @@ if ( ! class_exists( 'Nexter_Builder_Hooks_Loader' ) ) {
 						$check = '';
 					}
 	
-					printf(
-						'<div class="nxt-post-status-wrap">
-								<input type="checkbox" class="nxt-post-status" name="nxt-post-'.esc_attr( $post_id ).'" id="nxt-post-'.esc_attr( $post_id ).'" value="'.esc_attr( $post_id ).'" '.$check.'> 
-							<label for="nxt-post-'.esc_attr( $post_id ).'"></label>
-							</div>',
-						'nexter-extension'
-					);
+					echo '<div class="nxt-post-status-wrap"><input type="checkbox" class="nxt-post-status" name="nxt-post-' . esc_attr( $post_id ) . '" id="nxt-post-' . esc_attr( $post_id ) . '" value="' . esc_attr( $post_id ) . '" ' . ( 'checked' === $check ? 'checked' : '' ) . '> <label for="nxt-post-' . esc_attr( $post_id ) . '"></label></div>';
 	
 				}
 			}

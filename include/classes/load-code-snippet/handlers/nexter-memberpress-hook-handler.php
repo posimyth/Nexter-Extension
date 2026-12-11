@@ -223,15 +223,15 @@ class Nexter_MemberPress_Hook_Handler {
 				
 				foreach ( $snippets as $snippet ) {
 					if ( $snippet['type'] === 'html' ) {
-						echo $snippet['content'];
+						echo $snippet['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 					} elseif ( $snippet['type'] === 'php' ) {
 						if ( class_exists( 'Nexter_Builder_Code_Snippets_Executor' ) ) {
 							Nexter_Builder_Code_Snippets_Executor::get_instance()->execute_php_snippet( $snippet['code'], $snippet['id'], true );
 						}
 					} elseif ( $snippet['type'] === 'css' ) {
-						echo '<style id="nexter-snippet-' . esc_attr( $snippet['id'] ) . '">' . $snippet['content'] . '</style>';
+						echo '<style id="nexter-snippet-' . esc_attr( $snippet['id'] ) . '">' . $snippet['content'] . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 					} elseif ( $snippet['type'] === 'js' ) {
-						echo '<script id="nexter-snippet-' . esc_attr( $snippet['id'] ) . '">' . $snippet['content'] . '</script>';
+						echo '<script id="nexter-snippet-' . esc_attr( $snippet['id'] ) . '">' . $snippet['content'] . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 					}
 				}
 			}

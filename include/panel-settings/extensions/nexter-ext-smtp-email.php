@@ -217,7 +217,7 @@ class Nexter_Ext_SMTP_Email {
 		update_option( 'nexter_extra_ext_options', $option );
 		self::$smtp_opt = $option['smtp-email']['values'];
 
-		$site_url = parse_url( get_site_url(), PHP_URL_HOST );
+		$site_url = wp_parse_url( get_site_url(), PHP_URL_HOST );
 		if ( in_array( $site_url, ['localhost', '127.0.0.1'] ) || str_ends_with( $site_url, '.local' ) ) {
 			wp_send_json_error( __( 'OAuth redirect cannot run on localhost. Please use a live or staging domain.', 'nexter-extension' ) );
 		}

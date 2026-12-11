@@ -50,9 +50,10 @@ class Nxt_Security_Headers {
 
 		// HTTP Secure Flag
 		if ( is_array( $this->adv_sec_opt ) && in_array( 'secure_cookies', $this->adv_sec_opt, true ) ) {
-			@ini_set( 'session.cookie_httponly', true );
-			@ini_set( 'session.cookie_secure', true );
-			@ini_set( 'session.use_only_cookies', true );
+			// Session cookie flags are applied through the supported session_set_cookie_params() only when a session is not yet active.
+			if ( function_exists( 'session_status' ) && PHP_SESSION_NONE === session_status() && ! headers_sent() ) {
+				session_set_cookie_params( array( 'httponly' => true, 'secure' => is_ssl() ) );
+			}
 		}
 	}
 

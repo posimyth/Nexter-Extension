@@ -88,7 +88,7 @@ class Nexter_Ext_Elementor_Adfree {
 
 		if ( $css ) {
 			$safe_css = wp_kses( wp_strip_all_tags( $css ), [] ); // No HTML tags allowed
-			echo '<style>' . $safe_css . '</style>';
+			echo '<style>' . $safe_css . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS stripped of all tags above.
 		}
 	}
 

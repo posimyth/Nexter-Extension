@@ -116,7 +116,7 @@ function nexter_mcp_apply_changes( array $input ) {
 	// wp_get_ability() on a name that is not registered emits _doing_it_wrong, so one typo in a step
 	// would put a PHP notice in the site's error log. Check the registry list instead.
 	$registered = array();
-	foreach ( wp_get_abilities() as $known ) {
+	foreach ( function_exists( 'wp_get_abilities' ) ? wp_get_abilities() : array() as $known ) {
 		if ( is_object( $known ) && method_exists( $known, 'get_name' ) ) {
 			$registered[] = $known->get_name();
 		}
@@ -136,7 +136,7 @@ function nexter_mcp_apply_changes( array $input ) {
 			return nexter_mcp_apply_changes_fail( sprintf( 'Step %d names "%s", which is not a registered ability.', $i + 1, $name ) );
 		}
 
-		$ability = wp_get_ability( $name );
+		$ability = function_exists( 'wp_get_ability' ) ? wp_get_ability( $name ) : null;
 		if ( null === $ability ) {
 			return nexter_mcp_apply_changes_fail( sprintf( 'Step %d names "%s", which could not be loaded.', $i + 1, $name ) );
 		}

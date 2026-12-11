@@ -625,7 +625,7 @@ class Nxt_Cookie_Consent {
 			array(
 				'service'  => 'Google reCAPTCHA',
 				'category' => 'necessary',
-				'patterns' => array( 'google.com/recaptcha/api.js', 'gstatic.com/recaptcha' ),
+				'patterns' => array( 'google.com/recaptcha/api.js', 'gstatic.com/recaptcha' ), // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- URL fragments used only to recognise third-party scripts for blocking; nothing is loaded.
 				'action'   => 'never',
 			),
 		);
@@ -723,6 +723,18 @@ class Nxt_Cookie_Consent {
 			return;
 		}
 		ob_start( array( $this, 'rewrite_output' ) );
+
+		// Close this buffer explicitly at shutdown so the start is always paired with an end (the callback then runs on flush).
+		$nxt_ob_level = ob_get_level();
+		add_action(
+			'shutdown',
+			function () use ( $nxt_ob_level ) {
+				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
+					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
+				}
+			},
+			0
+		);
 	}
 
 	/**

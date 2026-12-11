@@ -51,7 +51,6 @@ class Nexter_Ext_RollBack_Manager {
 	 * Constructor
 	 */
 	public function __construct() {
-		ini_set( 'max_execution_time', '300' );
 		add_action( 'admin_enqueue_scripts', array( $this, 'rb_plugin_theme_script' ), 110 );
 		add_filter( 'plugin_action_links', array($this, 'rb_plugin_action_links' ), 1, 4 );
 		add_filter( 'theme_action_links', array($this, 'rb_theme_action_links' ), 20, 4 );
@@ -371,7 +370,9 @@ class Nexter_Ext_RollBack_Manager {
 			do_action( 'nxt_current_version', $current_version );
 		}
 
-		include_once ABSPATH . 'wp-admin/includes/plugin.php';
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
 
 		// Security: Validate plugin file path to prevent directory traversal
 		$plugin_file      = sanitize_text_field( wp_unslash( $_GET['plugin_file'] ) );
@@ -457,7 +458,9 @@ class Nexter_Ext_RollBack_Manager {
 		}
 
 		// Include necessary class for plugin upgrader
-		include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		if ( ! class_exists( 'WP_Upgrader', false ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		}
 
 		// Security: Default arguments for the rollback with sanitization
 		$defaults = apply_filters(

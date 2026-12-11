@@ -151,7 +151,7 @@ class Nexter_Builders_Archives_Conditional_Rules {
 			if ( wp_doing_ajax() ) {
 				wp_send_json_error( array( 'content' => $query_data->get_error_message() ), 400 );
 			}
-			throw new \Exception( $query_data->get_error_code() . ':' . $query_data->get_error_message() );
+			throw new \Exception( $query_data->get_error_code() . ':' . $query_data->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal exception message, caught by the caller and never printed raw.
 		}
 
 		$results      = [];

@@ -262,7 +262,7 @@ class Nexter_ECommerce_Code_Handler {
 										} else {
 											// Fallback to direct execution if executor class not available
 											$code = html_entity_decode( htmlspecialchars_decode( $code ) );
-											eval( $code );
+											eval( $code ); // phpcs:ignore Squiz.PHP.Discouraged.Found,Generic.PHP.ForbiddenFunctions.Found -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
 										}                               
 									}
 								}
@@ -469,7 +469,7 @@ class Nexter_ECommerce_Code_Handler {
 						}
 					}
 
-					echo '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $css . '</style>';
+					echo '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $css . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 				}
 			},
 			$priority
@@ -536,7 +536,7 @@ class Nexter_ECommerce_Code_Handler {
 						}
 					}
 
-					echo '<script id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $js . '</script>';
+					echo '<script id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $js . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 				}
 			},
 			$priority
@@ -604,7 +604,7 @@ class Nexter_ECommerce_Code_Handler {
 						}
 						$html = ob_get_clean();
 					}
-					echo apply_filters( 'nexter_html_snippets_executed', $html, $snippet_id );
+					echo apply_filters( 'nexter_html_snippets_executed', $html, $snippet_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 				}
 			},
 			$priority

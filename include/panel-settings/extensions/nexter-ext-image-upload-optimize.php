@@ -332,7 +332,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			insert_with_markers( $htaccess, 'Nexter Image Optimiser', $lines );
 		} elseif ( ! file_exists( $htaccess ) ) {
 			$content = '# BEGIN Nexter Image Optimiser' . "\n" . implode( "\n", $lines ) . "\n" . '# END Nexter Image Optimiser' . "\n";
-			file_put_contents( $htaccess, $content );
+			file_put_contents( $htaccess, $content ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
 		}
 		self::$optimizer_folders_created = true;
 	}
@@ -547,7 +547,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 					wp_mkdir_p( dirname( $scaled_backup ) );
 				}
 				if ( ! file_exists( $scaled_backup ) ) {
-					@copy( $file_path, $scaled_backup );
+					@copy( $file_path, $scaled_backup ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
 				}
 				$pending['original_size']      = $scaled_result['original_size'];
 				$pending['optimized_size']     = $scaled_result['optimized_size'];
@@ -612,7 +612,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 					wp_mkdir_p( $size_backup_parent );
 				}
 				if ( ! file_exists( $size_backup_path ) ) {
-					@copy( $size_file_path, $size_backup_path );
+					@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
 				}
 				$size_backup_relative = file_exists( $size_backup_path ) ? self::absolute_to_relative_content( $size_backup_path ) : '';
 				$size_result          = $this->process_image( $size_file_path, $settings );
@@ -740,7 +740,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		</style>';
 
 		$stats      = Nexter_Ext_Image_Optimization_Limit::get_instance()->get_ui_stats();
-		$show_usage = empty( $stats['is_pro'] );
+		$show_usage = false; // Usage cap removed: no usage meter shown.
 
 		$usage_count   = (int) ( $stats['monthly_count'] ?? 0 );
 		$usage_limit   = (int) ( $stats['monthly_limit'] ?? 500 );
@@ -1072,7 +1072,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 				wp_mkdir_p( $backup_parent );
 			}
 			if ( ! file_exists( $backup_path ) && file_exists( $original_path ) ) {
-				@copy( $original_path, $backup_path );
+				@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
 			}
 			$backup_relative = '';
 			if ( file_exists( $backup_path ) ) {
@@ -1535,7 +1535,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 				
 				// Percentage in Blue
 				/* translators: %s: Amount the image is smaller (e.g. "45%") */
-				echo '<div style="font-size:13px;color:#1717cc;">' . sprintf( esc_html__( '%s smaller', 'nexter-extension' ), number_format_i18n( $saved_pct, 2 ) . '%' ) . '</div>';
+				echo '<div style="font-size:13px;color:#1717cc;">' . esc_html( sprintf( __( '%s smaller', 'nexter-extension' ), number_format_i18n( $saved_pct, 2 ) . '%' ) ) . '</div>';
 			}
 			echo '</div>';
 		} else {
@@ -1829,7 +1829,6 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 		// This used to convert the original and every thumbnail size in one request, which ran the
 		// PHP worker out of memory or time on large libraries and reached the browser as a 503.
-		@set_time_limit( 300 );
 		if ( function_exists( 'wp_raise_memory_limit' ) ) {
 			wp_raise_memory_limit( 'image' );
 		}

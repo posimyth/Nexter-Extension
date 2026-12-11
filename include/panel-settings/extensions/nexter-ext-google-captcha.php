@@ -493,7 +493,7 @@ function nxt_remove_scripts() {
  * Display recaptcha on login form
  */
 function nxt_login_display() {
-	echo nxt_recaptch_render();
+	echo nxt_recaptch_render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
 }
 
 /**
@@ -565,7 +565,7 @@ function nxt_signup_display( $errors ) {
 	if ( $error_message ) {
 		printf( '<p class="error nxtcptch_error">%s</p>', wp_kses_post( $error_message ) );
 	}
-	echo nxt_recaptch_render();
+	echo nxt_recaptch_render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
 }
 
 /**
@@ -611,8 +611,8 @@ function nxt_lostpassword_check( $allow ) {
  * Display recaptcha in comment form
  */
 function nxt_commentform_display() {
-	echo nxt_get_captcha_css( '#commentform', '10px' );
-	echo nxt_recaptch_render();
+	echo nxt_get_captcha_css( '#commentform', '10px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
+	echo nxt_recaptch_render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
 }
 
 /**
@@ -642,8 +642,8 @@ function nxt_woo_checkout_display() {
 	}
 	$displayed = true;
 	
-	echo nxt_get_captcha_css( '.woocommerce-checkout', '20px' );
-	echo nxt_recaptch_render();
+	echo nxt_get_captcha_css( '.woocommerce-checkout', '20px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
+	echo nxt_recaptch_render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
 	
 	if ( ! has_action( 'wp_footer', 'nxtcptch_add_scripts' ) ) {
 		add_action( 'wp_footer', 'nxtcptch_add_scripts' );
@@ -670,8 +670,8 @@ function nxt_woo_pay_for_order_display() {
 	}
 	$displayed = true;
 	
-	echo nxt_get_captcha_css( '.woocommerce-order-pay', '20px' );
-	echo nxt_recaptch_render();
+	echo nxt_get_captcha_css( '.woocommerce-order-pay', '20px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
+	echo nxt_recaptch_render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
 	
 	if ( ! has_action( 'wp_footer', 'nxtcptch_add_scripts' ) ) {
 		add_action( 'wp_footer', 'nxtcptch_add_scripts' );
@@ -699,8 +699,8 @@ function nxt_woo_pay_for_order_check() {
  * WooCommerce Login Form - Display recaptcha
  */
 function nxt_woo_login_display() {
-	echo nxt_get_captcha_css( '.woocommerce-form-login', '15px' );
-	echo nxt_recaptch_render();
+	echo nxt_get_captcha_css( '.woocommerce-form-login', '15px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
+	echo nxt_recaptch_render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
 }
 
 /**
@@ -723,8 +723,8 @@ function nxt_woo_login_check( $validation_error, $username, $password ) {
  * WooCommerce Registration Form - Display recaptcha
  */
 function nxt_woo_registration_display() {
-	echo nxt_get_captcha_css( '.woocommerce-form-register', '15px' );
-	echo nxt_recaptch_render();
+	echo nxt_get_captcha_css( '.woocommerce-form-register', '15px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
+	echo nxt_recaptch_render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
 }
 
 /**
@@ -747,8 +747,8 @@ function nxt_woo_registration_check( $validation_error, $username, $email ) {
  * WooCommerce Reset Password Form - Display recaptcha
  */
 function nxt_woo_reset_pwd_display() {
-	echo nxt_get_captcha_css( '.woocommerce-ResetPassword', '15px' );
-	echo nxt_recaptch_render();
+	echo nxt_get_captcha_css( '.woocommerce-ResetPassword', '15px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
+	echo nxt_recaptch_render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped where it is built.
 }
 
 /**
