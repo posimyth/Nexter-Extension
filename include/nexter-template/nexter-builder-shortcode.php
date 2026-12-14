@@ -80,22 +80,39 @@ if ( ! class_exists( 'Nexter_Builder_Shortcode' ) ) {
 			}
 		}
 
+		/**
+		 * Whether the current visitor may see the target of the shortcode: published and not password
+		 * protected, or readable by this user.
+		 *
+		 * @param int|string $id Post ID from the shortcode.
+		 * @return bool
+		 */
+		private function can_render_template( $id ) {
+			$post = get_post( absint( $id ) );
+			if ( ! $post || wp_is_post_revision( $post ) || in_array( $post->post_status, array( 'trash', 'auto-draft' ), true ) ) {
+				return false;
+			}
+			// A password protects the content from everyone who cannot edit the template.
+			if ( '' !== (string) $post->post_password ) {
+				return current_user_can( 'edit_post', $post->ID );
+			}
+			return 'publish' === get_post_status( $post ) || current_user_can( 'read_post', $post->ID );
+		}
+
 		public function create_shortcode($option = [])
 		{
 			if ( empty( $option['id'] ) ) {
 				return '';
 			}
+			if ( ! $this->can_render_template( $option['id'] ) ) {
+				return '';
+			}
+
 			if ( class_exists( 'Nexter_Gutenberg_Editor' ) ) {
 				$load_css = new Nexter_Gutenberg_Editor();
 				$load_css->enqueue_scripts( $option['id'] );
 			}
 
-			if ( get_post_status( $option['id'] ) === 'private' ) {
-				if ( ! current_user_can( 'manage_options' ) ) {
-					return;
-				}
-			}
-			
 			ob_start();
 			Nexter_Builder_Sections_Conditional::get_instance()->get_action_content( $option['id'] );
 			return ob_get_clean();

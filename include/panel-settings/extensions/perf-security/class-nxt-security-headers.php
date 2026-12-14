@@ -23,6 +23,14 @@ class Nxt_Security_Headers {
 
 		add_action( 'init', [ $this, 'add_security_header' ] );
 
+		if ( is_array( $adv_sec_opt ) && in_array( 'secure_cookies', $adv_sec_opt, true ) ) {
+			add_action( 'send_headers', [ $this, 'harden_session_cookie' ], 99 );
+			add_action( 'admin_init', [ $this, 'harden_session_cookie' ], 99 );
+			add_action( 'template_redirect', [ $this, 'harden_session_cookie' ], 9999 );
+			add_action( 'login_init', [ $this, 'harden_session_cookie' ], 99 );
+			add_filter( 'rest_post_dispatch', [ $this, 'harden_session_cookie_rest' ], 99 );
+		}
+
 		if ( ! empty( $adv_sec_opt['iframe_security'] ) ) {
 			add_action( 'send_headers', [ $this, 'add_x_frame_options_header' ] );
 		}
@@ -47,14 +55,45 @@ class Nxt_Security_Headers {
 		if ( is_array( $this->adv_sec_opt ) && in_array( 'disable_file_editor', $this->adv_sec_opt, true ) && ! defined( 'DISALLOW_FILE_EDIT' ) ) {
 			define( 'DISALLOW_FILE_EDIT', true );
 		}
+	}
 
-		// HTTP Secure Flag
-		if ( is_array( $this->adv_sec_opt ) && in_array( 'secure_cookies', $this->adv_sec_opt, true ) ) {
-			// Session cookie flags are applied through the supported session_set_cookie_params() only when a session is not yet active.
-			if ( function_exists( 'session_status' ) && PHP_SESSION_NONE === session_status() && ! headers_sent() ) {
-				session_set_cookie_params( array( 'httponly' => true, 'secure' => is_ssl() ) );
-			}
+	/**
+	 * Add the HttpOnly (and, on HTTPS, Secure) flags to a PHP session cookie, only when something
+	 * has actually started a session. No PHP setting is changed.
+	 */
+	public function harden_session_cookie() {
+		if ( ! function_exists( 'session_status' ) || PHP_SESSION_ACTIVE !== session_status() || headers_sent() || '1' !== (string) ini_get( 'session.use_cookies' ) ) {
+			return;
 		}
+		$params  = session_get_cookie_params();
+		$expires = empty( $params['lifetime'] ) ? 0 : time() + (int) $params['lifetime'];
+		$secure  = is_ssl() || ! empty( $params['secure'] );
+		if ( PHP_VERSION_ID >= 70300 ) {
+			$options = array(
+				'expires'  => $expires,
+				'path'     => $params['path'],
+				'domain'   => $params['domain'],
+				'secure'   => $secure,
+				'httponly' => true,
+			);
+			if ( ! empty( $params['samesite'] ) ) {
+				$options['samesite'] = $params['samesite'];
+			}
+			setcookie( session_name(), session_id(), $options );
+		} else {
+			setcookie( session_name(), session_id(), $expires, $params['path'], $params['domain'], $secure, true );
+		}
+	}
+
+	/**
+	 * REST requests: same cookie flags, passing the response through unchanged.
+	 *
+	 * @param mixed $response REST response.
+	 * @return mixed
+	 */
+	public function harden_session_cookie_rest( $response ) {
+		$this->harden_session_cookie();
+		return $response;
 	}
 
 	public function add_x_frame_options_header() {

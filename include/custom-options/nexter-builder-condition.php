@@ -696,6 +696,12 @@ if ( ! class_exists( 'Nexter_Builder_Condition' ) ) {
 		}
 
 		public function enqueue_scripts_admin( $hook_suffix ){
+			// Only on Nexter screens and theme builder screens.
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			if ( ! $screen || ( false === strpos( $screen->id, 'nexter' ) && false === strpos( $screen->id, 'nxt_' ) && 'nxt_builder' !== $screen->post_type ) ) {
+				return;
+			}
+
 			$minified = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
 
 			wp_enqueue_style( 'wp-color-picker' );

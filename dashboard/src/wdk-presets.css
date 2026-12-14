@@ -1,0 +1,177 @@
+
+.nxt-theme-preset-btn-cb-data {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--nxp-radius-lg)
+}
+
+.nxt-theme-preset-btn-preset-checkbox {
+    display: flex;
+    gap: var(--nxp-radius-xl)
+}
+
+.nxt-theme-preset-btn-preset-checkbox-content {
+    display: flex;
+    gap: var(--nxp-radius-lg);
+    align-items: center
+}
+
+.nxt-theme-preset-btn-preset-label {
+    margin: 0;
+    color: #B1B1D9;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+}
+
+.nxt-theme-preset-btn-pink-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background: #c22076;
+    border-radius: 6px;
+    border: 1px solid #c22076;
+    font-size: 14px;
+    color: #fff;
+    padding: 7px 25px;
+    text-transform: capitalize;
+    transition: .3s linear;
+    cursor: pointer
+}
+
+.nxt-theme-preset-btn-pink-btn:hover {
+    background: #9b1a5e;
+    border: 1px solid #9b1a5e;
+    color: #fff
+}
+
+.nxt-theme-preset-btn-main-container {
+    width: 45vw;
+    background-color: #040483;
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+    box-shadow: 0 4px 8px rgba(0,0,0,.2);
+    position: relative;
+    padding: 40px 40px 0;
+    overflow: hidden;
+    align-items: center;
+    gap: var(--nxp-space-24)
+}
+
+.nxt-theme-preset-btn-middel-sections {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px
+}
+
+.nxt-theme-preset-btn-middel-sections .nxt-theme-preset-btn-text-top {
+    font-size: 24px;
+    font-weight: 500;
+    text-align: center;
+    word-break: break-word;
+    line-height: 36px;
+}
+
+.nxt-theme-preset-btn-middel-sections .nxt-theme-preset-btn-text-bottom {
+    font-size: 12px;
+    font-weight: 400;
+    text-align: center;
+    margin-bottom: 15px
+}
+
+.nxt-theme-preset-btn-image-sections {
+    display: flex;
+    width: 54.5vw;
+    height: 16vw;
+    position: relative;
+    background-image: url('../../assets/images/wdkit-frame.png');
+    background-size: cover
+}
+
+.nxt-theme-preset-btn-install .nxt-theme-preset-btn-publish-loader {
+    justify-content: center;
+    align-items: center
+}
+
+.nxt-theme-preset-btn-install .nxt-theme-preset-btn-publish-loader .nxt-theme-preset-btn-loader-circle {
+    display: none;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    width: 18px;
+    border-top: 4px solid #ffffff59;
+    height: 18px;
+    -webkit-animation: spin 1.5s linear infinite;
+    animation: spin 1.5s linear infinite
+}
+
+@media (max-width:1024px) {
+    .nxt-theme-preset-btn-middel-sections .nxt-theme-preset-btn-text-bottom {
+        font-size: 10px;
+    }
+
+    .nxt-theme-preset-btn-middel-sections .nxt-theme-preset-btn-text-top {
+        font-size: 18px
+    }
+}
+
+@media (max-width:768px) {
+    .nxt-theme-preset-btn-middel-sections .nxt-theme-preset-btn-text-bottom {
+        font-size: 10px;
+    }
+
+    .nxt-theme-preset-btn-middel-sections .nxt-theme-preset-btn-text-top {
+        font-size: 15px
+    }
+}
+
+@media (max-width:480px) {
+    .nxt-theme-preset-btn-middel-sections .nxt-theme-preset-btn-text-bottom {
+        font-size: 10px;
+    }
+
+    .nxt-theme-preset-btn-install {
+        padding: 6px 12px
+    }
+}
+
+.components-modal__content {
+    flex: 1;
+    margin-top: 0;
+    overflow: visible;
+    padding: 0
+}
+
+.components-modal__header {
+    display: none
+}
+
+.nxt-theme-preset-btn-preset-enable {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: var(--nxp-radius-xl);
+}
+
+.nxt-theme-preset-btn-close-btn .components-button.is-secondary {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    box-shadow: none
+}
+
+.components-button.is-secondary.nxt-theme-preset-btn-enable-preset:hover,.nxt-theme-preset-btn-close-btn .components-button.is-secondary:hover {
+    box-shadow: none
+}
+
+.components-button.is-secondary.nxt-theme-preset-btn-enable-preset {
+    box-shadow: none;
+    color: #fff;
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: 500;
+}

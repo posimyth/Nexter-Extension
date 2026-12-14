@@ -514,42 +514,6 @@
         totalSaved > 0 ? totalMb + " MB" : "-",
       );
 
-      var monthlyCount = s.monthly_count || 0;
-      var monthlyLimit = s.monthly_limit || 500;
-      var isPro = !!s.is_pro;
-      var usageText = isPro ? (nxtBulkImages.i18n.unlimited || "Unlimited") : monthlyCount + " / " + monthlyLimit;
-      var $usageEl = $("#nxt-bulk-stat-monthly-usage");
-      
-      // Update the text portion robustly
-      $usageEl.contents().filter(function() {
-          return this.nodeType === 3;
-      }).remove();
-      $usageEl.prepend(document.createTextNode(usageText));
- 
-      if (isPro) {
-        $(".nxt-bulk-limit-notice").remove();
-      } else {
-        var remaining = monthlyLimit - monthlyCount;
-        if (remaining <= 0) {
-          if ($(".nxt-bulk-limit-notice").length === 0) {
-            var noticeTitle = nxtBulkImages.i18n.monthlyLimitReached || "Monthly Limit Reached";
-            var noticeDesc = (nxtBulkImages.i18n.monthlyLimitNotice || "You have reached your monthly limit of %d images. Upgrade to Pro for unlimited optimisation or wait until next month.").replace('%d', monthlyLimit);
-            var noticeHtml =
-              '<div class="nxt-bulk-limit-notice">' +
-              '<div class="nxt-bulk-limit-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="#ff1400" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></div>' +
-              '<div class="nxt-bulk-limit-text">' +
-              "<h4>" + noticeTitle + "</h4>" +
-              "<p>" + noticeDesc + "</p>" +
-              "</div>" +
-              '<a href="https://nexterwp.com/pricing/" target="_blank" class="nxt-bulk-upgrade-btn">' + (nxtBulkImages.i18n.upgradeToPro || "Upgrade to Pro") + '</a>' +
-              "</div>";
-            $(".nxt-bulk-stats-row").first().after(noticeHtml);
-          }
-        } else {
-          $(".nxt-bulk-limit-notice").remove();
-        }
-      }
-
       var statusText =
         nxtBulkImages.i18n.readyToOptimise || "Ready to Optimise";
       var iconClass = "icon-ready";
@@ -975,16 +939,9 @@
             $start
               .find(".nxt-bulk-btn-text")
               .text(nxtBulkImages.i18n.startBulk || "Start Bulk Optimisation");
-            var monthlyCount = (this.stats && this.stats.monthly_count) || 0;
-            var monthlyLimit = (this.stats && this.stats.monthly_limit) || 500;
-            var isPro = this.stats && this.stats.is_pro;
-            if (!isPro && monthlyCount >= monthlyLimit) {
-              $start.prop("disabled", true).css("opacity", "0.5");
-            } else {
-              $start
-                .prop("disabled", this.queue.length === 0)
-                .css("opacity", "");
-            }
+            $start
+              .prop("disabled", this.queue.length === 0)
+              .css("opacity", "");
           }
         }
       }

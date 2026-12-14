@@ -1,15 +1,6 @@
-# Release-only repo: source and build tooling never belong here.
-# Source lives in posimyth/Nexter-Extension. Only production files are committed.
+# Release repo. The readable sources of compiled files ship with the plugin
+# (WordPress.org requirement). Development happens in posimyth/Nexter-Extension.
 node_modules/
-**/src/
-!vendor/**/src/
-package.json
-package-lock.json
-**/package.json
-**/package-lock.json
-**/webpack.config.js
-**/tailwind.config.js
-**/postcss.config.js
 .babelrc*
 .eslintrc*
 .prettierrc*
@@ -25,9 +16,6 @@ tests/
 .vscode/
 .dev/
 composer.lock
-dashboard/design-system/
-dashboard/scripts/
-code-snippets/
 *.log
 *.bak
 *.orig

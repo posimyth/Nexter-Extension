@@ -1,0 +1,501 @@
+/* ==========================================================================
+   Nexter Design System - Tokens
+   Geometry, type, elevation, motion and colour tokens.
+
+   ========================================================================== */
+
+:root {
+  /* ---- Colour ramps (Nexter) --------------------------------------- */
+  /* brand */
+  --nx-brand-50: #f1f7ff;
+  --nx-brand-100: #d3dffb;
+  --nx-brand-200: #abc1f6;
+  --nx-brand-300: #7ea0f6;
+  --nx-brand-400: #517af5;
+  --nx-brand-500: #2c4fe8;
+  --nx-brand-600: #1717cc;
+  --nx-brand-700: #1300b5;
+  --nx-brand-800: #0e0097;
+  --nx-brand-900: #0a0079;
+  --nx-brand-950: #040055;
+
+  /* accent */
+  --nx-accent-50: #fff2f0;
+  --nx-accent-100: #fedbd6;
+  --nx-accent-200: #fdbcb3;
+  --nx-accent-300: #ff9589;
+  --nx-accent-400: #fd665b;
+  --nx-accent-500: #f12d2d;
+  --nx-accent-600: #d70000;
+  --nx-accent-700: #b40000;
+  --nx-accent-800: #8f0000;
+  --nx-accent-900: #6a0000;
+  --nx-accent-950: #430000;
+
+  /* neutral */
+  --nx-neutral-50: #fafafa;
+  --nx-neutral-100: #f7f7f7;
+  --nx-neutral-200: #ebebeb;
+  --nx-neutral-300: #d4d4d4;
+  --nx-neutral-400: #a1a1a1;
+  --nx-neutral-500: #737373;
+  --nx-neutral-600: #525252;
+  --nx-neutral-700: #404040;
+  --nx-neutral-800: #262626;
+  --nx-neutral-900: #171717;
+  --nx-neutral-950: #0a0a0a;
+
+  /* success */
+  --nx-success-50: #f1faf1;
+  --nx-success-100: #d9ebda;
+  --nx-success-200: #b8daba;
+  --nx-success-300: #90ca94;
+  --nx-success-400: #62b86b;
+  --nx-success-500: #2ea343;
+  --nx-success-600: #008818;
+  --nx-success-700: #006d00;
+  --nx-success-800: #005200;
+  --nx-success-900: #003900;
+  --nx-success-950: #002100;
+
+  /* warning */
+  --nx-warning-50: #f9f7ef;
+  --nx-warning-100: #eee9da;
+  --nx-warning-200: #e1d9bb;
+  --nx-warning-300: #d6c795;
+  --nx-warning-400: #c9b46a;
+  --nx-warning-500: #bba13f;
+  --nx-warning-600: #aa8d10;
+  --nx-warning-700: #846900;
+  --nx-warning-800: #624a00;
+  --nx-warning-900: #412e00;
+  --nx-warning-950: #221500;
+
+  /* danger */
+  --nx-danger-50: #fff3f2;
+  --nx-danger-100: #fededc;
+  --nx-danger-200: #fdc3bf;
+  --nx-danger-300: #ffa19d;
+  --nx-danger-400: #ff7a79;
+  --nx-danger-500: #f65258;
+  --nx-danger-600: #d81934;
+  --nx-danger-700: #b4001b;
+  --nx-danger-800: #8c0008;
+  --nx-danger-900: #660000;
+  --nx-danger-950: #3e0000;
+  --nx-white: #ffffff;
+  --nx-black: #000000;
+
+  /* ---- Type scale - BoardUI, exact ---------------------------------- */
+  --nx-font-sans: "Inter", "Inter var", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --nx-font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Fira Mono", monospace;
+
+  /* size / line-height / letter-spacing, per BoardUI's semantic scale */
+  --nx-caption-2-size: 11px;  --nx-caption-2-lh: 15px;  --nx-caption-2-ls: .2px;
+  --nx-caption-1-size: 12px;  --nx-caption-1-lh: 16px;  --nx-caption-1-ls: .15px;
+  --nx-body-2-size:    13px;  --nx-body-2-lh:    18px;  --nx-body-2-ls:    0;
+  --nx-body-size:      14px;  --nx-body-lh:      20px;  --nx-body-ls:      0;
+  --nx-headline-size:  16px;  --nx-headline-lh:  22px;  --nx-headline-ls:  0;
+  --nx-title-3-size:   18px;  --nx-title-3-lh:   26px;  --nx-title-3-ls:   0;
+  --nx-title-2-size:   20px;  --nx-title-2-lh:   26px;  --nx-title-2-ls:   0;
+  --nx-title-1-size:   24px;  --nx-title-1-lh:   34px;  --nx-title-1-ls:   0;
+  --nx-display-4-size: 32px;  --nx-display-4-lh: 44px;  --nx-display-4-ls: 0;
+  --nx-display-3-size: 40px;  --nx-display-3-lh: 54px;  --nx-display-3-ls: 0;
+  --nx-display-2-size: 48px;  --nx-display-2-lh: 64px;  --nx-display-2-ls: 0;
+  --nx-display-1-size: 56px;  --nx-display-1-lh: 72px;  --nx-display-1-ls: 0;
+  --nx-large-title-size: 64px; --nx-large-title-lh: 80px; --nx-large-title-ls: 0;
+
+  --nx-weight-regular: 400;
+  --nx-weight-medium: 500;
+  --nx-weight-semibold: 600;
+  --nx-weight-bold: 700;
+
+  /* ---- Radius - BoardUI, exact -------------------------------------- */
+  --nx-radius-xs:   2px;    /* .125rem */
+  --nx-radius-sm:   4px;    /* .25rem  */
+  --nx-radius-md:   6px;    /* .375rem */
+  --nx-radius-lg:   8px;    /* .5rem   */
+  --nx-radius-2lg:  10px;   /* button / input / card */
+  --nx-radius-xl:   12px;   /* .75rem  */
+  --nx-radius-2xl:  16px;   /* 1rem    */
+  --nx-radius-2-5xl:20px;
+  --nx-radius-3xl:  24px;   /* 1.5rem  */
+  --nx-radius-full: 9999px;
+  --nx-radius-ctrl: var(--nx-radius-2lg);
+
+  /* ---- Elevation - BoardUI, exact ----------------------------------- */
+  --nx-shadow-2xs: 0 1px #0000000d;
+  --nx-shadow-xs:  0 1px 2px 0 #0000000d;
+  --nx-shadow-sm:  0 1px 2px 0 #0000000f, 0 1px 3px 0 #0000001a;
+  --nx-shadow-md:  0 2px 4px -1px #0000000f, 0 4px 6px -1px #0000001a;
+  --nx-shadow-lg:  0 4px 6px -2px #0000000d, 0 10px 15px -3px #0000001a;
+  --nx-shadow-xl:  0 10px 10px -5px #0000000a, 0 20px 25px -5px #0000001a;
+  --nx-shadow-card: 0 1px 1px 0 #0000000d;
+  --nx-shadow-dropdown: 0 1px 1px 0 #0000000a, 0 4px 4px 0 #00000005;
+  --nx-shadow-sidebar: 0 1px 0 0 #00000005, 0 1px 12px 0 #0000000f, 0 0 1px 0 #00000052;
+  --nx-shadow-btn: 0 1px 2px 0 #0000000d;
+
+  /* ---- Motion - BoardUI, exact -------------------------------------- */
+  --nx-dur: .15s;                                   /* default-transition-duration */
+  --nx-dur-press: .42s;                             /* transform, release         */
+  --nx-dur-press-in: .22s;                          /* transform, on press        */
+  --nx-ease: cubic-bezier(.4, 0, .2, 1);            /* default timing function    */
+  --nx-ease-in:  cubic-bezier(.4, 0, 1, 1);
+  --nx-ease-out: cubic-bezier(0, 0, .2, 1);
+  --nx-ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --nx-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --nx-press-scale: .98;
+  --nx-dur-input: .15s;
+
+  /* ---- Spacing (4px base) ------------------------------------------- */
+  --nx-space-0: 0px;  --nx-space-1: 4px;   --nx-space-2: 8px;   --nx-space-3: 12px;
+  --nx-space-4: 16px; --nx-space-5: 20px;  --nx-space-6: 24px;  --nx-space-8: 32px;
+  --nx-space-10: 40px; --nx-space-12: 48px; --nx-space-16: 64px; --nx-space-20: 80px;
+
+  /* ---- Control sizing ------------------------------------------------ */
+  --nx-ctrl-h-sm: 28px;   /* BoardUI small  */
+  --nx-ctrl-h-md: 36px;   /* BoardUI default */
+  --nx-ctrl-h-lg: 40px;
+  --nx-ctrl-pad: 8px;     /* outer button padding; the label span adds 4px */
+  --nx-ctrl-label-pad: 4px;
+  --nx-ctrl-gap: 2px;
+
+  --nx-z-base: 0; --nx-z-sticky: 100; --nx-z-dropdown: 1000;
+  --nx-z-overlay: 1100; --nx-z-modal: 1200; --nx-z-toast: 1300; --nx-z-tooltip: 1400;
+}
+
+/* ==========================================================================
+   Semantic layer. Role names and the gradient mechanism follow BoardUI:
+   every filled button is a 180deg two-stop gradient, and hover is a second
+   gradient cross-faded in on a ::before rather than a background swap.
+   Step pattern, identical to theirs:
+     default  500 -> 600      hover     400 -> 500
+     active   600 -> 700      disabled  n200 -> n300
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --nx-bg:              var(--nx-white);
+  --nx-bg-subtle:       var(--nx-neutral-50);
+  --nx-bg-muted:        var(--nx-neutral-100);
+  --nx-bg-emphasis:     var(--nx-neutral-200);
+  --nx-surface:         var(--nx-white);
+  --nx-surface-raised:  var(--nx-white);
+  --nx-surface-overlay: rgb(10 10 10 / .45);
+  --nx-surface-hover:   var(--nx-neutral-100);
+  --nx-surface-active:  var(--nx-neutral-200);
+
+  /* Text — BoardUI's primary/secondary/tertiary ladder */
+  --nx-text:             var(--nx-neutral-950);
+  --nx-text-secondary:   var(--nx-neutral-500);
+  --nx-text-tertiary:    var(--nx-neutral-400);
+  --nx-text-muted:       var(--nx-neutral-500);
+  --nx-text-placeholder: var(--nx-neutral-500);
+  --nx-text-disabled:    var(--nx-neutral-300);
+  --nx-text-inverse:     var(--nx-white);
+  --nx-text-link:        var(--nx-brand-600);
+  --nx-text-link-hover:  var(--nx-brand-700);
+
+  /* Borders — BoardUI's button border ladder */
+  --nx-border:         var(--nx-neutral-200);   /* #ebebeb */
+  --nx-border-subtle:  var(--nx-neutral-100);
+  --nx-border-hover:   var(--nx-neutral-300);
+  --nx-border-active:  var(--nx-neutral-400);
+  --nx-border-strong:  var(--nx-neutral-300);
+  --nx-border-focus:   var(--nx-brand-500);
+  --nx-border-error:   var(--nx-danger-600);
+
+  /* Brand */
+  --nx-primary:              var(--nx-brand-600);
+  --nx-primary-hover:        var(--nx-brand-700);
+  --nx-primary-active:       var(--nx-brand-800);
+  --nx-primary-subtle:       var(--nx-brand-50);
+  --nx-primary-subtle-hover: var(--nx-brand-100);
+  --nx-primary-border:       var(--nx-brand-200);
+  --nx-primary-fg:           var(--nx-white);
+  --nx-primary-text:         var(--nx-brand-700);
+  --nx-primary-start:        var(--nx-brand-500);
+  --nx-primary-end:          var(--nx-brand-600);
+  --nx-badge-primary-bg:     var(--nx-brand-400);
+
+  /* Button gradients — the BoardUI mechanism, Nexter steps */
+  --nx-grad-primary:          linear-gradient(180deg, var(--nx-brand-500) 0%, var(--nx-brand-600) 100%);
+  --nx-grad-primary-hover:    linear-gradient(180deg, var(--nx-brand-400) 0%, var(--nx-brand-500) 100%);
+  --nx-grad-primary-active:   linear-gradient(180deg, var(--nx-brand-600) 0%, var(--nx-brand-700) 100%);
+  --nx-grad-primary-disabled: linear-gradient(180deg, var(--nx-neutral-200) 0%, var(--nx-neutral-300) 100%);
+
+  --nx-grad-danger:          linear-gradient(180deg, var(--nx-danger-500) 0%, var(--nx-danger-600) 100%);
+  --nx-grad-danger-hover:    linear-gradient(180deg, var(--nx-danger-400) 0%, var(--nx-danger-500) 100%);
+  --nx-grad-danger-active:   linear-gradient(180deg, var(--nx-danger-600) 0%, var(--nx-danger-700) 100%);
+  --nx-grad-danger-disabled: linear-gradient(180deg, var(--nx-danger-100) 0%, var(--nx-danger-200) 100%);
+
+  --nx-grad-success:       linear-gradient(180deg, var(--nx-success-500) 0%, var(--nx-success-600) 100%);
+  --nx-grad-success-hover: linear-gradient(180deg, var(--nx-success-400) 0%, var(--nx-success-500) 100%);
+
+  /* Tinted "ghost" button — BoardUI tints this with the brand, not grey */
+  --nx-ghost-bg:       var(--nx-brand-100);
+  --nx-ghost-fg:       var(--nx-brand-700);
+  --nx-ghost-hover:    var(--nx-brand-200);
+  --nx-ghost-active:   var(--nx-brand-300);
+  --nx-ghost-disabled: var(--nx-brand-50);
+  --nx-ghost-disabled-fg: var(--nx-brand-300);
+  --nx-btn-disabled-fg: var(--nx-neutral-400);
+  --nx-btn-danger-disabled-fg: var(--nx-danger-300);   /* BoardUI red-300 */
+
+  /* Secondary button — BoardUI background-primary-* / border-button-* */
+  --nx-btn-sec-bg:           var(--nx-white);
+  --nx-btn-sec-bg-hover:     var(--nx-neutral-100);
+  --nx-btn-sec-bg-active:    var(--nx-neutral-200);
+  --nx-btn-sec-bg-disabled:  var(--nx-neutral-100);
+  --nx-btn-sec-fg:           var(--nx-neutral-950);
+  --nx-btn-sec-fg-disabled:  var(--nx-neutral-400);
+  --nx-btn-sec-border:        var(--nx-neutral-200);
+  --nx-btn-sec-border-hover:  var(--nx-neutral-300);
+  --nx-btn-sec-border-active: var(--nx-neutral-400);
+
+  /* Button focus — Tailwind ring-2 + ring-offset-2. BoardUI never overrides
+     the offset colour, so it stays #fff in BOTH themes. */
+  --nx-btn-focus-ring:   var(--nx-brand-500);
+  --nx-btn-ring-offset:  #fff;
+
+  /* Status */
+  --nx-success: var(--nx-success-600); --nx-success-fg: var(--nx-white);
+  --nx-success-subtle: var(--nx-success-50); --nx-success-border: var(--nx-success-200);
+  --nx-success-text: var(--nx-success-700);
+  --nx-warning: var(--nx-warning-700); --nx-warning-fg: var(--nx-white);
+  --nx-warning-subtle: var(--nx-warning-50); --nx-warning-border: var(--nx-warning-200);
+  --nx-warning-text: var(--nx-warning-700);
+  --nx-danger: var(--nx-danger-600); --nx-danger-fg: var(--nx-white);
+  --nx-danger-subtle: var(--nx-danger-50); --nx-danger-border: var(--nx-danger-200);
+  --nx-danger-text: var(--nx-danger-700);
+  --nx-info: var(--nx-brand-600); --nx-info-fg: var(--nx-white);
+  --nx-info-subtle: var(--nx-brand-50); --nx-info-border: var(--nx-brand-200);
+  --nx-info-text: var(--nx-brand-700);
+  --nx-accent: var(--nx-accent-600); --nx-accent-fg: var(--nx-white);
+  --nx-accent-subtle: var(--nx-accent-50);
+
+  /* Notification — BoardUI gives each tone its own badge pair */
+  --nx-note-info-bg:    var(--nx-brand-100);
+  --nx-note-info-fg:    var(--nx-brand-600);
+  --nx-note-error-bg:   var(--nx-danger-100);
+  --nx-note-error-fg:   var(--nx-danger-600);
+  --nx-note-success-bg: var(--nx-success-100);
+  --nx-note-success-fg: var(--nx-success-600);
+  --nx-note-warning-bg: var(--nx-warning-100);
+  --nx-note-warning-fg: var(--nx-warning-700);
+  --nx-note-progress:   var(--nx-brand-600);
+
+  /* Tabs + segmented */
+  /* A step darker than a muted surface on purpose: the thumb is white, and
+     against neutral-100 there was almost no edge between the selected tab and
+     the track it sits in. */
+  --nx-segmented-bg:          var(--nx-neutral-200);
+  /* Panel group (inspector settings card, after BoardUI's agent editor): a
+     soft fill that sets the group off from the white panel, and fields inside
+     it one step darker so they read without a border. */
+  --nx-pgroup-bg:             var(--nx-neutral-100);
+  --nx-pgroup-field-bg:       var(--nx-neutral-200);
+  --nx-pgroup-field-bg-hover: var(--nx-neutral-300);
+
+  /* Rating stars: a warm gold of their own. The warning scale reads olive
+     at the weights that pass contrast, and a star is decoration beside its
+     label, not text. */
+  --nx-rating: #f9b744;
+  --nx-segmented-selected-bg: var(--nx-white);
+  --nx-tab-count-bg:          rgb(0 0 0 / .1);
+  --nx-tab-count-selected-bg: var(--nx-brand-100);
+  --nx-tab-indicator:         var(--nx-brand-600);
+  /* Pill tabs mark the selection with a filled shape behind the tab rather
+     than a bar under it, so the selected label stays plain text rather than
+     taking the indicator colour. */
+  --nx-tab-pill-bg:           var(--nx-bg-emphasis);
+  --nx-tab-pill-fg:           var(--nx-text);
+  --nx-tab-count-pill-bg:     var(--nx-neutral-600);
+  --nx-tab-count-pill-bg:     var(--nx-neutral-300);
+
+  /* Switch thumb — BoardUI gives it its own vertical gradient */
+  --nx-control-indicator:        var(--nx-white);
+  --nx-control-indicator-subtle: var(--nx-neutral-100);
+  --nx-switch-track-off:         var(--nx-neutral-200);
+  /* switch thumb's inner chip - BoardUI gives it its own pair, a touch
+     deeper than the 500/600 ramp steps. Derived with their OKLCH delta. */
+  --nx-switch-chip-start: #2c3ee8;
+  --nx-switch-chip-end:   #1900b9;
+  --nx-switch-chip-off-start: var(--nx-white);
+  --nx-switch-chip-off-end:   var(--nx-neutral-100);
+
+  /* Checkbox — BoardUI's own border tokens */
+  --nx-checkbox-border:        var(--nx-neutral-300);
+  --nx-checkbox-border-active: var(--nx-neutral-400);
+
+  /* Input — BoardUI fills the field and uses an INSET ring, no border */
+  /* Fields sit on the surface, not in a grey well. Grey is reserved for the
+     disabled state, so a filled field never reads as unavailable. The resting
+     edge is an inset ring on .nx-input rather than a fill. */
+  --nx-input-bg:          var(--nx-surface);
+  --nx-input-bg-hover:    var(--nx-bg-muted);
+  --nx-input-bg-disabled: var(--nx-neutral-100);
+  --nx-input-text-disabled: var(--nx-neutral-300);
+  --nx-input-icon:        var(--nx-neutral-400);
+  --nx-input-ring:        var(--nx-brand-500);
+  --nx-input-ring-error:  var(--nx-danger-500);
+
+  /* Focus — BoardUI uses a 2px ring in the brand colour */
+  --nx-focus-ring: 0 0 0 2px var(--nx-brand-500);
+  --nx-focus-ring-danger: 0 0 0 2px var(--nx-danger-500);
+  --nx-checkbox-selected-shadow: inset 0 2px 0 0 #ffffff40, inset 0 0 0 1px var(--nx-brand-500);
+}
+
+/* ---- Dark theme -------------------------------------------------------
+   Dark theme values.
+   Two things worth noting, because both are counter-intuitive:
+     1. The button gradients do NOT change between themes. Only `disabled`
+        differs (it drops to neutral-700 -> neutral-800).
+     2. The page background is #121212, but surfaces sit ABOVE it at
+        neutral-800 - so cards are lighter than the page, not darker.
+   ----------------------------------------------------------------------- */
+:root[data-theme="dark"] {
+  /* Surfaces */
+  --nx-bg:              #121212;                  /* background-full        */
+  --nx-bg-subtle:       var(--nx-neutral-900);    /* background-secondary   */
+  --nx-bg-muted:        var(--nx-neutral-800);    /* background-tertiary    */
+  --nx-bg-emphasis:     #3f3f3f;                  /* background-primary-hover */
+  --nx-surface:         var(--nx-neutral-800);    /* background-primary     */
+  --nx-surface-raised:  var(--nx-neutral-800);
+  --nx-surface-overlay: rgb(0 0 0 / .65);
+  --nx-surface-hover:   #3f3f3f;
+  --nx-surface-active:  var(--nx-neutral-700);
+
+  /* Text */
+  --nx-text:             var(--nx-neutral-50);    /* #fafafa */
+  --nx-text-secondary:   var(--nx-neutral-500);   /* #737373 */
+  --nx-text-tertiary:    var(--nx-neutral-400);   /* #a1a1a1 - placeholder  */
+  --nx-text-muted:       var(--nx-neutral-500);
+  --nx-text-placeholder: var(--nx-neutral-400);
+  --nx-text-disabled:    var(--nx-neutral-600);
+  --nx-text-inverse:     var(--nx-neutral-950);
+  --nx-text-link:        var(--nx-brand-300);
+  --nx-text-link-hover:  var(--nx-brand-200);
+
+  /* Borders */
+  --nx-border:         var(--nx-neutral-700);     /* #404040 */
+  --nx-border-subtle:  var(--nx-neutral-800);
+  --nx-border-hover:   var(--nx-neutral-500);     /* #737373 */
+  --nx-border-active:  var(--nx-neutral-400);
+  --nx-border-strong:  var(--nx-neutral-600);
+  --nx-border-focus:   var(--nx-brand-500);
+  --nx-border-error:   var(--nx-danger-500);
+
+  /* Brand — unchanged from light, exactly as BoardUI does it */
+  --nx-primary:              var(--nx-brand-600);
+  --nx-primary-hover:        var(--nx-brand-700);
+  --nx-primary-active:       var(--nx-brand-800);
+  --nx-primary-subtle:       var(--nx-brand-950);
+  --nx-primary-subtle-hover: var(--nx-brand-900);
+  --nx-primary-border:       var(--nx-brand-800);
+  --nx-primary-fg:           var(--nx-white);
+  --nx-primary-text:         var(--nx-brand-300);
+  --nx-primary-start:        var(--nx-brand-500);
+  --nx-primary-end:          var(--nx-brand-600);
+  --nx-badge-primary-bg:     var(--nx-brand-400);
+
+  /* Gradients — identical to light; only disabled differs */
+  --nx-grad-primary:          linear-gradient(180deg, var(--nx-brand-500) 0%, var(--nx-brand-600) 100%);
+  --nx-grad-primary-hover:    linear-gradient(180deg, var(--nx-brand-400) 0%, var(--nx-brand-500) 100%);
+  --nx-grad-primary-active:   linear-gradient(180deg, var(--nx-brand-600) 0%, var(--nx-brand-700) 100%);
+  --nx-grad-primary-disabled: linear-gradient(180deg, var(--nx-neutral-700) 0%, var(--nx-neutral-800) 100%);
+  --nx-grad-danger:          linear-gradient(180deg, var(--nx-danger-500) 0%, var(--nx-danger-600) 100%);
+  --nx-grad-danger-hover:    linear-gradient(180deg, var(--nx-danger-400) 0%, var(--nx-danger-500) 100%);
+  --nx-grad-danger-active:   linear-gradient(180deg, var(--nx-danger-600) 0%, var(--nx-danger-700) 100%);
+  --nx-grad-danger-disabled: linear-gradient(180deg, var(--nx-danger-900) 0%, var(--nx-danger-950) 100%);
+  --nx-grad-success:       linear-gradient(180deg, var(--nx-success-500) 0%, var(--nx-success-600) 100%);
+  --nx-grad-success-hover: linear-gradient(180deg, var(--nx-success-400) 0%, var(--nx-success-500) 100%);
+
+  /* Ghost — brand-900 fill with brand-300 text, per their dark tokens */
+  --nx-ghost-bg:          var(--nx-brand-900);
+  --nx-ghost-fg:          var(--nx-brand-300);
+  --nx-ghost-hover:       var(--nx-brand-800);
+  --nx-ghost-active:      var(--nx-brand-700);
+  --nx-ghost-disabled:    var(--nx-neutral-800);
+  --nx-ghost-disabled-fg: var(--nx-neutral-600);
+  --nx-btn-disabled-fg:   var(--nx-neutral-500);
+  --nx-btn-danger-disabled-fg: var(--nx-danger-400);   /* BoardUI red-400 */
+
+  --nx-btn-sec-bg:           var(--nx-neutral-800);
+  --nx-btn-sec-bg-hover:     #40404099;             /* neutral-700 @ 60% */
+  --nx-btn-sec-bg-active:    var(--nx-neutral-800);
+  --nx-btn-sec-bg-disabled:  var(--nx-neutral-800);
+  --nx-btn-sec-fg:           var(--nx-neutral-50);
+  --nx-btn-sec-fg-disabled:  var(--nx-neutral-600);
+  --nx-btn-sec-border:        var(--nx-neutral-700);
+  --nx-btn-sec-border-hover:  var(--nx-neutral-500);
+  --nx-btn-sec-border-active: var(--nx-neutral-600);
+
+  --nx-note-info-bg:    var(--nx-brand-950);   --nx-note-info-fg:    var(--nx-brand-300);
+  --nx-note-error-bg:   var(--nx-danger-950);  --nx-note-error-fg:   var(--nx-danger-300);
+  --nx-note-success-bg: var(--nx-success-950); --nx-note-success-fg: var(--nx-success-300);
+  --nx-note-warning-bg: var(--nx-warning-950); --nx-note-warning-fg: var(--nx-warning-300);
+  --nx-note-progress:   var(--nx-brand-400);
+
+  --nx-segmented-bg:          var(--nx-neutral-900);
+  --nx-pgroup-bg:             var(--nx-neutral-900);
+  --nx-pgroup-field-bg:       var(--nx-neutral-800);
+  --nx-pgroup-field-bg-hover: #3f3f3f;
+  --nx-segmented-selected-bg: var(--nx-neutral-700);
+  --nx-tab-count-bg:          rgb(255 255 255 / .1);
+  --nx-tab-count-selected-bg: var(--nx-brand-900);
+  --nx-tab-indicator:         var(--nx-brand-400);
+  --nx-tab-pill-bg:           var(--nx-bg-emphasis);
+  --nx-tab-pill-fg:           var(--nx-text);
+
+  --nx-control-indicator:        var(--nx-neutral-300);
+  --nx-control-indicator-subtle: var(--nx-neutral-400);
+  --nx-switch-track-off:         var(--nx-neutral-700);
+  --nx-switch-chip-start: #2c3ee8;
+  --nx-switch-chip-end:   #1900b9;
+  --nx-switch-chip-off-start: var(--nx-neutral-300);
+  --nx-switch-chip-off-end:   var(--nx-neutral-400);
+
+  --nx-checkbox-border:        var(--nx-neutral-700);
+  --nx-checkbox-border-active: var(--nx-neutral-500);
+
+  /* Input — fill is neutral-800, same inset-ring model */
+  --nx-input-bg:            var(--nx-neutral-800);
+  --nx-input-bg-hover:      #3f3f3f;
+  --nx-input-bg-disabled:   #242424;
+  --nx-input-text-disabled: var(--nx-neutral-600);
+  --nx-input-icon:          var(--nx-neutral-500);
+  --nx-input-ring:          var(--nx-brand-500);
+  --nx-input-ring-error:    var(--nx-danger-500);
+
+  /* Status */
+  --nx-success: var(--nx-success-600); --nx-success-fg: var(--nx-white);
+  --nx-success-subtle: var(--nx-success-950); --nx-success-border: var(--nx-success-800);
+  --nx-success-text: var(--nx-success-300);
+  --nx-warning: var(--nx-warning-700); --nx-warning-fg: var(--nx-white);
+  --nx-warning-subtle: var(--nx-warning-950); --nx-warning-border: var(--nx-warning-800);
+  --nx-warning-text: var(--nx-warning-300);
+  --nx-danger: var(--nx-danger-600); --nx-danger-fg: var(--nx-white);
+  --nx-danger-subtle: var(--nx-danger-950); --nx-danger-border: var(--nx-danger-800);
+  --nx-danger-text: var(--nx-danger-300);
+  --nx-info: var(--nx-brand-600); --nx-info-fg: var(--nx-white);
+  --nx-info-subtle: var(--nx-brand-950); --nx-info-border: var(--nx-brand-800);
+  --nx-info-text: var(--nx-brand-300);
+  --nx-accent: var(--nx-accent-600); --nx-accent-fg: var(--nx-white);
+  --nx-accent-subtle: var(--nx-accent-950);
+
+  /* Elevation — their dark alphas, not a recolour of the light ones */
+  --nx-shadow-2xs: 0 1px #00000029;
+  --nx-shadow-xs:  0 1px 2px 0 #0000002e;
+  --nx-shadow-sm:  0 1px 2px 0 #0000001f, 0 1px 3px 0 #00000029;
+  --nx-shadow-md:  0 2px 4px -1px #0000001f, 0 4px 6px -1px #0000002e;
+  --nx-shadow-lg:  0 4px 6px -2px #0000001a, 0 10px 15px -3px #0000002e;
+  --nx-shadow-xl:  0 10px 10px -5px #00000014, 0 20px 25px -5px #0003;
+  --nx-shadow-card: 0 1px 1px 0 #00000024;
+  --nx-shadow-dropdown: 0 1px 1px 0 #00000024, 0 4px 4px 0 #0000001a;
+  --nx-shadow-btn: 0 1px 2px 0 #0000002e;
+
+  --nx-focus-ring: 0 0 0 2px var(--nx-brand-500);
+  --nx-focus-ring-danger: 0 0 0 2px var(--nx-danger-500);
+  --nx-checkbox-selected-shadow: inset 0 2px 0 0 #ffffff26, inset 0 0 0 1px var(--nx-brand-500);
+}

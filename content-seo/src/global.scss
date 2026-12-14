@@ -1,0 +1,284 @@
+/**
+ * Content SEO – same design tokens as content-fields (nxt-ct-*).
+ *
+ * @package Nexter_Extension
+ * @since 4.6.0
+ */
+
+@import "tailwindcss/index.css";
+
+:root {
+	--nxt-seo-good: #00a32a;
+	--nxt-seo-error: #d63638;
+}
+.nexter_page_nxt_content_seo .e-notice, .nexter_page_nxt_content_seo .notice {
+    display: none;
+}
+
+#nexter-content-seo {
+	background-color: var( --nxp-color-border-subtle );
+	height: 100%;
+	margin: 0;
+	min-height: calc(100vh - 32px);
+	position: relative;
+	width: 100%;
+}
+
+/* Score circle */
+.nxt-seo-editor__counter {
+	margin-top: 4px;
+	text-align: left;
+	font-size: var( --nxp-text-xs );
+	font-weight: 500;
+	color: var( --nxp-color-text-muted );
+}
+.nxt-seo-editor__counter--short {
+	color: var( --nxp-color-text-muted );
+}
+.nxt-seo-editor__counter--good {
+	color: var(--nxt-seo-good);
+}
+.nxt-seo-editor__counter--over {
+	color: var( --nxt-seo-error );
+}
+
+.nxt-seo-settings-section__textarea{
+	width: 100%;
+	max-width: 600px;
+	box-sizing: border-box;
+	font-size: var( --nxp-text-sm );
+	line-height: 18px;
+	font-weight: 400;
+	color: var( --nxp-color-text-muted );
+	padding: 6px 10px;
+	border-radius: var( --nxp-radius-sm );
+}
+.nxt-seo-settings-section__textarea { min-height: 80px; resize: vertical; }
+.nxt-seo-robots-txt__editor-wrap { /* max-width: 720px; */ width: 100%; }
+.nxt-seo-robots-txt__editor {
+    max-width: none;
+    width: 100%;
+    min-height: 220px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: var(--nxp-text-md);
+    line-height: 17px;
+    color: var( --nxp-color-bg );
+    background: #000;
+    border: 1px solid var( --nxp-text );
+}
+.nxt-seo-robots-txt__editor:focus {
+	border-color: var( --nxp-color-text-muted );
+	outline: none;
+	box-shadow: 0 0 0 1px var( --nxp-color-text-muted );
+}
+.nxt-seo-robots-txt__editor::placeholder {
+	color: var( --nxp-color-text-muted );
+	opacity: 1;
+}
+
+/* Modern Nexter SEO layout (high-level wrappers) */
+.nexter-seo-wrapper {
+    align-items: flex-start;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var( --nxp-space-20 );
+    position: relative;
+}
+
+/* Dashboard-style navigation header reused for Content SEO standalone layout */
+.nxt-seo-app {
+	min-height: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    gap: var( --nxp-space-20 );
+    position: relative;
+    justify-content: space-between;
+	padding-right: 20px;
+    padding-top: 20px;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+.nxtext_seo_navigation_cover {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    position: -webkit-sticky;
+    top: 38px;
+    align-self: flex-start;
+    flex-grow: 1;
+    flex-shrink: 0;
+    width: 20%;
+	max-width: 20%;
+}
+
+.nxt-seo-editor-token button {
+    cursor: pointer;
+}
+.nxt-seo-editor-token {
+    font-size: var( --nxp-text-sm );
+    color: var( --nxp-text );
+    background: var(--nxp-color-bg-muted);
+}
+
+.nxt-seo-editor-content-editable > p{
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	font-size: var( --nxp-text-sm );
+	line-height: 18px;
+	gap: 4px;
+	align-items: center;
+	margin: 0;
+}
+/* Set Display Conditions popup (AJAX markup) */
+.nxt-seo-schema-cond-popup {
+	position: relative;
+}
+.nxt-seo-schema-cond-popup .nxt-main-label {
+	display: block;
+	margin-bottom: 8px;
+	font-size: var(--nxp-text-md);
+	font-weight: 500;
+	color: #555;
+}
+.nxt-seo-schema-cond-popup .nxt-include-exclude-sep {
+	height: 1px;
+	margin: 20px 0;
+	border: none;
+	background: repeating-linear-gradient(
+		90deg,
+		var( --nxp-color-border, #c3c4c7 ) 0 6px,
+		transparent 6px 12px
+	);
+}
+.nxt-seo-schema-cond-popup .nxt-seo-schema-cond-select {
+	width: 100%;
+	min-height: 120px;
+	padding: 8px;
+	font-size: var(--nxp-text-md);
+	border: 1px solid var( --nxp-color-border, #c3c4c7 );
+	border-radius: 4px;
+	background: #fff;
+	box-sizing: border-box;
+}
+.nxt-seo-schema-cond-popup .nxt-layout-specific-post-wrap {
+	display: none;
+	margin-top: 12px;
+}
+.nxt-seo-schema-cond-popup .nxt-layout-specific-post-wrap.active {
+	display: block;
+}
+.nxt-seo-schema-cond-popup .nxt_seo_field_with_lbl .nxtext_secondary_heading {
+	font-size: var(--nxp-text-md);
+	font-weight: 500;
+	color: var( --nxp-text );
+}
+
+.nxt-seo-schema-condition-ajax span.select2-selection.select2-selection--multiple.select2-selection--clearable {
+    padding-bottom: 0;
+}
+.nxt-seo-schema-condition-ajax .select2-results__option {
+    color: #696969;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    background-color: #F0F0F0;
+    color: #696959;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-results__option--selected {
+    background-color: #F0F0F0;
+    color: #696959;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-selection--multiple {
+    display: flex;
+    align-items: center;
+    padding-bottom: 0;
+    border: 1px solid var(--nxp-color-border);
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-selection--multiple .select2-search__field {
+    margin-top: 0;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-selection--multiple .select2-selection__clear {
+    top: 5px;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+    margin: 0;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background-color: #F5F5F5;
+    border-color: #F0F0F0;
+    padding: 3px 20px 3px 5px;
+    margin-bottom: 5px;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+    right: 6px;
+    top: 4px;
+    border-radius: 5px;
+    left: auto;
+    border: none;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-selection--multiple {
+    border-color: var(--nxp-color-border);
+    text-align: left;
+}
+
+.nxt-seo-schema-condition-ajax .select2-search__field::placeholder {
+    color: #4B465C80;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-selection--multiple .select2-selection__choice__display {
+    font-size: var( --nxp-text-sm );
+    color: #4B465C;
+    font-weight: 500;
+}
+
+.nxt-seo-schema-condition-ajax.accordion-content .select2-selection--multiple .select2-selection__choice__display {
+    max-width: 150px;
+    width: auto;
+    display: inline-block;
+    text-wrap-mode: wrap;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container .select2-selection--multiple {
+    border-radius: 5px;
+    min-height: 40px;
+}
+
+.nxt-seo-schema-condition-ajax .select2-container.select2-container--open .select2-selection--multiple, .nxt-seo-schema-condition-ajax .select2-container--default.select2-container--focus .select2-selection--multiple {
+    border-color: var( --nxp-brand );
+}
+.nxt-seo-schema-condition-ajax .select2-search.select2-search--inline {
+    line-height: 0;
+}
+.nxt-seo-schema-condition-ajax .select2-container--default .select2-selection--multiple .select2-selection__choice__remove span {
+    top: -2px;
+    position: relative;
+}
+
+@media (max-width: 991px){
+    .nxtext_seo_navigation_cover {
+        width: 100%;
+        max-width: 100%;
+        z-index: 111;
+        position: initial;
+    }
+    .nxt-seo-app {
+        flex-wrap: wrap;
+    }
+    .nxt-seo-app .nxp-sticky {
+        position: initial !important;
+    }
+}

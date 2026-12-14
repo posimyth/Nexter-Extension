@@ -1,5 +1,6 @@
 # Used by `wp dist-archive`. WordPress itself never reads this file.
 # vendor/ (committed dependencies, incl. vendor/**/src), */build/, assets/, include/, languages/, readme.txt ship.
+# The sources of compiled files (*/src and their build config) ship too.
 .git
 .github
 .gitignore
@@ -13,18 +14,6 @@
 .DS_Store
 Thumbs.db
 node_modules
-content-seo/src
-content-fields/src
-theme-builder/src
-dashboard/src
-dashboard/design-system
-dashboard/scripts
-code-snippets
-package.json
-package-lock.json
-webpack.config.js
-tailwind.config.js
-postcss.config.js
 composer.lock
 phpcs.xml
 phpcs.xml.dist

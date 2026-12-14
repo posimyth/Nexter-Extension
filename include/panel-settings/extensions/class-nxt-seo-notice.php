@@ -78,6 +78,11 @@ if ( ! class_exists( 'Nxt_Seo_Notice' ) ) {
 			if ( ! current_user_can( 'manage_options' ) ) {
 				return false;
 			}
+			// Only on Nexter's own screens, never across the whole admin.
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			if ( ! $screen || ( false === strpos( $screen->id, 'nexter' ) && false === strpos( $screen->id, 'nxt_' ) ) ) {
+				return false;
+			}
 			// Per-user dismissal (this is a promo notice): one admin hiding it must not hide it for
 			// every other admin. The shared dismiss handler stores this in user meta for the
 			// per-user notice allowlist (see nexter_ext_dismiss_notice_data / the

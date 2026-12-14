@@ -575,7 +575,6 @@ class Nexter_Ext_Image_Upload_Optimization {
 		}
 
 		// Process all thumbnail sizes (medium, large, thumbnail, etc.).
-		// Credit counting: record once after sizes with credits = 1 (original) + number of sizes optimized.
 		$settings           = $this->get_settings();
 		$base_dir           = dirname( $file_path );
 		$upload_dir         = self::get_upload_dir();
@@ -634,10 +633,9 @@ class Nexter_Ext_Image_Upload_Optimization {
 			$metadata['nxt_optimized_size'] = $total_optimized;
 		}
 
-		// Record optimization credits once: 1 (original) + number of thumbnail sizes optimized = total credits used
-		if ( ! empty( $pending['needs_limit_increment'] ) ) {
-			$credit_count = 1 + ( isset( $metadata['nxt_optimized_sizes'] ) && is_array( $metadata['nxt_optimized_sizes'] ) ? count( $metadata['nxt_optimized_sizes'] ) : 0 );
-			Nexter_Ext_Image_Optimization_Limit::get_instance()->record_optimization( $attachment_id, (int) $total_original, (int) $total_optimized, $credit_count );
+		// Record lifetime stats once.
+		if ( ! empty( $pending['needs_stats_record'] ) ) {
+			Nexter_Ext_Image_Optimization_Limit::get_instance()->record_optimization( $attachment_id, (int) $total_original, (int) $total_optimized );
 		}
 
 		// Standalone marker so the background cron's "unoptimised" query (which checks for the
@@ -731,34 +729,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			
 			.nxt-ext-image-convert-spinner { float: none; vertical-align: middle; margin-left: 5px; }
 
-			.nxt-opt-usage-wrap { margin-top: 20px;}
-			.nxt-opt-usage-hdr { display: flex; justify-content: space-between; font-size: 12px; line-height: 18px; color: #1A1A1A; margin-bottom: 12px; font-weight: 400;}
-			.nxt-opt-progress-bar { height: 6px; background: #D1D1D6; border-radius: 10px; overflow: hidden; margin-bottom: 12px;}
-			.nxt-opt-progress-fill { height: 100%; background: #1717CC; border-radius: 10px; transition: width 0.3s ease;}
-			.nxt-opt-reset-days { display: flex; align-items: center; gap: 6px; color: #666; font-size: 12px;line-height: 1; }
-			.nxt-opt-reset-days svg { width: 14px; height: 14px; }
 		</style>';
-
-		$stats      = Nexter_Ext_Image_Optimization_Limit::get_instance()->get_ui_stats();
-		$show_usage = false; // Usage cap removed: no usage meter shown.
-
-		$usage_count   = (int) ( $stats['monthly_count'] ?? 0 );
-		$usage_limit   = (int) ( $stats['monthly_limit'] ?? 500 );
-		$limit_reached = ( ! empty( $show_usage ) && $usage_count >= $usage_limit );
-
-		$usage_html = '';
-		if ( $show_usage ) {
-			$usage_pct  = $usage_limit > 0 ? min( 100, ( $usage_count / $usage_limit ) * 100 ) : 0;
-			$reset_days = (int) $stats['resets_in_days'];
-			$fill_color = $limit_reached ? '#FF1400' : '#1717CC';
-			
-			$usage_html .= '<div class="nxt-opt-usage-wrap">';
-			$usage_html .= '<div class="nxt-opt-usage-hdr"><span>' . esc_html__( 'Monthly Usage', 'nexter-extension' ) . '</span><span>' . $usage_count . ' / ' . $usage_limit . '</span></div>';
-			$usage_html .= '<div class="nxt-opt-progress-bar"><div class="nxt-opt-progress-fill" style="width: ' . $usage_pct . '%; background: ' . $fill_color . ';"></div></div>';
-			/* translators: %d: Number of days until monthly limit resets */
-			$usage_html .= '<div class="nxt-opt-reset-days"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><g stroke="#666" clip-path="url(#aasdda)"><path d="M8 14.667A6.667 6.667 0 1 0 8 1.334a6.667 6.667 0 0 0 0 13.333Z"/><path stroke-linecap="round" d="M8 4.445v3.556l2.222 2.222"/></g><defs><clipPath id="aasdda"><path fill="#fff" d="M0 0h16v16H0z"/></clipPath></defs></svg>' . sprintf( esc_html__( 'Resets in %d days', 'nexter-extension' ), $reset_days ) . '</div>';
-			$usage_html .= '</div>';
-		}
 
 		if ( $is_optimized ) {
 			$original_size    = isset( $metadata['nxt_main_original_size'] ) ? (int) $metadata['nxt_main_original_size'] : 0;
@@ -786,18 +757,12 @@ class Nexter_Ext_Image_Upload_Optimization {
 			$html .= '</div>'; // nxt-opt-stats
 
 			$html .= '<div class="nxt-opt-btn-wrap">';
-			if ( $limit_reached ) {
-				$html .= '<a href="https://nexterwp.com/pricing/" target="_blank" class="nxt-ext-image-upgrade-btn nxt-opt-primary-btn">' . esc_html__( 'Upgrade Pro', 'nexter-extension' ) . '</a>';
-			} else {
-				$html .= '<button type="button" class="button nxt-ext-image-convert-btn" data-attachment-id="' . esc_attr( $post->ID ) . '">';
-				$html .= esc_html__( 'Re-convert Image', 'nexter-extension' );
-				$html .= '</button>';
-				$html .= '<span class="nxt-ext-image-convert-spinner spinner" style="display:none;position:absolute;right:10px;top:8px;"></span>';
-				$html .= '<div class="nxt-ext-image-convert-message"></div>';
-			}
+			$html .= '<button type="button" class="button nxt-ext-image-convert-btn" data-attachment-id="' . esc_attr( $post->ID ) . '">';
+			$html .= esc_html__( 'Re-convert Image', 'nexter-extension' );
+			$html .= '</button>';
+			$html .= '<span class="nxt-ext-image-convert-spinner spinner" style="display:none;position:absolute;right:10px;top:8px;"></span>';
+			$html .= '<div class="nxt-ext-image-convert-message"></div>';
 			$html .= '</div>'; // nxt-opt-btn-wrap
-
-			$html .= $usage_html;
 
 			$html .= '</div>'; // nxt-opt-card
 		} else {
@@ -812,18 +777,12 @@ class Nexter_Ext_Image_Upload_Optimization {
 			$html .= '</div>'; // nxt-opt-header
 
 			$html .= '<div class="nxt-opt-btn-wrap">';
-			if ( $limit_reached ) {
-				$html .= '<a href="https://nexterwp.com/pricing/" target="_blank" class="button nxt-ext-image-upgrade-btn nxt-opt-primary-btn" style="text-decoration:none; display:flex; align-items:center; justify-content:center;">' . esc_html__( 'Upgrade Pro', 'nexter-extension' ) . '</a>';
-			} else {
-				$html .= '<button type="button" class="button nxt-ext-image-convert-btn nxt-opt-primary-btn" data-attachment-id="' . esc_attr( $post->ID ) . '">';
-				$html .= esc_html__( 'Optimise Image', 'nexter-extension' );
-				$html .= '</button>';
-				$html .= '<span class="nxt-ext-image-convert-spinner spinner" style="display:none;position:absolute;right:10px;top:8px;"></span>';
-				$html .= '<div class="nxt-ext-image-convert-message"></div>';
-			}
+			$html .= '<button type="button" class="button nxt-ext-image-convert-btn nxt-opt-primary-btn" data-attachment-id="' . esc_attr( $post->ID ) . '">';
+			$html .= esc_html__( 'Optimise Image', 'nexter-extension' );
+			$html .= '</button>';
+			$html .= '<span class="nxt-ext-image-convert-spinner spinner" style="display:none;position:absolute;right:10px;top:8px;"></span>';
+			$html .= '<div class="nxt-ext-image-convert-message"></div>';
 			$html .= '</div>'; // nxt-opt-btn-wrap
-
-			$html .= $usage_html;
 
 			$html .= '</div>'; // nxt-opt-card
 		}
@@ -908,12 +867,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			'successDesc'         => __( 'Your image has been optimised and converted to %1$s format, reducing file size by %2$s%.', 'nexter-extension' ),
 			'originalSizeLabel'   => __( 'Original Size', 'nexter-extension' ),
 			'optimizedSizeLabel'  => __( 'Optimised Size', 'nexter-extension' ),
-			'monthlyUsageLabel'   => __( 'Monthly Usage', 'nexter-extension' ),
-			/* translators: %d: Number of days until monthly limit resets */
-			'resetsInDaysLabel'   => __( 'Resets in %d days', 'nexter-extension' ),
 			'reconvertLabel'      => __( 'Re-convert Image', 'nexter-extension' ),
-			'upgradeLabel'        => __( 'Upgrade Pro', 'nexter-extension' ),
-			'upgradeUrl'          => 'https://nexterwp.com/pricing/',
 			'imageOptimisedLabel' => __( 'Image Optimised', 'nexter-extension' ),
 			/* translators: %s: Amount the image is smaller (e.g. "45%") */
 			'smallerLabel'        => __( '%s smaller', 'nexter-extension' ),
@@ -1044,13 +998,6 @@ class Nexter_Ext_Image_Upload_Optimization {
 			return $upload;
 		}
 
-		$limit_handler = Nexter_Ext_Image_Optimization_Limit::get_instance();
-		// For new uploads we don't have attachment ID yet, so we use 0 or skip ID check.
-		// image_upload_handler runs before attachment is created.
-		if ( $limit_handler->is_limit_reached() ) {
-			return $upload;
-		}
-
 		$this->create_optimizer_folders();
 		$result = $this->process_image( $upload['file'], $settings );
 		
@@ -1089,7 +1036,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 				'format'                => $result['format'],
 				'original_mime'         => isset( $result['original_mime'] ) ? $result['original_mime'] : $upload['type'],
 				'backup_relative'       => $backup_relative,
-				'needs_limit_increment' => true,
+				'needs_stats_record' => true,
 			);
 			// Do not change $upload['file'] or $upload['url'] — attachment stays as original; rewrite will serve optimised.
 		}
@@ -1712,15 +1659,6 @@ class Nexter_Ext_Image_Upload_Optimization {
 			);
 		}
 
-		$limit_handler = Nexter_Ext_Image_Optimization_Limit::get_instance();
-		if ( ! $limit_handler->can_optimize( $attachment_id ) ) {
-			return array(
-			'skip'    => true,
-			/* translators: %d: Monthly image optimisation limit */
-			'message' => sprintf( __( 'Monthly Optimisation limit reached (%d images). Upgrade to Pro for unlimited Optimisation.', 'nexter-extension' ), $limit_handler->get_monthly_limit() )
-			);
-		}
-
 		return array( 'skip' => false );
 	}
 
@@ -1952,7 +1890,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 		$sizes_count   = count( $metadata['nxt_optimized_sizes'] ) + 1;
 		$limit_handler = Nexter_Ext_Image_Optimization_Limit::get_instance();
-		$limit_handler->record_optimization( $attachment_id, $total_original, $total_optimized, $sizes_count );
+		$limit_handler->record_optimization( $attachment_id, $total_original, $total_optimized );
 
 		$this->is_bulk_run = false;
 

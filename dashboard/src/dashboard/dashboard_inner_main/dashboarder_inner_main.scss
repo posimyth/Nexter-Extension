@@ -1,0 +1,564 @@
+/* Home. Every value is a --nx-* token; components are the design system's
+   (nx-card, nx-badge, nx-btn, nx-progress, nx-ring) with layout set here. */
+
+/* Main column and a right rail; the rail drops below on a narrow panel.
+   Sized by the page body, not the window, since the sidebar and a side
+   panel both take room. */
+.nxt_page_body:has(> .nxt_home) {
+    container-type: inline-size;
+}
+
+.nxt_home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: var(--nx-space-5);
+    align-items: start;
+    max-width: 1240px;
+    /* Centred when the panel is wider than the cap. width:100% is needed: auto
+       margins on a flex-column child would otherwise shrink it to its content. */
+    width: 100%;
+    margin-inline: auto;
+}
+
+@container (max-width: 860px) {
+    .nxt_home {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.nxt_home__main,
+.nxt_home__rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-5);
+    min-width: 0;
+}
+
+.nxt_home_section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-3);
+}
+
+.nxt_home_section__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--nx-space-3);
+}
+
+.nxt_home_section__title,
+.nxt_home_card__title {
+    margin: 0;
+    font-size: var(--nx-headline-size);
+    line-height: var(--nx-headline-lh);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+.nxt_home_section__more {
+    font-size: var(--nx-body-2-size);
+}
+
+.nxt_home_section__sub {
+    margin: var(--nx-space-2) 0 0;
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_home_card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--nx-space-3);
+}
+
+.nxt_home_card__desc {
+    margin: 2px 0 0;
+    font-size: var(--nx-body-2-size);
+    line-height: var(--nx-body-2-lh);
+    color: var(--nx-text-secondary);
+}
+
+/* ---- Site ---------------------------------------------------------------- */
+.nxt_home_site {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--nx-space-3) var(--nx-space-4);
+    padding: var(--nx-space-5);
+}
+
+.nxt_home_site__who {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-space-4);
+    min-width: 0;
+}
+
+.nxt_home_site__avatar {
+    width: 56px;
+    height: 56px;
+    flex: none;
+    border-radius: var(--nx-radius-full);
+    object-fit: cover;
+    background: var(--nx-bg-muted);
+}
+
+.nxt_home_site__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.nxt_home_site__hello {
+    margin: 0;
+    font-size: var(--nx-body-2-size);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_home_site__name {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--nx-title-3-size);
+    line-height: var(--nx-title-3-lh);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+/* The badges run under the name and buttons, set in to line up with the
+   text beside the avatar (56px avatar + the row's gap). */
+.nxt_home_site__meta {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nx-space-2);
+    padding-left: calc(56px + var(--nx-space-4));
+}
+
+.nxt_home_site__meta a.nx-badge {
+    text-decoration: none;
+}
+
+.nxt_home_site__meta a.nx-badge:hover {
+    text-decoration: underline;
+}
+
+.nxt_home_site__actions {
+    display: flex;
+    gap: var(--nx-space-2);
+}
+
+@container (max-width: 520px) {
+    .nxt_home_site { grid-template-columns: minmax(0, 1fr); }
+    .nxt_home_site__meta { padding-left: 0; }
+}
+
+.nxt_home_site__actions .nx-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* ---- Get set up (rail, compact) -------------------------------------------- */
+.nxt_home_setup .nxt_home_card__head {
+    align-items: center;
+}
+
+.nxt_home_setup .nxt_home_card__title {
+    flex: 1 1 auto;
+    font-size: var(--nx-body-size);
+    line-height: var(--nx-body-lh);
+}
+
+.nxt_home_setup__count {
+    font-size: var(--nx-caption-1-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--nx-text-secondary);
+}
+
+.nxt_home_setup__progress {
+    height: 4px;
+}
+
+.nxt_home_steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nxt_home_step {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+    margin: 0;
+    font-size: var(--nx-body-2-size);
+    line-height: var(--nx-body-2-lh);
+}
+
+.nxt_home_step__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    border-radius: var(--nx-radius-full);
+    box-shadow: inset 0 0 0 1.5px var(--nx-border-hover);
+    color: var(--nx-white);
+}
+
+.nxt_home_step.is-done .nxt_home_step__mark {
+    background: var(--nx-success);
+    box-shadow: none;
+}
+
+.nxt_home_step__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--nx-text);
+}
+
+.nxt_home_step.is-done .nxt_home_step__title {
+    color: var(--nx-text-secondary);
+}
+
+.nxt_home_step__cta {
+    flex: none;
+    font-size: var(--nx-body-2-size);
+}
+
+/* ---- Overview tiles --------------------------------------------------------- */
+.nxt_home_tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--nx-space-4);
+}
+
+.nxt_home_tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-2);
+    padding: var(--nx-space-4) var(--nx-space-5);
+    color: var(--nx-text);
+    text-decoration: none;
+    transition: box-shadow var(--nx-dur) var(--nx-ease), border-color var(--nx-dur) var(--nx-ease);
+}
+
+.nxt_home_tile:hover {
+    border-color: var(--nx-border-hover);
+    box-shadow: var(--nx-shadow-sm);
+    color: var(--nx-text);
+}
+
+.nxt_home_tile:focus-visible {
+    outline: none;
+    box-shadow: var(--nx-focus-ring);
+}
+
+.nxt_home_tile__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_home_tile__label svg {
+    color: var(--nx-text-tertiary);
+    transition: transform var(--nx-dur) var(--nx-ease);
+}
+
+.nxt_home_tile:hover .nxt_home_tile__label svg {
+    transform: translateX(2px);
+    color: var(--nx-text);
+}
+
+.nxt_home_tile__body {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+    min-height: 44px;
+}
+
+.nxt_home_tile__value {
+    font-size: var(--nx-title-1-size);
+    line-height: 1;
+    font-weight: var(--nx-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.nxt_home_tile__value--muted {
+    color: var(--nx-text-tertiary);
+}
+
+.nxt_home_tile__count {
+    display: flex;
+    align-items: baseline;
+    gap: var(--nx-space-2);
+}
+
+.nxt_home_tile__unit {
+    font-size: var(--nx-body-2-size);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_home_tile__foot {
+    font-size: var(--nx-caption-1-size);
+    line-height: var(--nx-caption-1-lh);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_home_ring {
+    flex: none;
+}
+
+/* ---- Rail ------------------------------------------------------------------- */
+.nxt_home_rail_card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-3);
+    padding: var(--nx-space-5);
+}
+
+.nxt_home_links {
+    display: flex;
+    flex-direction: column;
+    margin: 0 calc(var(--nx-space-2) * -1);
+    padding: 0;
+    list-style: none;
+}
+
+.nxt_home_links li {
+    margin: 0;
+}
+
+.nxt_home_link {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-space-3);
+    padding: var(--nx-space-2);
+    border-radius: var(--nx-radius-lg);
+    color: var(--nx-text);
+    text-decoration: none;
+    transition: background-color var(--nx-dur) var(--nx-ease);
+}
+
+.nxt_home_link:hover {
+    background: var(--nx-bg-muted);
+    color: var(--nx-text);
+}
+
+.nxt_home_link:focus-visible {
+    outline: none;
+    box-shadow: var(--nx-focus-ring);
+}
+
+.nxt_home_link > svg {
+    flex: none;
+    color: var(--nx-text-tertiary);
+}
+
+.nxt_home_link__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: var(--nx-radius-md);
+    background: var(--nx-bg-muted);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_home_link__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.nxt_home_link__label {
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+}
+
+.nxt_home_link__desc {
+    font-size: var(--nx-caption-1-size);
+    color: var(--nx-text-secondary);
+}
+
+/* The newsletter stands out a little: the brand's lightest tint and border,
+   a small icon tile, and the primary button. */
+.nxt-ds .nx-card.nxt_home_news_card {
+    border-color: var(--nx-info-border);
+    background: var(--nx-primary-subtle);
+}
+
+.nxt_home_news_card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--nx-radius-md);
+    background: var(--nx-surface);
+    box-shadow: var(--nx-shadow-xs);
+    color: var(--nx-primary);
+}
+
+.nxt_home_news_card .nx-input {
+    background-color: var(--nx-surface);
+}
+
+.nxt_home_news {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-2);
+}
+
+.nxt_home_news__msg {
+    margin: 0;
+    font-size: var(--nx-caption-1-size);
+
+    &.is-success { color: var(--nx-success-text); }
+    &.is-danger  { color: var(--nx-danger-text); }
+}
+
+/* ---- What's new panel --------------------------------------------------------- */
+.nxt_home_news_loading {
+    display: flex;
+    justify-content: center;
+    padding: var(--nx-space-8) 0;
+}
+
+.nxt_home_feed {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nxt_home_feed__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-2);
+    margin: 0;
+}
+
+.nxt_home_feed__media img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1200 / 630;
+    object-fit: cover;
+    border-radius: var(--nx-radius-xl);
+    background: var(--nx-bg-muted);
+}
+
+.nxt_home_feed__date {
+    font-size: var(--nx-caption-1-size);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_home_feed__title {
+    font-size: var(--nx-body-size);
+    line-height: var(--nx-body-lh);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+    text-decoration: none;
+}
+
+.nxt_home_feed__title:hover {
+    color: var(--nx-text-link);
+}
+
+/* ---- Footer ----------------------------------------------------------------- */
+
+.nxt_home_rate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--nx-space-4);
+    padding: var(--nx-space-4) var(--nx-space-5);
+    border: 1px solid var(--nx-border-subtle);
+    border-radius: var(--nx-radius-2xl);
+    background: var(--nx-bg-subtle);
+}
+
+.nxt_home_rate__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 220px;
+    gap: 2px;
+    min-width: 0;
+}
+
+.nxt_home_rate__title {
+    margin: 0;
+    font-size: var(--nx-body-size);
+    line-height: var(--nx-body-lh);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+.nxt_home_rate__desc {
+    margin: 0;
+    font-size: var(--nx-body-2-size);
+    line-height: var(--nx-body-2-lh);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_home_rate__cta {
+    margin-left: var(--nx-space-3);
+}
+
+.nxt_home_footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--nx-space-3);
+    max-width: 1240px;
+    margin-top: var(--nx-space-8);
+    padding: var(--nx-space-4) var(--nx-space-1) var(--nx-space-2);
+    border-top: 1px solid var(--nx-border-subtle);
+    font-size: var(--nx-caption-1-size);
+    line-height: var(--nx-caption-1-lh);
+    color: var(--nx-text-tertiary);
+}
+
+.nxt_home_footer__ver {
+    font-variant-numeric: tabular-nums;
+}
+
+.nxt_home_footer__sep {
+    margin: 0 var(--nx-space-2);
+}
+
+.nxt_home_footer__social {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.nxt_home_footer__follow {
+    margin-right: var(--nx-space-1);
+}
+
+.nxt_home_footer__social .nx-iconbtn {
+    color: var(--nx-text-tertiary);
+}
+
+.nxt_home_footer__social .nx-iconbtn:hover {
+    color: var(--nx-text);
+}

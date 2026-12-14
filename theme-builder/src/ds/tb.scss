@@ -1,0 +1,892 @@
+/* Theme Builder on the design system.
+   Tokens and components come from the dashboard stylesheet, which WordPress
+   already loads on this page. Every value is a --nx-* / --nxt-* token. */
+
+/* ---- Page: the builder takes the whole window ---------------------------- */
+.nxt-page-nexter-builder #adminmenumain,
+.nxt-page-nexter-builder #wpfooter,
+.nxt-page-nexter-builder .notice {
+    display: none;
+}
+
+.nxt-page-nexter-builder #wpcontent {
+    padding-left: 0;
+}
+
+.nxt-page-nexter-builder #wpbody-content {
+    padding: 0;
+}
+
+#nexter-theme-builder {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    background: var(--nxp-color-bg-secondary, var(--nx-bg));
+}
+
+/* no admin bar here, so the shell runs the full height */
+.nxt_tb_shell.nxtext_dashboard_main_cover {
+    height: 100dvh;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .select2-dropdown {
+    z-index: 111112;
+}
+
+/* ---- Sidebar ------------------------------------------------------------- */
+.nxt_tb_side.nxtext_navbox_cover {
+    display: flex;
+    flex-direction: column;
+    background: var(--nx-surface);
+}
+
+.nxt_tb_brand {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--nx-space-3);
+    height: var(--nxt-titlebar-h);
+    padding: 0 var(--nx-space-4);
+    border-bottom: 1px solid var(--nx-border);
+    color: var(--nx-primary);
+    text-decoration: none;
+}
+
+.nxt_tb_brand span {
+    font-size: var(--nx-body-size);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+.nxt_tb_brand img {
+    width: var(--nx-ctrl-h-sm);
+    height: var(--nx-ctrl-h-sm);
+    object-fit: contain;
+}
+
+.nxt_tb_brand:focus-visible {
+    outline: none;
+    box-shadow: inset var(--nx-focus-ring);
+}
+
+.nxt-ds .nxt_tb_nav.nx-sidebar {
+    justify-content: flex-start;
+    gap: 0;
+    width: auto;
+    padding: var(--nx-space-3);
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+}
+
+.nxt_tb_nav .nx-sidebar__item {
+    width: 100%;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+}
+
+.nxt_tb_side__foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-3);
+    padding: var(--nx-space-4);
+    border-top: 1px solid var(--nx-border);
+}
+
+.nxt_tb_side__meta {
+    margin: 0;
+}
+
+/* ---- Toolbar and grid ------------------------------------------------------ */
+.nxt_tb_main .nxt_page_body {
+    container: nxttb / inline-size;
+}
+
+.nxt_tb_toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nx-space-3);
+}
+
+.nxt_tb_toolbar .nxt_search {
+    flex: 0 1 280px;
+}
+
+.nxt_tb_toolbar__count {
+    margin-left: auto;
+}
+
+.nxt_tb_seg {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-1);
+}
+
+.nxt_tb_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--nx-space-4);
+}
+
+.nxt_tb_intro {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nxt_tb_intro__title {
+    margin: 0;
+    font-size: var(--nx-body-size);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+/* ---- Cards --------------------------------------------------------------- */
+.nxt_tb_card {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    transition: box-shadow var(--nx-dur) var(--nx-ease), border-color var(--nx-dur) var(--nx-ease);
+}
+
+.nxt_tb_card:hover {
+    border-color: var(--nx-border-hover);
+    box-shadow: var(--nx-shadow-sm);
+}
+
+.nxt_tb_card.is-busy {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.nxt_tb_card__preview {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-bottom: 1px solid var(--nx-border);
+    background: var(--nx-bg-muted);
+    cursor: pointer;
+}
+
+.nxt_tb_card__preview img,
+.nxt_tb_card__preview iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+}
+
+/* the live preview renders a full page at desktop size, scaled to the card */
+.nxt_tb_card__preview iframe {
+    width: 400%;
+    height: 400%;
+    transform: scale(0.25);
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+.nxt_tb_card__status {
+    position: absolute;
+    top: var(--nx-space-2);
+    right: var(--nx-space-2);
+    z-index: 1;
+}
+
+.nxt_tb_card__edit {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nx-surface-overlay);
+    opacity: 0;
+    transition: opacity var(--nx-dur) var(--nx-ease);
+}
+
+.nxt_tb_card__preview:hover .nxt_tb_card__edit,
+.nxt_tb_card__preview:focus-visible .nxt_tb_card__edit {
+    opacity: 1;
+}
+
+.nxt_tb_card__preview:focus-visible {
+    outline: none;
+    box-shadow: inset var(--nx-focus-ring);
+}
+
+.nxt_tb_card__preview:disabled {
+    cursor: not-allowed;
+}
+
+.nxt_tb_card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-2);
+    padding: var(--nx-space-3) var(--nx-space-4) var(--nx-space-4);
+}
+
+.nxt_tb_card__row {
+    min-height: var(--nx-ctrl-h-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nx-space-2);
+    min-width: 0;
+}
+
+.nxt_tb_card__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--nx-weight-medium);
+    color: var(--nx-text);
+    text-decoration: none;
+}
+
+a.nxt_tb_card__name:hover,
+a.nxt_tb_card__name:focus-visible {
+    color: var(--nx-primary);
+    text-decoration: underline;
+}
+
+.nxt_tb_card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nx-space-2);
+    font-size: var(--nx-caption-1-size);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_tb_card__type {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-1);
+}
+
+.nxt_tb_card__by {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-1);
+    min-width: 0;
+    /* The author name plus a full date/time ("Rushit · October 21, 2026 at
+       12:21 pm") is often wider than the card, and without this it wraps -
+       the date landing on its own second line, taller than the row above it
+       expects and overlapping the type chip. */
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.nxt_tb_card__by span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nxt_tb_card__by img {
+    width: var(--nx-space-5);
+    height: var(--nx-space-5);
+    border-radius: var(--nx-radius-full);
+}
+
+.nxt_tb_card__switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nx-space-2);
+    padding-top: var(--nx-space-2);
+    border-top: 1px solid var(--nx-border-subtle);
+    cursor: pointer;
+}
+
+.nxt_tb_card--starter .nxt_tb_card__preview img {
+    object-fit: contain;
+    padding: var(--nx-space-4);
+}
+
+.nxt_tb_card--skeleton .nxt_tb_card__preview {
+    border-bottom: 0;
+}
+
+.nxt_tb_short {
+    width: 50%;
+}
+
+/* ---- Side panel content ---------------------------------------------------- */
+.nxt-ds .nxt_tb_wdk.nx-modal {
+    /* Two classes plus the scope: the design system's own .nx-modal width (440px) is
+       scoped too and otherwise wins. */
+    width: 500px;
+    max-width: 100%;
+}
+
+.nxt_tb_wdk__close {
+    position: absolute;
+    top: var(--nx-space-4);
+    right: var(--nx-space-4);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nx-radius-lg);
+    background: transparent;
+    color: var(--nx-text-secondary);
+    cursor: pointer;
+}
+
+.nxt_tb_wdk__close:hover {
+    background: var(--nx-surface-hover);
+    color: var(--nx-text);
+}
+
+.nxt_tb_wdk__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-2);
+    padding: var(--nx-space-6) var(--nx-space-6) var(--nx-space-4);
+}
+
+.nxt_tb_wdk__title {
+    margin: var(--nx-space-3) 0 0;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+.nxt_tb_wdk__lead {
+    margin: 0;
+    color: var(--nx-text-secondary);
+}
+
+.nxt_tb_wdk__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-4);
+    padding: 0 var(--nx-space-6) var(--nx-space-5);
+}
+
+/* The brand blue, not the system's accent (which is red here). One quiet panel, rows
+   separated by hairlines, so the four points read as a list rather than four boxes. */
+.nxt_tb_wdk__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: var(--nx-space-1) var(--nx-space-4);
+    list-style: none;
+    border: 1px solid var(--nx-primary-border);
+    border-radius: var(--nx-radius-xl);
+    background: var(--nx-primary-subtle);
+}
+
+.nxt_tb_wdk__list li {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-space-3);
+    margin: 0;
+    padding: var(--nx-space-3) 0;
+    color: var(--nx-text);
+    font-weight: var(--nx-weight-medium);
+}
+
+.nxt_tb_wdk__list li + li {
+    border-top: 1px solid var(--nx-primary-border);
+}
+
+.nxt_tb_wdk__tick {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--nx-radius-full);
+    background: var(--nx-brand-600);
+    color: #fff;
+}
+
+.nxt_tb_wdk__note {
+    margin: 0;
+    font-size: var(--nx-caption-1-size);
+    line-height: var(--nx-caption-1-lh);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_tb_wdk_logo {
+    display: block;
+    max-width: 160px;
+    height: auto;
+}
+
+.nxt_tb_checks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nxt_tb_checks li {
+    display: flex;
+    gap: var(--nx-space-2);
+    font-size: var(--nx-body-2-size);
+    color: var(--nx-text);
+}
+
+.nxt_tb_checks svg {
+    flex: none;
+    color: var(--nx-success);
+}
+
+/* ---- The server-rendered create / conditions form, as a side sheet --------
+   nexter-builder-condition.js appends .nxt-ext-setting-pop to the body and
+   fills .nxt-ext-pop-inner with the form. On the Theme Builder it slides in
+   from the right like every other panel here instead of floating centred.
+   Scoped to this page: the WordPress list screens keep their dialog. */
+@keyframes nxt-tb-sheet-in {
+    from { transform: translateX(24px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-setting-pop {
+    left: 0;
+    z-index: 111111;
+    justify-content: flex-end;
+    align-items: stretch;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-setting-pop::after {
+    left: 0;
+    background: var(--nx-surface-overlay);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-setting-pop .nxt-ext-pop-inner {
+    box-sizing: border-box;
+    padding: 0;
+    width: min(var(--nxt-panel-w-wide), 100vw);
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    margin: var(--nxt-shell-pad);
+    overflow-y: auto;
+    border: 1px solid var(--nx-border);
+    border-top: 1px solid var(--nx-border);
+    border-radius: var(--nxt-shell-radius);
+    background: var(--nx-surface);
+    box-shadow: var(--nx-shadow-xl);
+    animation: nxt-tb-sheet-in var(--nxt-panel-dur) var(--nx-ease-out);
+}
+
+/* The close button is the side panel's: a small round button on a muted
+   fill, not a bare cross. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-setting-pop .nxt-ext-pop-inner .ext-close-button {
+    top: var(--nx-space-5);
+    right: var(--nx-space-5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: var(--nx-radius-full);
+    color: var(--nx-text-secondary);
+    background: var(--nx-bg-muted);
+}
+
+/* The cross is a text glyph, so it is sized as type. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-setting-pop .nxt-ext-pop-inner .ext-close-button {
+    font-size: var(--nx-body-size);
+    line-height: 1;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-setting-pop .nxt-ext-pop-inner .ext-close-button:hover {
+    background: var(--nx-bg-emphasis);
+    color: var(--nx-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-setting-pop .nxt-ext-pop-inner { animation: none; }
+}
+
+/* The Conditions form needs more room for its multiselect rows than the
+   other server-rendered popups sharing this sheet, so it gets a wider,
+   fixed 800px sheet instead of the shared --nxt-panel-w-wide (520px). */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-setting-pop .nxt-ext-pop-inner:has(.nxt-condition-main-wrap) {
+    width: min(800px, 100vw);
+}
+
+/* Contents of the sheet, on the system's type, fields and buttons. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--nx-font-sans);
+    color: var(--nx-text);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-bul-temp {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-bul-temp > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-temp-heading {
+    margin: 0;
+    padding: var(--nx-space-5) calc(var(--nx-space-5) + var(--nx-ctrl-h-sm)) var(--nx-space-4) var(--nx-space-5);
+    border-bottom: 1px solid var(--nx-border);
+    text-align: left;
+    align-items: flex-start;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .temp-head-title {
+    margin: 0;
+    text-align: left;
+    font-size: var(--nx-body-size);
+    line-height: var(--nx-body-lh);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .temp-head-desc {
+    margin: 2px 0 0;
+    text-align: left;
+    font-size: var(--nx-caption-1-size);
+    line-height: var(--nx-caption-1-lh);
+    color: var(--nx-text-secondary);
+}
+
+/* The middle is the sheet's one scroll area; the popup's fixed height
+   (it was a small dialog) would trap the form in a short box. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-common-cnt-wrap {
+    flex: 1 1 auto;
+    max-height: none;
+    margin: 0;
+    padding: var(--nx-space-5);
+    overflow-y: auto;
+}
+
+/* The form is one panel group: a soft card, each setting a row split from
+   the next by a hairline, and the fields on the card's darker fill instead
+   of a white box with an outline - the same as every side panel. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-common-cnt-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0 var(--nx-space-3);
+    border-radius: var(--nx-radius-2xl);
+    background: var(--nx-pgroup-bg);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-common-cnt-inner > * {
+    padding-block: var(--nx-space-3);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-common-cnt-inner > * + * {
+    border-top: 1px solid var(--nx-border);
+}
+
+/* The form opens with hidden inputs, which still count as siblings: the
+   first real row after them takes no hairline. The conditions step's own
+   divider is replaced by the rows' hairline. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-common-cnt-inner > input[type="hidden"] + :not(input) {
+    border-top: 0;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-common-cnt-inner > .nxt-include-exclude-sep {
+    display: none;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-common-cnt-inner label {
+    display: block;
+    margin: 0 0 var(--nx-space-2);
+    font-size: var(--nx-body-2-size);
+    line-height: var(--nx-body-2-lh);
+    font-weight: var(--nx-weight-medium);
+    letter-spacing: normal;
+    color: var(--nx-text);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner select.nxt-temp-select,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner input.nxt-temp-name,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner input.nxt-hooks-priority,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .select2-container .select2-selection--single,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .select2-container .select2-selection--multiple {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-height: var(--nx-ctrl-h-md);
+    padding: 0 var(--nx-space-3);
+    border: 0;
+    border-radius: var(--nx-radius-ctrl);
+    background-color: var(--nx-pgroup-field-bg);
+    font-size: var(--nx-body-2-size);
+    color: var(--nx-text);
+    box-shadow: none;
+}
+
+/* The browser draws a native select's option list itself and takes the select's own
+   background for it, so the grey field colour above filled the whole list. Options carry
+   their own surface and text colour; group headings are set apart by weight, and the
+   "Select Type" placeholder reads as a hint. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner select.nxt-temp-select option,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner select.nxt-temp-select optgroup {
+    background-color: var(--nx-surface);
+    color: var(--nx-text);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner select.nxt-temp-select optgroup {
+    font-weight: var(--nx-weight-semibold);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner select.nxt-temp-select option:disabled {
+    color: var(--nx-text-secondary);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner select.nxt-temp-select:hover,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner input.nxt-temp-name:hover:not(:focus),
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner input.nxt-hooks-priority:hover:not(:focus) {
+    background-color: var(--nx-pgroup-field-bg-hover);
+}
+
+/* "Next" already refuses to go on without a template type and a name, and marks the
+   missing field by setting border-color: red inline. These fields have no border (the
+   grey fill is the field), so that never showed and Next looked broken. A ring in the
+   danger colour makes the refusal visible. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner select.nxt-temp-select[style*="red"],
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner input.nxt-temp-name[style*="red"] {
+    box-shadow: 0 0 0 1px var(--nx-danger-text);
+    background-color: var(--nx-danger-subtle);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner select.nxt-temp-select:focus,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner input.nxt-temp-name:focus,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner input.nxt-hooks-priority:focus {
+    box-shadow: var(--nx-focus-ring);
+    outline: none;
+}
+
+/* The settings toggle and the header's note sit flush left, like a row's
+   label and its line of help. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-addition-toggle-wrap,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-addition-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--nx-space-1);
+    text-align: left;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-addition-toggle .nxt-header-note {
+    margin: 0;
+    font-size: var(--nx-caption-1-size);
+    line-height: var(--nx-caption-1-lh);
+    font-weight: var(--nx-weight-regular);
+    color: var(--nx-text-secondary);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-addition-toggle,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-temp-info {
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+    color: var(--nx-primary);
+    text-decoration: none;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-addition-toggle:hover,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-temp-info:hover {
+    text-decoration: underline;
+}
+
+/* The old stylesheet draws its own animated underline on this link (a ::before bar), so on
+   hover it sat under the text-decoration underline above as a second line. One is enough. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-temp-info::before {
+    display: none;
+}
+
+
+/* footer pinned to the bottom of the sheet, as in the system's side panel */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-temp-action {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nx-space-3);
+    margin: auto 0 0;
+    padding: var(--nx-space-4) var(--nx-space-5);
+    border-top: 1px solid var(--nx-border);
+    background: var(--nx-surface);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .temp-action-btn,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .temp-create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--nx-space-2);
+    min-width: 0;
+    height: var(--nx-ctrl-h-md);
+    padding: 0 var(--nx-space-4);
+    border: 0;
+    border-radius: var(--nx-radius-ctrl);
+    background-image: var(--nx-grad-primary);
+    background-color: var(--nx-primary);
+    color: var(--nx-primary-fg);
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+    box-shadow: var(--nx-shadow-btn);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .temp-action-btn:hover,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .temp-create-btn:hover {
+    filter: brightness(1.08);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .temp-action-btn:focus-visible,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .temp-create-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--nx-focus-ring);
+}
+
+/* Choosing "Sections" swaps Next for Create by adding .nxt-hide to Next. The display rule above is
+   more specific than the stock .nxt-hide one, so Next stayed visible beside Create. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .temp-action-btn.nxt-hide,
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .temp-next-button.nxt-hide {
+    display: none;
+}
+
+/* The card's menu has to hang outside it, so the card does not clip; the
+   preview rounds its own top corners instead. The card with an open menu
+   sits above its neighbours so the menu is not covered by the next row. */
+.nxt-ds .nx-card.nxt_tb_card {
+    position: relative;
+    overflow: visible;
+}
+
+.nxt_tb_card__preview {
+    border-radius: var(--nx-radius-xl) var(--nx-radius-xl) 0 0;
+}
+
+.nxt_tb_card:has([aria-expanded="true"]) {
+    z-index: 5;
+}
+
+/* ---- Leaving with unsaved changes ---------------------------------------
+   The sheet swaps its form for this confirm. It reads as the system's
+   confirm dialog: a warning tile, a short question, what is at stake, and
+   two buttons - stay, or discard. */
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .nxt-close-warning-popup {
+    margin: auto 0;
+    padding: var(--nx-space-8) var(--nx-space-6);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .warning-popup-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--nx-space-2);
+    max-width: 320px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .warning-popup-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: var(--nx-space-2);
+    border-radius: var(--nx-radius-xl);
+    background: var(--nx-warning-subtle);
+    color: var(--nx-warning-text);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .warning-popup-title {
+    margin: 0;
+    font-size: var(--nx-headline-size);
+    line-height: var(--nx-headline-lh);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .warning-popup-desc {
+    max-width: none;
+    margin: 0;
+    font-size: var(--nx-body-2-size);
+    line-height: var(--nx-body-2-lh);
+    color: var(--nx-text-secondary);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .warning-popup-actions {
+    display: flex;
+    gap: var(--nx-space-2);
+    margin-top: var(--nx-space-4);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner :is(.popup-stay-btn, .popup-leave-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--nx-ctrl-h-md);
+    padding: 0 var(--nx-space-4);
+    border-radius: var(--nx-radius-ctrl);
+    font-family: inherit;
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+    cursor: pointer;
+    transition: background-color var(--nx-dur) var(--nx-ease);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .popup-stay-btn {
+    border: 1px solid var(--nx-border);
+    background: var(--nx-surface);
+    color: var(--nx-text);
+    box-shadow: var(--nx-shadow-xs);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .popup-stay-btn:hover {
+    background: var(--nx-surface-hover);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .popup-leave-btn {
+    border: 0;
+    background: var(--nx-danger);
+    color: var(--nx-danger-fg);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner .popup-leave-btn:hover {
+    filter: brightness(.94);
+}
+
+:is(.nxt-page-nexter-builder, .nxt-tb-embedded) .nxt-ext-pop-inner :is(.popup-stay-btn, .popup-leave-btn):focus-visible {
+    outline: none;
+    box-shadow: var(--nx-focus-ring);
+}

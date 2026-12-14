@@ -755,6 +755,24 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			return get_post_type() === $post_type;
 		}
 
+		/**
+		 * Whether one of the dismissible notices registered above will really print on this request.
+		 *
+		 * @return bool
+		 */
+		private function has_visible_admin_notice() {
+			if ( defined( 'TPGB_VERSION' ) && version_compare( TPGB_VERSION, '4.6.0', '<' ) && ! get_option( 'nexter_blocks_installed_dismissed' ) ) {
+				return true;
+			}
+			if ( defined( 'NXT_PRO_EXT' ) || get_option( 'nexter-ext-pro-load-notice' ) || ! current_user_can( 'manage_options' ) ) {
+				return false;
+			}
+			$data      = get_option( 'nexter-ext-install-data' );
+			$installed = is_array( $data ) && ! empty( $data['install-date'] ) ? strtotime( $data['install-date'] ) : false;
+
+			return $installed && ( time() - $installed ) >= 2 * DAY_IN_SECONDS;
+		}
+
 		public function enqueue_scripts_admin( $hook_suffix ){
 			$minified = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
 
@@ -762,7 +780,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			// - nxt_builder post type screens (builder UI + template import)
 			// - Pages where Nexter admin notices are active (dismiss handlers)
 			// - Media library (image optimization notice)
-			$needs_admin_js = $this->has_admin_notices
+			$needs_admin_js = ( $this->has_admin_notices && $this->has_visible_admin_notice() )
 				|| 'upload.php' === $hook_suffix
 				|| ( 'edit.php' === $hook_suffix && $this->is_nxt_builder_admin_screen( $hook_suffix ) );
 

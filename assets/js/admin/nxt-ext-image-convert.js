@@ -79,14 +79,6 @@
 
 						var stats        = data.stats || {};
 
-						var usageCount = parseInt( stats.monthly_count, 10 ) || 0;
-						var usageLimit = parseInt( stats.monthly_limit, 10 ) || 0;
-						var isPro      = !! stats.is_pro;
-						var limitReached = ! isPro && usageLimit > 0 && usageCount >= usageLimit;
-						var usagePct   = usageLimit > 0 ? Math.min( 100, ( usageCount / usageLimit ) * 100 ) : 0;
-						var fillColor  = limitReached ? '#FF1400' : '#1717CC';
-						var resetDays  = parseInt( stats.resets_in_days, 10 ) || 0;
-
 						// Simple size formatter to mimic WP size_format() output for KB/MB ranges.
 						var formatBytes = function( bytes ) {
 							if ( ! bytes || bytes <= 0 ) {
@@ -120,27 +112,12 @@
 						cardHtml += '</div>';
 
 						cardHtml += '<div class="nxt-opt-btn-wrap">';
-						if ( limitReached ) {
-							cardHtml += '<a href="' + nxtExtImageOptimise.upgradeUrl + '" target="_blank" class="nxt-ext-image-upgrade-btn nxt-opt-primary-btn">' + nxtExtImageOptimise.upgradeLabel + '</a>';
-						} else {
 							cardHtml += '<button type="button" class="button nxt-ext-image-convert-btn" data-attachment-id="' + id + '">';
 							cardHtml += nxtExtImageOptimise.reconvertLabel;
 							cardHtml += '</button>';
 							cardHtml += '<span class="nxt-ext-image-convert-spinner spinner" style="display:none;position:absolute;right:10px;top:8px;"></span>';
 							cardHtml += '<div class="nxt-ext-image-convert-message"></div>';
-						}
 						cardHtml += '</div>';
-
-						// Usage block (only when not pro and we have limits).
-						if ( ! isPro && usageLimit > 0 ) {
-							cardHtml += '<div class="nxt-opt-usage-wrap">';
-							cardHtml += '<div class="nxt-opt-usage-hdr"><span>' + nxtExtImageOptimise.monthlyUsageLabel + '</span><span>' + usageCount + ' / ' + usageLimit + '</span></div>';
-							cardHtml += '<div class="nxt-opt-progress-bar"><div class="nxt-opt-progress-fill" style="width: ' + usagePct + '%; background: ' + fillColor + ';"></div></div>';
-							cardHtml += '<div class="nxt-opt-reset-days"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><g stroke="#666" clip-path="url(#aasdda)"><path d="M8 14.667A6.667 6.667 0 1 0 8 1.334a6.667 6.667 0 0 0 0 13.333Z"/><path stroke-linecap="round" d="M8 4.445v3.556l2.222 2.222"/></g><defs><clipPath id="aasdda"><path fill="#fff" d="M0 0h16v16H0z"/></clipPath></defs></svg>' +
-								nxtExtImageOptimise.resetsInDaysLabel.replace( '%d', resetDays ) +
-								'</div>';
-							cardHtml += '</div>';
-						}
 
 						var $card = $btn.closest( '.nxt-opt-card' );
 						if ( $card.length ) {

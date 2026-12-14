@@ -117,17 +117,11 @@ class Nexter_Ext_Image_Cron {
 		if ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) {
 			return;
 		}
-		$settings      = Nexter_Ext_Image_Upload_Optimization::get_instance()->get_settings();
-		$limit_handler = Nexter_Ext_Image_Optimization_Limit::get_instance();
+		$settings = Nexter_Ext_Image_Upload_Optimization::get_instance()->get_settings();
 
-		$enabled       = ! empty( $settings['enabled'] ) && ! empty( $settings['run_in_background'] );
-		$limit_reached = $limit_handler->is_limit_reached();
-
-		if ( ! $enabled || $limit_reached ) {
+		if ( empty( $settings['enabled'] ) || empty( $settings['run_in_background'] ) ) {
 			$this->stop_cron();
 			return;
-		} else {
-			$limit_handler->mark_cron_stopped( false );
 		}
 
 		if ( ! wp_next_scheduled( self::RECURRING_HOOK ) ) {
@@ -142,13 +136,6 @@ class Nexter_Ext_Image_Cron {
 		
 		$settings = Nexter_Ext_Image_Upload_Optimization::get_instance()->get_settings();
 		if ( empty( $settings['enabled'] ) || empty( $settings['run_in_background'] ) ) {
-			return;
-		}
-
-		$limit_handler = Nexter_Ext_Image_Optimization_Limit::get_instance();
-		if ( $limit_handler->is_limit_reached() ) {
-			$this->stop_cron();
-			$limit_handler->mark_cron_stopped( true );
 			return;
 		}
 
@@ -235,7 +222,7 @@ class Nexter_Ext_Image_Cron {
 
 			// Already optimised in a prior version — the data lives inside _wp_attachment_metadata
 			// but the standalone marker is missing. Backfill the marker and skip it, so the cron
-			// does not re-optimise already-done images and re-consume optimisation credits.
+			// does not re-optimise already-done images and re-process them.
 			$existing_meta = wp_get_attachment_metadata( $attachment_id );
 			if ( is_array( $existing_meta ) && ! empty( $existing_meta['nxt_optimized_file'] ) ) {
 				update_post_meta( $attachment_id, 'nxt_optimized_file', $existing_meta['nxt_optimized_file'] );
@@ -259,9 +246,6 @@ class Nexter_Ext_Image_Cron {
 		$optimizer->create_optimizer_folders();
 
 		foreach ( $batch as $attachment_id ) {
-			if ( $limit_handler->is_limit_reached() && ! $limit_handler->can_optimize( $attachment_id ) ) {
-				break;
-			}
 			$file_path = get_attached_file( $attachment_id );
 			if ( ! $file_path || ! file_exists( $file_path ) ) {
 				continue;
@@ -388,9 +372,7 @@ class Nexter_Ext_Image_Cron {
 			wp_cache_delete( $attachment_id, 'post_meta' );
 			clean_post_cache( $attachment_id );
 
-			// Credits = 1 (original) + number of thumbnail sizes optimized
-			$credit_count = 1 + ( isset( $metadata['nxt_optimized_sizes'] ) && is_array( $metadata['nxt_optimized_sizes'] ) ? count( $metadata['nxt_optimized_sizes'] ) : 0 );
-			$limit_handler->record_optimization( $attachment_id, (int) $total_original, (int) $total_optimized, $credit_count );
+			$limit_handler->record_optimization( $attachment_id, (int) $total_original, (int) $total_optimized );
 		}
 	}
 

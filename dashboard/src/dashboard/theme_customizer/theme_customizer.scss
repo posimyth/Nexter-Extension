@@ -1,0 +1,93 @@
+.nxt_theme_preview {
+    min-height: 100%;
+}
+
+.nxt_theme_preview__grid {
+    pointer-events: none;
+}
+
+.nxt_theme_preview > .nxt_upsell {
+    align-items: safe center;
+    overflow-y: auto;
+}
+
+.nxt-ds .nxt_theme_preview .nxt_upsell__card {
+    width: 600px;
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+.nxt-ds .nxt_theme_preview .nxt_upsell__head {
+    padding: 22px 28px 0;
+    gap: var(--nx-space-2);
+}
+
+.nxt-ds .nxt_theme_preview .nxt_upsell__badge {
+    min-height: 28px;
+    padding: 0 12px;
+    font-size: var(--nx-body-2-size);
+}
+
+.nxt-ds .nxt_theme_preview .nxt_upsell__head .nx-modal__title {
+    font-size: var(--nx-title-2-size);
+    line-height: var(--nx-title-2-lh);
+}
+
+.nxt-ds .nxt_theme_preview .nxt_upsell__desc {
+    font-size: var(--nx-body-size);
+    line-height: 1.55;
+}
+
+.nxt-ds .nxt_theme_preview .nxt_upsell__body {
+    gap: var(--nx-space-3);
+    padding: var(--nx-space-3) 28px 20px;
+}
+
+.nxt-ds .nxt_theme_preview .nxt_upsell__plan {
+    padding: var(--nx-space-4);
+}
+
+.nxt_theme_preview .nxt_upsell__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--nx-space-4);
+    row-gap: var(--nx-space-2);
+}
+
+.nxt_theme_preview .nxt_upsell__item {
+    align-items: flex-start;
+    font-size: var(--nx-body-size);
+    line-height: 1.5;
+}
+
+.nxt_theme_preview .nxt_upsell__item > svg {
+    margin-top: 2px;
+}
+
+.nxt_theme_preview .nxt_upsell__actions {
+    display: flex;
+    gap: var(--nx-space-3);
+}
+
+.nxt_theme_preview .nxt_upsell__actions .nx-btn {
+    flex: 1 1 0;
+    min-height: 42px;
+}
+
+@media (max-width: 760px) {
+    .nxt-ds .nxt_theme_preview .nxt_upsell__head {
+        padding: 20px 20px 0;
+    }
+
+    .nxt-ds .nxt_theme_preview .nxt_upsell__body {
+        padding: var(--nx-space-4) 20px 20px;
+    }
+
+    .nxt_theme_preview .nxt_upsell__list {
+        grid-template-columns: 1fr;
+    }
+
+    .nxt_theme_preview .nxt_upsell__actions {
+        flex-direction: column;
+    }
+}

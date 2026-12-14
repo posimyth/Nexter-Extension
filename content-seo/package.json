@@ -1,0 +1,27 @@
+{
+  "name": "nexter-content-seo",
+  "version": "1.0.0",
+  "description": "Content SEO panel - React + Redux, same UI as content-fields",
+  "main": "src/index.js",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@wordpress/scripts": "^30.16.0",
+    "postcss": "^8.5.8",
+    "tailwindcss": "^4.0.0"
+  },
+  "dependencies": {
+    "@lexical/react": "^0.41.0",
+    "@reduxjs/toolkit": "^2.9.2",
+    "clsx": "^2.1.1",
+    "lexical": "^0.41.0",
+    "nexter-ui-component": "github:nirmalkavaiya/Nexter-Ui-Component",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-redux": "^9.2.0",
+    "tailwind-merge": "^3.5.0"
+  }
+}

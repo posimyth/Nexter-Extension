@@ -912,12 +912,7 @@ class Sanitizer
      */
     protected function setUpBefore()
     {
-        // This function has been deprecated in PHP 8.0 because in libxml 2.9.0, external entity loading is
-        // disabled by default, so this function is no longer needed to protect against XXE attacks.
-        if (\LIBXML_VERSION < 20900 && \function_exists('libxml_disable_entity_loader')) {
-            // Turn off the entity loader
-            $this->xmlLoaderValue = libxml_disable_entity_loader(true);
-        }
+        // Modified by Nexter Extension: the deprecated entity loader call was removed (libxml 2.9+ loads no external entities).
 
         // Suppress the errors because we don't really have to worry about formation before cleansing.
         // See reset in resetAfter().
@@ -932,13 +927,6 @@ class Sanitizer
      */
     protected function resetAfter()
     {
-        // This function has been deprecated in PHP 8.0 because in libxml 2.9.0, external entity loading is
-        // disabled by default, so this function is no longer needed to protect against XXE attacks.
-        if (\LIBXML_VERSION < 20900 && \function_exists('libxml_disable_entity_loader')) {
-            // Reset the entity loader
-            libxml_disable_entity_loader($this->xmlLoaderValue);
-        }
-
         libxml_clear_errors();
         libxml_use_internal_errors($this->xmlErrorHandlerPreviousValue);
     }

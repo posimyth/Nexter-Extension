@@ -62,8 +62,10 @@ class Nxt_Image_Frontend_Replacement {
 		add_action(
 			'shutdown',
 			function () use ( $nxt_ob_level ) {
-				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
-					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
+				while ( ob_get_level() >= $nxt_ob_level ) {
+					if ( ! @ob_end_flush() ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- another plugin may have added a buffer that cannot be removed.
+						break;
+					}
 				}
 			},
 			0
@@ -479,7 +481,7 @@ class Nxt_Image_Frontend_Replacement {
 		if ( ! $new_url ) {
 			return $matches[0];
 		}
-		$tag = str_replace( $full_path, $new_url, $matches[0] );
+		$tag = str_replace( $full_path, esc_url( $new_url ), $matches[0] );
 		// Replace srcset URLs with optimised versions
 		$tag = preg_replace_callback(
 			'/srcset=(["\'])([^"\']+)\1/i',
@@ -541,7 +543,7 @@ class Nxt_Image_Frontend_Replacement {
 		if ( ! file_exists( $opt_abs_path ) ) {
 			// Optimised file gone: revert src to original upload URL.
 			$original_url = $upload_dir['baseurl'] . '/' . $original_rel_path;
-			$tag          = str_replace( $optimized_url, $original_url, $tag );
+			$tag          = str_replace( $optimized_url, esc_url( $original_url ), $tag );
 			$tag          = preg_replace_callback(
 				'/srcset=(["\'])([^"\']+)\1/i',
 				array( $this, 'revert_srcset_urls' ),
@@ -568,11 +570,11 @@ class Nxt_Image_Frontend_Replacement {
 			$webp_abs    = $base_no_ext . '.webp';
 			if ( self::$browser_support['webp'] && file_exists( $webp_abs ) ) {
 				$webp_url = preg_replace( '/\.avif(\?|$)/i', '.webp$1', $optimized_url );
-				$tag      = str_replace( $optimized_url, $webp_url, $tag );
+				$tag      = str_replace( $optimized_url, esc_url( $webp_url ), $tag );
 			} else {
 				// No WebP available (or browser doesn't support it): serve original.
 				$original_url = $upload_dir['baseurl'] . '/' . $original_rel_path;
-				$tag          = str_replace( $optimized_url, $original_url, $tag );
+				$tag          = str_replace( $optimized_url, esc_url( $original_url ), $tag );
 				$tag          = preg_replace_callback(
 					'/srcset=(["\'])([^"\']+)\1/i',
 					array( $this, 'revert_srcset_urls' ),
@@ -618,7 +620,7 @@ class Nxt_Image_Frontend_Replacement {
 				$opt_abs_path = wp_normalize_path( WP_CONTENT_DIR . '/nexter-optimizer/uploads/' . $rel_path );
 				if ( ! file_exists( $opt_abs_path ) ) {
 					$original_rel_path = preg_replace( '/\.(webp|avif)$/i', '', $rel_path );
-					$url               = $upload_dir['baseurl'] . '/' . $original_rel_path;
+					$url               = esc_url( $upload_dir['baseurl'] . '/' . $original_rel_path );
 				}
 			}
 
@@ -654,7 +656,7 @@ class Nxt_Image_Frontend_Replacement {
 				if ( preg_match( '/[?#].*$/', $url, $qf_matches ) ) {
 					$query_fragment = $qf_matches[0];
 				}
-				$url = $opt_url . $query_fragment;
+				$url = esc_url( $opt_url . $query_fragment );
 			}
 			$new_parts[] = $url . $descriptor;
 		}
@@ -673,7 +675,7 @@ class Nxt_Image_Frontend_Replacement {
 		if ( ! $new_url ) {
 			return $matches[0];
 		}
-		return str_replace( $full_url, $new_url, $matches[0] );
+		return str_replace( $full_url, esc_url( $new_url ), $matches[0] );
 	}
 
 	/**

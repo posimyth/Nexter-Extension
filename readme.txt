@@ -313,7 +313,15 @@ Nexter Extension may connect to external services below only when the related fe
 
 == Source code ==
 
-Human-readable sources of all compiled/minified files (the React dashboard and the Content SEO app) are in the `dashboard/src` and `content-seo/src` folders of this plugin. Build each with `npm install` followed by `npm run build` inside its own folder (`dashboard` and `content-seo`). Bundled third-party libraries keep their original licence headers; the only minified third-party file is an unmodified upstream build of SortableJS.
+Human-readable sources of the compiled files ship with this plugin in these folders: `dashboard/src` (with `dashboard/design-system` and `dashboard/scripts`), `content-seo/src`, `content-fields/src`, `theme-builder/src` and `code-snippets/src`. Each folder has its `package.json` and build configuration. To build:
+
+1. Run `npm install` in `code-snippets`, then in `dashboard`.
+2. Run `npm run build` in `dashboard`.
+3. In `code-snippets`, run `npx wp-scripts build` and copy `build/index.js` to `assets/js/admin/index.js`.
+4. In `content-fields`, run `NODE_PATH=../dashboard/node_modules ../dashboard/node_modules/.bin/wp-scripts build` (it shares the dashboard's packages).
+5. In `content-seo` and `theme-builder`, run `npm install`, then `npm run build`.
+
+Bundled third-party libraries keep their original licence headers.
 
 Third-party libraries bundled unmodified (minified builds from the upstream projects): Sortable (SortableJS, MIT, https://github.com/SortableJS/Sortable, 1.15.7) in `assets/js/extra/sortable.min.js`. The Code Snippets editor uses the code editor (CodeMirror) that ships with WordPress core, via `wp_enqueue_code_editor()`; no copy is bundled. Their original sources are available at the upstream links above.
 

@@ -27,7 +27,7 @@ if ( version_compare( PHP_VERSION, '8.0.2', '<' ) ) {
 }
 
 
-// Load PHPMailer classes
+// Load the OAuth2 client libraries. PHPMailer itself is the copy bundled with WordPress.
 if ( file_exists( NEXTER_EXT_DIR . 'vendor/autoload.php' ) ) {
 	require_once NEXTER_EXT_DIR . 'vendor/autoload.php';
 }
@@ -36,7 +36,6 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 use League\OAuth2\Client\Provider\Google;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
-use PHPMailer\PHPMailer\OAuth;
 
 // Configure WordPress to use SMTP with OAuth
 add_action(
@@ -82,18 +81,11 @@ add_action(
 			//$grant = new \League\OAuth2\Client\Grant\RefreshToken();
 			// $token = $provider->getAccessToken($grant, ['refresh_token' => $smtp['refresh_token']]);
 
-			// PHPMailer's OAuth class will handle token refresh automatically
-			// We pass the provider we just verified
+			// The token provider refreshes the access token when PHPMailer authenticates.
+			require_once __DIR__ . '/nxt-oauth-token-interface.php';
+			require_once __DIR__ . '/class-nxt-smtp-oauth-token.php';
 			$phpmailer->setOAuth(
-				new \PHPMailer\PHPMailer\OAuth(
-					[
-					'provider'     => $provider,
-					'clientId'     => $smtp['gclient_id'],
-					'clientSecret' => $smtp['gsecret_key'],
-					'refreshToken' => Nxt_Secret::smtp( $smtp, 'refresh_token' ),
-					'userName'     => $smtp['email'],
-					]
-				)
+				new Nxt_Smtp_OAuth_Token( $provider, Nxt_Secret::smtp( $smtp, 'refresh_token' ), $smtp['email'] )
 			);
 
 			$phpmailer->setFrom( $smtp['email'], $smtp['name'] ?? get_bloginfo( 'name' ) );

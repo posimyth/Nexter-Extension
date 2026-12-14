@@ -281,16 +281,8 @@ class Nexter_Ext_SVG_Upload {
 				return $metadata;
 			}
 			
-			// Security: Disable external entity loading to prevent XXE attacks
-			// Deprecated since PHP 8.0 (a no-op there: libxml >= 2.9 loads no external entities).
-			$old_value = null;
-			if ( PHP_VERSION_ID < 80000 && function_exists( 'libxml_disable_entity_loader' ) ) {
-				$old_value = libxml_disable_entity_loader( true );
-			}
+			// External entities are not expanded: no LIBXML_NOENT flag, and libxml 2.9+ loads none by default.
 			$svg = @simplexml_load_file( $svg_path );
-			if ( null !== $old_value ) {
-				libxml_disable_entity_loader( $old_value );
-			}
 
 			$width = $height = 0;
 

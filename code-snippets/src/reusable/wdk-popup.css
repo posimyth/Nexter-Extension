@@ -1,0 +1,244 @@
+.nxt-cs-overlay {
+    background-color: #00000059;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 100000;
+}
+.nxt-cs-btn-container {
+    display: flex;
+    column-gap: 10px;
+    padding: 0 16px
+}
+
+.nxt-cs-btn-container .nxt-cs-btn-import {
+    background-color: #000;
+    color: #fff;
+    box-shadow: none
+}
+
+.nxt-cs-btn-import {
+    font-size: 12px;
+    font-weight: 600;
+    border: .5px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: all .3s ease-in-out;
+    justify-content: center;
+    flex-basis: 100%
+}
+
+.nxt-cs-btn-container .nxt-cs-btn-import:hover {
+    background-color: #0000001a;
+    color: #000;
+    box-shadow: none
+}
+
+.nxt-cs-btn-cb-data {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px
+}
+
+.nxt-cs-btn-cs-checkbox {
+    display: flex;
+    gap: 12px
+}
+
+.nxt-cs-btn-cs-checkbox-content {
+    display: flex;
+    gap: 5px;
+    align-items: center
+}
+
+.nxt-cs-btn-cs-label {
+    margin: 0;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 1%;
+    color: #808080
+}
+
+.nxt-cs-btn-enable-text {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 120%;
+    text-align: center;
+    color: #fff
+}
+
+.nxt-cs-btn-pink-btn {
+    align-items: center;
+    background: #020202;
+    border-radius: 5px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    font-size: 12px;
+    font-weight: 500;
+    height: 38px;
+    justify-content: center;
+    padding: 12px 10px;
+    text-transform: capitalize;
+    transition: .3s linear;
+    width: 170px;
+}
+
+.nxt-cs-btn-pink-btn:hover {
+    background: #282828;
+    color: #fff !important;
+}
+.nxt-cs-btn-pink-btn:focus, .nxt-cs-btn-pink-btn:active {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.nxt-cs-btn-main-container {
+    width: 735px;
+    background-color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    color: #020202;
+    box-shadow: 0 4px 8px rgba(0,0,0,.2);
+    position: relative;
+    padding: 50px;
+    overflow: hidden;
+    align-items: center;
+    border-radius: 8px;
+    gap: 40px
+}
+
+.nxt-cs-btn-middel-sections {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 0 33px
+}
+
+.nxt-cs-btn-middel-sections .nxt-cs-btn-text-top {
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    word-break: break-word;
+    line-height: 36px;
+    padding : 0px 40px;   
+}
+
+.nxt-cs-btn-cs-enable {
+    padding-top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.nxt-cs-btn-cs-enable .nxt-learn-more {
+    padding: 9px 16px;
+    background: #f8f8f8;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+    border-radius: 6px;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #020202;
+    text-decoration: blink;
+}
+
+.nxt-popup-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+}
+
+.nxt-accordion-item {
+    border: 1px solid #F1F1F1;
+    border-radius: 8px
+}
+
+.nxt-accordio-content {
+    background: #FFFFFF;
+    border-radius: 8px;
+    color: #020202;
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    align-items: center;
+    cursor: pointer
+}
+
+.nxt-content-opan {
+    border-bottom: 1px solid #F1F1F1;
+    border-radius: 6px 6px 0 0
+}
+
+.nxt-accd-qui {
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 20px;
+    color: #020202
+}
+
+.nxt-accd-ans {
+    height: 0;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 20px;
+    color: #808080;
+    overflow: hidden;
+    padding: 0 10px;
+    transition: height .4s ease,padding .4s ease;
+    word-spacing: 4px
+}
+
+.opan-accordion {
+    height: auto;
+    overflow: unset;
+    padding: 10px;
+    text-align: left
+}
+
+@media (max-width:1024px) {
+    .nxt-cs-btn-middel-sections .nxt-cs-btn-text-top {
+        font-size: 18px
+    }
+}
+
+@media (max-width:768px) {
+    .nxt-cs-btn-middel-sections .nxt-cs-btn-text-top {
+        font-size: 15px
+    }
+}
+
+@media (max-width:480px) {
+    .nxt-cs-btn-install {
+        padding: 6px 12px
+    }
+}
+
+.nxt-cs-btn-close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    position: absolute;
+    color: #1e1e1e;
+    cursor: pointer;
+    display: inline-flex;
+    font-family: inherit;
+    font-size: 13px;
+    height: 36px;
+    margin: 0;
+    padding: 6px 12px;
+    align-items: center;
+    -webkit-appearance: none;
+    background: none;
+    border: 0;
+}

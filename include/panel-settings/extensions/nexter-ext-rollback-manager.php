@@ -60,7 +60,11 @@ class Nexter_Ext_RollBack_Manager {
 		add_action( 'admin_menu', array( $this, 'nxt_rollback_admin_menu' ), 20 );
 	}
 
-	public static function rb_plugin_theme_script(){
+	public static function rb_plugin_theme_script( $hook = '' ){
+		// The Rollback buttons only exist on the plugin and theme lists and on the rollback screen.
+		if ( ! in_array( $hook, array( 'plugins.php', 'themes.php' ), true ) && false === strpos( $hook, 'nxt' ) && false === strpos( $hook, 'nexter' ) ) {
+			return;
+		}
 		wp_enqueue_style( 'nxt_rollback', NEXTER_EXT_URL . 'assets/css/admin/nxt-rollback.css', array(), NEXTER_EXT_VER );
 		wp_enqueue_script( 'nxt_rollback', NEXTER_EXT_URL . 'assets/js/admin/nxt-rollback.js', array(), NEXTER_EXT_VER, true );
 		wp_enqueue_script( 'updates' );

@@ -1,0 +1,356 @@
+.nxt_unused_widgets_numbers {
+    color: var(--nxp-error);
+    font-size: var(--nxp-text-sm);
+    line-height: var(--nxp-leading-xs);
+    font-weight: var(--nxp-font-regular);
+    position: absolute;
+    bottom: -17px;
+}
+.nxt_block_manage_box {
+    transition:
+        box-shadow var(--nx-dur) var(--nx-ease),
+        border-color var(--nx-dur) var(--nx-ease);
+}
+
+.nxt_block_manage_box:hover {
+    box-shadow: var(--nx-shadow-sm);
+}
+
+.nxt_block_sm_tag {
+    text-transform: uppercase;
+    width: fit-content;
+    &.nxt_category_tag {
+        border: 0.5px solid #e2e9ff;
+        background-color: var(--nxp-brand-soft);
+        color: var(--nxp-brand);
+        margin-top: -29px;
+    }
+    &.nxt_block_name_hint_text {
+        background-color: var(--nxp-error);
+        color: var(--nxp-white);
+    }
+}
+.nxt_wdesign_block_list .nxt_block_sm_tag.nxt_category_tag {
+    background-color: #f3d2e4;
+    border: 1px solid #f3d2e4;
+    color: #c22076;
+}
+
+.nxt-block-pro{
+    .block-pro{
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        -khtml-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+    }
+    .block-pro .nxt_block_sm_tag{
+        background-color: #1717cc !important;
+        color: var( --nxp-color-bg) !important;
+    }
+}
+/* ============================================================
+   Block cards — the block's own editor icon, its name, and its links.
+
+   The icon is the SVG each block registers with Gutenberg, so a card carries
+   the same mark people already recognise from the inserter. Extras (page-level
+   behaviours) and WDesignKit (remote widgets) register none and fall back to
+   the block's initial.
+   ============================================================ */
+.nxt_page_body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-5);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0 var(--nxt-panel-pad) var(--nxt-panel-pad);
+}
+
+/* --- Controls, a rule, then the tabs. Both rows start at the left edge, and
+   the rule separates the two the way the one under the title separates the
+   title from them. --- */
+.nxt_blocks_bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-3);
+    width: 100%;
+    /* 20px on all four sides, the same inset the title row and the cards use -
+       except at the bottom, where the tabs' own rule is the head's edge and a
+       gap below it would leave the line floating. */
+    padding: var(--nxt-panel-pad) var(--nxt-panel-pad) 0;
+    margin-bottom: 0;
+}
+
+/* One line, not two: the tab list draws it. */
+.nxt_page_head:has(.nxt_cate_tabs) {
+    border-bottom: 0;
+}
+
+.nxt_blocks_bar_ctrls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--nx-space-2);
+    flex-wrap: wrap;
+}
+
+/* Only the width is ours - the icon inset and the input's matching left
+   padding come from the design system's .nx-inputwrap, which is also why this
+   needs three classes: that component is width:100% by default. */
+.nxt_page .nxt_blocks_bar_ctrls .nxt_search {
+    width: var(--nxt-search-w);
+    flex: none;
+}
+
+/* The trigger keeps the .nx-select look - same height, radius, ring and
+   chevron - while the list below it is the design system's .nx-menu. */
+.nxt_page .nxt_blocks_bar_ctrls .nxt_tier {
+    position: relative;
+    flex: none;
+}
+
+.nxt_page .nxt_blocks_bar_ctrls .nxt_tier_select {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    min-width: var(--nxt-select-w);
+    text-align: left;
+    cursor: pointer;
+}
+
+.nxt_tier_menu {
+    position: absolute;
+    top: calc(100% + var(--nx-space-1));
+    left: 0;
+    z-index: 20;
+    min-width: 100%;
+}
+
+.nxt_tier_menu .nx-menu__item {
+    justify-content: space-between;
+}
+
+.nxt_tier_check {
+    flex: none;
+    color: var(--nx-brand-600);
+}
+
+.nxt_page .nxt_blocks_bar_ctrls .nxt_search {
+    flex: none;
+}
+
+/* Scan sits at the far end of the row, away from the search and filter it does
+   not belong with. Both of its states get the push, since the button is swapped
+   for the result pair once a scan has run. */
+.nxt_page .nxt_blocks_bar_ctrls .nxt_scan {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+    flex: none;
+    margin-left: auto;
+}
+
+/* The count reads as the button's result, so it sits against it. */
+.nxt_scan__count {
+    white-space: nowrap;
+}
+
+/* On, the button is showing a state rather than offering an action, so it
+   takes the pressed treatment the switch's track uses. */
+.nxt_page .nxt_scan__btn.is-on {
+    background: var(--nx-bg-emphasis);
+    border-color: var(--nx-border-hover);
+}
+
+/* Destructive, and it reloads the page - it should not look like the
+   neighbouring neutral action. */
+.nxt_page .nxt_scan__disable {
+    color: var(--nx-danger-text);
+    border-color: var(--nx-border);
+}
+
+.nxt_page .nxt_scan__disable:hover:not(:disabled) {
+    border-color: var(--nx-danger);
+}
+
+/* Sits between the icon and the switch and takes the space left over, so a
+   long-named block does not push it into the switch. */
+.nxt_block_usage {
+    margin-right: auto;
+    text-transform: uppercase;
+}
+
+.nxt_block_usage.is-unused {
+    color: var(--nx-danger-text);
+    border-color: var(--nx-danger);
+}
+
+/* --- Categories use the design system's segmented control. Eleven of them
+   will not fit at every width, so the track scrolls sideways rather than
+   wrapping, which would strand the thumb on the wrong row. --- */
+/* Underline tabs, an experiment in place of the segmented track.
+
+   .nx-tabs is what scrolls rather than its list: the bar is placed against
+   .nx-tabs, so if the list scrolled instead the tabs would slide out from
+   under a bar that stayed where it was. The list is max-content so its rule
+   runs the whole scroll width, and at least the full row so it reaches the
+   edge when eleven categories fit. */
+.nxt_cate_tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.nxt_cate_tabs::-webkit-scrollbar { display: none; }
+
+.nxt_cate_tabs .nx-tabs__list {
+    width: max-content;
+    min-width: 100%;
+}
+
+.nxt_cate_tabs .nx-tabs__count {
+    font-variant-numeric: tabular-nums;
+}
+
+.nxt_cate_tabs .nx-segmented__item[aria-selected="true"] .nx-segmented__count {
+    background: var(--nx-tab-count-selected-bg);
+    color: var(--nx-tab-indicator);
+}
+
+.nxt_block_top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--nx-space-3);
+}
+
+/* 40px tile holding the block's 24px mark, top-left: a white card with a
+   hairline and a soft shadow, matching the secondary button's treatment. */
+.nxt_block_icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--nx-radius-2lg);
+    background: var(--nx-surface);
+    border: 1px solid var(--nx-border);
+    box-shadow: var(--nx-shadow-xs);
+    color: var(--nx-text);
+}
+
+.nxt_block_icon svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
+
+/* The block icons ship with the brand blue baked into their paths - some as
+   fill, some as stroke - so both are redirected to the tile's own colour
+   rather than being recoloured in 116 source files. */
+.nxt_block_icon svg [fill]:not([fill="none"]) {
+    fill: currentColor;
+}
+
+.nxt_block_icon svg [stroke]:not([stroke="none"]) {
+    stroke: currentColor;
+}
+
+.nxt_block_icon.is-fallback {
+    font-size: var(--nx-body-size);
+    font-weight: var(--nx-weight-medium);
+    user-select: none;
+}
+
+/* The "W" is a solid shape, so it reads heavier than the line icons in the same
+   colour: a step lighter evens them out. */
+.nxt_block_icon--wdk svg {
+    color: var(--nx-neutral-700);
+}
+
+.nxt_block_meta {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+    min-width: 0;
+}
+
+/* A long name wraps to a second line and is clamped there, rather than
+   being cut mid-letter when the side panel narrows the card (an inline-flex
+   box never showed its ellipsis). The NEW badge flows with the text. */
+.nxt_block_title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--nx-body-size);
+    line-height: var(--nx-body-lh);
+    font-weight: var(--nx-weight-medium);
+    color: var(--nx-text);
+    overflow-wrap: break-word;
+}
+
+.nxt_block_title > .nx-badge {
+    margin-left: var(--nx-space-2);
+    vertical-align: middle;
+}
+
+/* Tier reads as a tone, not a colour of its own: free is neutral, freemium
+   warns that parts are paid, pro is the brand. The variant classes only pick
+   which design-system tone applies. */
+.nxt_block_meta .nx-badge {
+    flex: none;
+    text-transform: uppercase;
+}
+
+
+
+/* Same footer as a security card: the actions sit below a rule, pushed to the
+   bottom so every card in a row separates at the same line however long its
+   name runs. The block cards carry no description, so the rule is what keeps
+   the name from running straight into the buttons. */
+.nxt_block_actions {
+    display: flex;
+    gap: var(--nx-space-2);
+    margin-top: auto;
+    padding-top: var(--nx-space-3);
+    border-top: 1px solid var(--nx-border);
+}
+
+/* The pair fills the card, splitting it evenly. min-width lets them shrink
+   below their label rather than pushing the card wider on a long one. */
+.nxt_block_actions .nx-btn {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* The notification stack. The design system states bottom-right; the cards
+   themselves are entirely .nx-toast from the compiled design system. */
+.nxt_toasts {
+    position: fixed;
+    right: var(--nx-space-5);
+    bottom: var(--nx-space-5);
+    z-index: 100000;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--nx-space-2);
+    pointer-events: none;
+}
+
+.nxt_toasts > * {
+    pointer-events: auto;
+}
+
+.nxt_block_pro_trigger {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.nxt_block_pro_trigger:focus-visible .nx-switch__track {
+    box-shadow: var(--nx-focus-ring);
+}
