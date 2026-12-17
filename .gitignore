@@ -19,7 +19,8 @@ phpcs.xml.dist
 phpunit.xml*
 .phpcs.cache
 tests/
-.github/
+.github/*
+!.github/workflows/
 .claude/
 .cursor/
 .vscode/
