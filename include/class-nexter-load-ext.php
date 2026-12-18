@@ -1,22 +1,29 @@
-<?php 
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Extensions Load
  *
  * @package Nexter Extensions
  * @since 1.0.0
  */
+
 defined( 'ABSPATH' ) || exit;
 if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
+	/**
+	 * Class Nexter_Extensions_Load.
+	 */
 	class Nexter_Extensions_Load {
 
 		/**
 		 * Member Variable
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
 
 		/**
 		 * Whether admin notices are registered (used to scope admin JS loading).
+		 *
 		 * @var bool
 		 */
 		private $has_admin_notices = false;
@@ -33,6 +40,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
 		/**
 		 * Constructor
+		 *
 		 * @since 1.0.4
 		 */
 		public function __construct() {
@@ -40,30 +48,30 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			$this->maybe_migrate_builder_cache_split();
 			$this->maybe_migrate_guard_bundled_snippets();
 			$this->maybe_cleanup_snippet_preguard_backups();
-			add_action( 'after_setup_theme', [ $this, 'nexter_builder_post_type' ] );
-			
+			add_action( 'after_setup_theme', array( $this, 'nexter_builder_post_type' ) );
+
 			$this->include_custom_options();
 			$this->maybe_load_mcp_abilities();
 			add_action(
 				'after_setup_theme',
-				function() {
+				function () {
 					if ( defined( 'NXT_VERSION' ) && version_compare( NXT_VERSION, '4.2.0', '>' ) ) {
 						require_once NEXTER_EXT_DIR . 'include/classes/third-party/class-elementor-pro.php';
 					}
-				} 
+				}
 			);
 			// Content Fields dynamic tags for Elementor. Guarded inside the file on both Elementor and
 			// the Fields module, so requiring it unconditionally is safe.
 			add_action(
 				'after_setup_theme',
-				function() {
+				function () {
 					require_once NEXTER_EXT_DIR . 'include/classes/third-party/class-nexter-fields-dynamic-tags.php';
 				}
 			);
-			add_action( 'after_setup_theme', [ $this, 'theme_after_setup' ] );
+			add_action( 'after_setup_theme', array( $this, 'theme_after_setup' ) );
 
 			$nexter_white_label = Nxt_Options::white_label();
-			if ( is_admin() && ( empty( $nexter_white_label ) || ( ! empty( $nexter_white_label['nxt_help_link'] ) && $nexter_white_label['nxt_help_link'] !== 'on') ) ) {
+			if ( is_admin() && ( empty( $nexter_white_label ) || ( ! empty( $nexter_white_label['nxt_help_link'] ) && $nexter_white_label['nxt_help_link'] !== 'on' ) ) ) {
 				add_filter( 'plugin_action_links_' . NEXTER_EXT_BASE, array( $this, 'add_settings_pro_link' ) );
 			}
 
@@ -71,9 +79,9 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				add_filter( 'plugin_row_meta', array( $this, 'add_extra_links_plugin_row_meta' ), 10, 2 );
 				add_filter(
 					'admin_body_class',
-					function( $classes ) {
-						// Security: Sanitize input
-						$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+					function ( $classes ) {
+						// Security: Sanitize input.
+						$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 						if ( $page === 'nxt_code_snippets' ) {
 							$classes .= ' nxt-code-snippet-page ';
 						}
@@ -88,9 +96,9 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
 			if ( ! defined( 'NXT_PRO_EXT' ) && empty( get_option( 'nexter-ext-pro-load-notice' ) ) ) {
 				global $pagenow;
-				// Security: Sanitize input
-				$get_action = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : '';
-				if ( ! empty( $pagenow ) && ! ( $pagenow == 'update.php' && ! empty( $get_action ) && ( $get_action === 'install-plugin' || $get_action === 'upgrade-plugin' )) ) {
+				// Security: Sanitize input.
+				$get_action = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
+				if ( ! empty( $pagenow ) && ! ( $pagenow == 'update.php' && ! empty( $get_action ) && ( $get_action === 'install-plugin' || $get_action === 'upgrade-plugin' ) ) ) {
 					add_action( 'admin_notices', array( $this, 'nexter_extension_pro_load_notice' ) );
 					$this->has_admin_notices = true;
 				}
@@ -101,9 +109,9 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				add_action( 'admin_notices', array( $this, 'nexter_blocks_version_notice' ) );
 				$this->has_admin_notices = true;
 			}
-			
+
 			add_action( 'wp_ajax_nexter_ext_dismiss_notice', array( $this, 'nexter_ext_dismiss_notice_data' ) );
-			
+
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts_admin' ) );
 			add_action( 'admin_enqueue_scripts', array( $this, 'nxt_elementor_wdk_preset_script' ) );
 			if ( class_exists( '\Elementor\Plugin' ) ) {
@@ -112,23 +120,23 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
 			add_action( 'wpml_loaded', array( $this, 'nxt_wpml_compatibility' ) );
 
-			add_shortcode( 'nxt-copyright', array( $this, 'nexter_ext_copyright_symbol') );
-			add_shortcode( 'nxt-year', array( $this, 'nexter_ext_getyear') );
+			add_shortcode( 'nxt-copyright', array( $this, 'nexter_ext_copyright_symbol' ) );
+			add_shortcode( 'nxt-year', array( $this, 'nexter_ext_getyear' ) );
 
-			add_filter( 'user_has_cap', array( $this, 'restrict_editor_from_nxt_code_php_snippet'), 10, 3 );
+			add_filter( 'user_has_cap', array( $this, 'restrict_editor_from_nxt_code_php_snippet' ), 10, 3 );
 			if ( post_type_exists( 'nxt_builder' ) ) {
 				add_filter(
 					'map_meta_cap',
-					function( $required_caps, $cap, $user_id, $args ) {
+					function ( $required_caps, $cap, $user_id, $args ) {
 						if ( 'edit_post' === $cap || 'delete_post' === $cap ) {
 								$post = get_post( $args[0] );
-							if ( ! empty( $post ) && $post->post_type == 'nxt_builder' && user_can( $post->post_author, 'administrator' ) ) {
+							if ( ! empty( $post ) && $post->post_type == 'nxt_builder' && user_can( $post->post_author, 'administrator' ) ) { // phpcs:ignore WordPress.WP.Capabilities.RoleFound -- Existing administrator role check.
 								if ( get_post_meta( $args[0], 'nxt-hooks-layout', true ) == 'code_snippet' && get_post_meta( $args[0], 'nxt-hooks-layout-code-snippet', true ) == 'php' ) {
 									$required_caps[] = 'administrator';
 								}
 							}
 						}
-			
+
 							return $required_caps;
 					},
 					10,
@@ -137,7 +145,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
 				add_filter(
 					'rank_math/sitemap/post_type_exclude',
-					function ($exclude, $post_type) {
+					function ( $exclude, $post_type ) {
 						if ( $post_type === 'nxt_builder' ) {
 							$exclude = true;
 						}
@@ -146,46 +154,45 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 					10,
 					2
 				);
-				
-				// Remove from XML sitemap
+
+				// Remove from XML sitemap.
 				add_filter(
 					'rank_math/sitemap/post_types',
-					function( $post_types ) {
+					function ( $post_types ) {
 						if ( isset( $post_types['nxt_builder'] ) ) {
-							unset( $post_types['nxt_builder'] ); // Force remove from XML sitemap
+							unset( $post_types['nxt_builder'] ); // Force remove from XML sitemap.
 						}
 						return $post_types;
 					},
-					99 
+					99
 				);
 
-				// Remove from HTML sitemap
+				// Remove from HTML sitemap.
 				add_filter(
 					'rank_math/sitemap/html/post_types',
-					function( $post_types ) {
+					function ( $post_types ) {
 						if ( isset( $post_types['nxt_builder'] ) ) {
-							unset( $post_types['nxt_builder'] ); // Force remove from HTML sitemap
+							unset( $post_types['nxt_builder'] ); // Force remove from HTML sitemap.
 						}
 						return $post_types;
 					},
-					20 
+					20
 				);
 
-				
 				add_filter(
 					'wp_sitemaps_post_types',
-					function ($post_types) {
+					function ( $post_types ) {
 						if ( isset( $post_types['nxt_builder'] ) ) {
-							unset( $post_types['nxt_builder'] ); // Force remove from HTML sitemap
+							unset( $post_types['nxt_builder'] ); // Force remove from HTML sitemap.
 						}
 						return $post_types;
 					}
 				);
 
-				//Yoast SEO
+				// Yoast SEO.
 				add_filter(
 					'wpseo_sitemap_exclude_post_type',
-					function ($excluded, $post_type) {
+					function ( $excluded, $post_type ) {
 						if ( $post_type === 'nxt_builder' ) {
 							return true;
 						}
@@ -195,7 +202,6 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 					2
 				);
 			}
-			
 		}
 
 		/**
@@ -278,14 +284,14 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 					continue; // Snippet gone — keep the only copy of it that is left.
 				}
 
-				$code = file_get_contents( $snippet );
+				$code = file_get_contents( $snippet ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file; WP_Filesystem not needed.
 				if ( ! is_string( $code ) ) {
 					continue;
 				}
 
 				// Same two checks the guard migration uses. If either symbol is declared without
 				// its guard, the rewrite did not hold and the backup still matters.
-				$unguarded_fn = preg_match( '/function\s+custom_login_url\s*\(/', $code )
+				$unguarded_fn    = preg_match( '/function\s+custom_login_url\s*\(/', $code )
 					&& ! preg_match( '/function_exists\s*\(\s*[\'"]custom_login_url/', $code );
 				$unguarded_const = preg_match( '/define\s*\(\s*[\'"]WP_POST_REVISIONS/', $code )
 					&& ! preg_match( '/defined\s*\(\s*[\'"]WP_POST_REVISIONS/', $code );
@@ -295,12 +301,15 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				}
 
 				if ( wp_is_writable( $backup ) ) {
-					@wp_delete_file( $backup );
+					@wp_delete_file( $backup ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Best-effort file operation; failure is non-fatal.
 				}
 			}
 
 			update_option( $cleanup_flag, 1, true );
 		}
+		/**
+		 * Maybe migrate guard bundled snippets.
+		 */
 		private function maybe_migrate_guard_bundled_snippets() {
 			$migration_flag = 'nexter_ext_migrated_snippet_symbol_guards_v1';
 			if ( get_option( $migration_flag ) ) {
@@ -328,7 +337,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 					continue;
 				}
 
-				$content = file_get_contents( $file );
+				$content = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file; WP_Filesystem not needed.
 				if ( ! is_string( $content ) || '' === $content ) {
 					continue;
 				}
@@ -372,10 +381,10 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				// index scanner's *.php glob cannot pick it up as another snippet.
 				$backup = $file . '.preguard.bak';
 				if ( ! file_exists( $backup ) ) {
-					@copy( $file, $backup );
+					@copy( $file, $backup ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 				}
 
-				if ( false !== file_put_contents( $file, $head . $code ) ) {
+				if ( false !== file_put_contents( $file, $head . $code ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writes a local plugin-managed file; WP_Filesystem not needed.
 					++$changed;
 				}
 			}
@@ -395,6 +404,9 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
 			update_option( $migration_flag, defined( 'NEXTER_EXT_VER' ) ? NEXTER_EXT_VER : '1', true );
 		}
+		/**
+		 * Maybe migrate builder cache autoload.
+		 */
 		private function maybe_migrate_builder_cache_autoload() {
 			$migration_flag = 'nexter_ext_migrated_autoload_nxt_build_get_data';
 			if ( get_option( $migration_flag ) ) {
@@ -456,7 +468,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			// Migrate dynamic per-type '{$type}_data' cached data.
 			foreach ( $get_data as $key => $value ) {
 				if ( substr( $key, -5 ) === '_data' && ! empty( $value ) ) {
-					$type      = substr( $key, 0, -5 ); // e.g. 'nxt_builder' from 'nxt_builder_data'
+					$type      = substr( $key, 0, -5 ); // e.g. 'nxt_builder' from 'nxt_builder_data'.
 					$cache_key = 'nxt-build-cache-' . sanitize_key( $type );
 					update_option( $cache_key, $value, true );
 					unset( $get_data[ $key ] );
@@ -471,24 +483,35 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			update_option( $migration_flag, 1, true );
 		}
 
-		public function nexter_ext_copyright_symbol(){
+		/**
+		 * Nexter ext copyright symbol.
+		 */
+		public function nexter_ext_copyright_symbol() {
 			return '&copy;';
 		}
 
-		public function nexter_ext_getyear( $atts ){
+		/**
+		 * Nexter ext getyear.
+		 *
+		 * @param mixed $atts Atts.
+		 */
+		public function nexter_ext_getyear( $atts ) {
 			$atts = shortcode_atts(
 				array(
-				'format' => 'Y',
+					'format' => 'Y',
 				),
 				$atts,
-				'nxt-year' 
+				'nxt-year'
 			);
 			return esc_html( wp_date( $atts['format'] ) );
 		}
 
 		/**
 		 * Adds Links to the plugins page.
+		 *
 		 * @since 1.1.0
+		 *
+		 * @param mixed $links Links.
 		 */
 		public function add_settings_pro_link( $links ) {
 			// Settings link.
@@ -496,7 +519,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				$settings_link = sprintf( '<a href="%s">%s</a>', admin_url( 'admin.php?page=nexter_welcome#/utilities' ), __( 'Settings', 'nexter-extension' ) );
 				$links         = (array) $links;
 				array_unshift( $links, $settings_link );
-				if ( ! apply_filters( 'nexter_remove_branding',false ) ) {
+				if ( ! apply_filters( 'nexter_remove_branding', false ) ) {
 					$need_help = sprintf( '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url( 'https://wordpress.org/support/plugin/nexter-extension/' ), __( 'Need Help?', 'nexter-extension' ) );
 					$links     = (array) $links;
 					$links[]   = $need_help;
@@ -504,7 +527,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			}
 
 			// Upgrade PRO link.
-			if ( ! defined( 'NXT_PRO_EXT' ) && ! apply_filters( 'nexter_remove_branding',false ) ) {
+			if ( ! defined( 'NXT_PRO_EXT' ) && ! apply_filters( 'nexter_remove_branding', false ) ) {
 				$pro_link = sprintf( '<a href="%s" target="_blank" style="color: #cc0000;font-weight: 700;" rel="noopener noreferrer">%s</a>', esc_url( 'https://nexterwp.com/pricing?utm_source=wpbackend&utm_medium=banner&utm_campaign=nextersettings' ), __( 'Upgrade PRO', 'nexter-extension' ) );
 				$links    = (array) $links;
 				$links[]  = $pro_link;
@@ -515,26 +538,30 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
 		/**
 		 * Adds Extra Links to the plugins row meta.
+		 *
 		 * @since 1.1.0
+		 *
+		 * @param mixed $plugin_meta Plugin meta.
+		 * @param mixed $plugin_file Plugin file.
 		 */
 		public function add_extra_links_plugin_row_meta( $plugin_meta, $plugin_file ) {
 			$nexter_white_label = Nxt_Options::white_label();
 
-			if ( strpos( $plugin_file, NEXTER_EXT_BASE ) !== false && current_user_can( 'manage_options' ) && ! apply_filters( 'nexter_remove_branding',false ) && ( empty( $nexter_white_label ) || ( ! empty( $nexter_white_label['nxt_help_link'] ) && $nexter_white_label['nxt_help_link'] !== 'on') ) ) {
+			if ( strpos( $plugin_file, NEXTER_EXT_BASE ) !== false && current_user_can( 'manage_options' ) && ! apply_filters( 'nexter_remove_branding', false ) && ( empty( $nexter_white_label ) || ( ! empty( $nexter_white_label['nxt_help_link'] ) && $nexter_white_label['nxt_help_link'] !== 'on' ) ) ) {
 				$new_links = array(
-					'official-site'  => '<a href="'.esc_url( 'https://nexterwp.com/?utm_source=wpbackend&utm_medium=banner&utm_campaign=nextersettings' ).'" target="_blank" rel="noopener noreferrer">'.esc_html__( 'Official Site', 'nexter-extension' ).'</a>',
-					'docs'           => '<a href="'.esc_url( 'https://nexterwp.com/help/nexter-extension/' ).'" target="_blank" rel="noopener noreferrer" style="color:green;">'.esc_html__( 'Docs', 'nexter-extension' ).'</a>',
-					'join-community' => '<a href="'.esc_url( 'https://www.facebook.com/groups/139678088029161/' ).'" target="_blank" rel="noopener noreferrer">'.esc_html__( 'Join Community', 'nexter-extension' ).'</a>',
-					'whats-new'      => '<a href="'.esc_url( 'https://roadmap.nexterwp.com/updates?filter=Nexter+Extension+-+FREE' ).'" target="_blank" rel="noopener noreferrer" style="color: orange;">'.esc_html__( 'What\'s New?', 'nexter-extension' ).'</a>',
-					'req-feature'    => '<a href="'.esc_url( 'https://roadmap.nexterwp.com/boards/feature-requests' ).'" target="_blank" rel="noopener noreferrer">'.esc_html__( 'Request Feature', 'nexter-extension' ).'</a>',
-					'rate-theme'     => '<a href="'.esc_url( 'https://wordpress.org/support/plugin/nexter-extension/reviews/' ).'" target="_blank" rel="noopener noreferrer">'.esc_html__( 'Rate Plugin', 'nexter-extension' ).'</a>'
+					'official-site'  => '<a href="' . esc_url( 'https://nexterwp.com/?utm_source=wpbackend&utm_medium=banner&utm_campaign=nextersettings' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Official Site', 'nexter-extension' ) . '</a>',
+					'docs'           => '<a href="' . esc_url( 'https://nexterwp.com/help/nexter-extension/' ) . '" target="_blank" rel="noopener noreferrer" style="color:green;">' . esc_html__( 'Docs', 'nexter-extension' ) . '</a>',
+					'join-community' => '<a href="' . esc_url( 'https://www.facebook.com/groups/139678088029161/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Join Community', 'nexter-extension' ) . '</a>',
+					'whats-new'      => '<a href="' . esc_url( 'https://roadmap.nexterwp.com/updates?filter=Nexter+Extension+-+FREE' ) . '" target="_blank" rel="noopener noreferrer" style="color: orange;">' . esc_html__( 'What\'s New?', 'nexter-extension' ) . '</a>',
+					'req-feature'    => '<a href="' . esc_url( 'https://roadmap.nexterwp.com/boards/feature-requests' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Request Feature', 'nexter-extension' ) . '</a>',
+					'rate-theme'     => '<a href="' . esc_url( 'https://wordpress.org/support/plugin/nexter-extension/reviews/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Rate Plugin', 'nexter-extension' ) . '</a>',
 				);
-				 
+
 				$plugin_meta = array_merge( $plugin_meta, $new_links );
-			} else if ( strpos( $plugin_file, NEXTER_EXT_BASE ) !== false && current_user_can( 'manage_options' ) && apply_filters( 'nexter_remove_branding',false ) ) {
+			} elseif ( strpos( $plugin_file, NEXTER_EXT_BASE ) !== false && current_user_can( 'manage_options' ) && apply_filters( 'nexter_remove_branding', false ) ) {
 				unset( $plugin_meta[2] );
 			}
-			
+
 			if ( strpos( $plugin_file, NEXTER_EXT_BASE ) !== false && current_user_can( 'manage_options' ) && isset( $nexter_white_label['nxt_help_link'] ) && ! empty( $nexter_white_label['nxt_help_link'] ) && $nexter_white_label['nxt_help_link'] == 'on' ) {
 				foreach ( $plugin_meta as $key => $meta ) {
 					if ( stripos( $meta, 'View details' ) !== false ) {
@@ -554,21 +581,20 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			if ( ! post_type_exists( 'nxt_builder' ) ) {
 				require_once $template_uri . 'nexter-template-function.php';
 			}
-			
+
 			require_once $template_uri . 'template-import-export.php';
 			require_once $template_uri . 'nexter-builder-shortcode.php';
 
 			require_once NEXTER_EXT_DIR . 'include/custom-options/module/nexter-display-sections-hooks.php';
 		}
 
-		/*
-		 * Nexter Wpml Compatibility
-		 * @since 2.0.3
+		/**
+		 * Nexter Wpml Compatibility.
 		 */
-		public function nxt_wpml_compatibility(){
+		public function nxt_wpml_compatibility() {
 			require_once NEXTER_EXT_DIR . 'include/classes/nexter-class-wpml-compatibility.php';
 		}
-		
+
 		/**
 		 * Whether MCP abilities have been bootstrapped.
 		 *
@@ -605,13 +631,12 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			}
 		}
 
-		/*
-		 * Custom Options Load
+		/**
+		 * Custom Options Load.
 		 */
-		public function include_custom_options(){
+		public function include_custom_options() {
 			$custom_opt_uri = NEXTER_EXT_DIR . 'include/custom-options/';
 
-			require_once NEXTER_EXT_DIR . 'include/rollback.php';
 			require_once NEXTER_EXT_DIR . 'include/classes/nexter-class-load.php';
 			require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/custom-fields/nxt-custom-fields.php';
 
@@ -636,7 +661,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/class-nxt-seo-notice.php';
 				new Nxt_Seo_Notice();
 			}
-			
+
 			if ( is_admin() ) {
 				// Cyber Monday offer notice (free → Pro, Pro → Lifetime); self-gates on dates and white-label.
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/class-nxt-bfcm-notice.php';
@@ -647,34 +672,34 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				// file) is now the single deactivation form, with the 3-way consent model.
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/nexter-whats-new.php';
 			}
-			
+
 			if ( ! class_exists( 'Nexter_Builder_Compatibility' ) ) {
 				$include_uri = NEXTER_EXT_DIR . 'include/classes/third-party/';
 
-				// Base class + theme builder load — always needed
+				// Base class + theme builder load — always needed.
 				require_once $include_uri . 'class-builder-compatibility.php';
 				require_once $include_uri . 'class-nxt-theme-builder-load.php';
 
-				// Gutenberg — WordPress core, always available
+				// Gutenberg — WordPress core, always available.
 				require_once $include_uri . 'class-gutenberg.php';
 
-				// Elementor — file already self-gates with class_exists('\Elementor\Plugin')
+				// Elementor — file already self-gates with class_exists('\Elementor\Plugin').
 				require_once $include_uri . 'class-elementor.php';
 
-				// Bricks — theme-based builder, check active theme (classes not available at plugins_loaded)
+				// Bricks — theme-based builder, check active theme (classes not available at plugins_loaded).
 				if ( 'bricks' === get_option( 'template' ) ) {
 					require_once $include_uri . 'class-bricks.php';
 				}
 
-				// Visual Composer / WPBakery
+				// Visual Composer / WPBakery.
 				if ( class_exists( 'Vc_Manager' ) ) {
 					require_once $include_uri . 'class-visual-composer.php';
 				}
 
-				// Beaver Builder
+				// Beaver Builder.
 				if ( class_exists( 'FLBuilderModel' ) ) {
 					require_once $include_uri . 'class-beaver.php';
-					// Beaver Theme Build — file already self-gates with FLBuilderModel + FLThemeBuilderLoader
+					// Beaver Theme Build — file already self-gates with FLBuilderModel + FLThemeBuilderLoader.
 					require_once $include_uri . 'class-beaver-build-theme.php';
 				}
 
@@ -691,12 +716,11 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			require_once $custom_opt_uri . 'module/nexter-display-singular-archives-rules.php';
 			require_once $custom_opt_uri . 'module/nexter-display-singular-rules.php';
 			require_once $custom_opt_uri . 'module/nexter-display-archives-rules.php';
-			
+
 			if ( is_admin() ) {
 				require $custom_opt_uri . 'nexter-builder-condition.php';
 				require $custom_opt_uri . 'nexter-sections-settings.php';
 			}
-				
 		}
 
 		/**
@@ -707,7 +731,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			if ( is_admin() ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/nexter-ext-panel-settings.php';
 			}
-			
+
 			require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-extra-settings-extension.php';
 			require_once NEXTER_EXT_DIR . 'include/nexter-template/nexter-post-type-compatibility.php';
 		}
@@ -715,7 +739,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 		/**
 		 * Whether the current admin screen is for the theme builder CPT.
 		 *
-		 * get_post_type() without a post ID is unreliable during admin_enqueue_scripts
+		 * Get_post_type() without a post ID is unreliable during admin_enqueue_scripts
 		 * because global $post is often unset (notably on WP 7+ block editor screens).
 		 *
 		 * @param string $hook_suffix Current admin page hook.
@@ -729,14 +753,14 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			}
 
 			if ( 'edit.php' === $hook_suffix || 'post-new.php' === $hook_suffix ) {
-				if ( isset( $_GET['post_type'] ) ) {
-					return sanitize_key( wp_unslash( $_GET['post_type'] ) ) === $post_type;
+				if ( isset( $_GET['post_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
+					return sanitize_key( wp_unslash( $_GET['post_type'] ) ) === $post_type; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 				}
 				return false;
 			}
 
-			if ( 'post.php' === $hook_suffix && ! empty( $_GET['post'] ) ) {
-				$post_id = absint( $_GET['post'] );
+			if ( 'post.php' === $hook_suffix && ! empty( $_GET['post'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
+				$post_id = absint( $_GET['post'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 				if ( $post_id ) {
 					return get_post_type( $post_id ) === $post_type;
 				}
@@ -755,34 +779,57 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			return get_post_type() === $post_type;
 		}
 
-		public function enqueue_scripts_admin( $hook_suffix ){
+		/**
+		 * Whether one of the dismissible notices registered above will really print on this request.
+		 *
+		 * @return bool
+		 */
+		private function has_visible_admin_notice() {
+			if ( defined( 'TPGB_VERSION' ) && version_compare( TPGB_VERSION, '4.6.0', '<' ) && ! get_option( 'nexter_blocks_installed_dismissed' ) ) {
+				return true;
+			}
+			if ( defined( 'NXT_PRO_EXT' ) || get_option( 'nexter-ext-pro-load-notice' ) || ! current_user_can( 'manage_options' ) ) {
+				return false;
+			}
+			$data      = get_option( 'nexter-ext-install-data' );
+			$installed = is_array( $data ) && ! empty( $data['install-date'] ) ? strtotime( $data['install-date'] ) : false;
+
+			return $installed && ( time() - $installed ) >= 2 * DAY_IN_SECONDS;
+		}
+
+		/**
+		 * Enqueue admin scripts and styles.
+		 *
+		 * @param string $hook_suffix Current admin page hook.
+		 */
+		public function enqueue_scripts_admin( $hook_suffix ) {
 			$minified = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
 
 			// Only enqueue admin JS on screens that need it:
 			// - nxt_builder post type screens (builder UI + template import)
 			// - Pages where Nexter admin notices are active (dismiss handlers)
-			// - Media library (image optimization notice)
-			$needs_admin_js = $this->has_admin_notices
+			// - Media library (image optimization notice).
+			$needs_admin_js = ( $this->has_admin_notices && $this->has_visible_admin_notice() )
 				|| 'upload.php' === $hook_suffix
 				|| ( 'edit.php' === $hook_suffix && $this->is_nxt_builder_admin_screen( $hook_suffix ) );
 
 			if ( $needs_admin_js ) {
-				wp_enqueue_script( 'nexter-ext-builder-js', NEXTER_EXT_URL .'assets/js/admin/nexter-ext-admin'.$minified.'.js', array(), NEXTER_EXT_VER, true );
+				wp_enqueue_script( 'nexter-ext-builder-js', NEXTER_EXT_URL . 'assets/js/admin/nexter-ext-admin' . $minified . '.js', array(), NEXTER_EXT_VER, true );
 			}
 
 			$user          = wp_get_current_user();
 			$allowed_roles = array( 'administrator' );
 			if ( defined( 'NEXTER_EXT' ) && $this->is_nxt_builder_admin_screen( $hook_suffix ) && ! empty( $user ) && isset( $user->roles ) && array_intersect( $allowed_roles, $user->roles ) ) {
 
-				/* Edit Page Side Edit Condition Button Enqueue */
-				// Security: Sanitize input
-				$action = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : '';
+				// Edit Page Side Edit Condition Button Enqueue.
+				// Security: Sanitize input.
+				$action = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 				if ( is_admin() && $action == 'edit' ) {
-					wp_enqueue_style( 'nexter-select-css', NEXTER_EXT_URL .'assets/css/extra/select2.min.css', array(), NEXTER_EXT_VER );
+					wp_enqueue_style( 'nexter-select-css', NEXTER_EXT_URL . 'assets/css/extra/select2.min.css', array(), NEXTER_EXT_VER );
 					wp_enqueue_script( 'nexter-select-js', NEXTER_EXT_URL . 'assets/js/extra/select2.min.js', array(), NEXTER_EXT_VER, false );
-					//Editor Theme Builder Conditional
-					wp_enqueue_style( 'nexter-ext-edit-condition-css', NEXTER_EXT_URL .'assets/css/admin/nexter-edit-condition.min.css', array(), NEXTER_EXT_VER );
-					wp_enqueue_script( 'nexter-ext-edit-condition-js', NEXTER_EXT_URL .'assets/js/admin/nexter-edit-condition'.$minified.'.js', array(), NEXTER_EXT_VER, true );
+					// Editor Theme Builder Conditional.
+					wp_enqueue_style( 'nexter-ext-edit-condition-css', NEXTER_EXT_URL . 'assets/css/admin/nexter-edit-condition.min.css', array(), NEXTER_EXT_VER );
+					wp_enqueue_script( 'nexter-ext-edit-condition-js', NEXTER_EXT_URL . 'assets/js/admin/nexter-edit-condition' . $minified . '.js', array(), NEXTER_EXT_VER, true );
 					wp_localize_script(
 						'nexter-ext-edit-condition-js',
 						'nexter_edit_condition_i18n',
@@ -792,11 +839,11 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 					);
 
 				}
-				
+
 				// Code editor: WordPress core's bundled CodeMirror (wp_enqueue_code_editor),
 				// no bundled copy. Returns false when the user disabled syntax highlighting,
 				// in which case the plain textareas stay as they are.
-				$nxt_editor_types = array(
+				$nxt_editor_types    = array(
 					'nxt-code-javascript-snippet' => array( 'type' => 'text/javascript' ),
 					'nxt-code-css-snippet'        => array( 'type' => 'text/css' ),
 					'nxt-code-htmlmixed-snippet'  => array( 'type' => 'text/html' ),
@@ -822,14 +869,13 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 					);
 				}
 			}
-
 		}
-		
+
 		/**
 		 * Nexter Extension Pro Load Notice
 		 */
 		public function nexter_extension_pro_load_notice() {
-			// Only show for admins
+			// Only show for admins.
 			if ( ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
@@ -839,7 +885,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				return;
 			}
 
-			// Convert from d-m-Y to timestamp
+			// Convert from d-m-Y to timestamp.
 			$inTime = strtotime( $nxtData['install-date'] );
 
 			if ( ! $inTime ) {
@@ -847,7 +893,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			}
 
 			$dayCount = floor( ( time() - $inTime ) / DAY_IN_SECONDS );
-			// Show after 2 days
+			// Show after 2 days.
 			if ( $dayCount >= 2 ) {
 				if ( defined( 'TPGB_VERSION' ) && ! defined( 'TPGBP_VERSION' ) ) {
 					$noticeTitle = esc_html__( 'Upgrade to Nexter Pro to Unlock 1000+ Templates, 90+ Blocks & 50+ Extensions', 'nexter-extension' );
@@ -871,6 +917,9 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			}
 		}
 
+		/**
+		 * Nexter blocks version notice.
+		 */
 		public function nexter_blocks_version_notice() {
 			if ( get_option( 'nexter_blocks_installed_dismissed' ) ) {
 				return;
@@ -889,32 +938,35 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 		/**
 		 * Nexter Pro Notice Dismiss Ajax
 		 */
-		public function nexter_ext_pro_dismiss_notice_ajax(){
-			// Security: Verify nonce
+		public function nexter_ext_pro_dismiss_notice_ajax() {
+			// Security: Verify nonce.
 			check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 
-			// Security: Check user capabilities
+			// Security: Check user capabilities.
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( array( 'content' => __( 'Insufficient permissions.', 'nexter-extension' ) ) );
 			}
-			
+
 			update_option( 'nexter-ext-pro-load-notice', 1 );
 			wp_send_json_success();
 		}
 
-		public function nexter_ext_dismiss_notice_data(){
+		/**
+		 * Nexter ext dismiss notice data.
+		 */
+		public function nexter_ext_dismiss_notice_data() {
 			// The handler had a capability check but no nonce, so it was CSRF-able.
 			if ( ! check_ajax_referer( 'nexter_admin_nonce', 'nonce', false ) ) {
 				wp_send_json_error( array( 'content' => __( 'Security check failed.', 'nexter-extension' ) ), 403 );
 			}
 
-			// Security: Check user capabilities
+			// Security: Check user capabilities.
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( array( 'content' => __( 'Insufficient permissions.', 'nexter-extension' ) ) );
 			}
 
 			if ( ! empty( $_POST['notice_id'] ) ) {
-				// Security: Use sanitize_key for option names and whitelist allowed notices
+				// Security: Use sanitize_key for option names and whitelist allowed notices.
 				$notice_id       = sanitize_key( $_POST['notice_id'] );
 				$allowed_notices = array(
 					'nexter_blocks_installed',
@@ -954,7 +1006,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				wp_send_json_error( array( 'content' => __( 'Invalid Notice ID', 'nexter-extension' ) ) );
 			}
 		}
-		
+
 		/**
 		 * Check if current page is in Elementor edit or preview mode
 		 * This prevents frontend_only snippets from running in Elementor editor or preview
@@ -962,35 +1014,40 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 		private function is_elementor_edit_or_preview_mode() {
 			if ( class_exists( '\\Elementor\\Plugin' ) ) {
 				$plugin = \Elementor\Plugin::$instance;
-				if ( (isset( $plugin->editor ) && method_exists( $plugin->editor, 'is_edit_mode' ) && $plugin->editor->is_edit_mode()) ||
-					(isset( $plugin->preview ) && method_exists( $plugin->preview, 'is_preview_mode' ) && $plugin->preview->is_preview_mode()) ) {
+				if ( ( isset( $plugin->editor ) && method_exists( $plugin->editor, 'is_edit_mode' ) && $plugin->editor->is_edit_mode() ) ||
+					( isset( $plugin->preview ) && method_exists( $plugin->preview, 'is_preview_mode' ) && $plugin->preview->is_preview_mode() ) ) {
 					return true;
 				}
 			}
-			// Security: Sanitize input
-			$get_elementor_preview = isset( $_GET['elementor-preview'] ) ? sanitize_text_field( wp_unslash( $_GET['elementor-preview'] ) ) : '';
-			$get_elementor         = isset( $_GET['elementor'] ) ? sanitize_text_field( wp_unslash( $_GET['elementor'] ) ) : '';
+			// Security: Sanitize input.
+			$get_elementor_preview = isset( $_GET['elementor-preview'] ) ? sanitize_text_field( wp_unslash( $_GET['elementor-preview'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
+			$get_elementor         = isset( $_GET['elementor'] ) ? sanitize_text_field( wp_unslash( $_GET['elementor'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 			if ( ! empty( $get_elementor_preview ) || ! empty( $get_elementor ) ) {
 				return true;
 			}
 			return false;
 		}
-		
-		/*
-		 * Remove Capability for the Editor role
-		 * @since 2.0.4
+
+		/**
+		 * Remove Capability for the Editor role.
+		 *
+		 * @param mixed $allcaps Allcaps.
+		 * @param mixed $cap     Cap.
+		 * @param mixed $args    Args.
 		 */
-		public function restrict_editor_from_nxt_code_php_snippet( $allcaps, $cap, $args ){
+		public function restrict_editor_from_nxt_code_php_snippet( $allcaps, $cap, $args ) {
 			if ( isset( $args[0] ) && $args[0] === 'nxt-code-php-snippet' && isset( $allcaps['editor'] ) ) {
-				$allcaps['editor'] = false; // Remove the capability for the Editor role
+				$allcaps['editor'] = false; // Remove the capability for the Editor role.
 			}
 			return $allcaps;
 		}
 
-		/*
-		 * Wdesignkit Preset Load templates Elementor Builder
+		/**
+		 * Wdesignkit Preset Load templates Elementor Builder.
+		 *
+		 * @param string $hook_suffix Hook suffix.
 		 */
-		public function nxt_elementor_wdk_preset_script( $hook_suffix = '' ){
+		public function nxt_elementor_wdk_preset_script( $hook_suffix = '' ) {
 			// Elementor's editor hook passes no screen; its editor runs on post.php.
 			if ( empty( $hook_suffix ) && doing_action( 'elementor/editor/before_enqueue_scripts' ) ) {
 				$hook_suffix = 'post.php';
@@ -1012,16 +1069,16 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 						$wdkactivate = true;
 					}
 				}
-				$loaded = array( 'jquery');
+				$loaded = array( 'jquery' );
 				if ( class_exists( '\Elementor\Plugin' ) ) {
 					$loaded[] = 'elementor-common';
 				}
 				$nexter_white_label = Nxt_Options::white_label();
-				$wdk_integration    = ( ! empty( $nexter_white_label['nxt_wdk_integration'] )) ? $nexter_white_label['nxt_wdk_integration'] : '';
+				$wdk_integration    = ( ! empty( $nexter_white_label['nxt_wdk_integration'] ) ) ? $nexter_white_label['nxt_wdk_integration'] : '';
 				if ( $wdk_integration !== 'on' ) {
-					wp_enqueue_style( 'nexter-ele-wdkit-preset', NEXTER_EXT_URL .'assets/css/admin/nxt-wdk-preset.css', array(), NEXTER_EXT_VER );
-					wp_enqueue_script( 'nexter-ele-wdkit-preset', NEXTER_EXT_URL .'assets/js/admin/nxt-ele-wdk-preset.js', $loaded, NEXTER_EXT_VER, true );
-				
+					wp_enqueue_style( 'nexter-ele-wdkit-preset', NEXTER_EXT_URL . 'assets/css/admin/nxt-wdk-preset.css', array(), NEXTER_EXT_VER );
+					wp_enqueue_script( 'nexter-ele-wdkit-preset', NEXTER_EXT_URL . 'assets/js/admin/nxt-ele-wdk-preset.js', $loaded, NEXTER_EXT_VER, true );
+
 					global $post;
 					$layout_type = '';
 					if ( ! empty( $post ) ) {
@@ -1063,14 +1120,19 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
 Nexter_Extensions_Load::get_instance();
 if ( ! function_exists( 'nexter_content_load' ) ) {
-	
-	function nexter_content_load( $post_id ) {
-		
+
+	/**
+	 * Nexter content load.
+	 *
+	 * @param mixed $post_id Post id.
+	 */
+	function nexter_content_load( $post_id ) { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed -- Existing file layout; splitting would change load order.
+
 		if ( ! empty( $post_id ) && $post_id != 'none' ) {
-			$post_id                    = apply_filters( 'wpml_object_id', $post_id, NXT_BUILD_POST, TRUE );
+			$post_id                    = apply_filters( 'wpml_object_id', $post_id, NXT_BUILD_POST, true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 			$page_builder_base_instance = Nexter_Builder_Compatibility::get_instance();
 			$page_builder_instance      = $page_builder_base_instance->get_active_page_builder( $post_id );
-			
+
 			$page_builder_instance->render_content( $post_id );
 		}
 	}

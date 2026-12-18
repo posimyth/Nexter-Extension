@@ -23,7 +23,7 @@ wp_register_ability(
 	'nexter/get-bulk-image-optimizer-status',
 	array(
 		'label'               => __( 'Get Bulk Image Optimizer Status', 'nexter-extension' ),
-		'description'         => __( 'Returns Nexter Bulk Image Optimizer stats (totals, savings, monthly usage) and the next batch of unoptimized attachments — the same data shown on Media → Bulk Images.', 'nexter-extension' ),
+		'description'         => __( 'Returns Nexter Bulk Image Optimizer stats (totals, savings) and the next batch of unoptimized attachments — the same data shown on Media → Bulk Images.', 'nexter-extension' ),
 		'category'            => 'nexter-extension',
 		'input_schema'        => array(
 			'type'                 => 'object',
@@ -51,7 +51,7 @@ wp_register_ability(
 			'show_in_rest'   => true,
 			'mcp'            => array( 'public' => true ),
 			'annotations'    => array(
-				'instructions' => 'Inspect the Bulk Image Optimizer state: total/optimized/skipped counts, storage saved, monthly usage and limit, and the next batch of unoptimized attachments (id, filename, original_size, thumbnail_url). Returns enabled=false if the underlying Image Optimization extension is disabled — call nexter/update-image-optimization with enabled=true to turn it on.',
+				'instructions' => 'Inspect the Bulk Image Optimizer state: total/optimized/skipped counts, storage saved, and the next batch of unoptimized attachments (id, filename, original_size, thumbnail_url). Returns enabled=false if the underlying Image Optimization extension is disabled — call nexter/update-image-optimization with enabled=true to turn it on.',
 				'readonly'     => true,
 				'destructive'  => false,
 				'idempotent'   => true,
@@ -382,7 +382,7 @@ function nexter_mcp_optimize_single_attachment( int $attachment_id ): array {
 	if ( ! file_exists( $backup_path ) && file_exists( $original_path ) ) {
 		// Native copy mirrors how Nexter Extension persists its backup files.
 		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_copy
-		@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
+		@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
 	}
 	$backup_relative = file_exists( $backup_path )
 		? Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $backup_path )
@@ -442,7 +442,7 @@ function nexter_mcp_optimize_single_attachment( int $attachment_id ): array {
 			}
 			if ( ! file_exists( $size_backup_path ) ) {
 				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_copy
-				@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
+				@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
 			}
 			$size_backup_rel = file_exists( $size_backup_path )
 				? Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $size_backup_path )
@@ -470,11 +470,7 @@ function nexter_mcp_optimize_single_attachment( int $attachment_id ): array {
 	wp_cache_delete( $attachment_id, 'post_meta' );
 	clean_post_cache( $attachment_id );
 
-	$thumb_count  = ( isset( $metadata['nxt_optimized_sizes'] ) && is_array( $metadata['nxt_optimized_sizes'] ) )
-		? count( $metadata['nxt_optimized_sizes'] )
-		: 0;
-	$credit_count = 1 + $thumb_count;
-	$limit_handler->record_optimization( $attachment_id, $total_original, $total_optimized, $credit_count );
+	$limit_handler->record_optimization( $attachment_id, $total_original, $total_optimized );
 
 	$saved     = (int) $result['original_size'] - (int) $result['optimized_size'];
 	$saved_pct = $result['original_size'] > 0 ? round( ( $saved / $result['original_size'] ) * 100, 2 ) : 0;

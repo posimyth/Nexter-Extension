@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'nexter_content_seo_schema_event_attendance_mode_groups' ) ) {
 	/**
+	 * Nexter content seo schema event attendance mode groups.
+	 *
 	 * @return array<string, array{label: string, options: array<string, string>}>
 	 */
 	function nexter_content_seo_schema_event_attendance_mode_groups() {
@@ -28,6 +30,8 @@ if ( ! function_exists( 'nexter_content_seo_schema_event_attendance_mode_groups'
 
 if ( ! function_exists( 'nexter_content_seo_schema_event_status_groups' ) ) {
 	/**
+	 * Nexter content seo schema event status groups.
+	 *
 	 * @return array<string, array{label: string, options: array<string, string>}>
 	 */
 	function nexter_content_seo_schema_event_status_groups() {
@@ -48,6 +52,8 @@ if ( ! function_exists( 'nexter_content_seo_schema_event_status_groups' ) ) {
 
 if ( ! function_exists( 'nexter_content_seo_schema_event_ticket_availability_groups' ) ) {
 	/**
+	 * Nexter content seo schema event ticket availability groups.
+	 *
 	 * @return array<string, array{label: string, options: array<string, string>}>
 	 */
 	function nexter_content_seo_schema_event_ticket_availability_groups() {

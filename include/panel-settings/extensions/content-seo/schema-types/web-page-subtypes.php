@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * JSON-LD @type options for WebPage schema rows (CollectionPage, AboutPage, etc.).
  *
@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'nexter_content_seo_schema_webpage_subtype_groups' ) ) {
 	/**
+	 * Nexter content seo schema webpage subtype groups.
+	 *
 	 * @return array<string, array{label: string, options: array<string, string>}>
 	 */
 	function nexter_content_seo_schema_webpage_subtype_groups() {

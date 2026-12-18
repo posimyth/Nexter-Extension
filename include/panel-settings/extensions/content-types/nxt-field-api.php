@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param mixed $object_id Post ID, user_1, term_2, option, comment_3, or false for current post.
  * @return array{type: string, id: int|string} ['type' => 'post'|'user'|'term'|'option'|'comment', 'id' => ...]
  */
-function nxt_get_valid_object_id( $object_id = false ) {
+function nxt_get_valid_object_id( $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$type = 'post';
 	$id   = 0;
 
@@ -80,7 +80,7 @@ function nxt_get_valid_object_id( $object_id = false ) {
  * @param string $object_type One of: post, user, term, option, comment.
  * @return string Prefix e.g. _nxt_gf_, _nxt_gf_term_, _nxt_gf_user_, nxt_option_, _nxt_gf_comment_
  */
-function nxt_get_meta_key_prefix( $object_type ) {
+function nxt_get_meta_key_prefix( $object_type ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	switch ( $object_type ) {
 		case 'user':
 			// wp_usermeta is network-wide, so an unscoped key made a user field on site A readable and writable on site B.
@@ -104,7 +104,7 @@ function nxt_get_meta_key_prefix( $object_type ) {
  * @param string $meta_key A user field meta key.
  * @return string
  */
-function nxt_legacy_user_meta_key( $meta_key ) {
+function nxt_legacy_user_meta_key( $meta_key ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$meta_key = (string) $meta_key;
 	if ( ! is_multisite() ) {
 		return $meta_key;
@@ -121,7 +121,7 @@ function nxt_legacy_user_meta_key( $meta_key ) {
  *
  * @return void
  */
-function nxt_maybe_migrate_user_field_meta_to_blog_scope() {
+function nxt_maybe_migrate_user_field_meta_to_blog_scope() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! is_multisite() || get_option( 'nxt_gf_user_meta_blog_scoped' ) ) {
 		return;
 	}
@@ -159,7 +159,7 @@ function nxt_maybe_migrate_user_field_meta_to_blog_scope() {
 			if ( metadata_exists( 'user', (int) $meta_row->user_id, $scoped ) ) {
 				continue; // Already migrated, or the site has since written its own value.
 			}
-			update_user_meta( (int) $meta_row->user_id, $scoped, is_serialized( $meta_row->meta_value ) ? unserialize( $meta_row->meta_value, array( 'allowed_classes' => false ) ) : $meta_row->meta_value );
+			update_user_meta( (int) $meta_row->user_id, $scoped, is_serialized( $meta_row->meta_value ) ? unserialize( $meta_row->meta_value, array( 'allowed_classes' => false ) ) : $meta_row->meta_value ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- Stored data is PHP-serialized; objects are rejected before this call.
 		}
 	}
 
@@ -176,7 +176,7 @@ add_action( 'admin_init', 'nxt_maybe_migrate_user_field_meta_to_blog_scope' );
  * @param string $field_name  Field name.
  * @return string Full meta key (or option name for the 'option' type).
  */
-function nxt_build_meta_key( $object_type, $group_key, $field_name ) {
+function nxt_build_meta_key( $object_type, $group_key, $field_name ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	return nxt_get_meta_key_prefix( $object_type ) . sanitize_key( (string) $group_key ) . '_' . sanitize_key( (string) $field_name );
 }
 
@@ -186,7 +186,7 @@ function nxt_build_meta_key( $object_type, $group_key, $field_name ) {
  * @param array $context Optional. Context for location matching. If type is option, all groups returned.
  * @return array List of group configs (id, key, title, fields, ...).
  */
-function nxt_get_all_groups_for_context( $context = array() ) {
+function nxt_get_all_groups_for_context( $context = array() ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! class_exists( 'Nxt_Content_Types_CPT' ) || ! class_exists( 'Nxt_Content_Types_Field_Groups_Location' ) ) {
 		return array();
 	}
@@ -243,7 +243,7 @@ function nxt_get_all_groups_for_context( $context = array() ) {
  *                                screen, where there is no object to read it from).
  * @return array Context for location matching.
  */
-function nxt_build_context_for_object( $object_type, $object_id, $overrides = array() ) {
+function nxt_build_context_for_object( $object_type, $object_id, $overrides = array() ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$context = array();
 
 	switch ( $object_type ) {
@@ -357,7 +357,7 @@ function nxt_build_context_for_object( $object_type, $object_id, $overrides = ar
  * @param mixed  $object_id  Post ID, user_1, term_2, option, etc.
  * @return array|null ['field' => array, 'group_key' => string, 'object_type' => string, 'object_id' => mixed] or null.
  */
-function nxt_maybe_get_field_info( $selector, $object_id = false ) {
+function nxt_maybe_get_field_info( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$selector = is_string( $selector ) ? trim( $selector ) : '';
 	if ( '' === $selector ) {
 		return null;
@@ -397,7 +397,7 @@ function nxt_maybe_get_field_info( $selector, $object_id = false ) {
  * @param bool   $matched     Whether these groups matched the object's location context.
  * @return array|null
  */
-function _nxt_find_field_in_groups( $selector, $groups, $object_type, $object_id, $matched ) {
+function _nxt_find_field_in_groups( $selector, $groups, $object_type, $object_id, $matched ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	foreach ( (array) $groups as $group ) {
 		$group_key = isset( $group['key'] ) ? $group['key'] : 'group_' . ( isset( $group['id'] ) ? (int) $group['id'] : 0 );
 		$fields    = isset( $group['fields'] ) ? (array) $group['fields'] : array();
@@ -424,7 +424,7 @@ function _nxt_find_field_in_groups( $selector, $groups, $object_type, $object_id
  * @param array $info Result of nxt_maybe_get_field_info()/_nxt_find_field_in_groups().
  * @return bool
  */
-function nxt_field_conditional_passes( $info ) {
+function nxt_field_conditional_passes( $info ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! is_array( $info ) || ! is_array( $info['field'] ?? null ) ) {
 		return true;
 	}
@@ -453,7 +453,7 @@ function nxt_field_conditional_passes( $info ) {
  * @param int|string $object_id   Object ID.
  * @return array<string, mixed>
  */
-function nxt_get_sibling_field_values( $fields, $group_key, $object_type, $object_id ) {
+function nxt_get_sibling_field_values( $fields, $group_key, $object_type, $object_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$values = array();
 	foreach ( (array) $fields as $sibling ) {
 		if ( ! is_array( $sibling ) || empty( $sibling['name'] ) ) {
@@ -473,7 +473,7 @@ function nxt_get_sibling_field_values( $fields, $group_key, $object_type, $objec
  * @param string $selector Selector string.
  * @return bool
  */
-function nxt_field_matches_selector( $field, $selector ) {
+function nxt_field_matches_selector( $field, $selector ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! is_array( $field ) || '' === $selector ) {
 		return false;
 	}
@@ -493,7 +493,7 @@ function nxt_field_matches_selector( $field, $selector ) {
  * @param array  $fields   Top-level fields from a group.
  * @return array|null
  */
-function nxt_find_top_level_field_by_selector( $selector, $fields ) {
+function nxt_find_top_level_field_by_selector( $selector, $fields ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$selector = is_string( $selector ) ? trim( $selector ) : '';
 	if ( '' === $selector ) {
 		return null;
@@ -513,7 +513,7 @@ function nxt_find_top_level_field_by_selector( $selector, $fields ) {
  * @param array  $fields   Subfields array.
  * @return array|null
  */
-function nxt_find_subfield_by_selector( $selector, $fields ) {
+function nxt_find_subfield_by_selector( $selector, $fields ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$selector = is_string( $selector ) ? trim( $selector ) : '';
 	if ( '' === $selector || ! is_array( $fields ) ) {
 		return null;
@@ -533,7 +533,7 @@ function nxt_find_subfield_by_selector( $selector, $fields ) {
  * @param string $selector        Sub repeater name or key.
  * @return array|null
  */
-function nxt_find_subfield_repeater( $parent_repeater, $selector ) {
+function nxt_find_subfield_repeater( $parent_repeater, $selector ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! is_array( $parent_repeater ) || ( $parent_repeater['type'] ?? '' ) !== 'repeater' ) {
 		return null;
 	}
@@ -552,7 +552,7 @@ function nxt_find_subfield_repeater( $parent_repeater, $selector ) {
  * @param array  $fields   Array of field configs.
  * @return array|null Field config or null.
  */
-function nxt_find_field_in_list( $selector, $fields ) {
+function nxt_find_field_in_list( $selector, $fields ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	foreach ( $fields as $f ) {
 		if ( ! is_array( $f ) ) {
 			continue;
@@ -576,7 +576,7 @@ function nxt_find_field_in_list( $selector, $fields ) {
  * @param string $type Field type.
  * @return bool
  */
-function nxt_field_type_is_locked( $type ) {
+function nxt_field_type_is_locked( $type ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$pro_types = array(
 		'relationship' => 'Nexter_Pro_CF_Relationship',
 		'repeater'     => 'Nexter_Pro_CF_Repeater',
@@ -593,7 +593,7 @@ function nxt_field_type_is_locked( $type ) {
  * @param mixed  $default     Default if not found.
  * @return mixed
  */
-function nxt_get_stored_value( $meta_key, $object_type, $object_id, $default = null ) {
+function nxt_get_stored_value( $meta_key, $object_type, $object_id, $default = null ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound,Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound -- Existing public name; renaming would break integrations. Existing parameter name; renaming breaks named-argument callers.
 	// An empty stored string is ambiguous: get_*_meta() returns '' both for "row exists and holds an empty
 	// value" (the editor deliberately cleared the field) and for "no row at all".
 	$resolve = static function ( $v, $type, $id ) use ( $meta_key, $default ) {
@@ -644,7 +644,7 @@ function nxt_get_stored_value( $meta_key, $object_type, $object_id, $default = n
  * @param mixed  $object_id   ID or 'option'.
  * @return bool
  */
-function nxt_update_stored_value( $meta_key, $value, $object_type, $object_id ) {
+function nxt_update_stored_value( $meta_key, $value, $object_type, $object_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	switch ( $object_type ) {
 		case 'user':
 			return $object_id ? (bool) update_user_meta( (int) $object_id, $meta_key, $value ) : false;
@@ -668,7 +668,7 @@ function nxt_update_stored_value( $meta_key, $value, $object_type, $object_id ) 
  * @param mixed  $object_id   ID or 'option'.
  * @return bool
  */
-function nxt_delete_stored_value( $meta_key, $object_type, $object_id ) {
+function nxt_delete_stored_value( $meta_key, $object_type, $object_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	switch ( $object_type ) {
 		case 'user':
 			return $object_id ? delete_user_meta( (int) $object_id, $meta_key ) : false;
@@ -688,7 +688,7 @@ function nxt_delete_stored_value( $meta_key, $object_type, $object_id ) {
  *
  * @return array
  */
-function &_nxt_request_cache() {
+function &_nxt_request_cache() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	static $cache = array();
 	return $cache;
 }
@@ -699,9 +699,9 @@ function &_nxt_request_cache() {
  * @param string $selector   Field name.
  * @param mixed  $object_id Object ID (post ID, user_1, term_2, option, etc.).
  */
-function _nxt_clear_field_request_cache( $selector, $object_id ) {
+function _nxt_clear_field_request_cache( $selector, $object_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$cache         = &_nxt_request_cache();
-	$normalized_id = ( false === $object_id ) ? 'current:' . (int) get_the_ID() : ( is_scalar( $object_id ) ? $object_id : serialize( $object_id ) );
+	$normalized_id = ( false === $object_id ) ? 'current:' . (int) get_the_ID() : ( is_scalar( $object_id ) ? $object_id : serialize( $object_id ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Serialized format required by the stored data / cache key.
 
 	// Clear every cached entry for this object, not just $selector's own entries.
 	$normalized_id = (string) $normalized_id;
@@ -721,7 +721,7 @@ function _nxt_clear_field_request_cache( $selector, $object_id ) {
 /**
  * Drop every request-cached value once a definition changes (toggle, field edit, trash).
  */
-function _nxt_flush_request_cache() {
+function _nxt_flush_request_cache() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$cache = &_nxt_request_cache();
 	$cache = array();
 }
@@ -738,9 +738,9 @@ function _nxt_flush_request_cache() {
  * @param bool   $format     Whether to format value (default true).
  * @return mixed Field value or null if not found.
  */
-function nxt_field_value( $selector, $object_id = false, $format = true ) {
+function nxt_field_value( $selector, $object_id = false, $format = true ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$cache         = &_nxt_request_cache();
-	$normalized_id = ( false === $object_id ) ? 'current:' . (int) get_the_ID() : ( is_scalar( $object_id ) ? $object_id : serialize( $object_id ) );
+	$normalized_id = ( false === $object_id ) ? 'current:' . (int) get_the_ID() : ( is_scalar( $object_id ) ? $object_id : serialize( $object_id ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Serialized format required by the stored data / cache key.
 	$cache_key     = 'v|' . $selector . '|' . $normalized_id . '|' . ( $format ? '1' : '0' );
 	if ( array_key_exists( $cache_key, $cache ) ) {
 		return $cache[ $cache_key ];
@@ -751,7 +751,7 @@ function nxt_field_value( $selector, $object_id = false, $format = true ) {
 		$info = null;
 	}
 	if ( ! $info ) {
-		$value               = apply_filters( 'nxt/load_field', null, $selector, $object_id );
+		$value               = apply_filters( 'nxt/load_field', null, $selector, $object_id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 		$cache[ $cache_key ] = $value;
 		return $value;
 	}
@@ -762,7 +762,7 @@ function nxt_field_value( $selector, $object_id = false, $format = true ) {
 	$field       = $info['field'];
 	$meta_key    = nxt_build_meta_key( $object_type, $group_key, $field['name'] );
 
-	$value = apply_filters( 'nxt/pre_load_field', null, $selector, $object_id );
+	$value = apply_filters( 'nxt/pre_load_field', null, $selector, $object_id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 	if ( null === $value ) {
 		$value = nxt_get_stored_value( $meta_key, $object_type, $object_id, null );
 	}
@@ -772,11 +772,11 @@ function nxt_field_value( $selector, $object_id = false, $format = true ) {
 	if ( ! $exists && ! empty( $info['matched'] ) && isset( $field['default_value'] ) && '' !== $field['default_value'] ) {
 		$value = $field['default_value'];
 	}
-	$value = apply_filters( 'nxt/load_field', $value, $selector, $object_id );
+	$value = apply_filters( 'nxt/load_field', $value, $selector, $object_id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 
 	if ( $format ) {
 		$value = nxt_format_field_value( $value, $field );
-		$value = apply_filters( 'nxt/format_value', $value, $field, $object_id );
+		$value = apply_filters( 'nxt/format_value', $value, $field, $object_id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 	}
 
 	$cache[ $cache_key ] = $value;
@@ -789,7 +789,7 @@ function nxt_field_value( $selector, $object_id = false, $format = true ) {
  * @param string $selector  Field name.
  * @param mixed  $object_id Post ID, user_1, term_2, option, or false.
  */
-function nxt_print_field( $selector, $object_id = false ) {
+function nxt_print_field( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$value = nxt_field_value( $selector, $object_id, true );
 
 	// WYSIWYG values are already-formatted HTML (see nxt_format_field_value()'s 'wysiwyg' case, which runs
@@ -826,7 +826,7 @@ function nxt_print_field( $selector, $object_id = false ) {
  * @param bool  $format    Whether to format values (default true).
  * @return array Associative array of field name => value, or empty array.
  */
-function nxt_field_values( $object_id = false, $format = true ) {
+function nxt_field_values( $object_id = false, $format = true ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$objects = nxt_field_definitions( $object_id, $format );
 	if ( ! is_array( $objects ) ) {
 		return array();
@@ -847,9 +847,9 @@ function nxt_field_values( $object_id = false, $format = true ) {
  * @param bool   $format     Whether to format the value (default true).
  * @return array|null Field array with 'value' key, or null.
  */
-function nxt_field_definition( $selector, $object_id = false, $format = true ) {
+function nxt_field_definition( $selector, $object_id = false, $format = true ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$cache         = &_nxt_request_cache();
-	$normalized_id = ( false === $object_id ) ? 'current:' . (int) get_the_ID() : ( is_scalar( $object_id ) ? $object_id : serialize( $object_id ) );
+	$normalized_id = ( false === $object_id ) ? 'current:' . (int) get_the_ID() : ( is_scalar( $object_id ) ? $object_id : serialize( $object_id ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Serialized format required by the stored data / cache key.
 	$cache_key     = 'o|' . $selector . '|' . $normalized_id . '|' . ( $format ? '1' : '0' );
 	if ( array_key_exists( $cache_key, $cache ) ) {
 		return $cache[ $cache_key ];
@@ -879,7 +879,7 @@ function nxt_field_definition( $selector, $object_id = false, $format = true ) {
 	if ( $format ) {
 		$value = nxt_format_field_value( $value, $field );
 	}
-	$field['value'] = apply_filters( 'nxt/format_value', $value, $field, $object_id );
+	$field['value'] = apply_filters( 'nxt/format_value', $value, $field, $object_id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 
 	$cache[ $cache_key ] = $field;
 	return $field;
@@ -893,10 +893,10 @@ function nxt_field_definition( $selector, $object_id = false, $format = true ) {
  * @param bool  $format    Whether to format values (default true).
  * @return array|false Associative array field_name => field object (with value), or false.
  */
-function nxt_field_definitions( $object_id = false, $format = true ) {
+function nxt_field_definitions( $object_id = false, $format = true ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$cache         = &_nxt_request_cache();
 	$obj           = nxt_get_valid_object_id( $object_id );
-	$normalized_id = ( false === $object_id ) ? 'current:' . (int) get_the_ID() : ( is_scalar( $object_id ) ? $object_id : serialize( $object_id ) );
+	$normalized_id = ( false === $object_id ) ? 'current:' . (int) get_the_ID() : ( is_scalar( $object_id ) ? $object_id : serialize( $object_id ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Serialized format required by the stored data / cache key.
 	$cache_key     = 'a|objects|' . $normalized_id . '|' . ( $format ? '1' : '0' );
 	if ( array_key_exists( $cache_key, $cache ) ) {
 		return $cache[ $cache_key ];
@@ -954,7 +954,7 @@ function nxt_field_definitions( $object_id = false, $format = true ) {
  * @param mixed  $object_id Post ID, user_1, term_2, option, or false.
  * @return mixed Raw value or null.
  */
-function nxt_field_value_raw( $selector, $object_id = false ) {
+function nxt_field_value_raw( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	return nxt_field_value( $selector, $object_id, false );
 }
 
@@ -964,7 +964,7 @@ function nxt_field_value_raw( $selector, $object_id = false ) {
  * @param mixed $object_id Post ID, user_1, term_2, option, or false.
  * @return array Associative array field_name => raw value.
  */
-function nxt_field_values_raw( $object_id = false ) {
+function nxt_field_values_raw( $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	return nxt_field_values( $object_id, false );
 }
 
@@ -978,7 +978,7 @@ function nxt_field_values_raw( $object_id = false ) {
  * @param mixed  $object_id Optional. Object context to resolve field.
  * @return string Empty string if not found.
  */
-function nxt_field_label( $selector, $object_id = false ) {
+function nxt_field_label( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$info = nxt_maybe_get_field_info( $selector, $object_id );
 	return ( $info && ! empty( $info['field']['label'] ) ) ? $info['field']['label'] : '';
 }
@@ -990,7 +990,7 @@ function nxt_field_label( $selector, $object_id = false ) {
  * @param mixed  $object_id Optional. Object context.
  * @return string e.g. text, image, select, repeater, group.
  */
-function nxt_field_type( $selector, $object_id = false ) {
+function nxt_field_type( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$info = nxt_maybe_get_field_info( $selector, $object_id );
 	return ( $info && ! empty( $info['field']['type'] ) ) ? $info['field']['type'] : '';
 }
@@ -1002,7 +1002,7 @@ function nxt_field_type( $selector, $object_id = false ) {
  * @param mixed  $object_id Optional. Object context.
  * @return array Settings array or empty array.
  */
-function nxt_get_field_settings( $selector, $object_id = false ) {
+function nxt_get_field_settings( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$info = nxt_maybe_get_field_info( $selector, $object_id );
 	if ( ! $info || ! is_array( $info['field'] ) ) {
 		return array();
@@ -1075,7 +1075,7 @@ function nxt_get_field_settings( $selector, $object_id = false ) {
  * @param mixed  $object_id Optional. Object context.
  * @return string Field key or empty.
  */
-function nxt_get_field_key( $selector, $object_id = false ) {
+function nxt_get_field_key( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$info = nxt_maybe_get_field_info( $selector, $object_id );
 	if ( ! $info ) {
 		return '';
@@ -1093,7 +1093,7 @@ function nxt_get_field_key( $selector, $object_id = false ) {
  * @param mixed  $object_id Optional. Object context.
  * @return bool
  */
-function nxt_has_field( $selector, $object_id = false ) {
+function nxt_has_field( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$value = nxt_field_value( $selector, $object_id, false );
 	return null !== $value && '' !== $value && ( ! is_array( $value ) || ! empty( $value ) );
 }
@@ -1105,7 +1105,7 @@ function nxt_has_field( $selector, $object_id = false ) {
  * @param mixed  $object_id Optional. Object context.
  * @return bool
  */
-function nxt_field_exists( $selector, $object_id = false ) {
+function nxt_field_exists( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	return nxt_maybe_get_field_info( $selector, $object_id ) !== null;
 }
 
@@ -1116,7 +1116,7 @@ function nxt_field_exists( $selector, $object_id = false ) {
  * @param mixed  $object_id Optional. Object context.
  * @return bool
  */
-function nxt_is_field_empty( $selector, $object_id = false ) {
+function nxt_is_field_empty( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$value = nxt_field_value( $selector, $object_id, false );
 	return null === $value || '' === $value || ( is_array( $value ) && empty( $value ) );
 }
@@ -1132,7 +1132,7 @@ function nxt_is_field_empty( $selector, $object_id = false ) {
  * @param mixed  $object_id Post ID, user_1, term_2, option, or false.
  * @return bool Success.
  */
-function nxt_save_field_value( $selector, $value, $object_id = false ) {
+function nxt_save_field_value( $selector, $value, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$info = nxt_maybe_get_field_info( $selector, $object_id );
 	if ( ! $info ) {
 		return false;
@@ -1150,7 +1150,7 @@ function nxt_save_field_value( $selector, $value, $object_id = false ) {
 		return false;
 	}
 
-	$value = apply_filters( 'nxt/update_value', $value, $info['field'], $object_id );
+	$value = apply_filters( 'nxt/update_value', $value, $info['field'], $object_id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 
 	// Route through the module's own per-type sanitizer — the same call the admin save handlers and the
 	// abilities layer make.
@@ -1187,7 +1187,7 @@ function nxt_save_field_value( $selector, $value, $object_id = false ) {
  * @param mixed  $object_id Post ID, user_1, term_2, option, or false.
  * @return bool
  */
-function nxt_erase_field_value( $selector, $object_id = false ) {
+function nxt_erase_field_value( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$info = nxt_maybe_get_field_info( $selector, $object_id );
 	if ( ! $info ) {
 		return false;
@@ -1219,7 +1219,7 @@ function nxt_erase_field_value( $selector, $object_id = false ) {
  * @param mixed  $object_id Post ID, user_1, term_2, option, or false.
  * @return bool
  */
-function nxt_reset_field( $selector, $object_id = false ) {
+function nxt_reset_field( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$info = nxt_maybe_get_field_info( $selector, $object_id );
 	if ( ! $info ) {
 		return false;
@@ -1238,7 +1238,7 @@ function nxt_reset_field( $selector, $object_id = false ) {
  * @param array $obj Object reference: 'type' (string) and 'id' (int|string).
  * @return bool
  */
-function nxt_current_user_can_edit_object( $obj ) {
+function nxt_current_user_can_edit_object( $obj ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$type = isset( $obj['type'] ) ? $obj['type'] : 'post';
 	$id   = isset( $obj['id'] ) ? $obj['id'] : 0;
 
@@ -1270,7 +1270,7 @@ function nxt_current_user_can_edit_object( $obj ) {
  * @param string $return Return format key: id|object.
  * @return mixed
  */
-function nxt_format_post_reference_item( $item, $return ) {
+function nxt_format_post_reference_item( $item, $return ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound,Universal.NamingConventions.NoReservedKeywordParameterNames.returnFound -- Existing public name; renaming would break integrations. Existing parameter name; renaming breaks named-argument callers.
 	if ( 'id' === $return ) {
 		if ( $item instanceof WP_Post ) {
 			return (int) $item->ID;
@@ -1306,7 +1306,7 @@ function nxt_format_post_reference_item( $item, $return ) {
  * @param string $fmt  id|object|array.
  * @return mixed
  */
-function nxt_format_user_field_item( $item, $fmt ) {
+function nxt_format_user_field_item( $item, $fmt ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( 'id' === $fmt ) {
 		if ( $item instanceof WP_User ) {
 			return (int) $item->ID;
@@ -1376,7 +1376,7 @@ function nxt_format_user_field_item( $item, $fmt ) {
  * @param string $taxonomy Taxonomy slug.
  * @return mixed
  */
-function nxt_format_taxonomy_field_item( $item, $taxonomy ) {
+function nxt_format_taxonomy_field_item( $item, $taxonomy ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( $item instanceof WP_Term ) {
 		return $item;
 	}
@@ -1399,7 +1399,7 @@ function nxt_format_taxonomy_field_item( $item, $taxonomy ) {
  * @param mixed $value Raw value.
  * @return bool
  */
-function nxt_to_bool( $value ) {
+function nxt_to_bool( $value ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( is_string( $value ) ) {
 		$normalized = strtolower( trim( $value ) );
 		if ( in_array( $normalized, array( 'false', 'no', 'off', '0', '' ), true ) ) {
@@ -1416,14 +1416,14 @@ function nxt_to_bool( $value ) {
  * @param array $field Field config (must have 'type' key).
  * @return mixed Formatted value.
  */
-function nxt_format_field_value( $value, $field ) {
+function nxt_format_field_value( $value, $field ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! is_array( $field ) || empty( $field['type'] ) ) {
 		return $value;
 	}
 	$type = $field['type'];
 
 	// A type formatted elsewhere (Nexter Pro) returns a non-null value; also runs for repeater sub-fields.
-	$pre = apply_filters( 'nxt/pre_format_field_value', null, $value, $field );
+	$pre = apply_filters( 'nxt/pre_format_field_value', null, $value, $field ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 	if ( null !== $pre ) {
 		return $pre;
 	}
@@ -1536,7 +1536,7 @@ function nxt_format_field_value( $value, $field ) {
 			if ( ! is_string( $value ) ) {
 				return $value;
 			}
-			return apply_filters( 'the_content', $value );
+			return apply_filters( 'the_content', $value ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		case 'date':
 		case 'datetime':
 		case 'time':
@@ -1560,7 +1560,7 @@ function nxt_format_field_value( $value, $field ) {
  * @param mixed $value Value to escape.
  * @return mixed Escaped value (string or array of strings).
  */
-function nxt_escape_field_value( $value ) {
+function nxt_escape_field_value( $value ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( is_array( $value ) ) {
 		return array_map( 'nxt_escape_field_value', $value );
 	}
@@ -1579,7 +1579,7 @@ function nxt_escape_field_value( $value ) {
  * @param int $group_id Post ID of the group (nxt_content_types post).
  * @return array|null Group config or null.
  */
-function nxt_group_definition( $group_id ) {
+function nxt_group_definition( $group_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! class_exists( 'Nxt_Content_Types_CPT' ) ) {
 		return null;
 	}
@@ -1608,7 +1608,7 @@ function nxt_group_definition( $group_id ) {
  * @param array $context Optional. Context for location matching. Empty = all group_fields.
  * @return array List of group configs.
  */
-function nxt_group_definitions( $context = array() ) {
+function nxt_group_definitions( $context = array() ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( empty( $context ) ) {
 		return nxt_get_all_groups_for_context( array( 'screen' => 'option' ) );
 	}
@@ -1621,7 +1621,7 @@ function nxt_group_definitions( $context = array() ) {
  * @param int $group_id Group post ID.
  * @return array Field configs.
  */
-function nxt_get_group_fields( $group_id ) {
+function nxt_get_group_fields( $group_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$group = nxt_group_definition( $group_id );
 	return ( $group && isset( $group['fields'] ) ) ? (array) $group['fields'] : array();
 }
@@ -1635,9 +1635,9 @@ function nxt_get_group_fields( $group_id ) {
  * @param mixed  $object_id Object ID.
  * @return mixed Cached value or null if not in cache.
  */
-function nxt_cache_get_field( $selector, $object_id = false ) {
+function nxt_cache_get_field( $selector, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	static $cache = array();
-	$key          = $selector . '|' . ( is_scalar( $object_id ) ? $object_id : ( $object_id ? serialize( $object_id ) : 'current' ) );
+	$key          = $selector . '|' . ( is_scalar( $object_id ) ? $object_id : ( $object_id ? serialize( $object_id ) : 'current' ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Serialized format required by the stored data / cache key.
 	return isset( $cache[ $key ] ) ? $cache[ $key ] : null;
 }
 
@@ -1648,9 +1648,9 @@ function nxt_cache_get_field( $selector, $object_id = false ) {
  * @param mixed  $value     Value to cache.
  * @param mixed  $object_id Object ID.
  */
-function nxt_cache_set_field( $selector, $value, $object_id = false ) {
+function nxt_cache_set_field( $selector, $value, $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	static $cache  = array();
-	$key           = $selector . '|' . ( is_scalar( $object_id ) ? $object_id : ( $object_id ? serialize( $object_id ) : 'current' ) );
+	$key           = $selector . '|' . ( is_scalar( $object_id ) ? $object_id : ( $object_id ? serialize( $object_id ) : 'current' ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Serialized format required by the stored data / cache key.
 	$cache[ $key ] = $value;
 }
 
@@ -1662,7 +1662,7 @@ function nxt_cache_set_field( $selector, $value, $object_id = false ) {
  *
  * @return array Array of field configs with group_key/group_id added.
  */
-function nxt_get_all_fields() {
+function nxt_get_all_fields() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$groups = nxt_group_definitions( array() );
 	$out    = array();
 	foreach ( $groups as $group ) {
@@ -1686,7 +1686,7 @@ function nxt_get_all_fields() {
  * @param mixed $object_id Post ID, user_1, term_2, option, or false.
  * @return array ['meta' => [], 'field_objects' => [], 'formatted_values' => []].
  */
-function nxt_get_all_field_data( $object_id = false ) {
+function nxt_get_all_field_data( $object_id = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$field_objects = nxt_field_definitions( $object_id, true );
 	$meta          = array();
 	$formatted     = array();
@@ -1709,7 +1709,7 @@ function nxt_get_all_field_data( $object_id = false ) {
  * @param array $group_ids Optional. Specific group IDs to export. Empty = all.
  * @return string JSON string.
  */
-function nxt_export_fields( $group_ids = array() ) {
+function nxt_export_fields( $group_ids = array() ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$groups = array();
 	if ( empty( $group_ids ) ) {
 		$groups = nxt_group_definitions( array() );
@@ -1730,7 +1730,7 @@ function nxt_export_fields( $group_ids = array() ) {
  * @param string $json JSON string from nxt_export_fields.
  * @return array ['success' => bool, 'ids' => array of new post IDs, 'errors' => []].
  */
-function nxt_import_fields( $json ) {
+function nxt_import_fields( $json ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return array(
 			'success' => false,
@@ -1826,7 +1826,7 @@ function nxt_import_fields( $json ) {
  *
  * @param int $post_id Post ID.
  */
-function nxt_purge_page_cache_for_post( $post_id ) {
+function nxt_purge_page_cache_for_post( $post_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$post_id = (int) $post_id;
 	if ( $post_id <= 0 ) {
 		return;
@@ -1849,7 +1849,7 @@ function nxt_purge_page_cache_for_post( $post_id ) {
  * @param int    $post_id Definition post ID (unused; part of the action signature).
  * @param string $kind    'cpt', 'taxonomy', or 'group_fields'.
  */
-function nxt_purge_page_cache_all( $post_id = 0, $kind = '' ) {
+function nxt_purge_page_cache_all( $post_id = 0, $kind = '' ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( 'group_fields' === $kind ) {
 		return;
 	}
@@ -1879,7 +1879,7 @@ add_action( 'nxt/definition_changed', '_nxt_flush_request_cache', 0 );
  * @param string $kind    'cpt', 'taxonomy', or 'group_fields'.
  * @param array  $meta    Sanitized definition meta.
  */
-function nxt_ct_register_polylang_strings( $post_id, $kind, $meta ) {
+function nxt_ct_register_polylang_strings( $post_id, $kind, $meta ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! function_exists( 'pll_register_string' ) || ! is_array( $meta ) ) {
 		return;
 	}
@@ -1909,7 +1909,7 @@ add_action( 'nxt/definition_saved', 'nxt_ct_register_polylang_strings', 10, 3 );
  * @param string $items_type REST type of a single item ('string' | 'integer').
  * @return array{schema:array{type:string, items:array{type:string}}}
  */
-function nxt_rest_array_schema( $items_type ) {
+function nxt_rest_array_schema( $items_type ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	return array(
 		'schema' => array(
 			'type'  => 'array',
@@ -1924,12 +1924,12 @@ function nxt_rest_array_schema( $items_type ) {
  * @param array $field Field config.
  * @return array{type:string, show_in_rest:(bool|array), sanitize:string}
  */
-function nxt_field_meta_rest_config( $field ) {
+function nxt_field_meta_rest_config( $field ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$type     = isset( $field['type'] ) ? (string) $field['type'] : 'text';
 	$multiple = ! empty( $field['multiple'] );
 
 	// A type registered elsewhere (Nexter Pro) returns its own register_meta() shape.
-	$pre = apply_filters( 'nxt/pre_field_meta_rest_config', null, $field );
+	$pre = apply_filters( 'nxt/pre_field_meta_rest_config', null, $field ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 	if ( is_array( $pre ) ) {
 		return $pre;
 	}
@@ -1943,7 +1943,7 @@ function nxt_field_meta_rest_config( $field ) {
 
 	// Read the per-type return-format key each field actually stores under. These are NOT a shared
 	// `return_format` key — reading the wrong one mis-detects the stored shape.
-	$fmt = static function ( $key, $default ) use ( $field ) {
+	$fmt = static function ( $key, $default ) use ( $field ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound -- Existing parameter name; renaming breaks named-argument callers.
 		return isset( $field[ $key ] ) && '' !== $field[ $key ]
 			? sanitize_key( (string) $field[ $key ] )
 			: $default;
@@ -2131,7 +2131,7 @@ function nxt_field_meta_rest_config( $field ) {
  * @param array $field Field config.
  * @return string[] Declared choice values as strings.
  */
-function nxt_field_choice_keys( $field ) {
+function nxt_field_choice_keys( $field ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$choices = ( is_array( $field ) && isset( $field['choices'] ) ) ? $field['choices'] : array();
 
 	if ( is_string( $choices ) ) {
@@ -2190,7 +2190,7 @@ function nxt_field_choice_keys( $field ) {
  *                         held to the same declared-choices allowlist the admin save path enforces.
  * @return mixed
  */
-function nxt_sanitize_registered_field_meta_value( $value, $sanitize, $field = array() ) {
+function nxt_sanitize_registered_field_meta_value( $value, $sanitize, $field = array() ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	// Choice-backed types (select / radio / checkbox): keep only values the field actually declares.
 	if ( is_array( $field ) && ! empty( $field['type'] )
 		&& in_array( (string) $field['type'], array( 'select', 'radio', 'checkbox' ), true )
@@ -2263,7 +2263,7 @@ function nxt_sanitize_registered_field_meta_value( $value, $sanitize, $field = a
  * @param mixed $location_rules Stored location_rules (flat or nested groups of {param,operator,value}).
  * @return string[] Subset of: post, user, term, comment.
  */
-function nxt_group_meta_object_types( $location_rules ) {
+function nxt_group_meta_object_types( $location_rules ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$types = array();
 	if ( is_array( $location_rules ) && ! empty( $location_rules ) ) {
 		$nested = isset( $location_rules[0] ) && is_array( $location_rules[0] ) && ! isset( $location_rules[0]['param'] );
@@ -2303,7 +2303,7 @@ function nxt_group_meta_object_types( $location_rules ) {
  * @param array $location_rules Location rules (flat or nested).
  * @return string[]
  */
-function nxt_group_meta_post_subtypes( $location_rules ) {
+function nxt_group_meta_post_subtypes( $location_rules ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! is_array( $location_rules ) || empty( $location_rules ) ) {
 		return array();
 	}
@@ -2331,7 +2331,7 @@ function nxt_group_meta_post_subtypes( $location_rules ) {
  *
  * @return void
  */
-function nxt_register_group_field_meta() {
+function nxt_register_group_field_meta() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	if ( ! function_exists( 'nxt_group_definitions' ) || ! function_exists( 'nxt_build_meta_key' ) ) {
 		return;
 	}
@@ -2397,7 +2397,7 @@ function nxt_register_group_field_meta() {
 				 * @param string $meta_key    The meta key.
 				 * @param string $object_type post | user | term | comment.
 				 */
-				if ( ! apply_filters( 'nxt/register_field_meta', true, $field, $meta_key, $object_type ) ) {
+				if ( ! apply_filters( 'nxt/register_field_meta', true, $field, $meta_key, $object_type ) ) { // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 					continue;
 				}
 
@@ -2427,7 +2427,7 @@ function nxt_register_group_field_meta() {
 				 * @param string $meta_key    The meta key.
 				 * @param string $object_type post | user | term | comment.
 				 */
-				$args = apply_filters( 'nxt/register_field_meta_args', $args, $field, $meta_key, $object_type );
+				$args = apply_filters( 'nxt/register_field_meta_args', $args, $field, $meta_key, $object_type ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 
 				// Scope post meta to the group's post types so it does not leak into every post type's REST schema.
 				$subtypes = ( 'post' === $object_type ) ? nxt_group_meta_post_subtypes( isset( $group['location_rules'] ) ? $group['location_rules'] : array() ) : array();
@@ -2449,7 +2449,7 @@ add_action( 'init', 'nxt_register_group_field_meta', 20 );
  *
  * @return array{brand:string,hide_ads:bool}
  */
-function nxt_ct_white_label() {
+function nxt_ct_white_label() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$wl = ( ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) && class_exists( 'Nxt_Options' ) ) ? Nxt_Options::white_label() : false;
 	return array(
 		'brand'    => ( is_array( $wl ) && ! empty( $wl['brand_name'] ) ) ? sanitize_text_field( $wl['brand_name'] ) : '',
@@ -2460,7 +2460,7 @@ function nxt_ct_white_label() {
 /**
  * Prefix for Content Fields admin notices, with the white-label brand when one is set.
  */
-function nxt_ct_notice_label() {
+function nxt_ct_notice_label() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$brand = nxt_ct_white_label()['brand'];
 	/* translators: %s: white-label brand name */
 	return '' !== $brand ? sprintf( __( '%s Content Types:', 'nexter-extension' ), $brand ) : __( 'Nexter Content Types:', 'nexter-extension' );
@@ -2468,8 +2468,10 @@ function nxt_ct_notice_label() {
 
 /**
  * Swaps "Nexter" for the white-label brand in importer warnings and skip reasons.
+ *
+ * @param mixed $text Text.
  */
-function nxt_ct_brand_text( $text ) {
+function nxt_ct_brand_text( $text ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	static $brand = null;
 	if ( null === $brand ) {
 		$brand = nxt_ct_white_label()['brand'];

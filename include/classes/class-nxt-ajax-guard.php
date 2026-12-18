@@ -20,9 +20,15 @@
  * @package Nexter Extension
  * @since   4.6.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Ajax_Guard.
+ */
 class Nxt_Ajax_Guard {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Verify an AJAX request's nonce and user capability.

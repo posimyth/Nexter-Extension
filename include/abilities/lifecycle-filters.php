@@ -168,7 +168,7 @@ if ( ! function_exists( 'nexter_ext_ability_derive_policy' ) ) {
 
 if ( ! function_exists( 'nexter_ext_ability_mode' ) ) {
 	/**
-	 * read | validate | write for a registered Nexter ability.
+	 * Read | validate | write for a registered Nexter ability.
 	 *
 	 * @param string $name Ability name.
 	 * @return string
@@ -391,7 +391,7 @@ if ( ! function_exists( 'nexter_ext_ability_addresses_record' ) ) {
 	/**
 	 * Whether this ability's declared input can be resolved to a single stored record.
 	 *
-	 * if_match is only offered where it can actually be verified. Advertising it on an ability whose
+	 * If_match is only offered where it can actually be verified. Advertising it on an ability whose
 	 * state we cannot hash would accept the argument and silently ignore it, which is worse than not
 	 * offering it at all — the caller believes it is protected.
 	 *
@@ -420,14 +420,14 @@ if ( ! function_exists( 'nexter_ext_ability_reverses' ) ) {
 	function nexter_ext_ability_reverses( $name ) {
 		$map = array(
 			// A definition write is reversed by re-applying the configuration we captured first.
-			'nexter/update-cpt'              => 'nexter/update-cpt',
-			'nexter/update-taxonomy'         => 'nexter/update-taxonomy',
-			'nexter/update-field-group'      => 'nexter/update-field-group',
+			'nexter/update-cpt'           => 'nexter/update-cpt',
+			'nexter/update-taxonomy'      => 'nexter/update-taxonomy',
+			'nexter/update-field-group'   => 'nexter/update-field-group',
 			// Trashing is reversed by restoring; toggling by toggling back.
-			'nexter/delete-content-type'     => 'nexter/restore-content-type',
-			'nexter/restore-content-type'    => 'nexter/delete-content-type',
-			'nexter/toggle-content-type'     => 'nexter/toggle-content-type',
-			'nexter/toggle-field-group'      => 'nexter/toggle-field-group',
+			'nexter/delete-content-type'  => 'nexter/restore-content-type',
+			'nexter/restore-content-type' => 'nexter/delete-content-type',
+			'nexter/toggle-content-type'  => 'nexter/toggle-content-type',
+			'nexter/toggle-field-group'   => 'nexter/toggle-field-group',
 			// Snippet and template toggles are deliberately absent: they are driven by `status`, and
 			// the previous status is not recoverable from the snapshot, so any descriptor built for
 			// them would be a guess. They report "none" with that reason instead.
@@ -605,7 +605,7 @@ if ( ! function_exists( 'nexter_ext_ability_undo_descriptor' ) ) {
 				'strategy' => 'toggle-back',
 				'ability'  => $reverses,
 				'input'    => array(
-					'id' => $id,
+					'id'     => $id,
 					// Not nxt_to_bool(): that lives in the Fields module, and this file also loads in
 					// the build that ships without it.
 					'active' => ! filter_var( $input['active'], FILTER_VALIDATE_BOOLEAN ),
@@ -635,7 +635,7 @@ if ( ! function_exists( 'nexter_ext_ability_record_write' ) ) {
 	 * @return void
 	 */
 	function nexter_ext_ability_record_write( $name, $input, $before, $result ) {
-		$ok = nexter_ext_ability_write_succeeded( $result );
+		$ok            = nexter_ext_ability_write_succeeded( $result );
 		$is_definition = nexter_ext_ability_addresses_definition( $name );
 
 		nexter_ext_ability_journal(
@@ -767,9 +767,9 @@ if ( ! function_exists( 'nexter_ext_ability_lock' ) ) {
 			return null;
 		}
 
-		// acquire
+		// acquire.
 		if ( $depth > 0 ) {
-			++$depth;   // already ours
+			++$depth;   // already ours.
 			return true;
 		}
 
@@ -808,8 +808,8 @@ if ( ! function_exists( 'nexter_ext_ability_lock' ) ) {
 		// A run killed mid-flight must not lock the site out for good.
 		$mine['took_over'] = true;
 		update_option( $key, $mine, false );
-		$token             = $mine['token'];
-		$depth             = 1;
+		$token = $mine['token'];
+		$depth = 1;
 		return true;
 	}
 }
@@ -861,9 +861,9 @@ if ( ! function_exists( 'nexter_ext_register_ability_lifecycle' ) ) {
 
 				// STEP 1. Resolve and remember the policy, writing it back so anything reading the
 				// registered meta sees the same answer this file uses.
-				$policy                          = nexter_ext_ability_derive_policy( $args, $name );
-				$args['meta']['mode']            = $policy['mode'];
-				$args['meta']['targets_object']  = $policy['targets_object'];
+				$policy                         = nexter_ext_ability_derive_policy( $args, $name );
+				$args['meta']['mode']           = $policy['mode'];
+				$args['meta']['targets_object'] = $policy['targets_object'];
 				nexter_ext_ability_policy( $name, $policy );
 
 				// MCP exposure, in one place so it can be closed without editing 72 files. Sits after
@@ -947,7 +947,15 @@ if ( ! function_exists( 'nexter_ext_register_ability_lifecycle' ) ) {
 							// A lock conflict is two callers writing at once, which is exactly what the
 							// journal exists to show. The state is unknown here — another write holds
 							// the lock — so the entry carries no hashes rather than a guess.
-							nexter_ext_ability_record_write( $name, $input, array( 'hash' => '', 'data' => null ), $lock );
+							nexter_ext_ability_record_write(
+								$name,
+								$input,
+								array(
+									'hash' => '',
+									'data' => null,
+								),
+								$lock
+							);
 							return $lock;
 						}
 						try {

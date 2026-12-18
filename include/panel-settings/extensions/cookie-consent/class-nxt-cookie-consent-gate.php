@@ -14,7 +14,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Cookie_Consent_Gate.
+ */
 class Nxt_Cookie_Consent_Gate {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Category IDs that never require consent. 'always' is a snippet-only value (not a
@@ -67,7 +72,7 @@ class Nxt_Cookie_Consent_Gate {
 			return $granted;
 		}
 
-		$raw = wp_unslash( $_COOKIE[ $name ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$raw     = wp_unslash( $_COOKIE[ $name ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$decoded = json_decode( $raw, true );
 
 		if ( ! is_array( $decoded ) || empty( $decoded['cat'] ) || ! is_array( $decoded['cat'] ) ) {

@@ -1,20 +1,26 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Default Import Code Snippets
  *
  * @package Nexter Extensions
  * @since 4.1.1
  */
+
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly
+	exit; // Exit if accessed directly.
 }
 
 if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 
+	/**
+	 * Class Nexter_Code_Snippets_Import_Data.
+	 */
 	class Nexter_Code_Snippets_Import_Data {
 
 		/**
 		 * Member Variable
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
 
@@ -41,7 +47,7 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 		 * Constructor
 		 */
 		public function __construct() {
-			// Hook later in the init process to ensure WordPress is fully loaded
+			// Hook later in the init process to ensure WordPress is fully loaded.
 			add_action( 'init', array( $this, 'maybe_import_data_code_snippet' ), 20 );
 		}
 
@@ -51,7 +57,7 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 		 * @return bool True if writable, false otherwise
 		 */
 		private static function check_content_dir_writable() {
-			// Use is_writable() as wp_is_writable() may not exist in all WordPress versions
+			// Use is_writable() as wp_is_writable() may not exist in all WordPress versions.
 			if ( function_exists( 'wp_is_writable' ) ) {
 				return wp_is_writable( WP_CONTENT_DIR );
 			}
@@ -62,25 +68,25 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 		 * Check if we need to import snippets and handle the import
 		 */
 		public function maybe_import_data_code_snippet() {
-			// Check if snippets have already been imported
+			// Check if snippets have already been imported.
 			if ( get_option( self::$import_option ) ) {
 				return;
 			}
-			
-			// Pre-check: Ensure WP_CONTENT_DIR is writable before attempting any file operations
+
+			// Pre-check: Ensure WP_CONTENT_DIR is writable before attempting any file operations.
 			if ( ! self::check_content_dir_writable() ) {
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					error_log( 'Nexter Extension: File-based snippets require write access. Import skipped.' ); }
+					error_log( 'Nexter Extension: File-based snippets require write access. Import skipped.' ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 				return;
 			}
-			
-			// Make sure the file based class exists
+
+			// Make sure the file based class exists.
 			if ( ! class_exists( 'Nexter_Code_Snippets_File_Based' ) ) {
 				$file_path = NEXTER_EXT_DIR . 'include/classes/load-code-snippet/nexter-code-file-snippet.php';
 				if ( file_exists( $file_path ) ) {
 					require_once $file_path;
 				} else {
-					return; // Exit if required file doesn't exist
+					return; // Exit if required file doesn't exist.
 				}
 			}
 			$this->import_data_code_snippet();
@@ -92,62 +98,62 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 		 * @return void
 		 */
 		private function import_data_code_snippet() {
-			// Pre-check: Ensure WP_CONTENT_DIR is writable before attempting file operations
+			// Pre-check: Ensure WP_CONTENT_DIR is writable before attempting file operations.
 			if ( ! self::check_content_dir_writable() ) {
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					error_log( 'Nexter Extension: File-based snippets require write access. Import skipped.' ); }
+					error_log( 'Nexter Extension: File-based snippets require write access. Import skipped.' ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 				return;
 			}
 
-			// Mark as imported before processing to prevent duplicate imports
+			// Mark as imported before processing to prevent duplicate imports.
 			update_option( self::$import_option, true, 'yes' );
 
 			$file_based  = new Nexter_Code_Snippets_File_Based();
 			$storage_dir = Nexter_Code_Snippets_File_Based::getfileDir();
-			
-			// Validate and ensure directory exists with proper permissions
+
+			// Validate and ensure directory exists with proper permissions.
 			if ( ! $this->ensure_storage_directory( $storage_dir ) ) {
-				// Log error but don't break execution
+				// Log error but don't break execution.
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					error_log( 'Nexter Extension: Failed to create snippet storage directory' );
+					error_log( 'Nexter Extension: Failed to create snippet storage directory' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 				}
 				return;
 			}
 
-			// Get default snippets data (lazy load)
+			// Get default snippets data (lazy load).
 			$default_data = $this->get_default_snippets_data();
 
 			if ( empty( $default_data ) || ! is_array( $default_data ) ) {
 				return;
 			}
 
-			// Get initial file count efficiently
+			// Get initial file count efficiently.
 			$file_count = $this->get_existing_file_count( $storage_dir );
 
-			// Pre-calculate environment data once to avoid repetitive calls
+			// Pre-calculate environment data once to avoid repetitive calls.
 			$env_data = array(
-				'user_id'        => absint( get_current_user_id() ) ?: 1,
+				'user_id'        => absint( get_current_user_id() ) ?: 1, // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 				'date'           => gmdate( 'Y-m-d H:i:s' ),
 				'db_created_msg' => 'Snippet Created @ ' . current_time( 'mysql' ),
 			);
 
 			$imported_count = 0;
 
-			// Process snippets one at a time to reduce memory usage
+			// Process snippets one at a time to reduce memory usage.
 			foreach ( $default_data as $snippet ) {
-				$file_count++;
+				++$file_count;
 				if ( self::import_snippet_to_file( $snippet, $file_count, $storage_dir, $env_data ) ) {
-					$imported_count++;
+					++$imported_count;
 				}
-				
-				// Clear memory after each iteration
+
+				// Clear memory after each iteration.
 				unset( $snippet );
 			}
-			
-			// Clear default data from memory
+
+			// Clear default data from memory.
 			unset( $default_data, $env_data );
 
-			// Rebuild index only if snippets were imported
+			// Rebuild index only if snippets were imported.
 			if ( $imported_count > 0 ) {
 				$file_based->snippetIndexData();
 			}
@@ -156,14 +162,14 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 		/**
 		 * Ensure storage directory exists and is writable
 		 *
-		 * @param string $storage_dir Directory path
+		 * @param string $storage_dir Directory path.
 		 * @return bool True if directory is ready, false otherwise
 		 */
 		private function ensure_storage_directory( $storage_dir ) {
-			// Pre-check: Ensure WP_CONTENT_DIR is writable before attempting any directory operations
+			// Pre-check: Ensure WP_CONTENT_DIR is writable before attempting any directory operations.
 			if ( ! self::check_content_dir_writable() ) {
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					error_log( 'Nexter Extension: File-based snippets require write access. Storage ensure skipped.' ); }
+					error_log( 'Nexter Extension: File-based snippets require write access. Storage ensure skipped.' ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 				return false;
 			}
 
@@ -173,21 +179,21 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 
 			$storage_dir = wp_normalize_path( $storage_dir );
 
-			// Check if directory exists
+			// Check if directory exists.
 			if ( ! is_dir( $storage_dir ) ) {
-				// Check parent directory is writable before creating
+				// Check parent directory is writable before creating.
 				$parent_dir = dirname( $storage_dir );
 				if ( ! wp_is_writable( $parent_dir ) ) {
 					return false;
 				}
 
-				// Create directory with proper permissions
+				// Create directory with proper permissions.
 				if ( ! wp_mkdir_p( $storage_dir ) ) {
 					return false;
 				}
 			}
 
-			// Verify directory is writable
+			// Verify directory is writable.
 			if ( ! wp_is_writable( $storage_dir ) ) {
 				return false;
 			}
@@ -198,18 +204,18 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 		/**
 		 * Get count of existing PHP files efficiently
 		 *
-		 * @param string $storage_dir Storage directory path
+		 * @param string $storage_dir Storage directory path.
 		 * @return int File count
 		 */
 		private function get_existing_file_count( $storage_dir ) {
 			$storage_dir = wp_normalize_path( $storage_dir );
-			
+
 			if ( ! is_dir( $storage_dir ) || ! is_readable( $storage_dir ) ) {
 				return 0;
 			}
 
 			$files = glob( $storage_dir . '/*.php' );
-			
+
 			return false !== $files ? count( $files ) : 0;
 		}
 
@@ -265,63 +271,68 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 
 		/**
 		 * Import snippet to file
+		 *
+		 * @param mixed $snippet     Snippet.
+		 * @param mixed $file_count  File count.
+		 * @param mixed $storage_dir Storage dir.
+		 * @param mixed $env_data    Env data.
 		 */
 		private static function import_snippet_to_file( $snippet, $file_count, $storage_dir, $env_data ) {
-			// Pre-check: Ensure WP_CONTENT_DIR is writable before attempting file write
+			// Pre-check: Ensure WP_CONTENT_DIR is writable before attempting file write.
 			if ( ! self::check_content_dir_writable() ) {
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					error_log( 'Nexter Extension: File-based snippets require write access. Snippet import item skipped.' ); }
+					error_log( 'Nexter Extension: File-based snippets require write access. Snippet import item skipped.' ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 				return false;
 			}
 
-			// Validate input
+			// Validate input.
 			if ( empty( $snippet['title'] ) || empty( $snippet['code'] ) || ! is_string( $snippet['title'] ) || ! is_string( $snippet['code'] ) ) {
 				return false;
 			}
 
 			$title = sanitize_text_field( $snippet['title'] );
-			
+
 			if ( empty( $title ) ) {
 				return false;
 			}
 
-			// Generate safe filename
+			// Generate safe filename.
 			$file_name = self::generate_safe_filename( $title, $file_count, $storage_dir );
-			
+
 			if ( empty( $file_name ) ) {
 				return false;
 			}
 
 			$file_path = wp_normalize_path( $storage_dir . '/' . $file_name );
 
-			// Security: Validate file path is within storage directory
+			// Security: Validate file path is within storage directory.
 			$normalized_storage = wp_normalize_path( $storage_dir );
 			if ( strpos( $file_path, $normalized_storage ) !== 0 ) {
 				return false;
 			}
 
-			// Construct metadata
+			// Construct metadata.
 			$meta_data = self::build_snippet_metadata( $snippet, $env_data );
 
-			// Generate DocBlock
+			// Generate DocBlock.
 			$doc_block_string = self::parseInputMeta( $meta_data, true, $env_data['db_created_msg'] );
 
 			if ( empty( $doc_block_string ) ) {
 				return false;
 			}
 
-			// Prepare code with proper formatting
+			// Prepare code with proper formatting.
 			$code = self::prepare_snippet_code( $snippet['code'], $meta_data['type'] );
 
 			if ( empty( $code ) ) {
 				return false;
 			}
-			
-			// Write file with error handling
-			$full_code = $doc_block_string . $code;
-			$result    = file_put_contents( $file_path, $full_code, LOCK_EX );
 
-			// Clear variables from memory
+			// Write file with error handling.
+			$full_code = $doc_block_string . $code;
+			$result    = file_put_contents( $file_path, $full_code, LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writes a local plugin-managed file; WP_Filesystem not needed.
+
+			// Clear variables from memory.
 			unset( $doc_block_string, $code, $full_code, $meta_data );
 
 			return false !== $result;
@@ -329,32 +340,36 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 
 		/**
 		 * Generate safe filename for snippet
+		 *
+		 * @param mixed $title       Title.
+		 * @param mixed $file_count  File count.
+		 * @param mixed $storage_dir Storage dir.
 		 */
 		private static function generate_safe_filename( $title, $file_count, $storage_dir ) {
-			// Get first 4 words of title for filename
+			// Get first 4 words of title for filename.
 			$name_arr = explode( ' ', $title, 5 );
 			if ( count( $name_arr ) > 4 ) {
-				array_pop( $name_arr ); // Remove 5th element if exists
+				array_pop( $name_arr ); // Remove 5th element if exists.
 			}
 			$file_title = implode( ' ', $name_arr );
 
 			$file_title = sanitize_title( $file_title, 'snippet' );
-			
+
 			if ( empty( $file_title ) ) {
 				$file_title = 'snippet';
 			}
 
 			$file_name = absint( $file_count ) . '-' . $file_title . '.php';
 			$file_name = sanitize_file_name( $file_name );
-			
+
 			$file_path = wp_normalize_path( $storage_dir . '/' . $file_name );
 
-			// Check if file exists and generate unique name if needed
+			// Check if file exists and generate unique name if needed.
 			$max_attempts = 10;
 			$attempt      = 0;
-			
+
 			while ( is_file( $file_path ) && $attempt < $max_attempts ) {
-				$attempt++;
+				++$attempt;
 				$unique_suffix = bin2hex( random_bytes( 2 ) );
 				$file_name     = absint( $file_count ) . '-' . $file_title . '-' . $unique_suffix . '.php';
 				$file_name     = sanitize_file_name( $file_name );
@@ -370,10 +385,13 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 
 		/**
 		 * Build snippet metadata array
+		 *
+		 * @param mixed $snippet  Snippet.
+		 * @param mixed $env_data Env data.
 		 */
 		private static function build_snippet_metadata( $snippet, $env_data ) {
-			$type = isset( $snippet['type'] ) && ! empty( $snippet['type'] ) 
-				? sanitize_text_field( $snippet['type'] ) 
+			$type = isset( $snippet['type'] ) && ! empty( $snippet['type'] )
+				? sanitize_text_field( $snippet['type'] )
 				: 'php';
 
 			$code_execute = isset( $snippet['code-execute'] ) && ! empty( $snippet['code-execute'] )
@@ -383,8 +401,8 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 			$meta_data = array(
 				'name'        => sanitize_text_field( $snippet['title'] ),
 				'description' => isset( $snippet['desc'] ) ? sanitize_textarea_field( $snippet['desc'] ) : '',
-				'tags'        => isset( $snippet['tags'] ) && is_array( $snippet['tags'] ) 
-					? array_map( 'sanitize_text_field', $snippet['tags'] ) 
+				'tags'        => isset( $snippet['tags'] ) && is_array( $snippet['tags'] )
+					? array_map( 'sanitize_text_field', $snippet['tags'] )
 					: array(),
 				'type'        => $type,
 				'status'      => 'publish',
@@ -399,7 +417,7 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 				),
 			);
 
-			// PHP Hidden Execute (specific to PHP type)
+			// PHP Hidden Execute (specific to PHP type).
 			if ( 'php' == $type ) {
 				$meta_data['condition']['php-hidden-execute'] = 'yes';
 			}
@@ -409,15 +427,18 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 
 		/**
 		 * Prepare snippet code with proper formatting
+		 *
+		 * @param mixed $code Code.
+		 * @param mixed $type Type.
 		 */
 		private static function prepare_snippet_code( $code, $type ) {
 			if ( empty( $code ) || ! is_string( $code ) ) {
 				return '';
 			}
 
-			// Ensure PHP code is properly formatted
+			// Ensure PHP code is properly formatted.
 			if ( 'php' === $type ) {
-				// Remove <?php if present at start
+				// Remove <?php if present at start.
 				$code = preg_replace( '/^<\?php\s*/', '', $code );
 				$code = ltrim( $code, "\r\n" );
 				$code = '<?php' . PHP_EOL . $code;
@@ -425,11 +446,13 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 
 			return $code;
 		}
-		
+
 		/**
 		 * Sanitize meta value for docblock
+		 *
+		 * @param mixed $value Value.
 		 */
-		private static function sanitizeMetaValue( $value ) {
+		private static function sanitizeMetaValue( $value ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- Existing public method name; renaming would break callers.
 			if ( is_numeric( $value ) ) {
 				return $value;
 			}
@@ -448,8 +471,12 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 
 		/**
 		 * Parse input metadata to docblock format
+		 *
+		 * @param mixed  $meta_data      Meta data.
+		 * @param bool   $convert_string Convert string.
+		 * @param string $default_name   Default name.
 		 */
-		private static function parseInputMeta( $meta_data, $convert_string = false, $default_name = '' ) {
+		private static function parseInputMeta( $meta_data, $convert_string = false, $default_name = '' ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- Existing public method name; renaming would break callers.
 			$meta_defaults = array(
 				'name'        => ! empty( $default_name ) ? sanitize_text_field( $default_name ) : '',
 				'description' => '',

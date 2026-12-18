@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – 404 monitoring.
  *
@@ -28,6 +28,8 @@ class Nexter_Content_SEO_404_Monitor {
 	const MAX_ROWS          = 5000;
 
 	/**
+	 * Table name.
+	 *
 	 * @return string Full table name for the current blog.
 	 */
 	public static function table_name() {
@@ -36,6 +38,8 @@ class Nexter_Content_SEO_404_Monitor {
 	}
 
 	/**
+	 * Is enabled.
+	 *
 	 * @return bool
 	 */
 	public static function is_enabled() {
@@ -43,7 +47,9 @@ class Nexter_Content_SEO_404_Monitor {
 	}
 
 	/**
-	 * @param bool $on
+	 * Set enabled.
+	 *
+	 * @param bool $on On.
 	 */
 	public static function set_enabled( $on ) {
 		update_option( self::OPTION_ENABLED, (bool) $on, false );
@@ -312,7 +318,7 @@ class Nexter_Content_SEO_404_Monitor {
 	/**
 	 * Paginated fetch.
 	 *
-	 * @param array{page:int,per_page:int,orderby:string,order:string,search:string} $args
+	 * @param array{page:int,per_page:int,orderby:string,order:string,search:string} $args Args.
 	 * @return array{rows:array,total:int}
 	 */
 	public static function fetch_rows( $args ) {
@@ -463,7 +469,7 @@ class Nexter_Content_SEO_404_Monitor {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
-	public static function rest_clear( $request ) {
+	public static function rest_clear( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		self::clear_all();
 		return rest_ensure_response( array( 'data' => array( 'cleared' => true ) ) );
 	}

@@ -1,28 +1,36 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Builder Elementor Documents
  *
  * @package Nexter
  * @since   1.0.7
  */
+
 if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
 if ( ! class_exists( 'Nexter_Builder_Elementor_Documents' ) ) {
 
+	/**
+	 * Class Nexter_Builder_Elementor_Documents.
+	 */
 	class Nexter_Builder_Elementor_Documents {
 
 		/**
 		 * Instance
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
-		
-		/*
-		 * Document Type Singular/Archives
+
+		/**
+		 * Document Type Singular/Archives.
+		 *
+		 * @var mixed
 		 */
 		protected $doc_type = null;
-		
+
 		/**
 		 * Initiator
 		 */
@@ -32,23 +40,25 @@ if ( ! class_exists( 'Nexter_Builder_Elementor_Documents' ) ) {
 			}
 			return self::$instance;
 		}
-		
+
 		/**
 		 * Constructor
 		 */
 		public function __construct() {
-			
-			add_action( 'elementor/documents/register', [ $this, 'register_elementor_documents' ] );
 
-			add_action( 'elementor/dynamic_tags/before_render', [ $this, 'switch_to_preview_query' ] );
-			add_action( 'elementor/dynamic_tags/after_render', [ $this, 'restore_current_query' ] );
+			add_action( 'elementor/documents/register', array( $this, 'register_elementor_documents' ) );
+
+			add_action( 'elementor/dynamic_tags/before_render', array( $this, 'switch_to_preview_query' ) );
+			add_action( 'elementor/dynamic_tags/after_render', array( $this, 'restore_current_query' ) );
 			add_filter( 'post_class', array( $this, 'set_post_class' ) );
 			add_filter( 'body_class', array( $this, 'set_body_class' ) );
 			add_filter( 'the_content', array( $this, 'add_nexter_post_product_wrapper' ), 1000000 );
 		}
-		
+
 		/**
 		 * Add 'product' class to nexter build post
+		 *
+		 * @param mixed $classes Classes.
 		 */
 		public function set_post_class( $classes ) {
 
@@ -58,7 +68,7 @@ if ( ! class_exists( 'Nexter_Builder_Elementor_Documents' ) ) {
 
 			return $classes;
 		}
-		
+
 		/**
 		 * Add 'single-product' class to body on nexter build post
 		 *
@@ -74,34 +84,33 @@ if ( ! class_exists( 'Nexter_Builder_Elementor_Documents' ) ) {
 
 			return $classes;
 		}
-		
-		
+
+
 		/**
 		 * Add product wrapper to content
 		 *
-		 * @param string $content
+		 * @param string $content Content.
 		 *
 		 * @return string
 		 */
 		public function add_nexter_post_product_wrapper( $content ) {
 
-			if ( is_singular( NXT_BUILD_POST ) && isset( $_GET['elementor-preview'] ) ) {
+			if ( is_singular( NXT_BUILD_POST ) && isset( $_GET['elementor-preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 				$content = sprintf( '<div class="product">%s</div>', $content );
 			}
 
 			return $content;
 		}
-		
+
 		/**
 		 * Register appropriate document types for 'nxt_builder' post type
 		 *
-		 * @param Elementor\Core\Documents_Manager $documents_manager [description]
-		 *
+		 * @param Elementor\Core\Documents_Manager $documents_manager [description].
 		 */
-		public function register_elementor_documents( $documents_manager ){
+		public function register_elementor_documents( $documents_manager ) {
 			$document_path = NEXTER_EXT_DIR . 'include/classes/third-party/documents/';
-			require $document_path. 'class-nxt-builder-document-base.php';
-			
+			require $document_path . 'class-nxt-builder-document-base.php';
+
 			$documents_list = array(
 				'singular' => array(
 					'slug'  => 'nxt_builder',
@@ -116,17 +125,18 @@ if ( ! class_exists( 'Nexter_Builder_Elementor_Documents' ) ) {
 					'class' => 'Nexter_Builder_Ele_Archives_Document',
 				),
 			);
-			
+
 			foreach ( $documents_list as $key => $value ) {
 				require $document_path . $value['file'];
 				$documents_manager->register_document_type( $value['slug'], $value['class'] );
 			}
-			
 		}
-		
-		
+
+
 		/**
 		 * Set document type
+		 *
+		 * @param mixed $type Type.
 		 */
 		public function set_current_type( $type ) {
 			$this->doc_type = $type;
@@ -157,25 +167,30 @@ if ( ! class_exists( 'Nexter_Builder_Elementor_Documents' ) ) {
 			if ( empty( $new_query_args ) ) {
 				return null;
 			}
-			
+
 			Elementor\Plugin::instance()->db->switch_to_query( $new_query_args );
 		}
-		
+
 		/**
 		 * Restore default query
 		 */
 		public function restore_current_query() {
 			Elementor\Plugin::instance()->db->restore_current_query();
 		}
-		
-		public function nexter_preview_post_setting( $main_post_id = ''){
-			$NexterPreview = [];
+
+		/**
+		 * Nexter preview post setting.
+		 *
+		 * @param string $main_post_id Main post id.
+		 */
+		public function nexter_preview_post_setting( $main_post_id = '' ) {
+			$NexterPreview = array();
 			if ( empty( $main_post_id ) ) {
 				$post_id = get_the_ID();
 			} else {
 				$post_id = $main_post_id;
 			}
-			
+
 			// Check the post we were asked about, not the global one: get_wp_preview_url() passes an
 			// explicit id while the global post is often something else, which returned [] and made
 			// the preview button open the wrong page. With no argument $post_id is get_the_ID(), so
@@ -184,36 +199,39 @@ if ( ! class_exists( 'Nexter_Builder_Elementor_Documents' ) ) {
 				$hook_layout          = get_post_meta( $post_id, 'nxt-hooks-layout', true );
 				$hook_layout_pages    = get_post_meta( $post_id, 'nxt-hooks-layout-pages', true );
 				$hook_layout_sections = get_post_meta( $post_id, 'nxt-hooks-layout-sections', true );
-				if ( ($hook_layout == 'pages' && $hook_layout_pages == 'singular') || $hook_layout_sections == 'singular' ) {
+				if ( ( $hook_layout == 'pages' && $hook_layout_pages == 'singular' ) || $hook_layout_sections == 'singular' ) {
 					$singular_preview_type = get_post_meta( $post_id, 'nxt-singular-preview-type', true );
 					$singular_preview_id   = get_post_meta( $post_id, 'nxt-singular-preview-id', true );
 					if ( ! empty( $singular_preview_type ) && ! empty( $singular_preview_id ) ) {
-						$NexterPreview['type']         = 'singular'; 
-						$NexterPreview['preview_type'] = $singular_preview_type; 
-						$NexterPreview['preview_id']   = $singular_preview_id; 
+						$NexterPreview['type']         = 'singular';
+						$NexterPreview['preview_type'] = $singular_preview_type;
+						$NexterPreview['preview_id']   = $singular_preview_id;
 					}
-				} else if ( ($hook_layout == 'pages' && $hook_layout_pages == 'archives') || $hook_layout_sections == 'archives' ) {
+				} elseif ( ( $hook_layout == 'pages' && $hook_layout_pages == 'archives' ) || $hook_layout_sections == 'archives' ) {
 					$archive_preview_type = get_post_meta( $post_id, 'nxt-archive-preview-type', true );
 					$archive_preview_id   = get_post_meta( $post_id, 'nxt-archive-preview-id', true );
 					if ( ! empty( $archive_preview_type ) && ! empty( $archive_preview_id ) ) {
-						$NexterPreview['type']         = 'archives'; 
-						$NexterPreview['preview_type'] = $archive_preview_type; 
-						$NexterPreview['preview_id']   = $archive_preview_id; 
+						$NexterPreview['type']         = 'archives';
+						$NexterPreview['preview_type'] = $archive_preview_type;
+						$NexterPreview['preview_id']   = $archive_preview_id;
 					}
 				}
 			}
-			
+
 			return $NexterPreview;
 		}
-		
+
+		/**
+		 * Get preview query args.
+		 */
 		public function get_preview_query_args() {
 			$nexter_data = $this->nexter_preview_post_setting();
 			$preview_id  = '';
 			if ( ! empty( $nexter_data ) && ! empty( $nexter_data['preview_id'] ) ) {
 				$preview_id = $nexter_data['preview_id'];
 			}
-			
-			$args = [];
+
+			$args = array();
 			if ( isset( $nexter_data['type'] ) && ! empty( $nexter_data['type'] ) ) {
 				switch ( $nexter_data['type'] ) {
 					case 'singular':
@@ -222,10 +240,10 @@ if ( ! class_exists( 'Nexter_Builder_Elementor_Documents' ) ) {
 							break;
 						}
 
-						$args = [
+						$args = array(
 							'p'         => $post->ID,
 							'post_type' => $post->post_type,
-						];
+						);
 						break;
 					case 'archives':
 						switch ( $nexter_data['preview_type'] ) {
@@ -234,23 +252,23 @@ if ( ! class_exists( 'Nexter_Builder_Elementor_Documents' ) ) {
 									$preview_id = get_current_user_id();
 								}
 
-								$args = [
+								$args = array(
 									'author' => $preview_id,
-								];
+								);
 								break;
 							default:
 								$getterm = get_term( $preview_id );
 
 								if ( $getterm && ! is_wp_error( $getterm ) ) {
-									$args = [
-										'tax_query' => [
-											[
+									$args = array(
+										'tax_query' => array(
+											array(
 												'taxonomy' => $getterm->taxonomy,
-												'terms'    => [ $preview_id ],
+												'terms'    => array( $preview_id ),
 												'field'    => 'id',
-											],
-										],
-									];
+											),
+										),
+									);
 								}
 								break;
 						}
@@ -259,15 +277,14 @@ if ( ! class_exists( 'Nexter_Builder_Elementor_Documents' ) ) {
 			}
 
 			if ( empty( $args ) ) {
-				$args = [
+				$args = array(
 					'p'         => get_the_ID(),
 					'post_type' => get_post_type(),
-				];
+				);
 			}
 
 			return $args;
 		}
-		
 	}
 
 }

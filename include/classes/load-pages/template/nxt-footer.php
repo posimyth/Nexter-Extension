@@ -5,6 +5,7 @@
  * @package footer-elementor
  * @since 3.2.0
  */
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }

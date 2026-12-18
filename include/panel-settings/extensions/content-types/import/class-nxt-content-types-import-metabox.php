@@ -11,10 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Import_MetaBox
  */
 class Nxt_Content_Types_Import_MetaBox extends Nxt_Content_Types_Import_Source {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Meta Box type => Nexter type. Meta Box ships ~53 types against Nexter's 24, so several

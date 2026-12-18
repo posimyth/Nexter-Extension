@@ -1,6 +1,8 @@
 <?php
 /**
  * Ability: Update an existing Nexter Theme Builder template.
+ *
+ * @package Nexter Extensions
  */
 
 declare(strict_types=1);
@@ -16,121 +18,126 @@ if ( ! function_exists( 'wp_register_ability' ) ) {
 
 wp_register_ability(
 	'nexter/update-template-builder',
-	[
-	'label'               => __( 'Update Theme Builder Template', 'nexter-extension' ),
-	'description'         => __(
-		'Updates an existing Nexter Theme Builder template settings including title, display rules, and type-specific options. Only provided fields are updated.',
-		'nexter-extension',
-	),
-	'category'            => 'nexter-extension',
-	'input_schema'        => [
-		'type'                 => 'object',
-		'properties'           => [
-			'id'                 => [
-				'type'        => 'integer',
-				'description' => 'The template post ID to update.',
-				'minimum'     => 1,
-			],
-			'title'              => [
-				'type'        => 'string',
-				'description' => 'New template name.',
-			],
-			'display_rules'      => [
-				'type'        => 'array',
-				'description' => 'Display rules array.',
-				'items'       => ['type' => 'string'],
-			],
-			'exclude_rules'      => [
-				'type'        => 'array',
-				'description' => 'Exclude rules array.',
-				'items'       => ['type' => 'string'],
-			],
-			'sticky_header'      => [
-				'type'        => 'string',
-				'description' => 'Header sticky behavior (header type only).',
-			],
-			'transparent_header' => [
-				'type'        => 'string',
-				'description' => 'Header transparency (header type only).',
-			],
-			'footer_style'       => [
-				'type'        => 'string',
-				'description' => 'Footer style variant (footer type only).',
-			],
-			'hook_action'        => [
-				'type'        => 'string',
-				'description' => 'WordPress hook action name (hooks type only).',
-			],
-			'hook_priority'      => [
-				'type'        => 'string',
-				'description' => 'Hook priority (hooks type only).',
-			],
-			'disable_header_404' => [
-				'type'        => 'string',
-				'description' => 'Disable header on 404 page (page-404 type only).',
-			],
-			'disable_footer_404' => [
-				'type'        => 'string',
-				'description' => 'Disable footer on 404 page (page-404 type only).',
-			],
-		],
-		'required'             => ['id'],
-		'additionalProperties' => false,
-	],
-	'output_schema'       => [
-		'type'       => 'object',
-		'properties' => [
-			'success' => ['type' => 'boolean'],
-			'message' => ['type' => 'string'],
-		],
-	],
-	'execute_callback'    => 'nexter_mcp_update_template_builder',
-	'permission_callback' => 'nexter_mcp_permission_callback',
-	'meta'                => [
-		'mode'           => 'write',
-		'targets_object' => true,
-		'show_in_rest'   => true,
-		'mcp'            => ['public' => true],
-		'annotations'    => [
-			'instructions' => implode(
-				"\n",
-				[
-				'Updates a theme builder template. Only fields you provide are changed.',
-				'Use nexter/get-template-builder to see current settings first.',
-				]
+	array(
+		'label'               => __( 'Update Theme Builder Template', 'nexter-extension' ),
+		'description'         => __(
+			'Updates an existing Nexter Theme Builder template settings including title, display rules, and type-specific options. Only provided fields are updated.',
+			'nexter-extension',
+		),
+		'category'            => 'nexter-extension',
+		'input_schema'        => array(
+			'type'                 => 'object',
+			'properties'           => array(
+				'id'                 => array(
+					'type'        => 'integer',
+					'description' => 'The template post ID to update.',
+					'minimum'     => 1,
+				),
+				'title'              => array(
+					'type'        => 'string',
+					'description' => 'New template name.',
+				),
+				'display_rules'      => array(
+					'type'        => 'array',
+					'description' => 'Display rules array.',
+					'items'       => array( 'type' => 'string' ),
+				),
+				'exclude_rules'      => array(
+					'type'        => 'array',
+					'description' => 'Exclude rules array.',
+					'items'       => array( 'type' => 'string' ),
+				),
+				'sticky_header'      => array(
+					'type'        => 'string',
+					'description' => 'Header sticky behavior (header type only).',
+				),
+				'transparent_header' => array(
+					'type'        => 'string',
+					'description' => 'Header transparency (header type only).',
+				),
+				'footer_style'       => array(
+					'type'        => 'string',
+					'description' => 'Footer style variant (footer type only).',
+				),
+				'hook_action'        => array(
+					'type'        => 'string',
+					'description' => 'WordPress hook action name (hooks type only).',
+				),
+				'hook_priority'      => array(
+					'type'        => 'string',
+					'description' => 'Hook priority (hooks type only).',
+				),
+				'disable_header_404' => array(
+					'type'        => 'string',
+					'description' => 'Disable header on 404 page (page-404 type only).',
+				),
+				'disable_footer_404' => array(
+					'type'        => 'string',
+					'description' => 'Disable footer on 404 page (page-404 type only).',
+				),
 			),
-			'readonly'     => false,
-			'destructive'  => false,
-			'idempotent'   => true,
-		],
-	],
-	]
+			'required'             => array( 'id' ),
+			'additionalProperties' => false,
+		),
+		'output_schema'       => array(
+			'type'       => 'object',
+			'properties' => array(
+				'success' => array( 'type' => 'boolean' ),
+				'message' => array( 'type' => 'string' ),
+			),
+		),
+		'execute_callback'    => 'nexter_mcp_update_template_builder',
+		'permission_callback' => 'nexter_mcp_permission_callback',
+		'meta'                => array(
+			'mode'           => 'write',
+			'targets_object' => true,
+			'show_in_rest'   => true,
+			'mcp'            => array( 'public' => true ),
+			'annotations'    => array(
+				'instructions' => implode(
+					"\n",
+					array(
+						'Updates a theme builder template. Only fields you provide are changed.',
+						'Use nexter/get-template-builder to see current settings first.',
+					)
+				),
+				'readonly'     => false,
+				'destructive'  => false,
+				'idempotent'   => true,
+			),
+		),
+	)
 );
 
-function nexter_mcp_update_template_builder(array $input): array {
-	$post_id = (int) ($input['id'] ?? 0);
+/**
+ * Nexter mcp update template builder.
+ *
+ * @param array $input Input.
+ */
+function nexter_mcp_update_template_builder( array $input ): array {
+	$post_id = (int) ( $input['id'] ?? 0 );
 
 	$post = get_post( $post_id );
 	if ( ! $post || $post->post_type !== 'nxt_builder' ) {
-		return [
-		'success' => false,
-		'error'   => 'Template not found with ID: ' . $post_id
-		];
+		return array(
+			'success' => false,
+			'error'   => 'Template not found with ID: ' . $post_id,
+		);
 	}
 
 	$type = get_post_meta( $post_id, 'nxt-hooks-layout-sections', true );
 
-	// Update title
+	// Update title.
 	if ( isset( $input['title'] ) && ! empty( $input['title'] ) ) {
 		wp_update_post(
-			[
-			'ID'         => $post_id,
-			'post_title' => sanitize_text_field( $input['title'] ),
-			]
+			array(
+				'ID'         => $post_id,
+				'post_title' => sanitize_text_field( $input['title'] ),
+			)
 		);
 	}
 
-	// Display rules
+	// Display rules.
 	if ( array_key_exists( 'display_rules', $input ) ) {
 		update_post_meta( $post_id, 'nxt-add-display-rule', array_map( 'sanitize_text_field', $input['display_rules'] ) );
 	}
@@ -138,7 +145,7 @@ function nexter_mcp_update_template_builder(array $input): array {
 		update_post_meta( $post_id, 'nxt-exclude-display-rule', array_map( 'sanitize_text_field', $input['exclude_rules'] ) );
 	}
 
-	// Type-specific meta
+	// Type-specific meta.
 	if ( $type === 'header' ) {
 		if ( isset( $input['sticky_header'] ) ) {
 			update_post_meta( $post_id, 'nxt-normal-sticky-header', sanitize_text_field( $input['sticky_header'] ) );
@@ -172,18 +179,18 @@ function nexter_mcp_update_template_builder(array $input): array {
 		}
 	}
 
-	// Update cache
-	$get_data = get_option( 'nxt-build-get-data', [] );
+	// Update cache.
+	$get_data = get_option( 'nxt-build-get-data', array() );
 	if ( ! is_array( $get_data ) ) {
-		$get_data = [];
+		$get_data = array();
 	}
 	$get_data['saved'] = time();
 	update_option( 'nxt-build-get-data', $get_data, false );
 
 	$title = $input['title'] ?? $post->post_title;
 
-	return [
+	return array(
 		'success' => true,
 		'message' => 'Template "' . $title . '" updated successfully.',
-	];
+	);
 }

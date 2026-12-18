@@ -12,10 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_CPT
  */
 class Nxt_Content_Types_CPT {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	const POST_TYPE = 'nxt_content_types';
 	const META_KEY  = '_nxt_content_type_data';

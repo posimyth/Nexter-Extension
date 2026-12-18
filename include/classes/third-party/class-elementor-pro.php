@@ -1,18 +1,19 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Elementor Pro Compatibility
  *
  * @package Nexter
  * @since 1.0.14
  */
-namespace Elementor;
 
-//If check 'Elementor' Exits or not
+namespace Elementor; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Existing public name; renaming would break integrations.
+
+// If check 'Elementor' Exits or not.
 if ( ! class_exists( '\Elementor\Plugin' ) || ! class_exists( 'ElementorPro\Modules\ThemeBuilder\Module' ) ) {
 	return;
 }
 
-namespace ElementorPro\Modules\ThemeBuilder\ThemeSupport; // phpcs:ignore PHPCompatibility.Keywords.NewKeywords.t_namespaceFound, PHPCompatibility.LanguageConstructs.NewLanguageConstructs.t_ns_separatorFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound
+namespace ElementorPro\Modules\ThemeBuilder\ThemeSupport; // phpcs:ignore PHPCompatibility.Keywords.NewKeywords.t_namespaceFound,PHPCompatibility.LanguageConstructs.NewLanguageConstructs.t_ns_separatorFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound,Universal.Namespaces.OneDeclarationPerFile.MultipleFound -- Existing file layout.
 
 // @codingStandardsIgnoreStart PHPCompatibility.Keywords.NewKeywords.t_useFound
 use ElementorPro\Modules\ThemeBuilder\Classes\Locations_Manager;
@@ -26,13 +27,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'Nexter_Elementor_Pro_Builder' ) ) {
 
+	/**
+	 * Class Nexter_Elementor_Pro_Builder.
+	 */
 	class Nexter_Elementor_Pro_Builder {
 
 		/**
 		 * Instance
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
-		
+
 		/**
 		 * Initiator
 		 */
@@ -42,7 +48,7 @@ if ( ! class_exists( 'Nexter_Elementor_Pro_Builder' ) ) {
 			}
 			return self::$instance;
 		}
-		
+
 		/**
 		 * Constructor
 		 *
@@ -51,7 +57,7 @@ if ( ! class_exists( 'Nexter_Elementor_Pro_Builder' ) ) {
 		public function __construct() {
 			// Update locations.
 			add_action( 'elementor/theme/register_locations', array( $this, 'nxt_register_locations' ) );
-			
+
 			// overright theme templates.
 			add_action( 'nexter_header', array( $this, 'nxt_do_header' ), 0 );
 			add_action( 'nexter_footer', array( $this, 'nxt_do_footer' ), 0 );
@@ -59,9 +65,9 @@ if ( ! class_exists( 'Nexter_Elementor_Pro_Builder' ) ) {
 			add_action( 'nexter_single_page_content', array( $this, 'nxt_do_single_template' ), 0 );
 			add_action( 'nexter_archive_content_part', array( $this, 'nxt_do_single_template' ), 0 );
 			add_action( 'nexter_404_page_template', array( $this, 'nxt_do_404_page_template' ), 0 );
-			add_action( 'nexter_pages_hooks_template', array( $this, 'nxt_do_pages_hooks_template' ),0 );
+			add_action( 'nexter_pages_hooks_template', array( $this, 'nxt_do_pages_hooks_template' ), 0 );
 		}
-		
+
 		/**
 		 * Elementor Register Locations
 		 *
@@ -71,12 +77,11 @@ if ( ! class_exists( 'Nexter_Elementor_Pro_Builder' ) ) {
 		public function nxt_register_locations( $manager ) {
 			$manager->register_all_core_location();
 		}
-		
-		/*
-		 * Overright Elementor Header Template
-		 * @since 1.0.14
+
+		/**
+		 * Overright Elementor Header Template.
 		 */
-		public function nxt_do_header(){
+		public function nxt_do_header() {
 			if ( class_exists( 'Nexter_Pro_Maintenance_Mode' ) ) {
 				$nexter_maintenance = \Nexter_Pro_Maintenance_Mode::check_maintenance_header_footer();
 			} else {
@@ -94,12 +99,11 @@ if ( ! class_exists( 'Nexter_Elementor_Pro_Builder' ) ) {
 				}
 			}
 		}
-		
-		/*
-		 * Overright Elementor Footer Template
-		 * @since 1.0.14
+
+		/**
+		 * Overright Elementor Footer Template.
 		 */
-		public function nxt_do_footer(){
+		public function nxt_do_footer() {
 			if ( class_exists( 'Nexter_Pro_Maintenance_Mode' ) ) {
 				$nexter_maintenance = \Nexter_Pro_Maintenance_Mode::check_maintenance_header_footer();
 			} else {
@@ -117,13 +121,12 @@ if ( ! class_exists( 'Nexter_Elementor_Pro_Builder' ) ) {
 				}
 			}
 		}
-		
-		/*
-		 * Overright Elementor Single/archive Template
-		 * @since 2.0.5
+
+		/**
+		 * Overright Elementor Single/archive Template.
 		 */
-		public function nxt_do_single_template(){
-			// Singular
+		public function nxt_do_single_template() {
+			// Singular.
 			$single_location = Module::instance()->get_locations_manager()->do_location( 'single' );
 			if ( $single_location ) {
 				// @codingStandardsIgnoreStart PHPCompatibility.LanguageConstructs.NewLanguageConstructs.t_ns_separatorFound
@@ -132,18 +135,17 @@ if ( ! class_exists( 'Nexter_Elementor_Pro_Builder' ) ) {
 				// @codingStandardsIgnoreEnd PHPCompatibility.LanguageConstructs.NewLanguageConstructs.t_ns_separatorFound
 			}
 
-			//archive
+			// archive.
 			$archive_location = Module::instance()->get_locations_manager()->do_location( 'archive' );
 			if ( $archive_location ) {
 				remove_action( 'nexter_archive_content_part', 'nexter_archive_template_content' );
 			}
 		}
 
-		/*
-		 * Overright Elementor 404 Page Template
-		 * @since 1.0.14
+		/**
+		 * Overright Elementor 404 Page Template.
 		 */
-		public function nxt_do_404_page_template(){
+		public function nxt_do_404_page_template() {
 			if ( is_404() ) {
 				$single_404_location = Module::instance()->get_locations_manager()->do_location( 'single' );
 				if ( $single_404_location ) {
@@ -151,26 +153,24 @@ if ( ! class_exists( 'Nexter_Elementor_Pro_Builder' ) ) {
 				}
 			}
 		}
-		
-		/*
-		 * Overright Elementor Singular/Archives Template
-		 * @since 1.0.14
+
+		/**
+		 * Overright Elementor Singular/Archives Template.
 		 */
-		public function nxt_do_pages_hooks_template(){
-			//Archive Template
+		public function nxt_do_pages_hooks_template() {
+			// Archive Template.
 			$archive_location = Module::instance()->get_locations_manager()->do_location( 'archive' );
 			if ( $archive_location ) {
 				remove_action( 'nexter_pages_hooks_template', array( \Nexter_Builder_Pages_Conditional::get_instance(), 'nexter_pages_hooks_template_content' ) );
 			}
-			
-			//Single Template
+
+			// Single Template.
 			$single_location = Module::instance()->get_locations_manager()->do_location( 'single' );
 			if ( $single_location ) {
 				remove_action( 'nexter_pages_hooks_template', array( \Nexter_Builder_Pages_Conditional::get_instance(), 'nexter_pages_hooks_template_content' ) );
 			}
 		}
-		
 	}
-	
+
 	Nexter_Elementor_Pro_Builder::get_instance();
 }

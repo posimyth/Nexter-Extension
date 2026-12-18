@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Extensions Sections/Pages Load Functionality
  *
@@ -7,14 +7,20 @@
  * @package Nexter Extensions
  * @since 1.0.0
  */
+
 defined( 'ABSPATH' ) || exit;
 
 if ( ! class_exists( 'Nexter_Class_Load' ) ) {
 
+	/**
+	 * Class Nexter_Class_Load.
+	 */
 	class Nexter_Class_Load {
 
 		/**
 		 * Member Variable
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
 
@@ -39,8 +45,8 @@ if ( ! class_exists( 'Nexter_Class_Load' ) ) {
 		 * Constructor
 		 */
 		public function __construct() {
-			add_action( 'init', [ $this, 'theme_after_setup' ] );
-			add_action( 'plugins_loaded', [ $this, 'nexter_load_code_snippet_system' ], 20 );
+			add_action( 'init', array( $this, 'theme_after_setup' ) );
+			add_action( 'plugins_loaded', array( $this, 'nexter_load_code_snippet_system' ), 20 );
 
 			if ( ! is_admin() ) {
 				require_once __DIR__ . '/class-nxt-admin-bar-handler.php';
@@ -51,17 +57,17 @@ if ( ! class_exists( 'Nexter_Class_Load' ) ) {
 				// snippet IDs, etc.) for logged-out visitors who never see the bar.
 				add_action(
 					'init',
-					function() {
+					function () {
 						if ( is_user_logged_in() && current_user_can( 'manage_options' ) ) {
 							$this->admin_bar->register_hooks();
 						}
-					} 
+					}
 				);
 			}
 
 			add_action(
 				'init',
-				function() {
+				function () {
 					if ( has_action( 'wp_footer', 'wp_print_speculation_rules' ) ) {
 						remove_action( 'wp_footer', 'wp_print_speculation_rules' );
 					}
@@ -72,7 +78,11 @@ if ( ! class_exists( 'Nexter_Class_Load' ) ) {
 		// ── Backward-compatible delegation ─────────────────────────
 
 		/**
+		 * Add edit template admin bar.
+		 *
 		 * @since 1.0.7
+		 *
+		 * @param \WP_Admin_Bar $wp_admin_bar Wp admin bar.
 		 */
 		public function add_edit_template_admin_bar( \WP_Admin_Bar $wp_admin_bar ) {
 			if ( $this->admin_bar ) {
@@ -80,12 +90,21 @@ if ( ! class_exists( 'Nexter_Class_Load' ) ) {
 			}
 		}
 
+		/**
+		 * Admin bar enqueue scripts.
+		 */
 		public function admin_bar_enqueue_scripts() {
 			if ( $this->admin_bar ) {
 				$this->admin_bar->admin_bar_enqueue_scripts();
 			}
 		}
 
+		/**
+		 * Nxt deep merge snippet ids.
+		 *
+		 * @param mixed $base   Base.
+		 * @param mixed $append Append.
+		 */
 		public function nxt_deep_merge_snippet_ids( $base, $append ) {
 			if ( ! $this->admin_bar ) {
 				require_once __DIR__ . '/class-nxt-admin-bar-handler.php';
@@ -94,6 +113,11 @@ if ( ! class_exists( 'Nexter_Class_Load' ) ) {
 			return $this->admin_bar->nxt_deep_merge_snippet_ids( $base, $append );
 		}
 
+		/**
+		 * Find reusable block.
+		 *
+		 * @param mixed $post_ids Post ids.
+		 */
 		public function find_reusable_block( $post_ids ) {
 			if ( ! $this->admin_bar ) {
 				require_once __DIR__ . '/class-nxt-admin-bar-handler.php';
@@ -102,6 +126,11 @@ if ( ! class_exists( 'Nexter_Class_Load' ) ) {
 			return $this->admin_bar->find_reusable_block( $post_ids );
 		}
 
+		/**
+		 * Block reference id.
+		 *
+		 * @param mixed $res_blocks Res blocks.
+		 */
 		public function block_reference_id( $res_blocks ) {
 			if ( ! $this->admin_bar ) {
 				require_once __DIR__ . '/class-nxt-admin-bar-handler.php';
@@ -114,28 +143,28 @@ if ( ! class_exists( 'Nexter_Class_Load' ) ) {
 
 		/**
 		 * After Theme Setup
+		 *
 		 * @since 1.0.4
 		 */
-		function theme_after_setup() {
+		public function theme_after_setup() {
 			$include_uri = NEXTER_EXT_DIR . 'include/classes/';
-			//pages load
-			//if(defined('NXT_VERSION') || defined('HELLO_ELEMENTOR_VERSION') || defined('ASTRA_THEME_VERSION') || defined('GENERATE_VERSION') || defined('OCEANWP_THEME_VERSION') || defined('KADENCE_VERSION') || function_exists('blocksy_get_wp_theme') || defined('NEVE_VERSION')){
+			// pages load.
 
 				require_once $include_uri . 'nexter-class-singular-archives.php';
 
-				//sections load
+				// sections load.
 			if ( ! is_admin() ) {
 				if ( defined( 'ASTRA_THEME_VERSION' ) ) {
 					require_once $include_uri . 'load-sections/theme/nxt-astra-comp.php';
-				} else if ( defined( 'GENERATE_VERSION' ) ) {
+				} elseif ( defined( 'GENERATE_VERSION' ) ) {
 					require_once $include_uri . 'load-sections/theme/nxt-generatepress-comp.php';
-				} else if ( defined( 'OCEANWP_THEME_VERSION' ) ) {
+				} elseif ( defined( 'OCEANWP_THEME_VERSION' ) ) {
 					require_once $include_uri . 'load-sections/theme/nxt-oceanwp-comp.php';
-				} else if ( defined( 'KADENCE_VERSION' ) ) {
+				} elseif ( defined( 'KADENCE_VERSION' ) ) {
 					require_once $include_uri . 'load-sections/theme/nxt-kadence-comp.php';
-				} else if ( function_exists( 'blocksy_get_wp_theme' ) ) {
+				} elseif ( function_exists( 'blocksy_get_wp_theme' ) ) {
 					require_once $include_uri . 'load-sections/theme/nxt-blocksy-comp.php';
-				} else if ( defined( 'NEVE_VERSION' ) ) {
+				} elseif ( defined( 'NEVE_VERSION' ) ) {
 					require_once $include_uri . 'load-sections/theme/nxt-neve-comp.php';
 				}
 
@@ -147,13 +176,16 @@ if ( ! class_exists( 'Nexter_Class_Load' ) ) {
 				require_once $include_uri . 'load-sections/nexter-sections-loader.php';
 			}
 
-			//}
+			// }
 			require_once $include_uri . 'load-sections/nexter-sections-conditional.php';
 		}
 
+		/**
+		 * Nexter load code snippet system.
+		 */
 		public function nexter_load_code_snippet_system() {
 			$include_uri = NEXTER_EXT_DIR . 'include/classes/';
-			// Check if code snippets are enabled before including related files
+			// Check if code snippets are enabled before including related files.
 			$get_opt               = Nxt_Options::extra_ext();
 			$code_snippets_enabled = true;
 

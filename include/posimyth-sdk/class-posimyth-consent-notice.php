@@ -91,39 +91,31 @@ if ( ! class_exists( 'Posimyth_Consent_Notice' ) ) {
 					// Suite-wide dedupe: same key across all Nexter plugins so only ONE notice
 					// ever shows, and dismissing it counts for the whole suite, not one plugin.
 					'suite_key'        => 'nexter_suite',
-					/*
-					 * LEGACY HOOK ONLY. Emits `<prefix>-notice-wrap`, `<prefix>-nobtn-primary` and
-					 * `<prefix>-nobtn-secondary` alongside this SDK's own `posi-*` classes, purely so a host
-					 * suite stylesheet that already targets them keeps matching.
-					 *
-					 * Nothing in inline_css() keys off it any more, and it MUST stay that way. The stylesheet
-					 * is emitted once per request behind a static latch (see enqueue()) while the markup is
-					 * rendered by a possibly DIFFERENT product's instance behind a second static latch — so
-					 * prefix-keyed selectors meant one product's CSS could be paired with another's markup
-					 * and match nothing, leaving the notice unstyled. That stayed hidden only because every
-					 * sibling inherited the same default prefix. Styling now hangs off the stable `posi-*`
-					 * classes, which are identical for every product, so the once-per-request stylesheet is
-					 * genuinely interchangeable again.
-					 *
-					 * Defaulted to this SDK's own neutral rather than any product's, so a sibling that passes
-					 * nothing does not end up with another product's name in its admin markup.
-					 */
+					// LEGACY HOOK ONLY. Emits `<prefix>-notice-wrap`, `<prefix>-nobtn-primary` and
+					// `<prefix>-nobtn-secondary` alongside this SDK's own `posi-*` classes, purely so a host
+					// suite stylesheet that already targets them keeps matching.
+					// Nothing in inline_css() keys off it any more, and it MUST stay that way. The stylesheet
+					// is emitted once per request behind a static latch (see enqueue()) while the markup is
+					// rendered by a possibly DIFFERENT product's instance behind a second static latch — so
+					// prefix-keyed selectors meant one product's CSS could be paired with another's markup
+					// and match nothing, leaving the notice unstyled. That stayed hidden only because every
+					// sibling inherited the same default prefix. Styling now hangs off the stable `posi-*`
+					// classes, which are identical for every product, so the once-per-request stylesheet is
+					// genuinely interchangeable again.
+					// Defaulted to this SDK's own neutral rather than any product's, so a sibling that passes
+					// nothing does not end up with another product's name in its admin markup.
 					'css_prefix'       => 'posi',
-					/*
-					 * Accent for the left border, the buttons and the icon stroke. Same contract as the
-					 * deactivation survey's `accent`: validated as a plain hex.
-					 *
-					 * Delivered to CSS as the inline custom property `--posi-accent` on the wrapper, exactly
-					 * as the survey does it, so the colour travels with the INSTANCE rather than with the
-					 * shared stylesheet. This is what makes one stylesheet safe to serve every product.
-					 *
-					 * The default is this SDK's own neutral, matching the survey's. It is deliberately NOT
-					 * any product's brand colour: a passed value always wins, so this only ever paints a
-					 * caller that supplies no accent — which on a multi-product site is a sibling whose
-					 * notice is rendered by whichever copy won the loader. Defaulting to a real product's
-					 * colour there is how this plugin's raspberry ended up on The Plus Addons' notice.
-					 * Any product that cares sets its own; every POSIMYTH product should.
-					 */
+					// Accent for the left border, the buttons and the icon stroke. Same contract as the
+					// deactivation survey's `accent`: validated as a plain hex.
+					// Delivered to CSS as the inline custom property `--posi-accent` on the wrapper, exactly
+					// as the survey does it, so the colour travels with the INSTANCE rather than with the
+					// shared stylesheet. This is what makes one stylesheet safe to serve every product.
+					// The default is this SDK's own neutral, matching the survey's. It is deliberately NOT
+					// any product's brand colour: a passed value always wins, so this only ever paints a
+					// caller that supplies no accent — which on a multi-product site is a sibling whose
+					// notice is rendered by whichever copy won the loader. Defaulting to a real product's
+					// colour there is how this plugin's raspberry ended up on The Plus Addons' notice.
+					// Any product that cares sets its own; every POSIMYTH product should.
 					'accent'           => '#1717cc',
 				)
 			);

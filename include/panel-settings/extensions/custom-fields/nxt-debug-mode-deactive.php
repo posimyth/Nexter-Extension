@@ -1,4 +1,10 @@
 <?php
+/**
+ * Debug mode deactive.
+ *
+ * @package Nexter Extensions
+ */
+
 // Switch WP_DEBUG off in wp-config.php (see nxt-debug-mode-config.php).
 defined( 'ABSPATH' ) || exit;
 

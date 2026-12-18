@@ -26,12 +26,12 @@ add_filter(
 nexter_ext_register_ability(
 	'nexter/list-changes',
 	array(
-		'label'               => __( 'List Recent Changes', 'nexter-extension' ),
-		'description'         => __(
+		'label'            => __( 'List Recent Changes', 'nexter-extension' ),
+		'description'      => __(
 			'Lists the most recent writes made through Nexter abilities: which ability ran, who ran it, what it addressed, and whether it succeeded. Newest first.',
 			'nexter-extension',
 		),
-		'input_schema'        => array(
+		'input_schema'     => array(
 			'type'                 => 'object',
 			'properties'           => array(
 				'limit'         => array(
@@ -53,7 +53,7 @@ nexter_ext_register_ability(
 			),
 			'additionalProperties' => false,
 		),
-		'output_schema'       => array(
+		'output_schema'    => array(
 			'type'       => 'object',
 			'properties' => array(
 				'success'    => array( 'type' => 'boolean' ),
@@ -67,8 +67,8 @@ nexter_ext_register_ability(
 				'changes'    => array( 'type' => 'array' ),
 			),
 		),
-		'execute_callback'    => 'nexter_mcp_list_changes',
-		'meta'                => array(
+		'execute_callback' => 'nexter_mcp_list_changes',
+		'meta'             => array(
 			'mode'           => 'read',
 			'targets_object' => false,
 			'show_in_rest'   => true,
@@ -163,7 +163,7 @@ function nexter_mcp_list_changes( array $input ): array {
 	foreach ( $recent as $entry ) {
 		$user_id = (int) ( $entry['user'] ?? 0 );
 		if ( $user_id > 0 && ! array_key_exists( $user_id, $names ) ) {
-			$user            = get_userdata( $user_id );
+			$user              = get_userdata( $user_id );
 			$names[ $user_id ] = $user ? $user->display_name : '';
 		}
 

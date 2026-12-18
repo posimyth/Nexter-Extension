@@ -1,28 +1,42 @@
-<?php 
-/*
- * Wilder Admin Menu Extension
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
+/**
+ * Wilder Admin Menu Extension.
+ *
  * @since 4.2.0
+ *
+ * @package Nexter Extensions
  */
-defined( 'ABSPATH' ) or die();
 
+defined( 'ABSPATH' ) || die();
+
+/**
+ * Class Nexter_Ext_Wilder_Admin_Menu.
+ */
 class Nexter_Ext_Wilder_Admin_Menu {
-	
-	public static $admin_menu_width = 160; // Default fallback width
+
+	/**
+	 * Admin menu width.
+	 *
+	 * @var int
+	 */
+	public static $admin_menu_width = 160; // Default fallback width.
 
 	/**
 	 * Constructor
 	 */
 	public function __construct() {
 		$option = Nxt_Options::extra_ext();
-		
+
 		if ( ! empty( $option ) && isset( $option['wider-admin-menu'] ) && ! empty( $option['wider-admin-menu']['switch'] ) && ! empty( $option['wider-admin-menu']['values'] ) ) {
 			self::$admin_menu_width = $option['wider-admin-menu']['values'];
 
-			add_action( 'admin_head', [$this, 'set_admin_menu_width'], 99 );
+			add_action( 'admin_head', array( $this, 'set_admin_menu_width' ), 99 );
 		}
-
 	}
 
+	/**
+	 * Set admin menu width.
+	 */
 	public function set_admin_menu_width() {
 		$width   = esc_attr( self::$admin_menu_width ) . 'px';
 		$version = get_bloginfo( 'version' );
@@ -60,7 +74,6 @@ class Nexter_Ext_Wilder_Admin_Menu {
 		</style>
 		<?php
 	}
-
 }
 
- new Nexter_Ext_Wilder_Admin_Menu();
+new Nexter_Ext_Wilder_Admin_Menu();

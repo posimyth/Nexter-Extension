@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName,WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- Renaming the file would break require paths. nxt is the plugin's established prefix.
 /**
  * Class: Nexter_Builder_Ele_Document_Base
  * Name: Document Base
@@ -7,16 +7,26 @@
  * @package Nexter
  * @since   1.0.7
  */
+
 if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
+/**
+ * Class Nexter_Builder_Ele_Document_Base.
+ */
 class Nexter_Builder_Ele_Document_Base extends Elementor\Core\Base\Document {
 
+	/**
+	 * Get name.
+	 */
 	public function get_name() {
 		return 'nxt_builder-archives-document';
 	}
 
+	/**
+	 * Get properties.
+	 */
 	public static function get_properties() {
 
 		$properties = parent::get_properties();
@@ -25,13 +35,12 @@ class Nexter_Builder_Ele_Document_Base extends Elementor\Core\Base\Document {
 		$properties['support_kit']     = true;
 
 		return $properties;
-
 	}
 	/**
 	 * Get elements data with new query
 	 *
-	 * @param null    $data
-	 * @param boolean $with_html_content
+	 * @param null    $data              Data.
+	 * @param boolean $with_html_content With html content.
 	 *
 	 * @return array
 	 */
@@ -47,16 +56,15 @@ class Nexter_Builder_Ele_Document_Base extends Elementor\Core\Base\Document {
 		}
 
 		return $editor_data;
-
 	}
 
 	/**
 	 * Render current element
 	 *
-	 * @param $data
+	 * @param mixed $data Data.
 	 *
 	 * @return string
-	 * @throws Exception
+	 * @throws Exception When the element cannot be rendered.
 	 */
 	public function render_element( $data ) {
 
@@ -70,19 +78,18 @@ class Nexter_Builder_Ele_Document_Base extends Elementor\Core\Base\Document {
 		}
 
 		return $render_html;
-
 	}
 
 	/**
 	 * Return elements data
 	 *
-	 * @param string $status
+	 * @param string $status Status.
 	 *
 	 * @return array
 	 */
 	public function get_elements_data( $status = 'publish' ) {
 
-		if ( ! isset( $_GET[ NXT_BUILD_POST ] ) || ! isset( $_GET['preview'] ) ) {
+		if ( ! isset( $_GET[ NXT_BUILD_POST ] ) || ! isset( $_GET['preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 			return parent::get_elements_data( $status );
 		}
 
@@ -95,7 +102,5 @@ class Nexter_Builder_Ele_Document_Base extends Elementor\Core\Base\Document {
 		}
 
 		return $elements;
-
 	}
-	
 }

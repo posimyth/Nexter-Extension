@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * POSIMYTH deactivation survey — asks "why are you leaving?" before deactivation and
  * sends the reason to the analytics hub (non-blocking). Config-driven: instantiate once
@@ -74,22 +74,17 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 					// Empty keeps the built-in seven. See reason_list(); passing icons is what switches the
 					// dialog to the card layout.
 					'reasons'       => array(),
-					/*
-					 * Accent for the top border, the selected card, the submit button and the focus ring.
-					 *
-					 * This has to be per-product, and the mechanism has to isolate products from each
-					 * other. One copy of this class serves every active POSIMYTH plugin and the
-					 * stylesheet below is printed once for the whole page, so a literal colour in it
-					 * paints EVERY product's dialog — a brief spell with a hardcoded #6660ef put The
-					 * Plus Addons' purple on Sticky Header Effects' dialog, on its own plugin row.
-					 *
-					 * The value is set as a --posi-accent custom property on each dialog element, so it
-					 * is scoped by the element itself: a declaration inside one product's dialog cannot
-					 * reach another's, no matter which plugin's copy of this file won the loader.
-					 *
-					 * The default is the historical one, so a product that passes nothing renders
-					 * exactly as it did before this key existed.
-					 */
+					// Accent for the top border, the selected card, the submit button and the focus ring.
+					// This has to be per-product, and the mechanism has to isolate products from each
+					// other. One copy of this class serves every active POSIMYTH plugin and the
+					// stylesheet below is printed once for the whole page, so a literal colour in it
+					// paints EVERY product's dialog — a brief spell with a hardcoded #6660ef put The
+					// Plus Addons' purple on Sticky Header Effects' dialog, on its own plugin row.
+					// The value is set as a --posi-accent custom property on each dialog element, so it
+					// is scoped by the element itself: a declaration inside one product's dialog cannot
+					// reach another's, no matter which plugin's copy of this file won the loader.
+					// The default is the historical one, so a product that passes nothing renders
+					// exactly as it did before this key existed.
 					'accent'        => '#1717cc',
 				)
 			);
@@ -207,15 +202,15 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 		 */
 		private static function icon_tags(): array {
 			$shape = array(
-				'fill'             => true,
-				'd'                => true,
-				'fill-rule'        => true,
-				'clip-rule'        => true,
-				'stroke'           => true,
-				'stroke-width'     => true,
-				'stroke-linecap'   => true,
-				'stroke-linejoin'  => true,
-				'clip-path'        => true,
+				'fill'            => true,
+				'd'               => true,
+				'fill-rule'       => true,
+				'clip-rule'       => true,
+				'stroke'          => true,
+				'stroke-width'    => true,
+				'stroke-linecap'  => true,
+				'stroke-linejoin' => true,
+				'clip-path'       => true,
 			);
 
 			return array(
@@ -229,8 +224,24 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 				),
 				'g'        => $shape,
 				'path'     => $shape,
-				'rect'     => array_merge( $shape, array( 'width' => true, 'height' => true, 'x' => true, 'y' => true, 'rx' => true ) ),
-				'circle'   => array_merge( $shape, array( 'cx' => true, 'cy' => true, 'r' => true ) ),
+				'rect'     => array_merge(
+					$shape,
+					array(
+						'width'  => true,
+						'height' => true,
+						'x'      => true,
+						'y'      => true,
+						'rx'     => true,
+					)
+				),
+				'circle'   => array_merge(
+					$shape,
+					array(
+						'cx' => true,
+						'cy' => true,
+						'r'  => true,
+					)
+				),
 				'defs'     => array(),
 				'clippath' => array( 'id' => true ),
 			);
@@ -472,8 +483,8 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 				?>
 			<style>
 			/* Lighter wash plus a blur rather than a flat 50% black, so the plugin rows stay readable
-			   behind the dialog. The rgba() line stands alone as the fallback: a browser without
-			   backdrop-filter support keeps a usable scrim instead of a near-transparent overlay. */
+				behind the dialog. The rgba() line stands alone as the fallback: a browser without
+				backdrop-filter support keeps a usable scrim instead of a near-transparent overlay. */
 			.posi-deact-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.33);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:100000;align-items:center;justify-content:center;}
 			/*
 			 * 575px matches the form this dialog replaced. At 520px the two-column card grid wrapped the
@@ -499,8 +510,8 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 			.posi-deact-reasons label:hover{background:#f5f7fe;background:color-mix(in srgb, var(--posi-accent,#1717cc) 8%, #fff);}
 			.posi-deact-reasons input[type=radio]{margin:0;flex:none;}
 			/* Card layout, used only when the product supplies reason icons. Ported from the design The
-			   Plus Addons shipped before this SDK. Colours come from --posi-accent so one shared
-			   stylesheet can serve products with different brand colours. */
+				Plus Addons shipped before this SDK. Colours come from --posi-accent so one shared
+				stylesheet can serve products with different brand colours. */
 			.posi-deact-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 			.posi-deact-cards li{margin:0;}
 			.posi-deact-cards label{display:flex;align-items:center;gap:10px;padding:13px 14px;margin:0;border:1px solid #d9d9d9;border-radius:5px;background:#fff;font-size:13px;font-weight:500;line-height:1.3;transition:border-color .2s ease,background-color .2s ease;}

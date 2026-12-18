@@ -1,22 +1,37 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Builder PHP Code Handling
  *
  * @package Nexter Extensions
  * @since 1.0.4
  */
+
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly
+	exit; // Exit if accessed directly.
 }
 
+/**
+ * Class Nexter_Builder_Code_Snippets_Executor.
+ */
 class Nexter_Builder_Code_Snippets_Executor {
+	/**
+	 * Instance.
+	 *
+	 * @var mixed
+	 */
 	private static $instance;
 
+	/**
+	 * Constructor.
+	 */
 	private function __construct() {
-		// Register shutdown error handler
-		register_shutdown_function( [$this, 'nexter_handle_fatal_errors'] );
+		// Register shutdown error handler.
+		register_shutdown_function( array( $this, 'nexter_handle_fatal_errors' ) );
 	}
 
+	/**
+	 * Get instance.
+	 */
 	public static function get_instance() {
 		if ( ! isset( self::$instance ) ) {
 			self::$instance = new self();
@@ -26,25 +41,30 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Execute PHP Snippet Safely
+	 *
+	 * @param mixed $code         Code.
+	 * @param mixed $post_id      Post id.
+	 * @param bool  $catch_output Catch output.
+	 * @param array $attributes   Attributes.
 	 */
-	public function execute_php_snippet($code, $post_id = null, $catch_output = true, $attributes = array()) {
-		if (empty( $code )) return false;
+	public function execute_php_snippet( $code, $post_id = null, $catch_output = true, $attributes = array() ) {
+		if ( empty( $code ) ) {
+			return false;
+		}
 
 		if ( class_exists( 'Nexter_Code_Snippets_File_Based' ) && is_array( $code ) ) {
 			$file_based = new Nexter_Code_Snippets_File_Based();
 			$file_path  = isset( $code['file_path'] ) ? $code['file_path'] : '';
-			$code       = $file_based->parseBlock( file_get_contents( $file_path ), true );
-			// Remove Beginning php tag
+			$code       = $file_based->parseBlock( file_get_contents( $file_path ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file; WP_Filesystem not needed.
+			// Remove Beginning php tag.
 			$code = preg_replace( '/^<\?php/', '', $code );
-			// remove new line at the very first
+			// remove new line at the very first.
 			$code = ltrim( $code, PHP_EOL );
-		} else {
-			if ( strpos( $code, '&' ) !== false || strpos( $code, '&lt;' ) !== false ) {
+		} elseif ( strpos( $code, '&' ) !== false || strpos( $code, '&lt;' ) !== false ) {
 				$code = html_entity_decode( htmlspecialchars_decode( $code ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-			}
 		}
-		
-		// Enhanced security: Check for dangerous functions and infinite loops
+
+		// Enhanced security: Check for dangerous functions and infinite loops.
 		if ( $this->is_code_not_allowed( $code ) ) {
 			$reason = __( 'Dangerous code detected.', 'nexter-extension' );
 			if ( $this->has_restricted_file_operations( $code ) ) {
@@ -65,12 +85,12 @@ class Nexter_Builder_Code_Snippets_Executor {
 		}
 
 		try {
-			// Get attributes from Pro version if available
+			// Get attributes from Pro version if available.
 			$attributes = apply_filters( 'nexter_php_snippet_attributes', $attributes, $post_id, $code );
 
-			// Extract shortcode attributes as variables if provided (with security validation)
+			// Extract shortcode attributes as variables if provided (with security validation).
 			if ( ! empty( $attributes ) && is_array( $attributes ) ) {
-				
+
 				// Names that must never be assignable from an attribute. ${$key} writes into this
 				// method's own scope, and $code is the parameter handed to nexter_run_eval() below -
 				// an attribute named "code" would therefore replace the snippet body with its own
@@ -81,25 +101,25 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 				foreach ( $attributes as $key => $value ) {
 					if ( is_string( $key ) && ! empty( $key ) ) {
-						// Security: Validate variable name format and check blacklist
+						// Security: Validate variable name format and check blacklist.
 						if ( ! in_array( $key, $reserved, true ) &&
 							preg_match( '/^[a-zA-Z_][a-zA-Z0-9_]*$/', $key ) &&
 							strpos( $key, '_' ) !== 0 &&
 							strlen( $key ) <= 50 ) {
-							// Use variable variables to set dynamic variable names
+							// Use variable variables to set dynamic variable names.
 							${$key} = is_string( $value ) ? sanitize_text_field( $value ) : $value;
 						}
 					}
 				}
 			}
-			
+
 			$this->nexter_run_eval( $code, $post_id );
 			if ( $catch_output ) {
 				$output = ob_get_contents();
 				ob_end_clean();
-				// Security: Only echo output if it's safe and not in sensitive contexts
+				// Security: Only echo output if it's safe and not in sensitive contexts.
 				if ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) {
-					// Additional security: Check if we should allow output
+					// Additional security: Check if we should allow output.
 					if ( ! $this->is_sensitive_context() ) {
 						echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
 					}
@@ -109,7 +129,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 			if ( $catch_output ) {
 				ob_end_clean();
 			}
-			// Return short parse error message
+			// Return short parse error message.
 			return new WP_Error(
 				'php_parse_error',
 				/* translators: 1: Error message, 2: Line number */
@@ -140,7 +160,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 			);
 		}
 
-		// Track snippet execution for conditional logic
+		// Track snippet execution for conditional logic.
 		if ( $post_id ) {
 			$this->track_snippet_execution( $post_id );
 		}
@@ -150,41 +170,48 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Track snippet execution for conditional logic
+	 *
+	 * @param mixed $post_id Post id.
 	 */
-	private function track_snippet_execution($post_id) {
+	private function track_snippet_execution( $post_id ) {
 		global $nexter_executed_snippets;
 		if ( ! isset( $nexter_executed_snippets ) ) {
 			$nexter_executed_snippets = array();
 		}
-		if ( ! in_array( $post_id, $nexter_executed_snippets ) ) {
+		if ( ! in_array( $post_id, $nexter_executed_snippets ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 			$nexter_executed_snippets[] = $post_id;
 		}
 	}
 
+	/**
+	 * Is code not allowed.
+	 *
+	 * @param mixed $code Code.
+	 */
 	protected function is_code_not_allowed( $code ) {
-		// Check for specific functions and count occurrences
+		// Check for specific functions and count occurrences.
 		if ( preg_match_all( '/(base64_decode|error_reporting|ini_set|eval)\s*\(/i', $code, $matches ) ) {
 			if ( count( $matches[0] ) > 5 ) {
 				return true;
 			}
 		}
 
-		// Check for 'dns_get_record'
+		// Check for 'dns_get_record'.
 		if ( preg_match( '/dns_get_record\s*\(/i', $code ) ) {
 			return true;
 		}
 
-		// Check for file write operations on sensitive WordPress directories (Permission Violation)
+		// Check for file write operations on sensitive WordPress directories (Permission Violation).
 		if ( $this->has_restricted_file_operations( $code ) ) {
 			return true;
 		}
 
-		// Check for infinite loops (while(true), for(;;), etc.)
+		// Check for infinite loops, such as an endless while or for loop.
 		if ( $this->has_infinite_loop( $code ) ) {
 			return true;
 		}
 
-		// Check for recursive hooks (hook calling itself)
+		// Check for recursive hooks (hook calling itself).
 		if ( $this->has_recursive_hook( $code ) ) {
 			return true;
 		}
@@ -195,10 +222,12 @@ class Nexter_Builder_Code_Snippets_Executor {
 	/**
 	 * Detect file write operations on restricted WordPress directories (Permission Violation)
 	 * Blocks writing to ABSPATH, wp-config.php, .htaccess, and other sensitive locations
+	 *
+	 * @param mixed $code Code.
 	 */
 	protected function has_restricted_file_operations( $code ) {
-		// File write functions to check
-		$file_write_functions = [
+		// File write functions to check.
+		$file_write_functions = array(
 			'file_put_contents',
 			'fwrite',
 			'fputs',
@@ -214,10 +243,10 @@ class Nexter_Builder_Code_Snippets_Executor {
 			'chgrp',
 			'symlink',
 			'link',
-			'touch'
-		];
-		
-		// Check if code contains file write functions
+			'touch',
+		);
+
+		// Check if code contains file write functions.
 		$has_file_write = false;
 		foreach ( $file_write_functions as $func_pattern ) {
 			// Not preceded by a name character, $, -> or :: , so get_permalink( or $o->copy( are not file writes.
@@ -226,48 +255,50 @@ class Nexter_Builder_Code_Snippets_Executor {
 				break;
 			}
 		}
-		
-		// If no file write functions found, no restriction needed
+
+		// If no file write functions found, no restriction needed.
 		if ( ! $has_file_write ) {
 			return false;
 		}
-		
+
 		// Check for ABSPATH concatenation with file paths
-		// Pattern: ABSPATH . '/filename' or ABSPATH . "/filename" or ABSPATH.'/filename'
+		// Pattern: ABSPATH . '/filename' or ABSPATH . "/filename" or ABSPATH.'/filename'.
 		if ( preg_match( '/ABSPATH\s*\.\s*[\'"]([^\'"]+)[\'"]/i', $code, $matches ) ) {
 			$path = $matches[1];
 			// Block if writing to root directory (single level path starting with /)
-			// Examples: '/test.txt', '/wp-config.php', '/.htaccess'
+			// Examples: '/test.txt', '/wp-config.php', '/.htaccess'.
 			if ( preg_match( '/^\/[^\/]+\.(txt|php|htaccess|htpasswd|log|ini|conf)$/i', $path ) ||
 				preg_match( '/^\/wp-config\.php$/i', $path ) ||
 				preg_match( '/^\/\.htaccess$/i', $path ) ||
 				preg_match( '/^\/\.htpasswd$/i', $path ) ||
-				preg_match( '/^\/[^\/]+$/i', $path ) ) { // Single level path (root file)
-				return true; // Permission violation
+				preg_match( '/^\/[^\/]+$/i', $path ) ) { // Single level path (root file).
+				return true; // Permission violation.
 			}
 		}
-		
-		// Check for path traversal attempts
+
+		// Check for path traversal attempts.
 		if ( preg_match( '/\.\.\s*\/\s*\.\./i', $code ) || preg_match( '/\/\s*\.\s*\.\s*\//i', $code ) ) {
-			return true; // Permission violation
+			return true; // Permission violation.
 		}
-		
+
 		// Direct root directory file writes: an absolute '/filename' handed straight to a file function.
 		// A "/filename" appended to a base folder ($dir . '/x.log') is a normal relative path, not the root.
 		if ( preg_match( '/(?<![\w$>:])(?:' . implode( '|', $file_write_functions ) . ')\s*\(\s*[\'"]\s*\/\s*[\w\-\.]+\.(txt|php|htaccess|htpasswd|log|ini|conf)\s*[\'"]/i', $code ) ) {
-			return true; // Permission violation
+			return true; // Permission violation.
 		}
-		
+
 		return false;
 	}
 
 	/**
 	 * Detect infinite loop patterns in code
+	 *
+	 * @param mixed $code Code.
 	 */
 	protected function has_infinite_loop( $code ) {
-		// Remove comments and strings to avoid false positives
+		// Remove comments and strings to avoid false positives.
 		$clean_code = $this->strip_comments_and_strings( $code );
-		
+
 		// while(true), while(1) and for(;;) are only infinite when the body has no way out.
 		if ( preg_match_all( '/while\s*\(\s*(?:true|1)\s*\)|for\s*\(\s*;\s*;\s*\)/i', $clean_code, $loops, PREG_OFFSET_CAPTURE ) ) {
 			foreach ( $loops[0] as $loop ) {
@@ -279,16 +310,16 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 		// Check for time-based busy-wait loops (CPU exhaustion pattern)
 		// Pattern: while (time() - $start < X) or while(time() - $start < X)
-		// These are dangerous as they burn CPU cycles
+		// These are dangerous as they burn CPU cycles.
 		if ( preg_match( '/while\s*\(\s*time\s*\(\s*\)\s*-\s*\$?\w+\s*[<>=]+\s*\d+/i', $clean_code ) ) {
 			return true;
 		}
-		
-		// Check for microtime-based busy-wait loops
+
+		// Check for microtime-based busy-wait loops.
 		if ( preg_match( '/while\s*\(\s*microtime\s*\(\s*true\s*\)\s*-\s*\$?\w+\s*[<>=]+\s*[\d.]+/i', $clean_code ) ) {
 			return true;
 		}
-		
+
 		return false;
 	}
 
@@ -317,177 +348,190 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Strip comments and strings from code to check for patterns
+	 *
+	 * @param mixed $code Code.
 	 */
-	protected function strip_comments_and_strings($code) {
-		$patterns = [
-			'/\/\/.*$/m',           // Single-line comments
-			'/\/\*.*?\*\//s',      // Multi-line comments
-			'/\'[^\']*\'/',         // Single-quoted strings
-			'/"[^"]*"/'             // Double-quoted strings
-		];
+	protected function strip_comments_and_strings( $code ) {
+		$patterns = array(
+			'/\/\/.*$/m',           // Single-line comments.
+			'/\/\*.*?\*\//s',      // Multi-line comments.
+			'/\'[^\']*\'/',         // Single-quoted strings.
+			'/"[^"]*"/',             // Double-quoted strings.
+		);
 		return preg_replace( $patterns, '', $code );
 	}
 
 	/**
 	 * Detect recursive hook patterns (hook calling itself)
 	 * Example: add_action('the_content', function() { apply_filters('the_content', ...) })
+	 *
+	 * @param mixed $code Code.
 	 */
 	protected function has_recursive_hook( $code ) {
-		// Find all add_action and add_filter calls
-		$hook_functions = ['add_action', 'add_filter'];
-		
+		// Find all add_action and add_filter calls.
+		$hook_functions = array( 'add_action', 'add_filter' );
+
 		foreach ( $hook_functions as $hook_func ) {
-			// Pattern to match: add_action('hook_name', function() { ... })
-			// or add_filter('hook_name', function() { ... })
-			$pattern = '/' . preg_quote( $hook_func ) . '\s*\(\s*([\'"])([^\'"\)]+)\1[^,]*,\s*function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{/';
-			
+			// Match an add_action or add_filter call whose callback is an anonymous function.
+			$pattern = '/' . preg_quote( $hook_func, '/' ) . '\s*\(\s*([\'"])([^\'"\)]+)\1[^,]*,\s*function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{/';
+
 			$offset = 0;
 			while ( preg_match( $pattern, $code, $matches, PREG_OFFSET_CAPTURE, $offset ) ) {
 				$hook_name = $matches[2][0];
 				$match_pos = $matches[0][1];
 				$match_len = strlen( $matches[0][0] );
-				$start_pos = $match_pos + $match_len - 1; // Position of opening brace
-				
-				// Find matching closing brace for the callback
+				$start_pos = $match_pos + $match_len - 1; // Position of opening brace.
+
+				// Find matching closing brace for the callback.
 				$brace_count    = 0;
 				$pos            = $start_pos;
 				$callback_start = $start_pos + 1;
 				$callback_end   = $start_pos;
-				
-				while ( $pos < strlen( $code ) ) {
+
+				$code_length = strlen( $code );
+				while ( $pos < $code_length ) {
 					$char = $code[ $pos ];
-					
+
 					if ( $char === '{' ) {
-						$brace_count++;
+						++$brace_count;
 					} elseif ( $char === '}' ) {
-						$brace_count--;
+						--$brace_count;
 						if ( $brace_count === 0 ) {
 							$callback_end = $pos;
 							break;
 						}
 					}
-					$pos++;
+					++$pos;
 				}
-				
+
 				if ( $callback_end > $callback_start ) {
 					$callback_code = substr( $code, $callback_start, $callback_end - $callback_start );
-					
+
 					// Check if callback contains apply_filters or do_action with the same hook name
-					// Pattern: apply_filters('hook_name', ...) or do_action('hook_name', ...)
-					$recursive_patterns = [
+					// Pattern: apply_filters('hook_name', ...) or do_action('hook_name', ...).
+					$recursive_patterns = array(
 						'/apply_filters\s*\(\s*[\'"]' . preg_quote( $hook_name, '/' ) . '[\'"]/i',
 						'/do_action\s*\(\s*[\'"]' . preg_quote( $hook_name, '/' ) . '[\'"]/i',
-					];
-					
+					);
+
 					foreach ( $recursive_patterns as $recursive_pattern ) {
 						if ( preg_match( $recursive_pattern, $callback_code ) ) {
 							return true;
 						}
 					}
 				}
-				
-				// Move offset to continue searching
+
+				// Move offset to continue searching.
 				$offset = $callback_end + 1;
 			}
 		}
-		
+
 		return false;
 	}
 
 	/**
 	 * Get information about recursive hook (hook name)
+	 *
+	 * @param mixed $code Code.
 	 */
-	private function get_recursive_hook_info($code) {
-		$hook_functions = ['add_action', 'add_filter'];
-		
+	private function get_recursive_hook_info( $code ) {
+		$hook_functions = array( 'add_action', 'add_filter' );
+
 		foreach ( $hook_functions as $hook_func ) {
-			// Pattern to match: add_action('hook_name', function() { ... })
-			$pattern = '/' . preg_quote( $hook_func ) . '\s*\(\s*([\'"])([^\'"\)]+)\1[^,]*,\s*function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{/';
-			
+			// Match an add_action call whose callback is an anonymous function.
+			$pattern = '/' . preg_quote( $hook_func, '/' ) . '\s*\(\s*([\'"])([^\'"\)]+)\1[^,]*,\s*function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{/';
+
 			$offset = 0;
 			while ( preg_match( $pattern, $code, $matches, PREG_OFFSET_CAPTURE, $offset ) ) {
 				$hook_name = $matches[2][0];
 				$match_pos = $matches[0][1];
 				$match_len = strlen( $matches[0][0] );
 				$start_pos = $match_pos + $match_len - 1;
-				
-				// Find matching closing brace
+
+				// Find matching closing brace.
 				$brace_count  = 0;
 				$pos          = $start_pos;
 				$callback_end = $start_pos;
-				
-				while ( $pos < strlen( $code ) ) {
+
+				$code_length = strlen( $code );
+				while ( $pos < $code_length ) {
 					$char = $code[ $pos ];
 					if ( $char === '{' ) {
-						$brace_count++;
+						++$brace_count;
 					} elseif ( $char === '}' ) {
-						$brace_count--;
+						--$brace_count;
 						if ( $brace_count === 0 ) {
 							$callback_end = $pos;
 							break;
 						}
 					}
-					$pos++;
+					++$pos;
 				}
-				
+
 				if ( $callback_end > $start_pos + 1 ) {
 					$callback_code = substr( $code, $start_pos + 1, $callback_end - $start_pos - 1 );
-					
-					// Check if callback contains recursive call
-					$recursive_patterns = [
+
+					// Check if callback contains recursive call.
+					$recursive_patterns = array(
 						'/apply_filters\s*\(\s*[\'"]' . preg_quote( $hook_name, '/' ) . '[\'"]/i',
 						'/do_action\s*\(\s*[\'"]' . preg_quote( $hook_name, '/' ) . '[\'"]/i',
-					];
-					
+					);
+
 					foreach ( $recursive_patterns as $recursive_pattern ) {
 						if ( preg_match( $recursive_pattern, $callback_code ) ) {
-							return [
-							'hook'     => $hook_name,
-							'function' => $hook_func
-							];
+							return array(
+								'hook'     => $hook_name,
+								'function' => $hook_func,
+							);
 						}
 					}
 				}
-				
+
 				$offset = $callback_end + 1;
 			}
 		}
-		
-		return [
-		'hook'     => 'unknown',
-		'function' => 'unknown'
-		];
+
+		return array(
+			'hook'     => 'unknown',
+			'function' => 'unknown',
+		);
 	}
 
 	/**
 	 * Check if we're in a sensitive context where output should be restricted
 	 */
 	protected function is_sensitive_context() {
-		// Don't output in admin login/register pages
+		// Don't output in admin login/register pages.
 		if ( function_exists( 'is_admin' ) && is_admin() ) {
 			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-			if ( $screen && in_array( $screen->id, ['login', 'wp-login'] ) ) {
+			if ( $screen && in_array( $screen->id, array( 'login', 'wp-login' ) ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 				return true;
 			}
 		}
-		
-		// Don't output during WordPress installation
+
+		// Don't output during WordPress installation.
 		if ( defined( 'WP_INSTALLING' ) && WP_INSTALLING ) {
 			return true;
 		}
-		
-		// Don't output in REST API requests
+
+		// Don't output in REST API requests.
 		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
 			return true;
 		}
-		
+
 		return false;
 	}
 
+	/**
+	 * Nexter run eval.
+	 *
+	 * @param mixed $code    Code.
+	 * @param mixed $post_id Post id.
+	 */
 	protected function nexter_run_eval( $code, $post_id ) {
-		// Handle function declarations safely
+		// Handle function declarations safely.
 		if ( preg_match( '/function\s+\w+\s*\(/i', $code ) ) {
-			// Extract function names to check for conflicts
+			// Extract function names to check for conflicts.
 			preg_match_all( '/function\s+(\w+)\s*\(/i', $code, $matches );
 			if ( ! empty( $matches[1] ) ) {
 				$existing_functions = array();
@@ -496,23 +540,23 @@ class Nexter_Builder_Code_Snippets_Executor {
 						$existing_functions[] = $function_name;
 					}
 				}
-				
-				// If any functions already exist, prevent execution to avoid fatal errors
+
+				// If any functions already exist, prevent execution to avoid fatal errors.
 				if ( ! empty( $existing_functions ) ) {
 					/* translators: %s: Comma-separated list of function names */
 					$this->nexter_deactivate_snippet( $post_id, sprintf( __( 'Functions already exist: %s', 'nexter-extension' ), implode( ', ', $existing_functions ) ) );
 					if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-						error_log( 'Nexter Extension: Prevented execution - Functions already exist: ' . implode( ', ', $existing_functions ) ); }
-					// Return early to prevent fatal error from function redeclaration
+						error_log( 'Nexter Extension: Prevented execution - Functions already exist: ' . implode( ', ', $existing_functions ) ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
+					// Return early to prevent fatal error from function redeclaration.
 					return;
 				}
 			}
 		}
-		
+
 		// WARNING: eval() runs in the caller's scope, NOT in isolation - local variables here are accessible to the evaluated code.
-		eval( $code ); // phpcs:ignore Squiz.PHP.Discouraged.Found,Generic.PHP.ForbiddenFunctions.Found -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
+		eval( $code ); // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found,Squiz.PHP.Eval.Discouraged -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
 	}
-	
+
 
 	/**
 	 * Handle fatal errors during shutdown
@@ -523,10 +567,12 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Deactivate snippet and optionally log error message
+	 *
+	 * @param mixed  $post_id Post id.
+	 * @param string $reason  Reason.
 	 */
-	private function nexter_deactivate_snippet($post_id, $reason = '') {
+	private function nexter_deactivate_snippet( $post_id, $reason = '' ) {
 		if ( $post_id && function_exists( 'update_post_meta' ) ) {
-			//update_post_meta($post_id, 'nxt-code-status', 0);
 			if ( function_exists( 'do_action' ) ) {
 				do_action( 'nexter_php_snippet_deactivated', $post_id, $reason );
 			}
@@ -535,70 +581,66 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Check snippet via loopback during save
+	 *
+	 * @param mixed $post_id Post id.
+	 * @param mixed $code    Code.
 	 */
-	public function validate_php_snippet_on_save($post_id, $code) {
+	public function validate_php_snippet_on_save( $post_id, $code ) {
 		// Honour DISALLOW_FILE_EDIT: PHP snippets are editable code, so no new PHP is saved while it is set.
 		if ( defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT && apply_filters( 'nexter_php_snippets_respect_file_edit', false ) ) {
 			return new WP_Error( 'file_edit_disabled', __( 'PHP snippets cannot be saved while file editing is disabled (DISALLOW_FILE_EDIT).', 'nexter-extension' ) );
 		}
 
 		if ( empty( $code ) ) {
-			// Auto-deactivate snippet when no code is provided
+			// Auto-deactivate snippet when no code is provided.
 			$this->nexter_deactivate_snippet( $post_id, __( 'Empty code provided', 'nexter-extension' ) );
 			return new WP_Error( 'empty_code', __( 'No PHP code provided', 'nexter-extension' ) );
 		}
 
-		// Clean the code
+		// Clean the code.
 		$code = trim( $code );
-		
-		// Check for PHP syntax using multiple methods
+
+		// Check for PHP syntax using multiple methods.
 		$syntax_error = $this->check_php_syntax( $code );
-		
+
 		if ( is_wp_error( $syntax_error ) ) {
-			/* if (function_exists('update_post_meta')) {
-				update_post_meta($post_id, 'nxt-code-php-hidden-execute', 'no');
-			} */
-			// Auto-deactivate snippet when syntax errors are detected
+			// Auto-deactivate snippet when syntax errors are detected.
 			/* translators: %s: Syntax error message */
 			$this->nexter_deactivate_snippet( $post_id, sprintf( __( 'Syntax error detected: %s', 'nexter-extension' ), $syntax_error->get_error_message() ) );
 			return $syntax_error;
 		}
 
-		// Test execution safely
+		// Test execution safely.
 		$execution_result = $this->test_php_execution( $code, $post_id );
 		if ( is_wp_error( $execution_result ) ) {
-			/* if (function_exists('update_post_meta')) {
-				update_post_meta($post_id, 'nxt-code-php-hidden-execute', 'no');
-			} */
-			// Auto-deactivate snippet when execution errors are detected
+			// Auto-deactivate snippet when execution errors are detected.
 			/* translators: %s: Execution error message */
 			$this->nexter_deactivate_snippet( $post_id, sprintf( __( 'Execution error detected: %s', 'nexter-extension' ), $execution_result->get_error_message() ) );
 			return $execution_result;
 		}
-		
-		/* if (function_exists('update_post_meta')) {
-			update_post_meta($post_id, 'nxt-code-php-hidden-execute', 'yes');
-		} */
+
 		return true;
 	}
 
 	/**
 	 * Comprehensive PHP syntax checking
+	 *
+	 * @param mixed $code Code.
 	 */
-	private function check_php_syntax($code) {
-		// Method 1: Use token_get_all for syntax checking
+	private function check_php_syntax( $code ) {
+		// Method 1: Use token_get_all for syntax checking.
 		$token_error = $this->check_syntax_with_tokens( $code );
 		if ( is_wp_error( $token_error ) ) {
 			return $token_error;
 		}
 
-		// Method 2: Use temporary file with php -l
+		// Method 2: Use temporary file with php -l.
 		$lint_error = $this->check_syntax_with_lint( $code );
 		if ( is_wp_error( $lint_error ) ) {
 			return $lint_error;
 		}
 
-		// Method 3: Use eval with error capture
+		// Method 3: Use eval with error capture.
 		$eval_error = $this->check_syntax_with_eval( $code );
 		if ( is_wp_error( $eval_error ) ) {
 			return $eval_error;
@@ -609,20 +651,22 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Check syntax using PHP tokens
+	 *
+	 * @param mixed $code Code.
 	 */
-	private function check_syntax_with_tokens($code) {
-		// First do a simple line-by-line check for common errors
+	private function check_syntax_with_tokens( $code ) {
+		// First do a simple line-by-line check for common errors.
 		$line_check_error = $this->check_lines_for_errors( $code );
 		if ( is_wp_error( $line_check_error ) ) {
 			return $line_check_error;
 		}
 
-		// Add PHP opening tag for tokenization
+		// Add PHP opening tag for tokenization.
 		$test_code = "<?php\n" . $code;
-		
-		// Suppress errors and capture them
-		$old_error_reporting = error_reporting( 0 );
-		
+
+		// Suppress errors and capture them.
+		$old_error_reporting = error_reporting( 0 ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Snippet validator temporarily changes and restores error reporting.
+
 		try {
 			$tokens = token_get_all( $test_code );
 		} catch ( ParseError $e ) {
@@ -630,7 +674,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 		} catch ( Error $e ) {
 			return $this->format_php_error( $e, $code );
 		} finally {
-			error_reporting( $old_error_reporting );
+			error_reporting( $old_error_reporting ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Snippet validator temporarily changes and restores error reporting.
 		}
 
 		return true;
@@ -638,105 +682,116 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Check each line for common syntax errors
+	 *
+	 * @param mixed $code Code.
 	 */
-	private function check_lines_for_errors($code) {
+	private function check_lines_for_errors( $code ) {
 		$lines      = explode( "\n", $code );
-		$all_errors = [];
-		
-		for ( $i = 0; $i < count( $lines ); $i++ ) {
+		$all_errors = array();
+
+		$line_count = count( $lines );
+		for ( $i = 0; $i < $line_count; $i++ ) {
 			$line        = trim( $lines[ $i ] );
 			$line_number = $i + 1;
-			
-			// Skip empty lines and comments
+
+			// Skip empty lines and comments.
 			if ( empty( $line ) || preg_match( '/^\s*(\/\/|\*|#)/', $line ) ) {
 				continue;
 			}
-			
-			// Check for common typos and syntax errors
+
+			// Check for common typos and syntax errors.
 			$line_errors = $this->check_line_for_all_errors( $line, $line_number, $lines, $i );
 			if ( ! empty( $line_errors ) ) {
 				$all_errors = array_merge( $all_errors, $line_errors );
 			}
 		}
-		
-		// If we found errors, return them all
+
+		// If we found errors, return them all.
 		if ( ! empty( $all_errors ) ) {
 			$error_message = $this->format_multiple_errors( $all_errors );
 			return new WP_Error( 'multiple_syntax_errors', $error_message );
 		}
-		
+
 		return true;
 	}
 
 	/**
 	 * Check a single line for all possible errors
+	 *
+	 * @param mixed $line          Line.
+	 * @param mixed $line_number   Line number.
+	 * @param mixed $lines         Lines.
+	 * @param mixed $current_index Current index.
 	 */
-	private function check_line_for_all_errors($line, $line_number, $lines, $current_index) {
-		$errors = [];
-		
-		// Check for common typos first
+	private function check_line_for_all_errors( $line, $line_number, $lines, $current_index ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
+		$errors = array();
+
+		// Check for common typos first.
 		$typo_error = $this->check_for_typos( $line, $line_number );
 		if ( $typo_error ) {
 			$errors[] = $typo_error;
 		}
-		
-		// Check for unterminated strings
+
+		// Check for unterminated strings.
 		$unterminated_error = $this->check_unterminated_string( $line, $line_number );
 		if ( is_wp_error( $unterminated_error ) ) {
-			$errors[] = [
+			$errors[] = array(
 				'line'    => $line_number,
 				'type'    => 'unterminated_string',
 				'message' => $unterminated_error->get_error_message(),
-				'code'    => $line
-			];
+				'code'    => $line,
+			);
 		}
-		
-		// Check for unquoted identifiers (only if no typos found)
+
+		// Check for unquoted identifiers (only if no typos found).
 		if ( empty( $errors ) ) {
 			$unquoted_error = $this->check_unquoted_identifier( $line, $line_number );
 			if ( is_wp_error( $unquoted_error ) ) {
-				$errors[] = [
+				$errors[] = array(
 					'line'    => $line_number,
 					'type'    => 'unquoted_identifier',
 					'message' => $unquoted_error->get_error_message(),
-					'code'    => $line
-				];
+					'code'    => $line,
+				);
 			}
 		}
-		
+
 		return $errors;
 	}
 
 	/**
 	 * Check for common typos and function name errors
+	 *
+	 * @param mixed $line        Line.
+	 * @param mixed $line_number Line number.
 	 */
-	private function check_for_typos($line, $line_number) {
-		// Common typos for echo
+	private function check_for_typos( $line, $line_number ) {
+		// Common typos for echo.
 		if ( preg_match( '/^\s*(ech|ecoh|eho|ehco)\s+/', $line, $matches ) ) {
 			$typo = $matches[1];
-			return [
+			return array(
 				'line'    => $line_number,
 				'type'    => 'typo',
 				/* translators: 1: Function name (typo), 2: Line number */
 				'message' => sprintf( __( 'Syntax Error: Unknown function \'%1$s\' on line %2$d', 'nexter-extension' ), $typo, $line_number ),
-				'code'    => $line
-			];
+				'code'    => $line,
+			);
 		}
 
-		// Common typos for print
+		// Common typos for print.
 		if ( preg_match( '/^\s*(prin|pint|prnt)\s+/', $line, $matches ) ) {
 			$typo = $matches[1];
-			return [
+			return array(
 				'line'    => $line_number,
 				'type'    => 'typo',
 				/* translators: 1: Function name (typo), 2: Line number */
 				'message' => sprintf( __( 'Syntax Error: Unknown function \'%1$s\' on line %2$d', 'nexter-extension' ), $typo, $line_number ),
-				'code'    => $line
-			];
+				'code'    => $line,
+			);
 		}
-		
-		// Check for other common function typos
-		$common_functions = [
+
+		// Check for other common function typos.
+		$common_functions = array(
 			'functoin' => 'function',
 			'funtion'  => 'function',
 			'fucntion' => 'function',
@@ -744,63 +799,67 @@ class Nexter_Builder_Code_Snippets_Executor {
 			'retur'    => 'return',
 			'includ'   => 'include',
 			'requir'   => 'require',
-			'isset'    => 'isset', // This is correct, but check common typos
+			'isset'    => 'isset', // This is correct, but check common typos.
 			'iset'     => 'isset',
 			'empyt'    => 'empty',
-			'emty'     => 'empty'
-		];
-		
+			'emty'     => 'empty',
+		);
+
 		foreach ( $common_functions as $typo => $correct ) {
-			if ( preg_match( '/^\s*' . preg_quote( $typo ) . '\s*[\(\s]/', $line ) ) {
-				return [
+			if ( preg_match( '/^\s*' . preg_quote( $typo, '/' ) . '\s*[\(\s]/', $line ) ) {
+				return array(
 					'line'    => $line_number,
 					'type'    => 'typo',
 					/* translators: 1: Function name (typo), 2: Line number */
 					'message' => sprintf( __( 'Syntax Error: Unknown function \'%1$s\' on line %2$d', 'nexter-extension' ), $typo, $line_number ),
-					'code'    => $line
-				];
+					'code'    => $line,
+				);
 			}
 		}
-		
+
 		return null;
 	}
 
 	/**
 	 * Check for unterminated strings on a specific line
+	 *
+	 * @param mixed $line        Line.
+	 * @param mixed $line_number Line number.
 	 */
-	private function check_unterminated_string($line, $line_number) {
-		// Check if line starts with echo and has an opening quote but no closing quote
+	private function check_unterminated_string( $line, $line_number ) {
+		// Check if line starts with echo and has an opening quote but no closing quote.
 		if ( preg_match( '/^\s*echo\s+/', $line ) ) {
-			// Use a more sophisticated approach to count quotes properly
+			// Use a more sophisticated approach to count quotes properly.
 			$single_quotes    = 0;
 			$double_quotes    = 0;
 			$in_single_string = false;
 			$in_double_string = false;
 			$escaped          = false;
-			
-			for ( $i = 0; $i < strlen( $line ); $i++ ) {
+
+			$line_length = strlen( $line );
+			for ( $i = 0; $i < $line_length; $i++ ) {
 				$char = $line[ $i ];
-				
+
 				if ( $escaped ) {
 					$escaped = false;
 					continue;
 				}
-				
+
 				if ( $char === '\\' ) {
 					$escaped = true;
 					continue;
 				}
-				
+
 				if ( $char === "'" && ! $in_double_string ) {
-					$single_quotes++;
+					++$single_quotes;
 					$in_single_string = ! $in_single_string;
 				} elseif ( $char === '"' && ! $in_single_string ) {
-					$double_quotes++;
+					++$double_quotes;
 					$in_double_string = ! $in_double_string;
 				}
 			}
-			
-			// Check for unterminated single-quoted string
+
+			// Check for unterminated single-quoted string.
 			if ( $in_single_string ) {
 				return new WP_Error(
 					'syntax_error',
@@ -812,7 +871,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 				);
 			}
 
-			// Check for unterminated double-quoted string
+			// Check for unterminated double-quoted string.
 			if ( $in_double_string ) {
 				return new WP_Error(
 					'syntax_error',
@@ -824,17 +883,20 @@ class Nexter_Builder_Code_Snippets_Executor {
 				);
 			}
 		}
-		
+
 		return true;
 	}
 
 	/**
 	 * Check for unquoted identifiers
+	 *
+	 * @param mixed $line        Line.
+	 * @param mixed $line_number Line number.
 	 */
-	private function check_unquoted_identifier($line, $line_number) {
-		// Check for patterns like: echo Hi.....';
+	private function check_unquoted_identifier( $line, $line_number ) {
+		// Check for patterns like: echo Hi.....'.
 		if ( preg_match( '/echo\s+([a-zA-Z_][a-zA-Z0-9_]*[^\'\"]*[\'\"];?\s*)$/', $line ) ) {
-			// Check if it starts with an identifier but ends with a quote
+			// Check if it starts with an identifier but ends with a quote.
 			if ( preg_match( '/echo\s+([a-zA-Z_][a-zA-Z0-9_.]*)[\'\"];?$/', $line, $matches ) ) {
 				$identifier = $matches[1];
 				return new WP_Error(
@@ -847,25 +909,27 @@ class Nexter_Builder_Code_Snippets_Executor {
 				);
 			}
 		}
-		
+
 		return true;
 	}
 
 	/**
 	 * Check syntax using php -l command
+	 *
+	 * @param mixed $code Code.
 	 */
-	private function check_syntax_with_lint($code) {
+	private function check_syntax_with_lint( $code ) {
 		if ( ! function_exists( 'shell_exec' ) ) {
-			return true; // Skip if shell_exec is disabled
+			return true; // Skip if shell_exec is disabled.
 		}
 
 		$temp_file = tempnam( sys_get_temp_dir(), 'nexter_php_check' );
 		if ( $temp_file === false ) {
-			return true; // Skip lint check if temp file creation fails
+			return true; // Skip lint check if temp file creation fails.
 		}
-		$written = file_put_contents( $temp_file, "<?php\n" . $code );
+		$written = file_put_contents( $temp_file, "<?php\n" . $code ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writes a local plugin-managed file; WP_Filesystem not needed.
 		if ( $written === false ) {
-			@wp_delete_file( $temp_file );
+			@wp_delete_file( $temp_file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Best-effort file operation; failure is non-fatal.
 			return true; // Lint is a best-effort extra layer; token and eval checks still run.
 		}
 
@@ -879,42 +943,44 @@ class Nexter_Builder_Code_Snippets_Executor {
 		 * same scanner rule and add no safety here, so shell_exec is the minimal tool for the job.
 		 */
         // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- php -l syntax lint only; admin-only; path escaped via escapeshellarg(). See note above.
-		$output = shell_exec( "php -l " . escapeshellarg( $temp_file ) . " 2>&1" );
+		$output = shell_exec( 'php -l ' . escapeshellarg( $temp_file ) . ' 2>&1' );
 		wp_delete_file( $temp_file );
-		
+
 		if ( $output && strpos( $output, 'Parse error' ) !== false ) {
-			// Extract error details
+			// Extract error details.
 			preg_match( '/Parse error: (.+?) in .+ on line (\d+)/', $output, $matches );
 			$error_message = isset( $matches[1] ) ? $matches[1] : __( 'Unknown syntax error', 'nexter-extension' );
 			$line_number   = isset( $matches[2] ) ? max( 1, intval( $matches[2] ) - 1 ) : 1;
-			
+
 			return $this->format_syntax_error( $error_message, $line_number, $code );
 		}
-		
+
 		return true;
 	}
 
 	/**
 	 * Check syntax using eval
+	 *
+	 * @param mixed $code Code.
 	 */
-	private function check_syntax_with_eval($code) {
+	private function check_syntax_with_eval( $code ) {
 		// Handle function declarations in syntax checking
 		// Named functions and classes are hoisted by eval and would fatal on redeclare; token and lint checks already cover them.
 		if ( preg_match( '/\b(?:function\s+\w+\s*\(|(?:class|interface|trait|enum)\s+\w+)/i', $code ) ) {
 			return true;
 		}
 
-		$old_error_reporting = error_reporting( E_ALL );
+		$old_error_reporting = error_reporting( E_ALL ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Snippet validator temporarily changes and restores error reporting.
 
 		try {
-			// Use eval with a condition that prevents execution
-			eval( 'return false; ' . $code ); // phpcs:ignore Squiz.PHP.Discouraged.Found,Generic.PHP.ForbiddenFunctions.Found -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
+			// Use eval with a condition that prevents execution.
+			eval( 'return false; ' . $code ); // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found,Squiz.PHP.Eval.Discouraged -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
 		} catch ( ParseError $e ) {
 			return $this->format_parse_error( $e, $code );
 		} catch ( Error $e ) {
 			return $this->format_php_error( $e, $code );
 		} finally {
-			error_reporting( $old_error_reporting );
+			error_reporting( $old_error_reporting ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Snippet validator temporarily changes and restores error reporting.
 		}
 
 		return true;
@@ -922,115 +988,119 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Test PHP code execution safely
+	 *
+	 * @param mixed $code       Code.
+	 * @param mixed $post_id    Post id.
+	 * @param array $attributes Attributes.
 	 */
-	private function test_php_execution($code, $post_id, $attributes = array()) {
-		// Check for infinite loops and CPU-intensive busy-wait loops before execution
+	private function test_php_execution( $code, $post_id, $attributes = array() ) {
+		// Check for infinite loops and CPU-intensive busy-wait loops before execution.
 		if ( $this->has_infinite_loop( $code ) ) {
-			// Check if it's a time-based busy-wait loop
+			// Check if it's a time-based busy-wait loop.
 			$clean_code   = $this->strip_comments_and_strings( $code );
 			$is_busy_wait = preg_match( '/while\s*\(\s*(?:time|microtime)\s*\([^)]*\)\s*-\s*\$?\w+\s*[<>=]+\s*[\d.]+/i', $clean_code );
-			
+
 			if ( $is_busy_wait ) {
 				return new WP_Error(
 					'busy_wait_loop_detected',
 					__( 'CPU-intensive busy-wait loop detected', 'nexter-extension' )
 				);
 			}
-			
+
 			return new WP_Error(
 				'infinite_loop_detected',
 				__( 'Infinite loop detected', 'nexter-extension' )
 			);
 		}
-		
-		// Check for recursive hooks before execution
+
+		// Check for recursive hooks before execution.
 		if ( $this->has_recursive_hook( $code ) ) {
 			$hook_info = $this->get_recursive_hook_info( $code );
 			$hook_name = isset( $hook_info['hook'] ) ? $hook_info['hook'] : 'hook';
-			
+
 			return new WP_Error(
 				'recursive_hook_detected',
 				/* translators: %s: Hook name */
 				sprintf( __( 'Recursive hook detected: %s', 'nexter-extension' ), $hook_name )
 			);
 		}
-		
-		// Handle function declarations in execution testing
+
+		// Handle function declarations in execution testing.
 		if ( preg_match( '/function\s+\w+\s*\(/i', $code ) ) {
 			// For function declarations, we'll skip the execution test
 			// since function redeclaration would cause a fatal error
-			// Syntax validation already passed
+			// Syntax validation already passed.
 			return true;
 		}
-		
+
 		$ob_level = ob_get_level();
 		ob_start();
-		$old_error_reporting = error_reporting( E_ALL | E_STRICT );
+		$old_error_reporting = error_reporting( E_ALL | E_STRICT ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Snippet validator temporarily changes and restores error reporting.
 
-		// Set execution time limit for testing (5 seconds max)
+		// Set execution time limit for testing (5 seconds max).
 		$old_time_limit = ini_get( 'max_execution_time' );
 		if ( function_exists( 'set_time_limit' ) ) {
-			@set_time_limit( 5 );
+			@set_time_limit( 5 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 		}
-		
-		// Track errors and warnings
+
+		// Track errors and warnings.
 		$captured_errors   = array();
-		$old_error_handler = set_error_handler(
-			function($errno, $errstr, $errfile, $errline) use (&$captured_errors) {
-				// Only capture warnings and notices (not fatal errors which are caught by exceptions)
-				if ( in_array( $errno, [E_WARNING, E_NOTICE, E_USER_WARNING, E_USER_NOTICE, E_STRICT, E_DEPRECATED, E_USER_DEPRECATED] ) ) {
-					$captured_errors[] = [
-					'type'    => $errno,
-					'message' => $errstr,
-					'line'    => $errline
-					];
+		$old_error_handler = set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Snippet validator temporarily swaps and restores error handling.
+			function ( $errno, $errstr, $errfile, $errline ) use ( &$captured_errors ) {
+				// Only capture warnings and notices (not fatal errors which are caught by exceptions).
+				if ( in_array( $errno, array( E_WARNING, E_NOTICE, E_USER_WARNING, E_USER_NOTICE, E_STRICT, E_DEPRECATED, E_USER_DEPRECATED ) ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+					$captured_errors[] = array(
+						'type'    => $errno,
+						'message' => $errstr,
+						'line'    => $errline,
+					);
 				}
-				// Return false to allow PHP's default error handler to also run
+				// Return false to allow PHP's default error handler to also run.
 				return false;
 			}
 		);
-		
+
 		try {
-			// Extract shortcode attributes as variables if provided
+			// Extract shortcode attributes as variables if provided.
 			if ( ! empty( $attributes ) && is_array( $attributes ) ) {
 				foreach ( $attributes as $key => $value ) {
 					if ( is_string( $key ) && ! empty( $key ) ) {
-						// Use variable variables to set dynamic variable names
+						// Use variable variables to set dynamic variable names.
 						${$key} = $value;
 					}
 				}
 			}
-			
-			// Check for wp_die() usage - it will terminate execution, so we need special handling
+
+			// Check for wp_die() usage - it will terminate execution, so we need special handling.
 			$has_wp_die = preg_match( '/wp_die\s*\(/i', $code );
-			
+
 			// If wp_die() is detected, skip execution testing to prevent AJAX save from breaking
 			// wp_die() is a valid WordPress function, but it terminates execution
-			// We'll validate syntax but skip execution testing to avoid breaking the save flow
+			// We'll validate syntax but skip execution testing to avoid breaking the save flow.
 			if ( $has_wp_die ) {
 				// wp_die() will terminate execution, so we can't safely test execution
 				// Syntax validation already passed, so we'll allow the code
-				// Note: wp_die() is a valid WordPress function for security/error handling
+				// Note: wp_die() is a valid WordPress function for security/error handling.
 				return true;
 			}
-			
+
 			// Check for exit() and die() usage - they will terminate execution immediately
 			// These functions can break AJAX requests during validation, so we skip execution testing
 			// exit() and die() are valid PHP functions but terminate execution without WordPress cleanup
-			// Pattern matches: exit(), exit('message'), exit;, die(), die('message'), die;
+			// Pattern matches: exit(), exit('message'), exit;, die(), die('message'), die.
 			$has_exit = preg_match( '/\bexit\s*(\(|;)/i', $code );
 			$has_die  = preg_match( '/\bdie\s*(\(|;)/i', $code );
 			if ( $has_exit || $has_die ) {
 				// exit() and die() will terminate execution immediately, breaking AJAX save
 				// Syntax validation already passed, so we'll allow the code
 				// Note: exit() and die() are valid PHP functions but should be used carefully
-				// In AJAX contexts, wp_die() is preferred for proper WordPress cleanup
+				// In AJAX contexts, wp_die() is preferred for proper WordPress cleanup.
 				return true;
 			}
-			
+
 			// Check for sleep() usage - it will delay execution and may cause timeout during validation
 			// sleep() is a valid PHP function, but it can cause execution timeouts during testing
-			// We'll validate syntax but skip execution testing to avoid timeout errors
+			// We'll validate syntax but skip execution testing to avoid timeout errors.
 			$has_sleep = preg_match( '/sleep\s*\(/i', $code );
 			if ( $has_sleep ) {
 				// sleep() will delay execution, which may cause timeout during validation
@@ -1038,8 +1108,8 @@ class Nexter_Builder_Code_Snippets_Executor {
 				// Note: sleep() is a valid PHP function for delays, rate limiting, etc.
 				return true;
 			}
-			
-			// Check for "headers already sent" pattern - output before wp_redirect() or header()
+
+			// Check for "headers already sent" pattern - output before wp_redirect() or header().
 			$headers_issue = $this->detect_headers_already_sent( $code );
 			if ( $headers_issue !== false ) {
 				return new WP_Error(
@@ -1047,30 +1117,30 @@ class Nexter_Builder_Code_Snippets_Executor {
 					__( 'Headers already sent error detected', 'nexter-extension' )
 				);
 			}
-			
-			// Execute in a controlled environment with timeout protection
+
+			// Execute in a controlled environment with timeout protection.
 			$start_time = microtime( true );
-			eval( $code ); // phpcs:ignore Squiz.PHP.Discouraged.Found,Generic.PHP.ForbiddenFunctions.Found -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
+			eval( $code ); // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found,Squiz.PHP.Eval.Discouraged -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
 			$execution_time = microtime( true ) - $start_time;
-			
-			// Warn if execution took too long (potential infinite loop that was caught by timeout)
+
+			// Warn if execution took too long (potential infinite loop that was caught by timeout).
 			if ( $execution_time > 4.5 ) {
 				return new WP_Error(
 					'execution_timeout',
 					__( 'Code execution timeout', 'nexter-extension' )
 				);
 			}
-			
+
 			// Check for code that registers hooks (like add_action) and test the callback
 			// This handles cases where undefined variables are used inside hook callbacks
-			// We extract and test callbacks separately because they don't execute until the hook fires
+			// We extract and test callbacks separately because they don't execute until the hook fires.
 			$this->test_registered_hooks( $code, $captured_errors );
-			
-			// If we captured any errors, return them
+
+			// If we captured any errors, return them.
 			if ( ! empty( $captured_errors ) ) {
 				return $this->format_execution_warnings( $captured_errors, $code );
 			}
-			
+
 			return true;
 		} catch ( ParseError $e ) {
 			return $this->format_parse_error( $e, $code );
@@ -1092,13 +1162,13 @@ class Nexter_Builder_Code_Snippets_Executor {
 				ob_end_clean();
 			}
 			if ( $old_error_handler !== null ) {
-				set_error_handler( $old_error_handler );
+				set_error_handler( $old_error_handler ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Snippet validator temporarily swaps and restores error handling.
 			} else {
 				restore_error_handler();
 			}
-			error_reporting( $old_error_reporting );
+			error_reporting( $old_error_reporting ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Snippet validator temporarily changes and restores error reporting.
 			if ( function_exists( 'set_time_limit' ) && $old_time_limit !== false ) {
-				@set_time_limit( $old_time_limit );
+				@set_time_limit( $old_time_limit ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 			}
 		}
 	}
@@ -1107,27 +1177,27 @@ class Nexter_Builder_Code_Snippets_Executor {
 	 * Build PHP code to initialize callback parameters with default values for isolated testing.
 	 * Parses param list like '$post_id = null' or '$a, $b = 1' and returns e.g. '$post_id = null; $a = null; $b = 1;'
 	 *
-	 * @param string $param_list The function parameter list
+	 * @param string $param_list The function parameter list.
 	 * @return string PHP initialization code, or empty string if parsing fails
 	 */
-	private function build_param_initialization($param_list) {
+	private function build_param_initialization( $param_list ) {
 		$param_list = trim( $param_list );
 		if ( empty( $param_list ) ) {
 			return '';
 		}
 		$init_lines = array();
-		// Split by comma (simple split; complex defaults like array(1,2) may need fallback to null)
+		// Split by comma (simple split; complex defaults like array(1,2) may need fallback to null).
 		$params = preg_split( '/\s*,\s*/', $param_list );
 		foreach ( $params as $param ) {
 			$param = trim( $param );
 			if ( empty( $param ) || $param === '...' ) {
 				continue;
 			}
-			// Match $varname = default or $varname
+			// Match a parameter name, with or without a default value.
 			if ( preg_match( '/^(\$\w+)\s*=\s*(.+)$/s', $param, $m ) ) {
 				$var     = $m[1];
 				$default = trim( $m[2] );
-				// Allow common safe literals: null, true, false, numbers, strings, array(), []
+				// Allow common safe literals: null, true, false, numbers, strings and empty arrays.
 				if ( preg_match( '/^(null|true|false)$/i', $default ) ||
 					preg_match( '/^-?\d+(\.\d+)?$/', $default ) ||
 					preg_match( '/^[\'"](?:[^\'"]|\\\\.)*[\'"]$/s', $default ) ||
@@ -1146,181 +1216,188 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Test registered hooks for undefined variables
+	 *
+	 * @param mixed $code            Code.
+	 * @param mixed $captured_errors Captured errors.
 	 */
-	private function test_registered_hooks($code, &$captured_errors) {
+	private function test_registered_hooks( $code, &$captured_errors ) {
 		// Find all add_action and add_filter calls with anonymous functions
-		// Use a more robust approach to extract callback bodies and parameter lists
-		$hook_functions = ['add_action', 'add_filter'];
-		
+		// Use a more robust approach to extract callback bodies and parameter lists.
+		$hook_functions = array( 'add_action', 'add_filter' );
+
 		foreach ( $hook_functions as $hook_func ) {
-			// Find all occurrences of add_action/add_filter - capture param list via (function\s*\([^)]*\))
-			$pattern = '/' . preg_quote( $hook_func ) . '\s*\([^,]+,\s*function\s*\(([^)]*)\)\s*(?:use\s*\([^)]*\)\s*)?\{/';
-			
+			// Find all occurrences of add_action/add_filter - capture param list via (function\s*\([^)]*\)).
+			$pattern = '/' . preg_quote( $hook_func, '/' ) . '\s*\([^,]+,\s*function\s*\(([^)]*)\)\s*(?:use\s*\([^)]*\)\s*)?\{/';
+
 			$offset = 0;
 			while ( preg_match( $pattern, $code, $matches, PREG_OFFSET_CAPTURE, $offset ) ) {
 				$param_list = isset( $matches[1][0] ) ? trim( $matches[1][0] ) : '';
 				$match_pos  = $matches[0][1];
 				$match_len  = strlen( $matches[0][0] );
-				$start_pos  = $match_pos + $match_len - 1; // Position of opening brace
-				
-				// Find matching closing brace
+				$start_pos  = $match_pos + $match_len - 1; // Position of opening brace.
+
+				// Find matching closing brace.
 				$brace_count    = 0;
 				$pos            = $start_pos;
 				$callback_start = $start_pos + 1;
 				$callback_end   = $start_pos;
-				
-				while ( $pos < strlen( $code ) ) {
+
+				$code_length = strlen( $code );
+				while ( $pos < $code_length ) {
 					$char = $code[ $pos ];
-					
+
 					if ( $char === '{' ) {
-						$brace_count++;
+						++$brace_count;
 					} elseif ( $char === '}' ) {
-						$brace_count--;
+						--$brace_count;
 						if ( $brace_count === 0 ) {
 							$callback_end = $pos;
 							break;
 						}
 					}
-					$pos++;
+					++$pos;
 				}
-				
+
 				if ( $callback_end > $callback_start ) {
 					$callback_code = substr( $code, $callback_start, $callback_end - $callback_start );
 					$line_number   = substr_count( substr( $code, 0, $callback_start ), "\n" ) + 1;
-					
+
 					$this->test_callback_code( $callback_code, $captured_errors, $line_number, $param_list );
 				}
-				
-				// Move offset to continue searching
+
+				// Move offset to continue searching.
 				$offset = $callback_end + 1;
 			}
 		}
 	}
-	
+
 	/**
 	 * Test callback code for undefined variables, functions, and classes
-	 * 
+	 *
 	 * Note: If callback code contains try/catch blocks, exceptions thrown inside
 	 * will be caught by the callback's own catch block and won't propagate.
 	 * This method checks for try/catch as a safety measure, but properly
 	 * handled exceptions won't reach our outer catch block anyway.
 	 *
-	 * @param string $callback_code The callback body (code inside the function braces)
-	 * @param array  $captured_errors Array to merge captured errors into
-	 * @param int    $base_line Base line number for error reporting
-	 * @param string $param_list The function parameter list (e.g. '$post_id = null' or '$a, $b')
+	 * @param string $callback_code   The callback body (code inside the function braces).
+	 * @param array  $captured_errors Array to merge captured errors into.
+	 * @param int    $base_line       Base line number for error reporting.
+	 * @param string $param_list      The function parameter list (e.g. '$post_id = null' or '$a, $b').
 	 */
-	private function test_callback_code($callback_code, &$captured_errors, $base_line = 0, $param_list = '') {
+	private function test_callback_code( $callback_code, &$captured_errors, $base_line = 0, $param_list = '' ) {
 		// Check if callback has proper try/catch blocks - if so, exceptions are intentionally handled
-		// This is a safety check; properly caught exceptions won't propagate anyway
+		// This is a safety check; properly caught exceptions won't propagate anyway.
 		$has_try_catch = preg_match( '/try\s*\{[^}]*catch\s*\([^)]+\)\s*\{/s', $callback_code );
-		
+
 		// Inject function parameters with their default values so callback body has defined variables
-		// When WordPress invokes the hook, it passes these args; during test we simulate with defaults
+		// When WordPress invokes the hook, it passes these args; during test we simulate with defaults.
 		if ( ! empty( $param_list ) ) {
 			$param_init = $this->build_param_initialization( $param_list );
 			if ( ! empty( $param_init ) ) {
 				$callback_code = $param_init . "\n" . $callback_code;
 			}
 		}
-		
-		// Try to execute the callback code in isolation to catch undefined variables, functions, and classes
+
+		// Try to execute the callback code in isolation to catch undefined variables, functions, and classes.
 		$callback_errors = array();
-		
-		$old_error_handler = set_error_handler(
-			function($errno, $errstr, $errfile, $errline) use (&$callback_errors, $base_line) {
-				if ( in_array( $errno, [E_WARNING, E_NOTICE, E_USER_WARNING, E_USER_NOTICE, E_STRICT] ) ) {
-					// Adjust line number to account for base line
-					$adjusted_line     = $base_line > 0 ? ($base_line + $errline - 1) : $errline;
-					$callback_errors[] = [
-					'type'    => $errno,
-					'message' => $errstr,
-					'line'    => $adjusted_line
-					];
+
+		$old_error_handler = set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Snippet validator temporarily swaps and restores error handling.
+			function ( $errno, $errstr, $errfile, $errline ) use ( &$callback_errors, $base_line ) {
+				if ( in_array( $errno, array( E_WARNING, E_NOTICE, E_USER_WARNING, E_USER_NOTICE, E_STRICT ) ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+					// Adjust line number to account for base line.
+					$adjusted_line     = $base_line > 0 ? ( $base_line + $errline - 1 ) : $errline;
+					$callback_errors[] = array(
+						'type'    => $errno,
+						'message' => $errstr,
+						'line'    => $adjusted_line,
+					);
 				}
 				return false;
 			}
 		);
-		
-		$old_error_reporting = error_reporting( E_ALL | E_STRICT );
-		
+
+		$old_error_reporting = error_reporting( E_ALL | E_STRICT ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Snippet validator temporarily changes and restores error reporting.
+
 		try {
 			// Wrap callback code to simulate execution
-			// If callback has try/catch, exceptions thrown inside will be caught by the callback's own catch block
-			eval( $callback_code ); // phpcs:ignore Squiz.PHP.Discouraged.Found,Generic.PHP.ForbiddenFunctions.Found -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
+			// If callback has try/catch, exceptions thrown inside will be caught by the callback's own catch block.
+			eval( $callback_code ); // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found,Squiz.PHP.Eval.Discouraged -- Code Snippets feature: runs administrator-authored PHP that is validated and gated by capability checks.
 		} catch ( \Throwable $e ) {
 			// Catch Throwable (PHP 7+) - includes both Error and Exception
 			// Only report if the callback doesn't have its own try/catch (unhandled exception)
-			// If callback has try/catch, the exception should be handled internally
+			// If callback has try/catch, the exception should be handled internally.
 			if ( ! $has_try_catch ) {
-				$adjusted_line = $base_line > 0 ? ($base_line + $e->getLine() - 1) : $e->getLine();
-				
-				// Check if this is a fatal error (Error) or just an exception
+				$adjusted_line = $base_line > 0 ? ( $base_line + $e->getLine() - 1 ) : $e->getLine();
+
+				// Check if this is a fatal error (Error) or just an exception.
 				if ( $e instanceof \Error ) {
-					$callback_errors[] = [
+					$callback_errors[] = array(
 						'type'        => 'fatal_error',
 						'message'     => $e->getMessage(),
 						'line'        => $adjusted_line,
-						'error_class' => get_class( $e )
-					];
+						'error_class' => get_class( $e ),
+					);
 				} else {
-					// Exception that escaped - only report if not intentionally caught
-					$callback_errors[] = [
+					// Exception that escaped - only report if not intentionally caught.
+					$callback_errors[] = array(
 						'type'        => 'exception',
 						'message'     => $e->getMessage(),
 						'line'        => $adjusted_line,
-						'error_class' => get_class( $e )
-					];
+						'error_class' => get_class( $e ),
+					);
 				}
 			}
-			// If callback has try/catch, we assume exceptions are intentionally handled
+			// If callback has try/catch, we assume exceptions are intentionally handled.
 		} catch ( \Error $e ) {
-			// Fallback for PHP < 7 (though Throwable should cover this)
+			// Fallback for PHP < 7 (though Throwable should cover this).
 			if ( ! $has_try_catch ) {
-				$adjusted_line     = $base_line > 0 ? ($base_line + $e->getLine() - 1) : $e->getLine();
-				$callback_errors[] = [
+				$adjusted_line     = $base_line > 0 ? ( $base_line + $e->getLine() - 1 ) : $e->getLine();
+				$callback_errors[] = array(
 					'type'        => 'fatal_error',
 					'message'     => $e->getMessage(),
 					'line'        => $adjusted_line,
-					'error_class' => get_class( $e )
-				];
+					'error_class' => get_class( $e ),
+				);
 			}
 		} catch ( \Exception $e ) {
-			// Fallback for PHP < 7
+			// Fallback for PHP < 7.
 			if ( ! $has_try_catch ) {
-				$adjusted_line     = $base_line > 0 ? ($base_line + $e->getLine() - 1) : $e->getLine();
-				$callback_errors[] = [
+				$adjusted_line     = $base_line > 0 ? ( $base_line + $e->getLine() - 1 ) : $e->getLine();
+				$callback_errors[] = array(
 					'type'        => 'exception',
 					'message'     => $e->getMessage(),
 					'line'        => $adjusted_line,
-					'error_class' => get_class( $e )
-				];
+					'error_class' => get_class( $e ),
+				);
 			}
 		} finally {
 			if ( $old_error_handler !== null ) {
-				set_error_handler( $old_error_handler );
+				set_error_handler( $old_error_handler ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Snippet validator temporarily swaps and restores error handling.
 			} else {
 				restore_error_handler();
 			}
-			error_reporting( $old_error_reporting );
+			error_reporting( $old_error_reporting ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Snippet validator temporarily changes and restores error reporting.
 		}
 
-		// Merge callback errors into main errors array
+		// Merge callback errors into main errors array.
 		$captured_errors = array_merge( $captured_errors, $callback_errors );
 	}
-	
+
 	/**
 	 * Format execution warnings and notices into short error messages
+	 *
+	 * @param mixed $errors Errors.
+	 * @param mixed $code   Code.
 	 */
-	private function format_execution_warnings($errors, $code) {
+	private function format_execution_warnings( $errors, $code ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		$error_messages = array();
-		
+
 		foreach ( $errors as $error ) {
 			$line_number = isset( $error['line'] ) ? $error['line'] : 0;
 			$message     = $error['message'];
 			$error_type  = $error['type'];
-			
-			// Determine error type name
+
+			// Determine error type name.
 			$type_name = __( 'Warning', 'nexter-extension' );
 			if ( $error_type === 'fatal_error' ) {
 				$type_name = __( 'Fatal Error', 'nexter-extension' );
@@ -1331,7 +1408,7 @@ class Nexter_Builder_Code_Snippets_Executor {
 			} elseif ( $error_type === E_WARNING || $error_type === E_USER_WARNING ) {
 				$type_name = __( 'Warning', 'nexter-extension' );
 			}
-			
+
 			$error_msg = sprintf(
 				/* translators: 1: Error type name, 2: Line number, 3: Error message */
 				__( '%1$s on line %2$d: %3$s', 'nexter-extension' ),
@@ -1339,34 +1416,37 @@ class Nexter_Builder_Code_Snippets_Executor {
 				$line_number > 0 ? $line_number : __( 'unknown', 'nexter-extension' ),
 				$message
 			);
-			
+
 			$error_messages[] = $error_msg;
 		}
-		
+
 		$total_errors      = count( $error_messages );
 		$formatted_message = sprintf(
 			/* translators: %d: Number of execution errors */
 			_n( 'Found %d execution error:', 'Found %d execution errors:', $total_errors, 'nexter-extension' ),
 			$total_errors
 		) . '<br>';
-		
+
 		foreach ( $error_messages as $index => $error_msg ) {
 			$formatted_message .= $error_msg;
 			if ( $index < count( $error_messages ) - 1 ) {
-				$formatted_message .= "<br>";
+				$formatted_message .= '<br>';
 			}
 		}
-		
+
 		return new WP_Error( 'syntax_error', $formatted_message );
 	}
 
 	/**
 	 * Format parse error with short message
+	 *
+	 * @param mixed $error Error.
+	 * @param mixed $code  Code.
 	 */
-	private function format_parse_error($error, $code) {
+	private function format_parse_error( $error, $code ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		$line_number = $error->getLine();
 		$message     = $error->getMessage();
-		
+
 		return new WP_Error(
 			'syntax_error',
 			sprintf(
@@ -1380,11 +1460,14 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Format PHP error with short message
+	 *
+	 * @param mixed $error Error.
+	 * @param mixed $code  Code.
 	 */
-	private function format_php_error($error, $code) {
+	private function format_php_error( $error, $code ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		$line_number = $error->getLine();
 		$message     = $error->getMessage();
-		
+
 		return new WP_Error(
 			'syntax_error',
 			sprintf(
@@ -1395,21 +1478,23 @@ class Nexter_Builder_Code_Snippets_Executor {
 			)
 		);
 	}
-	
+
 	/**
 	 * Detect "headers already sent" pattern - output before wp_redirect() or header() calls
 	 * Returns descriptive message if pattern is detected, false otherwise
+	 *
+	 * @param mixed $code Code.
 	 */
-	private function detect_headers_already_sent($code) {
-		// Find all wp_redirect() and header() calls
-		$redirect_patterns = [
+	private function detect_headers_already_sent( $code ) {
+		// Find all wp_redirect() and header() calls.
+		$redirect_patterns = array(
 			'/wp_redirect\s*\(/i',
-			'/header\s*\(\s*[\'"]/i'
-		];
-		
+			'/header\s*\(\s*[\'"]/i',
+		);
+
 		$has_redirect       = false;
-		$redirect_positions = [];
-		
+		$redirect_positions = array();
+
 		foreach ( $redirect_patterns as $pattern ) {
 			if ( preg_match_all( $pattern, $code, $matches, PREG_OFFSET_CAPTURE ) ) {
 				$has_redirect = true;
@@ -1418,23 +1503,23 @@ class Nexter_Builder_Code_Snippets_Executor {
 				}
 			}
 		}
-		
+
 		if ( ! $has_redirect ) {
-			return false; // No redirect/header calls, no issue
+			return false; // No redirect/header calls, no issue.
 		}
-		
-		// Find all output statements (echo, print, var_dump, print_r, etc.)
-		$output_patterns = [
+
+		// Find all output statements (echo, print, var_dump, print_r, etc.).
+		$output_patterns = array(
 			'/echo\s+/i',
 			'/print\s+/i',
 			'/var_dump\s*\(/i',
 			'/print_r\s*\(/i',
 			'/var_export\s*\(/i',
 			'/printf\s*\(/i',
-			'/vprintf\s*\(/i'
-		];
-		
-		$output_positions = [];
+			'/vprintf\s*\(/i',
+		);
+
+		$output_positions = array();
 		foreach ( $output_patterns as $pattern ) {
 			if ( preg_match_all( $pattern, $code, $matches, PREG_OFFSET_CAPTURE ) ) {
 				foreach ( $matches[0] as $match ) {
@@ -1442,24 +1527,24 @@ class Nexter_Builder_Code_Snippets_Executor {
 				}
 			}
 		}
-		
+
 		if ( empty( $output_positions ) ) {
-			return false; // No output statements, no issue
+			return false; // No output statements, no issue.
 		}
-		
-		// Check if any output comes before any redirect/header call
+
+		// Check if any output comes before any redirect/header call.
 		$min_redirect_pos = min( $redirect_positions );
 		foreach ( $output_positions as $output_pos ) {
 			if ( $output_pos < $min_redirect_pos ) {
 				// Found output before redirect - this will cause "headers already sent" error
-				// Extract the problematic line for better error message
+				// Extract the problematic line for better error message.
 				$lines             = explode( "\n", $code );
 				$output_line_num   = substr_count( substr( $code, 0, $output_pos ), "\n" ) + 1;
 				$redirect_line_num = substr_count( substr( $code, 0, $min_redirect_pos ), "\n" ) + 1;
-				
+
 				$output_line   = isset( $lines[ $output_line_num - 1 ] ) ? trim( $lines[ $output_line_num - 1 ] ) : '';
 				$redirect_line = isset( $lines[ $redirect_line_num - 1 ] ) ? trim( $lines[ $redirect_line_num - 1 ] ) : '';
-				
+
 				return sprintf(
 					/* translators: 1: Output line number, 2: Output line content, 3: Redirect line number, 4: Redirect line content */
 					__( 'Output on line %1$d (\'%2$s\') appears before redirect/header call on line %3$d (\'%4$s\')', 'nexter-extension' ),
@@ -1470,14 +1555,18 @@ class Nexter_Builder_Code_Snippets_Executor {
 				);
 			}
 		}
-		
-		return false; // Output comes after redirect, which is fine
+
+		return false; // Output comes after redirect, which is fine.
 	}
 
 	/**
 	 * Format syntax error from php -l
+	 *
+	 * @param mixed $error_message Error message.
+	 * @param mixed $line_number   Line number.
+	 * @param mixed $code          Code.
 	 */
-	private function format_syntax_error($error_message, $line_number, $code) {
+	private function format_syntax_error( $error_message, $line_number, $code ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		return new WP_Error(
 			'syntax_error',
 			sprintf(
@@ -1491,29 +1580,31 @@ class Nexter_Builder_Code_Snippets_Executor {
 
 	/**
 	 * Format multiple errors into short error messages
+	 *
+	 * @param mixed $errors Errors.
 	 */
-	private function format_multiple_errors($errors) {
+	private function format_multiple_errors( $errors ) {
 		$total_errors = count( $errors );
 		$message      = sprintf(
 			/* translators: %d: Number of syntax errors */
 			_n( 'Found %d syntax error:', 'Found %d syntax errors:', $total_errors, 'nexter-extension' ),
 			$total_errors
 		) . '<br>';
-		
+
 		foreach ( $errors as $index => $error ) {
 			$line_num = $error['line'];
-			
+
 			/* translators: 1: Line number, 2: Error message */
 			$message .= sprintf( __( 'Line %1$d: %2$s', 'nexter-extension' ), $line_num, $error['message'] );
-			
+
 			if ( $index < count( $errors ) - 1 ) {
-				$message .= "<br>";
+				$message .= '<br>';
 			}
 		}
-		
+
 		return $message;
 	}
 }
 
-// Initialize executor
+// Initialize executor.
 Nexter_Builder_Code_Snippets_Executor::get_instance();

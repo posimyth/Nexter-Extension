@@ -120,7 +120,7 @@ if ( ! function_exists( 'nexter_ext_mcp_preset_allows' ) ) {
 // convenience, not a ceiling.
 add_filter(
 	'nexter_ability_mcp_public',
-	static function ( $public, $name, $mode ) {
+	static function ( $public, $name, $mode ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.publicFound -- Existing parameter name; renaming breaks named-argument callers.
 		$overrides = nexter_ext_mcp_overrides();
 		if ( array_key_exists( $name, $overrides ) ) {
 			return $overrides[ $name ];

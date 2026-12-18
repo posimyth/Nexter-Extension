@@ -12,10 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Field_Groups_Fields
  */
 class Nxt_Content_Types_Field_Groups_Fields {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	const TYPE_KEY      = 'key';
 	const TYPE_TEXT     = 'text';

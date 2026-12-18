@@ -11,9 +11,15 @@
  * @package Nexter Extension
  * @since   4.6.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Panel_Ajax_Router.
+ */
 class Nxt_Panel_Ajax_Router {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Parent panel instance for shared utility access.
@@ -27,7 +33,7 @@ class Nxt_Panel_Ajax_Router {
 	 *
 	 * @param Nexter_Ext_Panel_Settings $parent Parent instance.
 	 */
-	public function __construct( $parent ) {
+	public function __construct( $parent ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.parentFound -- Existing parameter name; renaming breaks named-argument callers.
 		$this->parent = $parent;
 	}
 
@@ -35,19 +41,19 @@ class Nxt_Panel_Ajax_Router {
 	 * Register all AJAX hooks.
 	 */
 	public function register_hooks() {
-		add_action( 'wp_ajax_nexter_extra_ext_active', [ $this, 'nexter_extra_ext_active_ajax'] );
-		add_action( 'wp_ajax_nexter_extra_ext_deactivate', [ $this, 'nexter_extra_ext_deactivate_ajax'] );
-		add_action( 'wp_ajax_nexter_ext_save_data', [ $this, 'nexter_ext_save_data_ajax'] );
-		add_action( 'wp_ajax_nexter_ext_theme_install', [ $this, 'nexter_ext_theme_install_ajax'] );
-		add_action( 'wp_ajax_nexter_ext_plugin_install', [ $this, 'nexter_ext_plugin_install_ajax'] );
-		add_action( 'wp_ajax_nexter_ext_edit_condition_data', [ $this, 'nexter_ext_edit_condition_data_ajax'] );
-		add_action( 'wp_ajax_nexter_enable_code_snippet', [ $this, 'nexter_enable_code_snippet_ajax'] );
-		add_action( 'wp_ajax_nexter_get_replace_url_tables', [ $this, 'nexter_get_replace_url_tables_ajax'] );
-		add_action( 'wp_ajax_nexter_temp_api_call', [ $this, 'nexter_temp_api_call' ] );
-		add_action( 'admin_init', [ $this, 'nxt_customizer_export_data' ] );
-		add_action( 'wp_ajax_nxt_import_customizer_data', [ $this, 'nxt_customizer_import_data' ] );
-		add_action( 'wp_ajax_nexter_ai_access_get', [ $this, 'nexter_ai_access_get_ajax' ] );
-		add_action( 'wp_ajax_nexter_ai_access_save', [ $this, 'nexter_ai_access_save_ajax' ] );
+		add_action( 'wp_ajax_nexter_extra_ext_active', array( $this, 'nexter_extra_ext_active_ajax' ) );
+		add_action( 'wp_ajax_nexter_extra_ext_deactivate', array( $this, 'nexter_extra_ext_deactivate_ajax' ) );
+		add_action( 'wp_ajax_nexter_ext_save_data', array( $this, 'nexter_ext_save_data_ajax' ) );
+		add_action( 'wp_ajax_nexter_ext_theme_install', array( $this, 'nexter_ext_theme_install_ajax' ) );
+		add_action( 'wp_ajax_nexter_ext_plugin_install', array( $this, 'nexter_ext_plugin_install_ajax' ) );
+		add_action( 'wp_ajax_nexter_ext_edit_condition_data', array( $this, 'nexter_ext_edit_condition_data_ajax' ) );
+		add_action( 'wp_ajax_nexter_enable_code_snippet', array( $this, 'nexter_enable_code_snippet_ajax' ) );
+		add_action( 'wp_ajax_nexter_get_replace_url_tables', array( $this, 'nexter_get_replace_url_tables_ajax' ) );
+		add_action( 'wp_ajax_nexter_temp_api_call', array( $this, 'nexter_temp_api_call' ) );
+		add_action( 'admin_init', array( $this, 'nxt_customizer_export_data' ) );
+		add_action( 'wp_ajax_nxt_import_customizer_data', array( $this, 'nxt_customizer_import_data' ) );
+		add_action( 'wp_ajax_nexter_ai_access_get', array( $this, 'nexter_ai_access_get_ajax' ) );
+		add_action( 'wp_ajax_nexter_ai_access_save', array( $this, 'nexter_ai_access_save_ajax' ) );
 		if ( ! defined( 'TPGB_VERSION' ) ) {
 			add_action( 'wp_ajax_tpgb_connection_data_save', array( $this, 'nexter_ext_connection_data_save_action' ) );
 		}
@@ -55,9 +61,10 @@ class Nxt_Panel_Ajax_Router {
 
 	/**
 	 * Save Nexter Extension Data
+	 *
 	 * @since 1.1.0
 	 */
-	public function nexter_ext_save_data_ajax(){
+	public function nexter_ext_save_data_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -69,11 +76,11 @@ class Nxt_Panel_Ajax_Router {
 		$adminHide        = ( isset( $_POST['adminHide'] ) ) ? wp_unslash( $_POST['adminHide'] ) : '';
 		$adminbarClean    = ( isset( $_POST['adminbarClean'] ) ) ? wp_unslash( $_POST['adminbarClean'] ) : '';
 		$adminMenuWidth   = ( isset( $_POST['adminMenuWidth'] ) ) ? sanitize_text_field( wp_unslash( $_POST['adminMenuWidth'] ) ) : '';
-		$revisionControl  = ( isset( $_POST['revisionControl'] ) ) ? (wp_unslash( $_POST['revisionControl'] ) ) : '';
-		$heartbeatOpt     = ( isset( $_POST['heartbeatOpt'] ) ) ? (wp_unslash( $_POST['heartbeatOpt'] ) ) : '';
-		$imageUploadOpt   = ( isset( $_POST['imageUploadOpt'] ) ) ? (wp_unslash( $_POST['imageUploadOpt'] ) ) : '';
-		$cleanUserProfile = ( isset( $_POST['cleanUserProfile'] ) ) ? (wp_unslash( $_POST['cleanUserProfile'] ) ) : '';
-		$elementorAdFree  = ( isset( $_POST['elementorAdFree'] ) ) ? (wp_unslash( $_POST['elementorAdFree'] ) ) : '';
+		$revisionControl  = ( isset( $_POST['revisionControl'] ) ) ? ( wp_unslash( $_POST['revisionControl'] ) ) : '';
+		$heartbeatOpt     = ( isset( $_POST['heartbeatOpt'] ) ) ? ( wp_unslash( $_POST['heartbeatOpt'] ) ) : '';
+		$imageUploadOpt   = ( isset( $_POST['imageUploadOpt'] ) ) ? ( wp_unslash( $_POST['imageUploadOpt'] ) ) : '';
+		$cleanUserProfile = ( isset( $_POST['cleanUserProfile'] ) ) ? ( wp_unslash( $_POST['cleanUserProfile'] ) ) : '';
+		$elementorAdFree  = ( isset( $_POST['elementorAdFree'] ) ) ? ( wp_unslash( $_POST['elementorAdFree'] ) ) : '';
 		$recapData        = ( isset( $_POST['recapData'] ) ) ? wp_unslash( $_POST['recapData'] ) : '';
 		$wpDisableSet     = ( isset( $_POST['wpDisableSet'] ) ) ? wp_unslash( $_POST['wpDisableSet'] ) : '';
 		$svgUploadRoles   = ( isset( $_POST['svgUploadRoles'] ) ) ? wp_unslash( $_POST['svgUploadRoles'] ) : '';
@@ -97,7 +104,7 @@ class Nxt_Panel_Ajax_Router {
 		$nxtctmLogin             = ( isset( $_POST['nxtctmLogin'] ) ) ? wp_unslash( $_POST['nxtctmLogin'] ) : '';
 		$image_size              = ( isset( $_POST['image_size'] ) ) ? wp_unslash( $_POST['image_size'] ) : '';
 		$new_custom_image_size   = ( isset( $_POST['new_custom_size'] ) ) ? wp_unslash( $_POST['new_custom_size'] ) : '';
-		// Security: Validate JSON before decoding
+		// Security: Validate JSON before decoding.
 		$new_custom_image_size = $this->parent->safe_json_decode( $new_custom_image_size, true );
 		if ( ! is_array( $new_custom_image_size ) ) {
 			$new_custom_image_size = array();
@@ -106,7 +113,7 @@ class Nxt_Panel_Ajax_Router {
 
 		$editoropt = ( isset( $_POST['editoropt'] ) ) ? sanitize_text_field( wp_unslash( $_POST['editoropt'] ) ) : '';
 		if ( ! empty( $ext ) && $ext === 'nexter-custom-image-sizes' ) {
-			$all_custom_image_sized = get_option( 'nexter_custom_image_sizes',array() );
+			$all_custom_image_sized = get_option( 'nexter_custom_image_sizes', array() );
 			if ( isset( $all_custom_image_sized[ $new_custom_image_size['name'] ] ) ) {
 				wp_send_json_error();
 			}
@@ -133,19 +140,9 @@ class Nxt_Panel_Ajax_Router {
 		$wlOption      = 'nexter_white_label';
 		$get_wl_option = get_option( $wlOption );
 
-		/*if( !empty( $ext ) && $ext==='local-google-font' && !empty($fonts)){
-			if( !empty( $get_option ) && isset($get_option[ $ext ]) ){
-				$get_option[ $ext ]['values'] = json_decode($fonts);
-				update_option( $option_page, $get_option );
-				if(class_exists('Nexter_Font_Families_Listing')){
-					Nexter_Font_Families_Listing::get_local_google_font_data();
-				}
-			}
-			wp_send_json_success();
-		}else*/
 		if ( ! empty( $ext ) && $ext === 'custom-upload-font' && ! empty( $fonts ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode with validation
+				// Security: Safe JSON decode with validation.
 				$decoded_fonts = $this->parent->safe_json_decode( $fonts, true );
 				if ( is_array( $decoded_fonts ) ) {
 					$get_option[ $ext ]['values'] = $decoded_fonts;
@@ -153,9 +150,9 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'disable-admin-setting' && ! empty( $adminHide ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'disable-admin-setting' && ! empty( $adminHide ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode with validation
+				// Security: Safe JSON decode with validation.
 				$decoded_adminHide = $this->parent->safe_json_decode( $adminHide, false );
 				if ( is_array( $decoded_adminHide ) ) {
 					$get_option[ $ext ]['values'] = $decoded_adminHide;
@@ -163,9 +160,9 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'clean-up-admin-bar' && ! empty( $adminbarClean ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'clean-up-admin-bar' && ! empty( $adminbarClean ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode with validation
+				// Security: Safe JSON decode with validation.
 				$decoded_adminbarClean = $this->parent->safe_json_decode( $adminbarClean, false );
 				if ( is_array( $decoded_adminbarClean ) ) {
 					$get_option[ $ext ]['values'] = $decoded_adminbarClean;
@@ -173,7 +170,7 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'wider-admin-menu' && ! empty( $adminMenuWidth ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'wider-admin-menu' && ! empty( $adminMenuWidth ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Menu width is a single number, not an array; the is_array() guard rejected every
 				// save. Clamp to the slider's own 140-500px range before it reaches the CSS.
@@ -184,9 +181,9 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'clean-user-profile' && ! empty( $cleanUserProfile ) && defined( 'NXT_PRO_EXT' ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'clean-user-profile' && ! empty( $cleanUserProfile ) && defined( 'NXT_PRO_EXT' ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode with validation
+				// Security: Safe JSON decode with validation.
 				$decoded_cleanUserProfile = $this->parent->safe_json_decode( $cleanUserProfile, false );
 				if ( $decoded_cleanUserProfile !== null ) {
 					$get_option[ $ext ]['values'] = $decoded_cleanUserProfile;
@@ -194,9 +191,9 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'elementor-adfree' && ! empty( $elementorAdFree ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'elementor-adfree' && ! empty( $elementorAdFree ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode with validation
+				// Security: Safe JSON decode with validation.
 				$decoded_elementorAdFree = $this->parent->safe_json_decode( $elementorAdFree, false );
 				if ( $decoded_elementorAdFree !== null ) {
 					$get_option[ $ext ]['values'] = $decoded_elementorAdFree;
@@ -204,9 +201,9 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'google-recaptcha' && ! empty( $recapData ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'google-recaptcha' && ! empty( $recapData ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode with validation
+				// Security: Safe JSON decode with validation.
 				$decoded_recapData = $this->parent->safe_json_decode( $recapData, true );
 				if ( is_array( $decoded_recapData ) ) {
 					$get_option[ $ext ]['values'] = $decoded_recapData;
@@ -214,9 +211,9 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'wp-login-white-label' && ! empty( $wpLoginWL ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'wp-login-white-label' && ! empty( $wpLoginWL ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode with validation
+				// Security: Safe JSON decode with validation.
 				$wpLoginDE = $this->parent->safe_json_decode( $wpLoginWL, true );
 				if ( ! is_array( $wpLoginDE ) ) {
 					$wpLoginDE = array();
@@ -228,8 +225,8 @@ class Nxt_Panel_Ajax_Router {
 				update_option( $option_page, $get_option );
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && ( $ext === 'advance-performance' && ! empty( $performance ) ) || ($ext === 'disable-comments' && ! empty( $commdata ) ) || ($ext === 'google-fonts' && ! empty( $googlefonts ) ) || ($ext === 'post-revision-control' && ! empty( $revisionControl ) ) || ($ext === 'heartbeat-control' && ! empty( $heartbeatOpt ) ) || ($ext === 'image-upload-optimize' && ! empty( $imageUploadOpt ) ) || ($ext === 'disabled-image-sizes' ) || ($ext === 'disable-elementor-icons' ) ) {
-			// Security: Safe JSON decode with validation
+		} elseif ( ( ! empty( $ext ) && ( $ext === 'advance-performance' && ! empty( $performance ) ) ) || ( $ext === 'disable-comments' && ! empty( $commdata ) ) || ( $ext === 'google-fonts' && ! empty( $googlefonts ) ) || ( $ext === 'post-revision-control' && ! empty( $revisionControl ) ) || ( $ext === 'heartbeat-control' && ! empty( $heartbeatOpt ) ) || ( $ext === 'image-upload-optimize' && ! empty( $imageUploadOpt ) ) || ( $ext === 'disabled-image-sizes' ) || ( $ext === 'disable-elementor-icons' ) ) {
+			// Security: Safe JSON decode with validation.
 			$advanceData     = $this->parent->safe_json_decode( $performance, false );
 			$disableComm_raw = $this->parent->safe_json_decode( $commdata, false );
 			$disableComm     = is_array( $disableComm_raw ) ? $disableComm_raw : (array) $disableComm_raw;
@@ -239,37 +236,38 @@ class Nxt_Panel_Ajax_Router {
 				$googlefonts = array();
 			}
 
-			if ( False === $getperoption || empty( $getperoption ) ) {
+			if ( false === $getperoption || empty( $getperoption ) ) {
 				if ( ! empty( $advanceData ) ) {
-					update_option( $perforoption,$advanceData );
+					update_option( $perforoption, $advanceData );
 				}
 				if ( ! empty( $googlefonts ) ) {
-					update_option( $perforoption,$googlefonts );
+					update_option( $perforoption, $googlefonts );
 				}
 			} else {
 				$get_option = get_option( $perforoption );
 				$new        = $get_option;
 				if ( ! empty( $get_option ) ) {
 					if ( $ext === 'advance-performance' ) {
-						$old_comment = [];
+						$old_comment = array();
 						if ( isset( $get_option['disable_comments'] ) ) {
 							$old_comment['disable_comments'] = $get_option['disable_comments'];
 						}
 						if ( isset( $get_option['disble_custom_post_comments'] ) ) {
 							$old_comment['disble_custom_post_comments'] = $get_option['disble_custom_post_comments'];
 						}
-						$get_option = array_merge( $get_option,$old_comment );
+						$get_option = array_merge( $get_option, $old_comment );
 						if ( ! empty( $advanceData ) ) {
 							$get_option[ $ext ]['switch'] = true;
 							foreach ( $advanceData as $value ) {
-								if ( ($key = array_search( $value, $get_option, true )) !== false ) {
+								$key = array_search( $value, $get_option, true );
+								if ( $key !== false ) {
 									unset( $get_option[ $key ] );
 								}
 							}
 						}
 						$get_option[ $ext ]['values'] = $advanceData;
 						$new                          = $get_option;
-					} else if ( $ext === 'disable-comments' ) {
+					} elseif ( $ext === 'disable-comments' ) {
 						if ( isset( $get_option['disable_comments'] ) ) {
 							unset( $get_option['disable_comments'] );
 						}
@@ -281,7 +279,7 @@ class Nxt_Panel_Ajax_Router {
 						}
 						$get_option[ $ext ]['values'] = $disableComm;
 						$new                          = $get_option;
-					} else if ( $ext === 'google-fonts' ) {
+					} elseif ( $ext === 'google-fonts' ) {
 						if ( isset( $get_option['nexter_google_fonts'] ) ) {
 							unset( $get_option['nexter_google_fonts'] );
 						}
@@ -290,54 +288,54 @@ class Nxt_Panel_Ajax_Router {
 						}
 						$get_option[ $ext ]['values'] = $googlefonts;
 						$new                          = $get_option;
-					} else if ( $ext === 'heartbeat-control' && ! empty( $heartbeatOpt ) ) {
+					} elseif ( $ext === 'heartbeat-control' && ! empty( $heartbeatOpt ) ) {
 						if ( isset( $get_option[ $ext ] ) ) {
-							// Security: Safe JSON decode
+							// Security: Safe JSON decode.
 							$decoded_heartbeatOpt = $this->parent->safe_json_decode( $heartbeatOpt, false );
 							if ( $decoded_heartbeatOpt !== null ) {
 								$get_option[ $ext ]['values'] = $decoded_heartbeatOpt;
 								$new                          = $get_option;
 							}
 						}
-					} else if ( $ext === 'post-revision-control' && ! empty( $revisionControl ) ) {
+					} elseif ( $ext === 'post-revision-control' && ! empty( $revisionControl ) ) {
 						if ( isset( $get_option[ $ext ] ) ) {
-							// Security: Safe JSON decode
+							// Security: Safe JSON decode.
 							$decoded_revisionControl = $this->parent->safe_json_decode( $revisionControl, false );
 							if ( $decoded_revisionControl !== null ) {
 								$get_option[ $ext ]['values'] = $decoded_revisionControl;
 								$new                          = $get_option;
 							}
 						}
-					} else if ( $ext === 'image-upload-optimize' && ! empty( $imageUploadOpt ) ) {
+					} elseif ( $ext === 'image-upload-optimize' && ! empty( $imageUploadOpt ) ) {
 						if ( isset( $get_option[ $ext ] ) ) {
-							// Security: Safe JSON decode — all fields saved in extension option only
+							// Security: Safe JSON decode — all fields saved in extension option only.
 							$decoded_imageUploadOpt = $this->parent->safe_json_decode( $imageUploadOpt, false );
 							if ( $decoded_imageUploadOpt !== null ) {
 								$get_option[ $ext ]['values'] = $decoded_imageUploadOpt;
 								$new                          = $get_option;
 							}
 						}
-					} else if ( $ext === 'disabled-image-sizes' ) {
+					} elseif ( $ext === 'disabled-image-sizes' ) {
 						if ( ! isset( $get_option[ $ext ] ) ) {
 							$get_option[ $ext ]['switch'] = true;
 						}
 						if ( isset( $get_option[ $ext ] ) ) {
-							$image_size                   = ! empty( $image_size ) ? explode( ",",$image_size ) : array();
+							$image_size                   = ! empty( $image_size ) ? explode( ',', $image_size ) : array();
 							$get_option[ $ext ]['values'] = $image_size;
 							delete_option( 'nexter_disabled_images' );
 						}
 						$new = $get_option;
-					} else if ( $ext === 'nexter-custom-image-sizes' ) {
+					} elseif ( $ext === 'nexter-custom-image-sizes' ) {
 						if ( ! isset( $get_option[ $ext ] ) ) {
 							$get_option[ $ext ]['switch'] = true;
 						}
 						$new = $get_option;
-					} else if ( $ext === 'disable-elementor-icons' ) {
+					} elseif ( $ext === 'disable-elementor-icons' ) {
 						if ( ! isset( $get_option[ $ext ] ) ) {
 							$get_option[ $ext ]['switch'] = true;
 						}
 						if ( isset( $get_option[ $ext ] ) ) {
-							$ele_icons                    = ! empty( $ele_icons ) ? explode( ",",$ele_icons ) : [];
+							$ele_icons                    = ! empty( $ele_icons ) ? explode( ',', $ele_icons ) : array();
 							$get_option[ $ext ]['values'] = $ele_icons;
 							delete_option( 'nexter_elementor_icons' );
 						}
@@ -347,8 +345,8 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && ( $ext === 'advance-security' && ! empty( $securData ) ) || ( $ext === 'custom-login' && ! empty( $nxtctmLogin ) ) || ( $ext === 'wp-right-click-disable' && ! empty( $wpDisableSet ) ) || ($ext === 'email-login-notification' && ! empty( $wpEmailNotiSet )) || ($ext === '2-fac-authentication' ) || ($ext === 'captcha-security' && ! empty( $captchaSetting )) || ($ext === 'svg-upload' && ! empty( $svgUploadRoles )) || ($ext === 'limit-login-attempt' && ! empty( $limitLogin )) ) {
-			// Security: Safe JSON decode with validation
+		} elseif ( ( ! empty( $ext ) && ( $ext === 'advance-security' && ! empty( $securData ) ) ) || ( $ext === 'custom-login' && ! empty( $nxtctmLogin ) ) || ( $ext === 'wp-right-click-disable' && ! empty( $wpDisableSet ) ) || ( $ext === 'email-login-notification' && ! empty( $wpEmailNotiSet ) ) || ( $ext === '2-fac-authentication' ) || ( $ext === 'captcha-security' && ! empty( $captchaSetting ) ) || ( $ext === 'svg-upload' && ! empty( $svgUploadRoles ) ) || ( $ext === 'limit-login-attempt' && ! empty( $limitLogin ) ) ) {
+			// Security: Safe JSON decode with validation.
 			$securData_decoded = $this->parent->safe_json_decode( $securData, true );
 			$securData         = is_array( $securData_decoded ) ? $securData_decoded : array();
 
@@ -370,41 +368,41 @@ class Nxt_Panel_Ajax_Router {
 			$captchaSetting_decoded = $this->parent->safe_json_decode( $captchaSetting, true );
 			$captchaSetting         = is_array( $captchaSetting_decoded ) ? $captchaSetting_decoded : array();
 
-			if ( False === $getSecopt || empty( $getSecopt ) ) {
+			if ( false === $getSecopt || empty( $getSecopt ) ) {
 				if ( ! empty( $securData ) ) {
-					add_option( $secr_opt,$securData );
-				} else if ( ! empty( $nxtctmLogin ) ) {
+					add_option( $secr_opt, $securData );
+				} elseif ( ! empty( $nxtctmLogin ) ) {
 					if ( isset( $nxtctmLogin['custom_login_url'] ) && ! empty( $nxtctmLogin['custom_login_url'] ) ) {
 						$nxtctmLogin['custom_login_url'] = $this->sanitize_custom_login_path( $nxtctmLogin['custom_login_url'] );
 					}
-					add_option( $secr_opt,$nxtctmLogin );
-				} else if ( ! empty( $disrightclick ) ) {
+					add_option( $secr_opt, $nxtctmLogin );
+				} elseif ( ! empty( $disrightclick ) ) {
 					// Persist switch/values unconditionally — do not gate them on
 					// class_exists(), which depends on this same 'values' already being
 					// non-empty (see nexter-settings-options.php), or the very first save
 					// could never write anything. Only the optional cached typography CSS
 					// needs the class; get_right_click_disable_css() regenerates the base
 					// CSS live from 'values' regardless.
-					$disValue                    = [];
-					$disValue[ $ext ]['switch']  = true;
-					$disValue[ $ext ]['values']  = $disrightclick;
+					$disValue                   = array();
+					$disValue[ $ext ]['switch'] = true;
+					$disValue[ $ext ]['values'] = $disrightclick;
 					if ( class_exists( 'Nexter_Ext_Right_Click_Disable' ) ) {
 						$disValue[ $ext ]['css'] = Nexter_Ext_Right_Click_Disable::nxtrClickCSSGenerate( $disrightclick );
 					}
-					add_option( $secr_opt,$disValue );
-				} else if ( ! empty( $emailNotiSet ) ) {
+					add_option( $secr_opt, $disValue );
+				} elseif ( ! empty( $emailNotiSet ) ) {
 					$emailVal[ $ext ]['values'] = $emailNotiSet;
 					$emailVal[ $ext ]['switch'] = true;
 					update_option( $secr_opt, $emailVal );
-				} else if ( ! empty( $captchaSetting ) ) {
+				} elseif ( ! empty( $captchaSetting ) ) {
 					$captchaVal[ $ext ]['values'] = $captchaSetting;
 					$captchaVal[ $ext ]['switch'] = true;
 					update_option( $secr_opt, $captchaVal );
-				} else if ( ! empty( $svg_upload_roles ) ) {
+				} elseif ( ! empty( $svg_upload_roles ) ) {
 					$svg_upload_val[ $ext ]['values'] = $svg_upload_roles;
 					$svg_upload_val[ $ext ]['switch'] = true;
 					update_option( $secr_opt, $svg_upload_val );
-				} else if ( ! empty( $limit_login_attempt ) ) {
+				} elseif ( ! empty( $limit_login_attempt ) ) {
 					$svg_upload_val[ $ext ]['values'] = $limit_login_attempt;
 					$svg_upload_val[ $ext ]['switch'] = true;
 					update_option( $secr_opt, $svg_upload_val );
@@ -416,62 +414,62 @@ class Nxt_Panel_Ajax_Router {
 				if ( ! empty( $get_option ) ) {
 					if ( $ext === 'advance-security' ) {
 
-						if ( false !== array_search( 'disable_xml_rpc', $get_option ) ) {
-							unset( $get_option[ array_search( 'disable_xml_rpc', $get_option ) ] );
+						if ( false !== array_search( 'disable_xml_rpc', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'disable_xml_rpc', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'disable_wp_version', $get_option ) ) {
-							unset( $get_option[ array_search( 'disable_wp_version', $get_option ) ] );
+						if ( false !== array_search( 'disable_wp_version', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'disable_wp_version', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'disable_rest_api_links', $get_option ) ) {
-							unset( $get_option[ array_search( 'disable_rest_api_links', $get_option ) ] );
+						if ( false !== array_search( 'disable_rest_api_links', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'disable_rest_api_links', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'disable_file_editor', $get_option ) ) {
-							unset( $get_option[ array_search( 'disable_file_editor' , $get_option ) ] );
+						if ( false !== array_search( 'disable_file_editor', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'disable_file_editor', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'disable_wordpress_application_password', $get_option ) ) {
-							unset( $get_option[ array_search( 'disable_wordpress_application_password' , $get_option ) ] );
+						if ( false !== array_search( 'disable_wordpress_application_password', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'disable_wordpress_application_password', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'redirect_user_enumeration', $get_option ) ) {
-							unset( $get_option[ array_search( 'redirect_user_enumeration' , $get_option ) ] );
+						if ( false !== array_search( 'redirect_user_enumeration', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'redirect_user_enumeration', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'remove_meta_generator', $get_option ) ) {
-							unset( $get_option[ array_search( 'remove_meta_generator' , $get_option ) ] );
+						if ( false !== array_search( 'remove_meta_generator', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'remove_meta_generator', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'remove_css_version', $get_option ) ) {
-							unset( $get_option[ array_search( 'remove_css_version' , $get_option ) ] );
+						if ( false !== array_search( 'remove_css_version', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'remove_css_version', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'remove_js_version', $get_option ) ) {
-							unset( $get_option[ array_search( 'remove_js_version' , $get_option ) ] );
+						if ( false !== array_search( 'remove_js_version', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'remove_js_version', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'hide_wp_include_folder', $get_option ) ) {
-							unset( $get_option[ array_search( 'hide_wp_include_folder' , $get_option ) ] );
+						if ( false !== array_search( 'hide_wp_include_folder', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'hide_wp_include_folder', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
 						if ( array_key_exists( 'disable_rest_api', $get_option ) ) {
 							unset( $get_option['disable_rest_api'] );
 						}
-						if ( false !== array_search( 'secure_cookies', $get_option ) ) {
-							unset( $get_option[ array_search( 'secure_cookies' , $get_option ) ] );
+						if ( false !== array_search( 'secure_cookies', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'secure_cookies', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
 						if ( array_key_exists( 'iframe_security', $get_option ) ) {
 							unset( $get_option['iframe_security'] );
 						}
-						if ( false !== array_search( 'xss_protection', $get_option ) ) {
-							unset( $get_option[ array_search( 'xss_protection' , $get_option ) ] );
+						if ( false !== array_search( 'xss_protection', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'xss_protection', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'user_last_login_display', $get_option ) ) {
-							unset( $get_option[ array_search( 'user_last_login_display' , $get_option ) ] );
+						if ( false !== array_search( 'user_last_login_display', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'user_last_login_display', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'user_register_date_time', $get_option ) ) {
-							unset( $get_option[ array_search( 'user_register_date_time' , $get_option ) ] );
+						if ( false !== array_search( 'user_register_date_time', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'user_register_date_time', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'obfuscator_email_address', $get_option ) ) {
-							unset( $get_option[ array_search( 'obfuscator_email_address' , $get_option ) ] );
+						if ( false !== array_search( 'obfuscator_email_address', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'obfuscator_email_address', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'obfuscator_author_slug', $get_option ) ) {
-							unset( $get_option[ array_search( 'obfuscator_author_slug' , $get_option ) ] );
+						if ( false !== array_search( 'obfuscator_author_slug', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'obfuscator_author_slug', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
-						if ( false !== array_search( 'hide_telephone_secure', $get_option ) ) {
-							unset( $get_option[ array_search( 'hide_telephone_secure' , $get_option ) ] );
+						if ( false !== array_search( 'hide_telephone_secure', $get_option ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+							unset( $get_option[ array_search( 'hide_telephone_secure', $get_option ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 						}
 						$get_option = $this->parent->nexter_ext_object_convert_to_array( $get_option );
 
@@ -480,7 +478,7 @@ class Nxt_Panel_Ajax_Router {
 
 						$get_option[ $ext ]['values'] = $securData;
 						$newArr                       = $get_option;
-					} else if ( $ext === 'custom-login' ) {
+					} elseif ( $ext === 'custom-login' ) {
 						if ( isset( $get_option['custom_login_url'] ) ) {
 							unset( $get_option['custom_login_url'] );
 						}
@@ -515,7 +513,7 @@ class Nxt_Panel_Ajax_Router {
 							$get_option[ $ext ]['values'] = $nxtctmLogin;
 						}
 						$newArr = $get_option;
-					} else if ( $ext === 'wp-right-click-disable' ) {
+					} elseif ( $ext === 'wp-right-click-disable' ) {
 						if ( isset( $get_option[ $ext ]['values'] ) && ! empty( $get_option[ $ext ]['values'] ) ) {
 							unset( $get_option[ $ext ]['values'] );
 						}
@@ -530,31 +528,31 @@ class Nxt_Panel_Ajax_Router {
 							$get_option[ $ext ]['css'] = Nexter_Ext_Right_Click_Disable::nxtrClickCSSGenerate( $disrightclick );
 						}
 						$newArr = $get_option;
-					} else if ( $ext === 'email-login-notification' ) {
+					} elseif ( $ext === 'email-login-notification' ) {
 						$get_option[ $ext ]['values'] = $emailNotiSet;
 						$get_option[ $ext ]['switch'] = true;
 						$newArr                       = $get_option;
-					} else if ( $ext === 'svg-upload' ) {
+					} elseif ( $ext === 'svg-upload' ) {
 						$get_option[ $ext ]['values'] = $svg_upload_roles;
 						$get_option[ $ext ]['switch'] = true;
 						$newArr                       = $get_option;
-					} else if ( $ext === '2-fac-authentication' ) {
+					} elseif ( $ext === '2-fac-authentication' ) {
 						$allowed_2fa_roles_raw = ( isset( $_POST['allowed_2fa_roles'] ) ) ? wp_unslash( $_POST['allowed_2fa_roles'] ) : '';
-						// Security: Safe JSON decode
+						// Security: Safe JSON decode.
 						$allowed_2fa_roles_decoded                            = $this->parent->safe_json_decode( $allowed_2fa_roles_raw, true );
 						$allowed_2fa_roles                                    = is_array( $allowed_2fa_roles_decoded ) ? map_deep( $allowed_2fa_roles_decoded, 'sanitize_text_field' ) : array();
 						$email_customisation                                  = array();
-						$email_customisation['subject']                       = ( isset( $_POST["customEmailSubject"] ) ) ? wp_kses_post( wp_unslash( $_POST['customEmailSubject'] ) ) : '';
-						$email_customisation['body']                          = ( isset( $_POST["customEmailBody"] ) ) ? wp_kses_post( wp_unslash( $_POST['customEmailBody'] ) ) : '';
+						$email_customisation['subject']                       = ( isset( $_POST['customEmailSubject'] ) ) ? wp_kses_post( wp_unslash( $_POST['customEmailSubject'] ) ) : '';
+						$email_customisation['body']                          = ( isset( $_POST['customEmailBody'] ) ) ? wp_kses_post( wp_unslash( $_POST['customEmailBody'] ) ) : '';
 						$get_option[ $ext ]['values']['allowed_2fa_roles']    = $allowed_2fa_roles;
 						$get_option[ $ext ]['values']['email_customisations'] = $email_customisation;
 						$get_option[ $ext ]['switch']                         = true;
 						$newArr = $get_option;
-					} else if ( $ext === 'captcha-security' ) {
+					} elseif ( $ext === 'captcha-security' ) {
 						$get_option[ $ext ]['values'] = $captchaSetting;
 						$get_option[ $ext ]['switch'] = true;
 						$newArr                       = $get_option;
-					} else if ( $ext === 'limit-login-attempt' ) {
+					} elseif ( $ext === 'limit-login-attempt' ) {
 						$get_option[ $ext ]['values'] = $limit_login_attempt;
 						$get_option[ $ext ]['switch'] = true;
 						$newArr                       = $get_option;
@@ -563,25 +561,25 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'wp-duplicate-post' && ! empty( $wpDupPostSet ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'wp-duplicate-post' && ! empty( $wpDupPostSet ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode
+				// Security: Safe JSON decode.
 				$decoded_wpDupPostSet         = $this->parent->safe_json_decode( $wpDupPostSet, true );
 				$get_option[ $ext ]['values'] = is_array( $decoded_wpDupPostSet ) ? $decoded_wpDupPostSet : array();
 				update_option( $option_page, $get_option );
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'content-post-order' && ! empty( $post_types ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'content-post-order' && ! empty( $post_types ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode
+				// Security: Safe JSON decode.
 				$decoded_post_types           = $this->parent->safe_json_decode( $post_types, true );
 				$get_option[ $ext ]['values'] = is_array( $decoded_post_types ) ? $decoded_post_types : array();
 				update_option( $option_page, $get_option );
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'disable-gutenberg' && ! empty( $disable_gutenberg_posts ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'disable-gutenberg' && ! empty( $disable_gutenberg_posts ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode
+				// Security: Safe JSON decode.
 				$decoded_disable_gutenberg_posts = $this->parent->safe_json_decode( $disable_gutenberg_posts, false );
 				if ( $decoded_disable_gutenberg_posts !== null ) {
 					$get_option[ $ext ]['values'] = $decoded_disable_gutenberg_posts;
@@ -589,9 +587,9 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'public-preview-drafts' && ! empty( $preview_drafts ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'public-preview-drafts' && ! empty( $preview_drafts ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode
+				// Security: Safe JSON decode.
 				$decoded_preview_drafts = $this->parent->safe_json_decode( $preview_drafts, false );
 				if ( $decoded_preview_drafts !== null ) {
 					$get_option[ $ext ]['values'] = $decoded_preview_drafts;
@@ -599,9 +597,9 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'taxonomy-order' && ! empty( $taxonomy_order ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'taxonomy-order' && ! empty( $taxonomy_order ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
-				// Security: Safe JSON decode
+				// Security: Safe JSON decode.
 				$decoded_taxonomy_order = $this->parent->safe_json_decode( $taxonomy_order, false );
 				if ( $decoded_taxonomy_order !== null ) {
 					$get_option[ $ext ]['values'] = $decoded_taxonomy_order;
@@ -609,14 +607,14 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'redirect-404-page' && defined( 'NXT_PRO_EXT' ) ) {
+		} elseif ( ! empty( $ext ) && $ext === 'redirect-404-page' && defined( 'NXT_PRO_EXT' ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				$get_option[ $ext ]['values'] = ! empty( $redirect_404 ) ? $redirect_404 : '';
 				update_option( $option_page, $get_option );
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'white-label' && ! empty( $wpWLSet ) ) {
-			// Security: Safe JSON decode
+		} elseif ( ! empty( $ext ) && $ext === 'white-label' && ! empty( $wpWLSet ) ) {
+			// Security: Safe JSON decode.
 			$whiteLabelData_decoded = $this->parent->safe_json_decode( $wpWLSet, true );
 			$whiteLabelData         = is_array( $whiteLabelData_decoded ) ? $whiteLabelData_decoded : array();
 			if ( ! empty( $whiteLabelData ) && isset( $whiteLabelData['theme_screenshot_id'] ) && ! empty( $whiteLabelData['theme_screenshot_id'] ) && isset( $whiteLabelData['theme_screenshot'] ) ) {
@@ -626,7 +624,7 @@ class Nxt_Panel_Ajax_Router {
 					$filetype     = wp_check_filetype( $fileName );
 					$filepathtype = wp_check_filetype( $filepathname );
 					if ( ! empty( $filetype ) && isset( $filetype['type'] ) && ! empty( $filepathtype ) && isset( $filepathtype['type'] ) ) {
-						if ( ! (strpos( $filetype['type'], 'image' ) !== false) || ! (strpos( $filepathtype['type'], 'image' ) !== false) ) {
+						if ( ! ( strpos( $filetype['type'], 'image' ) !== false ) || ! ( strpos( $filepathtype['type'], 'image' ) !== false ) ) {
 							$whiteLabelData['theme_screenshot']    = '';
 							$whiteLabelData['theme_screenshot_id'] = '';
 						}
@@ -640,21 +638,21 @@ class Nxt_Panel_Ajax_Router {
 					$filetype     = wp_check_filetype( $fileName );
 					$filepathtype = wp_check_filetype( $filepathname );
 					if ( ! empty( $filetype ) && isset( $filetype['type'] ) && ! empty( $filepathtype ) && isset( $filepathtype['type'] ) ) {
-						if ( ! (strpos( $filetype['type'], 'image' ) !== false) || ! (strpos( $filepathtype['type'], 'image' ) !== false) ) {
+						if ( ! ( strpos( $filetype['type'], 'image' ) !== false ) || ! ( strpos( $filepathtype['type'], 'image' ) !== false ) ) {
 							$whiteLabelData['theme_logo']    = '';
 							$whiteLabelData['theme_logo_id'] = '';
 						}
 					}
 				}
 			}
-			if ( False === $get_wl_option ) {
-				add_option( $wlOption,$whiteLabelData );
+			if ( false === $get_wl_option ) {
+				add_option( $wlOption, $whiteLabelData );
 			} else {
 				update_option( $wlOption, $whiteLabelData );
 			}
 			wp_send_json_success();
-		} else if ( ! empty( $ext ) && $ext === 'code-snippets' && isset( $editoropt ) ) {
-			// Security: Safe JSON decode
+		} elseif ( ! empty( $ext ) && $ext === 'code-snippets' && isset( $editoropt ) ) {
+			// Security: Safe JSON decode.
 			$decoded_editoropt = $this->parent->safe_json_decode( $editoropt, true );
 			if ( ! is_array( $decoded_editoropt ) ) {
 				$decoded_editoropt = array();
@@ -664,7 +662,7 @@ class Nxt_Panel_Ajax_Router {
 				$get_option[ $ext ]['values'] = $decoded_editoropt;
 			} else {
 				if ( ! is_array( $get_option ) ) {
-					$get_option = [];
+					$get_option = array();
 				}
 				$get_option[ $ext ]['values'] = $decoded_editoropt;
 			}
@@ -677,6 +675,7 @@ class Nxt_Panel_Ajax_Router {
 
 	/**
 	 * Sanitize the custom login path/slug.
+	 *
 	 * @param string $path Raw login path from the settings form.
 	 * @return string Sanitized path slug without leading/trailing slashes.
 	 */
@@ -695,11 +694,10 @@ class Nxt_Panel_Ajax_Router {
 		return implode( '/', $clean );
 	}
 
-	/*
-	* Nexter Extra Option Active Extension
-	* @since 1.1.0
-	*/
-	public function nexter_extra_ext_active_ajax(){
+	/**
+	 * Nexter Extra Option Active Extension.
+	 */
+	public function nexter_extra_ext_active_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(
@@ -712,11 +710,10 @@ class Nxt_Panel_Ajax_Router {
 		self::nxt_extra_active_deactive( $type, 'active' );
 	}
 
-	/*
-	* Nexter Extra Option DeActivate Extension
-	* @since 1.1.0
-	*/
-	public function nexter_extra_ext_deactivate_ajax(){
+	/**
+	 * Nexter Extra Option DeActivate Extension.
+	 */
+	public function nexter_extra_ext_deactivate_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(
@@ -729,18 +726,24 @@ class Nxt_Panel_Ajax_Router {
 		self::nxt_extra_active_deactive( $type, 'deactive' );
 	}
 
-	public static function nxt_extra_active_deactive( $data = '', $switch = '' ) {
+	/**
+	 * Nxt extra active deactive.
+	 *
+	 * @param string $data   Data.
+	 * @param string $switch Switch.
+	 */
+	public static function nxt_extra_active_deactive( $data = '', $switch = '' ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.switchFound -- Existing parameter name; renaming breaks named-argument callers.
 
 		if ( empty( $data ) || empty( $switch ) ) {
 			wp_send_json_error(
-				[
-				'content' => __( 'Server not found.', 'nexter-extension' ),
-				]
+				array(
+					'content' => __( 'Server not found.', 'nexter-extension' ),
+				)
 			);
 		}
 
-		$security_keys    = [ 'email-login-notification', '2-fac-authentication', 'captcha-security', 'svg-upload', 'limit-login-attempt', 'custom-login', 'wp-right-click-disable', 'advance-security' ];
-		$performance_keys = [ 'heartbeat-control', 'post-revision-control', 'image-upload-optimize', 'disable-comments', 'advance-performance', 'google-fonts', 'disabled-image-sizes', 'nexter-custom-image-sizes', 'disable-elementor-icons' ];
+		$security_keys    = array( 'email-login-notification', '2-fac-authentication', 'captcha-security', 'svg-upload', 'limit-login-attempt', 'custom-login', 'wp-right-click-disable', 'advance-security' );
+		$performance_keys = array( 'heartbeat-control', 'post-revision-control', 'image-upload-optimize', 'disable-comments', 'advance-performance', 'google-fonts', 'disabled-image-sizes', 'nexter-custom-image-sizes', 'disable-elementor-icons' );
 
 		if ( in_array( $data, $security_keys, true ) ) {
 			$option_page = 'nexter_site_security';
@@ -752,7 +755,7 @@ class Nxt_Panel_Ajax_Router {
 
 		$is_active = ( $switch === 'active' );
 
-		$option = get_option( $option_page, [] );
+		$option = get_option( $option_page, array() );
 
 		if ( isset( $option[ $data ] ) && is_object( $option[ $data ] ) ) {
 			$option[ $data ] = (array) $option[ $data ];
@@ -764,7 +767,7 @@ class Nxt_Panel_Ajax_Router {
 
 		$option[ $data ]['switch'] = $is_active;
 
-		// When turning off Image Optimisation with AVIF format, auto-select webp for next time
+		// When turning off Image Optimisation with AVIF format, auto-select webp for next time.
 		if ( $data === 'image-upload-optimize' && ! $is_active ) {
 			if ( isset( $option[ $data ]['values'] ) && is_array( $option[ $data ]['values'] ) ) {
 				if ( isset( $option[ $data ]['values']['image_format'] ) && $option[ $data ]['values']['image_format'] === 'avif' ) {
@@ -775,7 +778,7 @@ class Nxt_Panel_Ajax_Router {
 
 		update_option( $option_page, $option );
 
-		// Special handling for wp-debug-mode
+		// Special handling for wp-debug-mode.
 		if ( $data === 'wp-debug-mode' && $option_page === 'nexter_extra_ext_options' ) {
 			try {
 				if ( $is_active ) {
@@ -792,17 +795,16 @@ class Nxt_Panel_Ajax_Router {
 		}
 
 		wp_send_json_success(
-			[
-			'content' => $is_active ? __( 'Activated', 'nexter-extension' ) : __( 'DeActivated', 'nexter-extension' ),
-			]
+			array(
+				'content' => $is_active ? __( 'Activated', 'nexter-extension' ) : __( 'DeActivated', 'nexter-extension' ),
+			)
 		);
 	}
 
 	/**
 	 * Install Nexter Theme Function
-	 *
 	 */
-	public function nexter_ext_theme_install_ajax(){
+	public function nexter_ext_theme_install_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 
 		// Installing a theme requires the install_themes capability (not only manage_options; matters on multisite).
@@ -810,57 +812,57 @@ class Nxt_Panel_Ajax_Router {
 			wp_send_json_error( __( 'You are not allowed to do this action', 'nexter-extension' ) );
 		}
 
-		$theme_slug    = ( ! empty( $_POST['slug'] )) ? sanitize_key( wp_unslash( $_POST['slug'] ) ) : 'nexter';
+		$theme_slug    = ( ! empty( $_POST['slug'] ) ) ? sanitize_key( wp_unslash( $_POST['slug'] ) ) : 'nexter';
 		$theme_api_url = 'https://api.wordpress.org/themes/info/1.0/';
 
-		// Parameters for the request
+		// Parameters for the request.
 		$args = array(
 			'body' => array(
 				'action'  => 'theme_information',
-				'request' => serialize(
+				'request' => serialize( // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Serialized format required by the stored data / cache key.
 					(object) array(
-					'slug'   => 'nexter',
-					'fields' => [
-						'description'     => false,
-						'sections'        => false,
-						'rating'          => true,
-						'ratings'         => false,
-						'downloaded'      => true,
-						'download_link'   => true,
-						'last_updated'    => true,
-						'homepage'        => true,
-						'tags'            => true,
-						'template'        => true,
-						'active_installs' => false,
-						'parent'          => false,
-						'versions'        => false,
-						'screenshot_url'  => true,
-						'active_installs' => false
-					],
+						'slug'   => 'nexter',
+						'fields' => array(
+							'description'     => false,
+							'sections'        => false,
+							'rating'          => true,
+							'ratings'         => false,
+							'downloaded'      => true,
+							'download_link'   => true,
+							'last_updated'    => true,
+							'homepage'        => true,
+							'tags'            => true,
+							'template'        => true,
+							'active_installs' => false,
+							'parent'          => false,
+							'versions'        => false,
+							'screenshot_url'  => true,
+						),
 					)
-				)),
+				),
+			),
 		);
 
-		// Make the request
+		// Make the request.
 		$response = wp_remote_post( $theme_api_url, $args );
 
-		// Check for errors
+		// Check for errors.
 		if ( is_wp_error( $response ) ) {
 			$error_message = $response->get_error_message();
 
-			wp_send_json( ['Sucees' => false] );
+			wp_send_json( array( 'Sucees' => false ) );
 		} else {
 			// Security: JSON first, restricted unserialize as fallback — blocks arbitrary-class
 			// object injection either way; see decode_wp_org_api_response().
 			$body       = wp_remote_retrieve_body( $response );
 			$theme_info = self::decode_wp_org_api_response( $body );
 
-			// Security: Validate unserialize was successful and is an object
+			// Security: Validate unserialize was successful and is an object.
 			if ( false === $theme_info || ! is_object( $theme_info ) ) {
 				wp_send_json_error( array( 'content' => __( 'Invalid theme information format.', 'nexter-extension' ) ) );
 			}
 
-			// Security: Verify object has required properties
+			// Security: Verify object has required properties.
 			if ( ! isset( $theme_info->name ) || ! isset( $theme_info->download_link ) ) {
 				wp_send_json_error( array( 'content' => __( 'Invalid theme information structure.', 'nexter-extension' ) ) );
 			}
@@ -885,15 +887,17 @@ class Nxt_Panel_Ajax_Router {
 				}
 			}
 
-			wp_send_json( ['Sucees' => true] );
+			wp_send_json( array( 'Sucees' => true ) );
 		}
 		exit;
 	}
 
 	/**
 	 * Nexter Theme Details Link
+	 *
+	 * @param mixed $theme_slug Theme slug.
 	 */
-	public function get_nexter_theme_details_link($theme_slug) {
+	public function get_nexter_theme_details_link( $theme_slug ) {
 		$admin_url = admin_url( 'themes.php' );
 		return add_query_arg( 'theme', $theme_slug, $admin_url );
 	}
@@ -901,7 +905,7 @@ class Nxt_Panel_Ajax_Router {
 	/**
 	 * Nexter Other Plugin Install
 	 */
-	public function nexter_ext_plugin_install_ajax(){
+	public function nexter_ext_plugin_install_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 
 		// Installing and activating plugins needs the matching core capabilities (not only manage_options).
@@ -930,7 +934,7 @@ class Nxt_Panel_Ajax_Router {
 			array(
 				'body' => array(
 					'action'  => 'plugin_information',
-					'request' => serialize(
+					'request' => serialize( // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Serialized format required by the stored data / cache key.
 						(object) array(
 							'slug'   => $plu_slug,
 							'fields' => array(
@@ -947,12 +951,12 @@ class Nxt_Panel_Ajax_Router {
 		$body        = wp_remote_retrieve_body( $response );
 		$plugin_info = self::decode_wp_org_api_response( $body );
 
-		// Security: Validate unserialize was successful and is an object
+		// Security: Validate unserialize was successful and is an object.
 		if ( false === $plugin_info || ! is_object( $plugin_info ) ) {
 			wp_send_json_error( array( 'content' => __( 'Failed to retrieve plugin information or invalid format.', 'nexter-extension' ) ) );
 		}
 
-		// Security: Verify object has required properties
+		// Security: Verify object has required properties.
 		if ( ! isset( $plugin_info->name ) || ! isset( $plugin_info->download_link ) ) {
 			wp_send_json_error( array( 'content' => __( 'Invalid plugin information structure.', 'nexter-extension' ) ) );
 		}
@@ -960,8 +964,7 @@ class Nxt_Panel_Ajax_Router {
 		$skin     = new \Automatic_Upgrader_Skin();
 		$upgrader = new \Plugin_Upgrader( $skin );
 
-		$plugin_basename = ''.$plu_slug.'/'.$phpFileName.'.php';
-
+		$plugin_basename = '' . $plu_slug . '/' . $phpFileName . '.php';
 
 		if ( ! isset( $installed_plugins[ $plugin_basename ] ) && empty( $installed_plugins[ $plugin_basename ] ) ) {
 			// Same host restriction as the theme installer above.
@@ -987,6 +990,9 @@ class Nxt_Panel_Ajax_Router {
 
 	/**
 	 * Install/activate response. `Sucees` is kept for older callers that still read the typo.
+	 *
+	 * @param mixed  $ok      Ok.
+	 * @param string $message Message.
 	 */
 	private static function send_plugin_install_result( $ok, $message = '' ) {
 		wp_send_json(
@@ -1002,45 +1008,46 @@ class Nxt_Panel_Ajax_Router {
 	/**
 	 * Helper for wdk plugin install.
 	 */
-	public function wdk_installed_settings_enable(){
+	public function wdk_installed_settings_enable() {
 		if ( defined( 'TPGB_VERSION' ) ) {
 			$settings = array(
-			'gutenberg_builder'  => true,
-			'gutenberg_template' => true
+				'gutenberg_builder'  => true,
+				'gutenberg_template' => true,
 			);
 			$builder  = array( 'nexter-blocks' );
-			do_action( 'wdkit_active_settings', $settings, $builder );
-		} else if ( defined( 'ELEMENTOR_VERSION' ) ) {
+			do_action( 'wdkit_active_settings', $settings, $builder ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
+		} elseif ( defined( 'ELEMENTOR_VERSION' ) ) {
 			$settings = array(
-			'elementor_builder'  => true,
-			'elementor_template' => true
+				'elementor_builder'  => true,
+				'elementor_template' => true,
 			);
 			$builder  = array( 'elementor' );
-			do_action( 'wdkit_active_settings', $settings, $builder );
+			do_action( 'wdkit_active_settings', $settings, $builder ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		}
 	}
 
 	/**
 	 * Get Type and SubType for Edit Condition
 	 */
-	public function nexter_ext_edit_condition_data_ajax(){
+	public function nexter_ext_edit_condition_data_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'content' => __( 'Insufficient permissions.', 'nexter-extension' ) ) );
 		}
 
-		$post_id    = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : '';
-		$selectType = $selectSType = '';
+		$post_id     = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : '';
+		$selectType  = '';
+		$selectSType = '';
 		if ( ! empty( $post_id ) ) {
 			$old_layout = get_post_meta( $post_id, 'nxt-hooks-layout', true );
 			if ( ! empty( $old_layout ) ) {
 				$selectType = $old_layout;
 				if ( $old_layout == 'sections' ) {
 					$selectSType = get_post_meta( $post_id, 'nxt-hooks-layout-sections', true );
-				} else if ( $old_layout == 'pages' ) {
+				} elseif ( $old_layout == 'pages' ) {
 					$selectSType = get_post_meta( $post_id, 'nxt-hooks-layout-pages', true );
-				} else if ( $old_layout == 'code_snippet' ) {
+				} elseif ( $old_layout == 'code_snippet' ) {
 					$selectSType = get_post_meta( $post_id, 'nxt-hooks-layout-code-snippet', true );
 				} else {
 					$selectSType = __( 'None', 'nexter-extension' );
@@ -1049,25 +1056,24 @@ class Nxt_Panel_Ajax_Router {
 				$layout = get_post_meta( $post_id, 'nxt-hooks-layout-sections', true );
 				if ( $layout === 'header' || $layout === 'footer' || $layout === 'breadcrumb' || $layout === 'hooks' ) {
 					$selectType = 'sections';
-				} else if ( $layout === 'singular' || $layout === 'archives' || $layout === 'page-404' ) {
+				} elseif ( $layout === 'singular' || $layout === 'archives' || $layout === 'page-404' ) {
 					$selectType = 'pages';
 				}
 				$selectSType = $layout;
 			}
 		}
 		wp_send_json(
-			[
-			'type'    => $selectType,
-			'subtype' => $selectSType
-			] 
+			array(
+				'type'    => $selectType,
+				'subtype' => $selectSType,
+			)
 		);
 	}
 
-	/*
-	 * Export Customizer Data Theme Options
-	 * @since 4.3.0
-	 * */
-	public function nxt_customizer_export_data(){
+	/**
+	 * Export Customizer Data Theme Options.
+	 */
+	public function nxt_customizer_export_data() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
@@ -1081,8 +1087,8 @@ class Nxt_Panel_Ajax_Router {
 			return;
 		}
 
-		// Get Customizer options
-		$customizer_options = class_exists( 'Nexter_Customizer_Options' ) ? Nexter_Customizer_Options::get_options() : [];
+		// Get Customizer options.
+		$customizer_options = class_exists( 'Nexter_Customizer_Options' ) ? Nexter_Customizer_Options::get_options() : array();
 
 		$customizer_options = apply_filters( 'nexter_customizer_export_data', $customizer_options );
 		nocache_headers();
@@ -1094,11 +1100,10 @@ class Nxt_Panel_Ajax_Router {
 		die();
 	}
 
-	/*
-	 * Import Customizer Data Theme Options
-	 * @since 4.3.0
-	 * */
-	public function nxt_customizer_import_data(){
+	/**
+	 * Import Customizer Data Theme Options.
+	 */
+	public function nxt_customizer_import_data() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( esc_html__( 'Not a permission', 'nexter-extension' ) );
 		}
@@ -1108,7 +1113,7 @@ class Nxt_Panel_Ajax_Router {
 			wp_send_json_error( esc_html__( 'Security check failed', 'nexter-extension' ) );
 		}
 
-		// Check file upload
+		// Check file upload.
 		if ( ! isset( $_FILES['nxt_import_file'] ) ||
 			! isset( $_FILES['nxt_import_file']['error'] ) ||
 			$_FILES['nxt_import_file']['error'] !== UPLOAD_ERR_OK ) {
@@ -1156,53 +1161,55 @@ class Nxt_Panel_Ajax_Router {
 	}
 
 
-	 /**
+	/**
 	 * Enable Code Snippet Setting via WDesignKit Hook
+	 *
 	 * @since 4.3.4
 	 */
-	public function nexter_enable_code_snippet_ajax(){
+	public function nexter_enable_code_snippet_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'content' => __( 'Insufficient permissions.', 'nexter-extension' ) ) );
 		}
 
-		// Check if code snippet is already enabled
+		// Check if code snippet is already enabled.
 		$wkit_settings_panel = get_option( 'wkit_settings_panel', array() );
 
 		if ( ! empty( $wkit_settings_panel ) && isset( $wkit_settings_panel['code_snippet'] ) && $wkit_settings_panel['code_snippet'] === true ) {
-			// Already enabled, no need to call the hook
+			// Already enabled, no need to call the hook.
 			wp_send_json_success(
 				array(
-				'message'         => __( 'Code snippet setting is already enabled.', 'nexter-extension' ),
-				'already_enabled' => true
-				) 
+					'message'         => __( 'Code snippet setting is already enabled.', 'nexter-extension' ),
+					'already_enabled' => true,
+				)
 			);
 		}
 
-		// Enable code snippet setting only if not already enabled
+		// Enable code snippet setting only if not already enabled.
 		$settings = array(
 			'code_snippet' => true,
 		);
 
 		$builder = array();
 
-		// Call the WDesignKit hook to enable code snippet
-		do_action( 'wdkit_active_settings', $settings, $builder );
+		// Call the WDesignKit hook to enable code snippet.
+		do_action( 'wdkit_active_settings', $settings, $builder ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 
 		wp_send_json_success(
 			array(
-			'message'       => __( 'Code snippet setting enabled successfully.', 'nexter-extension' ),
-			'newly_enabled' => true
-			) 
+				'message'       => __( 'Code snippet setting enabled successfully.', 'nexter-extension' ),
+				'newly_enabled' => true,
+			)
 		);
 	}
 
 	/**
 	 * Get Replace URL Tables via AJAX
+	 *
 	 * @since 4.3.4
 	 */
-	public function nexter_get_replace_url_tables_ajax(){
+	public function nexter_get_replace_url_tables_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
@@ -1213,13 +1220,13 @@ class Nxt_Panel_Ajax_Router {
 
 		wp_send_json_success(
 			array(
-			'tables' => $tables
-			) 
+				'tables' => $tables,
+			)
 		);
 	}
 
-	/*
-	 * Wdesignkit Templates load
+	/**
+	 * Wdesignkit Templates load.
 	 */
 	public function nexter_temp_api_call() {
 
@@ -1231,7 +1238,7 @@ class Nxt_Panel_Ajax_Router {
 		}
 
 		$method = isset( $_POST['method'] ) ? sanitize_text_field( wp_unslash( $_POST['method'] ) ) : 'POST';
-		// Security: Validate HTTP method
+		// Security: Validate HTTP method.
 		if ( ! in_array( $method, array( 'GET', 'POST', 'PUT', 'DELETE' ), true ) ) {
 			wp_send_json_error( array( 'content' => __( 'Invalid HTTP method.', 'nexter-extension' ) ) );
 			wp_die();
@@ -1253,7 +1260,7 @@ class Nxt_Panel_Ajax_Router {
 			wp_die();
 		}
 
-		// Security: Safe JSON decode
+		// Security: Safe JSON decode.
 		$body_raw = isset( $_POST['url_body'] ) ? wp_unslash( $_POST['url_body'] ) : '';
 		$body     = $this->parent->safe_json_decode( $body_raw, true );
 		if ( ! is_array( $body ) ) {
@@ -1300,7 +1307,7 @@ class Nxt_Panel_Ajax_Router {
 			$args['body'] = wp_json_encode( $body );
 		}
 
-		// Make the request based on method
+		// Make the request based on method.
 		if ( 'POST' === $method ) {
 			$response = wp_remote_post( $api_url, $args );
 		} elseif ( 'GET' === $method ) {
@@ -1308,9 +1315,9 @@ class Nxt_Panel_Ajax_Router {
 		} else {
 			wp_send_json_error(
 				array(
-				'HTTP_CODE' => 400,
-				'error'     => 'Invalid HTTP method'
-				) 
+					'HTTP_CODE' => 400,
+					'error'     => 'Invalid HTTP method',
+				)
 			);
 			wp_die();
 		}
@@ -1318,7 +1325,7 @@ class Nxt_Panel_Ajax_Router {
 		$statuscode = wp_remote_retrieve_response_code( $response );
 		$getdataone = wp_remote_retrieve_body( $response );
 
-		// Security: Safe JSON decode for response
+		// Security: Safe JSON decode for response.
 		$response_data = $this->parent->safe_json_decode( $getdataone, true );
 		if ( ! is_array( $response_data ) ) {
 			$response_data = array();
@@ -1326,7 +1333,7 @@ class Nxt_Panel_Ajax_Router {
 
 		$statuscode_array = array( 'HTTP_CODE' => $statuscode );
 
-		// Merge status code with response data
+		// Merge status code with response data.
 		if ( is_array( $response_data ) ) {
 			$final = array_merge( $statuscode_array, $response_data );
 		} else {
@@ -1377,7 +1384,10 @@ class Nxt_Panel_Ajax_Router {
 		}
 	}
 
-	public function nexter_ext_connection_data_save_action(){
+	/**
+	 * Nexter ext connection data save action.
+	 */
+	public function nexter_ext_connection_data_save_action() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nonce_tpgb_connection_data' );
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 			wp_safe_redirect( esc_url( admin_url( 'admin.php?page=nexter_welcome' ) ) );
@@ -1474,7 +1484,7 @@ class Nxt_Panel_Ajax_Router {
 			return false;
 		}
 
-		return (bool) preg_match( '/(^|\.)wordpress\.org$/i', $parts['host'] );
+		return (bool) preg_match( '/(^|\.)wordpress\.org$/i', $parts['host'] ); // phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- Domain name inside a regex.
 	}
 
 	/**
@@ -1581,8 +1591,8 @@ class Nxt_Panel_Ajax_Router {
 		);
 
 		// Fixed order where we have an opinion, then anything new on the end rather than hidden.
-		$order    = array( 'content-types', 'field-groups', 'field-values', 'model', 'snippets', 'templates', 'settings', 'images', 'extensions', 'activity', 'guidance' );
-		$ordered  = array();
+		$order   = array( 'content-types', 'field-groups', 'field-values', 'model', 'snippets', 'templates', 'settings', 'images', 'extensions', 'activity', 'guidance' );
+		$ordered = array();
 		foreach ( $order as $key ) {
 			if ( isset( $groups[ $key ] ) ) {
 				$ordered[] = array(
@@ -1671,5 +1681,4 @@ class Nxt_Panel_Ajax_Router {
 			)
 		);
 	}
-
 }

@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * Dashboard Data
  *
@@ -11,18 +11,37 @@
  * @package Nexter Extension
  * @since   4.6.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Dashboard_Data.
+ */
 class Nxt_Dashboard_Data {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
+		/**
+		 * Setting name.
+		 *
+		 * @var string
+		 */
 		protected $setting_name = '';
+		/**
+		 * Setting logo.
+		 *
+		 * @var string
+		 */
 		protected $setting_logo = '';
 
+	/**
+	 * Register hooks.
+	 */
 	public function register_hooks() {
-		add_action( 'admin_enqueue_scripts', [ $this, 'register_jsx_runtime_fallback' ], 0 );
-		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_scripts_admin' ], 1 );
-		add_action( 'wp_ajax_nxt_ext_onboarding_done', [ $this, 'nxt_ext_mark_onboarding_done' ] );
-		add_action( 'admin_notices', [ $this, 'old_wp_notice' ] );
+		add_action( 'admin_enqueue_scripts', array( $this, 'register_jsx_runtime_fallback' ), 0 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts_admin' ), 1 );
+		add_action( 'wp_ajax_nxt_ext_onboarding_done', array( $this, 'nxt_ext_mark_onboarding_done' ) );
+		add_action( 'admin_notices', array( $this, 'old_wp_notice' ) );
 	}
 
 	/**
@@ -79,11 +98,11 @@ class Nxt_Dashboard_Data {
 	 */
 	public function nxt_ext_mark_onboarding_done() {
 		if ( ! current_user_can( 'manage_options' ) || ! check_ajax_referer( 'nexter_admin_nonce', 'security', false ) ) {
-			wp_send_json_error( [ 'message' => 'unauthorized' ], 403 );
+			wp_send_json_error( array( 'message' => 'unauthorized' ), 403 );
 		}
 
 		update_option( 'nxt_onboarding_done', '1' );
-		wp_send_json_success( [ 'nxt_onboarding' => '1' ] );
+		wp_send_json_success( array( 'nxt_onboarding' => '1' ) );
 	}
 
 	/**
@@ -92,27 +111,36 @@ class Nxt_Dashboard_Data {
 	 * active; the Pro name wins, then the Free one, and empty means "use the stock name".
 	 */
 	public function nxt_wl_product_names() {
-		$names = array( 'blocks' => '', 'extension' => '' );
+		$names = array(
+			'blocks'    => '',
+			'extension' => '',
+		);
 
 		$blk = get_option( 'tpgb_white_label' );
 		if ( defined( 'TPGBP_VERSION' ) && is_array( $blk ) ) {
-			$name = ! empty( $blk['tpgb_plugin_name'] ) ? $blk['tpgb_plugin_name'] : ( ! empty( $blk['tpgb_free_plugin_name'] ) ? $blk['tpgb_free_plugin_name'] : '' );
+			$name            = ! empty( $blk['tpgb_plugin_name'] ) ? $blk['tpgb_plugin_name'] : ( ! empty( $blk['tpgb_free_plugin_name'] ) ? $blk['tpgb_free_plugin_name'] : '' );
 			$names['blocks'] = sanitize_text_field( $name );
 		}
 
 		$ext = get_option( 'nexter_white_label' );
 		if ( defined( 'NXT_PRO_EXT' ) && is_array( $ext ) ) {
-			$name = ! empty( $ext['nxt_pro_plugin_name'] ) ? $ext['nxt_pro_plugin_name'] : ( ! empty( $ext['nxt_free_plugin_name'] ) ? $ext['nxt_free_plugin_name'] : '' );
+			$name               = ! empty( $ext['nxt_pro_plugin_name'] ) ? $ext['nxt_pro_plugin_name'] : ( ! empty( $ext['nxt_free_plugin_name'] ) ? $ext['nxt_free_plugin_name'] : '' );
 			$names['extension'] = sanitize_text_field( $name );
 		}
 
 		return $names;
 	}
 
+	/**
+	 * Get setting name.
+	 */
 	public function get_setting_name() {
 		return $this->setting_name;
 	}
 
+	/**
+	 * Get setting logo.
+	 */
 	public function get_setting_logo() {
 		return $this->setting_logo;
 	}
@@ -126,6 +154,9 @@ class Nxt_Dashboard_Data {
 		return $this->nxt_ext_check_avif_supported();
 	}
 
+	/**
+	 * Nxt ext check avif supported.
+	 */
 	private function nxt_ext_check_avif_supported() {
 		if ( ! extension_loaded( 'imagick' ) ) {
 			return false;
@@ -141,7 +172,12 @@ class Nxt_Dashboard_Data {
 		}
 	}
 
-	public function nexter_ext_object_convert_to_array($data) {
+	/**
+	 * Nexter ext object convert to array.
+	 *
+	 * @param mixed $data Data.
+	 */
+	public function nexter_ext_object_convert_to_array( $data ) {
 		if ( is_object( $data ) ) {
 			$data = (array) $data;
 		}
@@ -153,6 +189,9 @@ class Nxt_Dashboard_Data {
 		return $data;
 	}
 
+	/**
+	 * Get cookie consent dashboard data.
+	 */
 	private function get_cookie_consent_dashboard_data() {
 		$file = NEXTER_EXT_DIR . 'include/panel-settings/extensions/cookie-consent/class-nxt-cookie-consent.php';
 		if ( ! is_readable( $file ) ) {
@@ -162,11 +201,14 @@ class Nxt_Dashboard_Data {
 		return Nxt_Cookie_Consent::get_settings();
 	}
 
-	public function get_nxt_brand_name(){
+	/**
+	 * Get nxt brand name.
+	 */
+	public function get_nxt_brand_name() {
 		if ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) {
 			$options            = Nxt_Options::white_label();
-			$this->setting_name = ( ! empty( $options['brand_name'] )) ? $options['brand_name'] : esc_html__( 'Nexter', 'nexter-extension' );
-			$this->setting_logo = ( ! empty( $options['theme_logo'] )) ? $options['theme_logo'] : esc_url( NEXTER_EXT_URL . 'dashboard/assets/svg/navbox/nexter-logo.svg' );
+			$this->setting_name = ( ! empty( $options['brand_name'] ) ) ? $options['brand_name'] : esc_html__( 'Nexter', 'nexter-extension' );
+			$this->setting_logo = ( ! empty( $options['theme_logo'] ) ) ? $options['theme_logo'] : esc_url( NEXTER_EXT_URL . 'dashboard/assets/svg/navbox/nexter-logo.svg' );
 		} else {
 			$this->setting_name = esc_html__( 'Nexter', 'nexter-extension' );
 			$this->setting_logo = esc_url( NEXTER_EXT_URL . 'dashboard/assets/svg/navbox/nexter-logo.svg' );
@@ -223,15 +265,19 @@ class Nxt_Dashboard_Data {
 		return false;
 	}
 
-		/*Load Panel Settings Style & Scripts*/
-	public function enqueue_scripts_admin( $hook_suffix ){
+	/**
+	 * Load Panel Settings Style & Scripts.
+	 *
+	 * @param mixed $hook_suffix Hook suffix.
+	 */
+	public function enqueue_scripts_admin( $hook_suffix ) {
 		$minified       = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
 		$is_nexter_page = $this->is_nexter_admin_page( $hook_suffix );
 
-		// Theme builder CPT list: select2 assets (lightweight, scoped)
-		if ( ( ( 'post-new.php' != $hook_suffix && 'post.php' != $hook_suffix && 'edit.php' == $hook_suffix ) && ( isset( $_GET['post_type'] ) && 'nxt_builder' == $_GET['post_type'] ) || ( defined( 'NXT_BUILD_POST' ) && NXT_BUILD_POST == get_post_type() ) ) || (isset( $_GET['page'] ) && $_GET['page'] === 'nxt_builder') ) {
-			wp_enqueue_style( 'nexter-select-css', NEXTER_EXT_URL .'assets/css/extra/select2'. $minified .'.css', array(), NEXTER_EXT_VER );
-			wp_enqueue_script( 'nexter-select-js', NEXTER_EXT_URL . 'assets/js/extra/select2'. $minified .'.js', array(), NEXTER_EXT_VER, false );
+		// Theme builder CPT list: select2 assets (lightweight, scoped).
+		if ( ( ( ( 'post-new.php' != $hook_suffix && 'post.php' != $hook_suffix && 'edit.php' == $hook_suffix ) && ( isset( $_GET['post_type'] ) && 'nxt_builder' == $_GET['post_type'] ) ) || ( defined( 'NXT_BUILD_POST' ) && NXT_BUILD_POST == get_post_type() ) ) || ( isset( $_GET['page'] ) && $_GET['page'] === 'nxt_builder' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
+			wp_enqueue_style( 'nexter-select-css', NEXTER_EXT_URL . 'assets/css/extra/select2' . $minified . '.css', array(), NEXTER_EXT_VER );
+			wp_enqueue_script( 'nexter-select-js', NEXTER_EXT_URL . 'assets/js/extra/select2' . $minified . '.js', array(), NEXTER_EXT_VER, false );
 		}
 
 		/*
@@ -247,21 +293,18 @@ class Nxt_Dashboard_Data {
 		 * object when this method has not provided the full one. See
 		 * Nxt_Seo_Notice::maybe_enqueue_dismiss_js().
 		 */
-		/*
-		 * One exception to the page scoping above: this stylesheet is not page-specific.
-		 *
-		 * nexter-admin.css carries the Nexter admin MENU ICON (.wp-menu-image.dashicons-nexter-settings)
-		 * and the plugin's admin NOTICE styling (.nexter-license-activate, .nxt-nobtn-primary and
-		 * friends). The menu renders on every admin screen and the notices appear on screens like
-		 * Plugins and Dashboard, so scoping this file to Nexter pages left the menu icon blank and the
-		 * notices unstyled — the notice's two buttons collapsed to bare underlined links and its
-		 * icon/text row lost its layout. It is 9 KB minified, and it loaded on every admin page before
-		 * the scoping went in, so keeping it global costs nothing the early exit was added to save.
-		 * The expensive things — wp_enqueue_media(), the colour picker, the dashboard bundle and the
-		 * dashData payload — stay behind the exit.
-		 */
+		// One exception to the page scoping above: this stylesheet is not page-specific.
+		// nexter-admin.css carries the Nexter admin MENU ICON (.wp-menu-image.dashicons-nexter-settings)
+		// and the plugin's admin NOTICE styling (.nexter-license-activate, .nxt-nobtn-primary and
+		// friends). The menu renders on every admin screen and the notices appear on screens like
+		// Plugins and Dashboard, so scoping this file to Nexter pages left the menu icon blank and the
+		// notices unstyled — the notice's two buttons collapsed to bare underlined links and its
+		// icon/text row lost its layout. It is 9 KB minified, and it loaded on every admin page before
+		// the scoping went in, so keeping it global costs nothing the early exit was added to save.
+		// The expensive things — wp_enqueue_media(), the colour picker, the dashboard bundle and the
+		// dashData payload — stay behind the exit.
 		if ( is_user_logged_in() && current_user_can( 'manage_options' ) && ! is_customize_preview() ) {
-			wp_enqueue_style( 'nxt-panel-settings', NEXTER_EXT_URL .'assets/css/admin/nexter-admin'. $minified .'.css', array(), NEXTER_EXT_VER );
+			wp_enqueue_style( 'nxt-panel-settings', NEXTER_EXT_URL . 'assets/css/admin/nexter-admin' . $minified . '.css', array(), NEXTER_EXT_VER );
 		}
 
 		if ( ! $is_nexter_page ) {
@@ -288,7 +331,7 @@ class Nxt_Dashboard_Data {
 		}
 
 		$user                   = wp_get_current_user();
-		$enabled_is             = [];
+		$enabled_is             = array();
 		$get_performance        = Nxt_Options::performance();
 		$legacy_disabled_images = Nxt_Options::disabled_images();
 		if ( ! is_array( $legacy_disabled_images ) ) {
@@ -314,10 +357,6 @@ class Nxt_Dashboard_Data {
 		$themes          = wp_get_themes();
 		$nexterInstalled = array_key_exists( 'nexter', $themes );
 		$theme_det_link  = Nexter_Ext_Panel_Settings::get_instance()->get_nexter_theme_details_link( 'nexter' );
-
-		// 'NEXTER_EXT_VER' is a placeholder token, not the constant — rollback.jsx swaps it for the
-		// picked version. Concatenating the constant made every rollback target the installed version.
-		$rollback_url = wp_nonce_url( admin_url( 'admin-post.php?action=nxtext_rollback&version=NEXTER_EXT_VER' ), 'nxtext_rollback' );
 
 		$nxtPlugin     = false;
 		$tpaePlugin    = false;
@@ -437,7 +476,7 @@ class Nxt_Dashboard_Data {
 
 		if ( is_multisite() ) {
 			$main_site_id = get_main_site_id();
-			$licence_key  = get_blog_option( $main_site_id, 'nexter_activate', [] );
+			$licence_key  = get_blog_option( $main_site_id, 'nexter_activate', array() );
 			if ( empty( $licence_key ) ) {
 				$licence_key = Nxt_Options::activate();
 			}
@@ -445,8 +484,8 @@ class Nxt_Dashboard_Data {
 			$licence_key = Nxt_Options::activate();
 		}
 
-		$dashData = [
-			'userData'                       => [
+		$dashData = array(
+			'userData'                       => array(
 				'userName'    => esc_html( $user->display_name ),
 				'profileLink' => esc_url( get_avatar_url( $user->ID ) ),
 				// The onboarding wizard reads both of these; neither existed here, so the newsletter
@@ -454,7 +493,7 @@ class Nxt_Dashboard_Data {
 				// tweet literally contained the string "undefined" in place of the site URL.
 				'userEmail'   => sanitize_email( $user->user_email ? $user->user_email : get_option( 'admin_email', '' ) ),
 				'siteUrl'     => esc_url( home_url() ),
-			],
+			),
 			// The share step's copy comes from the hosting product. The dashboard bundle is shared
 			// with Nexter Blocks, whose PHP does not send this key — the bundle then falls back to
 			// its original Nexter Blocks wording, so NB behaviour is unchanged. Without this, the
@@ -466,16 +505,16 @@ class Nxt_Dashboard_Data {
 			// it, the Nexter Blocks wizard asked users to help make "Nexter Extension" faster.
 			'productName'                    => esc_html__( 'Nexter Extension', 'nexter-extension' ),
 			'wlProductNames'                 => $this->nxt_wl_product_names(),
-			'whiteLabelData'                 => [
+			'whiteLabelData'                 => array(
 				'brandname' => $this->setting_name,
-				'brandlogo' => $this->setting_logo
-			],
+				'brandlogo' => $this->setting_logo,
+			),
 			'nxtExtra'                       => Nxt_Options::extra_ext(),
 			'cookieConsent'                  => $this->get_cookie_consent_dashboard_data(),
 			'nxtPerformance'                 => Nxt_Options::performance(),
 			'intermediateImgSize'            => $intermediate_image,
 			'nxtGetImgSize'                  => $get_image_sizes,
-			'nxtDisableImg'                  => ! empty( $legacy_disabled_images ) ? $legacy_disabled_images : [],
+			'nxtDisableImg'                  => ! empty( $legacy_disabled_images ) ? $legacy_disabled_images : array(),
 			'nxtImageSize'                   => $legacy_custom_image_sizes,
 			'nxtSecurity'                    => Nxt_Options::security(),
 			// Whether the onboarding wizard has already been completed. Same option Nexter Blocks
@@ -490,7 +529,7 @@ class Nxt_Dashboard_Data {
 			// Nexter Extension content.
 			// Lets the shared bundle record completion against whichever plugin is hosting it.
 			'onboardingDoneAction'           => 'nxt_ext_onboarding_done',
-			'nexterThemeActive'              => (defined( 'NXT_VERSION' )) ? true : false,
+			'nexterThemeActive'              => ( defined( 'NXT_VERSION' ) ) ? true : false,
 			'nexterThemeIntall'              => $nexterInstalled,
 			'nexterThemeDet'                 => $theme_det_link,
 			'nexterCustLink'                 => admin_url( 'customize.php' ),
@@ -518,12 +557,10 @@ class Nxt_Dashboard_Data {
 			'sheAddon'                       => $shePlugin,
 			'sheactive'                      => $sheactive,
 			'woocommerce'                    => class_exists( 'WooCommerce' ) ? true : false,
-			'ext_rollbacVer'                 => NxtExt_Rollback::get_rollback_versions(),
-			'rollbackUrl'                    => $rollback_url,
-			'whiteLabel'                     => defined( 'NXT_PRO_EXT' ) ? Nxt_Options::white_label() : (defined( 'TPGBP_VERSION' ) ? Nxt_Options::tpgb_white_label() : []),
-			'keyActmsg'                      => (defined( 'NXT_PRO_EXT' ) && class_exists( 'Nexter_Pro_Ext_Activate' )) ? Nexter_Pro_Ext_Activate::nexter_ext_pro_activate_msg() : '',
+			'whiteLabel'                     => defined( 'NXT_PRO_EXT' ) ? Nxt_Options::white_label() : ( defined( 'TPGBP_VERSION' ) ? Nxt_Options::tpgb_white_label() : array() ),
+			'keyActmsg'                      => ( defined( 'NXT_PRO_EXT' ) && class_exists( 'Nexter_Pro_Ext_Activate' ) ) ? Nexter_Pro_Ext_Activate::nexter_ext_pro_activate_msg() : '',
 			'nxtactivateKey'                 => $licence_key,
-			'activePlan'                     => (defined( 'NXT_PRO_EXT' ) && class_exists( 'Nexter_Pro_Ext_Activate' )) ? Nexter_Pro_Ext_Activate::nexter_get_activate_plan() : '',
+			'activePlan'                     => ( defined( 'NXT_PRO_EXT' ) && class_exists( 'Nexter_Pro_Ext_Activate' ) ) ? Nexter_Pro_Ext_Activate::nexter_get_activate_plan() : '',
 			'roles'                          => self::nexter_ext_get_users_roles(),
 			'showSidebar'                    => Nexter_Ext_Panel_Settings::get_instance()->nxt_ext_notice_should_show(),
 			'nxtThemeSetting'                => (array) Nxt_Options::settings_opts(),
@@ -541,7 +578,7 @@ class Nxt_Dashboard_Data {
 			// reports which one the reader came from. The inline notice tags itself in PHP.
 			'shareAnalyticsDocs'             => 'https://nexterwp.com/docs/data-sharing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=datasharingsettings',
 			'shareAnalyticsDocsOnboarding'   => 'https://nexterwp.com/docs/data-sharing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=datasharingonboarding',
-		];
+		);
 
 		$current_user_username = '';
 		if ( ! empty( $user ) && isset( $user->user_login ) && ! empty( $user->user_login ) ) {
@@ -551,13 +588,11 @@ class Nxt_Dashboard_Data {
 		if ( false === $themebuilder_status ) {
 			$themebuilder_status = true;
 		}
-		/*
-		 * The grid/table toggle saves the strings 'true' / 'false', but the dashboard sidebar
-		 * checks for '1'. Passing the raw string meant the sidebar's Theme Builder link always
-		 * opened the table view once the toggle had been used. Normalise to a real boolean
-		 * (localised as '1' or '') using the same rule as the admin menu in
-		 * Nexter_Ext_Panel_Settings::nxt_add_menu_page().
-		 */
+		// The grid/table toggle saves the strings 'true' / 'false', but the dashboard sidebar
+		// checks for '1'. Passing the raw string meant the sidebar's Theme Builder link always
+		// opened the table view once the toggle had been used. Normalise to a real boolean
+		// (localised as '1' or '') using the same rule as the admin menu in
+		// Nexter_Ext_Panel_Settings::nxt_add_menu_page().
 		$themebuilder_status = ( true === $themebuilder_status || 'true' === $themebuilder_status );
 
 		$locallize_data = array(
@@ -568,7 +603,7 @@ class Nxt_Dashboard_Data {
 			'smtp_url'               => admin_url( 'admin.php?page=nexter-smtp-settings' ),
 			'smtp_state'             => wp_create_nonce( 'gmail_oauth' ),
 			'gmail_auth_check_nonce' => wp_create_nonce( 'gmail_auth_check' ),
-			'pro'                    => (defined( 'NXT_PRO_EXT_VER' )) ? true : false,
+			'pro'                    => ( defined( 'NXT_PRO_EXT_VER' ) ) ? true : false,
 			'dashData'               => $dashData,
 			'site_url'               => site_url(),
 			'username'               => $current_user_username,
@@ -576,7 +611,7 @@ class Nxt_Dashboard_Data {
 		);
 
 		if ( has_filter( 'nxt_dashboard_localize_data' ) ) {
-			$locallize_data = apply_filters( 'nxt_dashboard_localize_data', $locallize_data );
+			$locallize_data = apply_filters( 'nxt_dashboard_localize_data', $locallize_data ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		} else {
 			// TPGB (Nexter Blocks) not active — seed settingData with the standalone MCP toggle.
 			if ( ! isset( $locallize_data['dashData']['settingData'] ) || ! is_array( $locallize_data['dashData']['settingData'] ) ) {
@@ -600,8 +635,8 @@ class Nxt_Dashboard_Data {
 			'adminUrl'    => admin_url(),
 			'ajaxurl'     => admin_url( 'admin-ajax.php' ),
 			'ajax_nonce'  => wp_create_nonce( 'nexter_admin_nonce' ),
-			'nexter_path' => NEXTER_EXT_URL.'assets/',
-			'is_pro'      => (defined( 'NXT_PRO_EXT' )) ? true : false,
+			'nexter_path' => NEXTER_EXT_URL . 'assets/',
+			'is_pro'      => ( defined( 'NXT_PRO_EXT' ) ) ? true : false,
 			'duplicating' => esc_html__( 'Duplicating..', 'nexter-extension' ),
 			'duplicated'  => esc_html__( 'Duplicated', 'nexter-extension' ),
 		);
@@ -669,9 +704,9 @@ class Nxt_Dashboard_Data {
 				'adminUrl'          => admin_url(),
 				'ajaxurl'           => admin_url( 'admin-ajax.php' ),
 				'ajax_nonce'        => wp_create_nonce( 'nexter_admin_nonce' ),
-				'assets'            => NEXTER_EXT_URL.'theme-builder/assets/',
-				'is_pro'            => (defined( 'NXT_PRO_EXT' )) ? true : false,
-				'keyActmsg'         => (defined( 'NXT_PRO_EXT' ) && class_exists( 'Nexter_Pro_Ext_Activate' )) ? Nexter_Pro_Ext_Activate::nexter_ext_pro_activate_msg() : '',
+				'assets'            => NEXTER_EXT_URL . 'theme-builder/assets/',
+				'is_pro'            => ( defined( 'NXT_PRO_EXT' ) ) ? true : false,
+				'keyActmsg'         => ( defined( 'NXT_PRO_EXT' ) && class_exists( 'Nexter_Pro_Ext_Activate' ) ) ? Nexter_Pro_Ext_Activate::nexter_ext_pro_activate_msg() : '',
 				'dashboard_url'     => admin_url( 'admin.php?page=nexter_welcome' ),
 				'version'           => NEXTER_EXT_VER,
 				'import_temp_nonce' => wp_create_nonce( 'nxt_ajax' ),
@@ -802,11 +837,17 @@ class Nxt_Dashboard_Data {
 			),
 			'imageSizes'       => $image_sizes,
 			'isPro'            => defined( 'NXT_PRO_EXT' ),
-			'whiteLabel'       => function_exists( 'nxt_ct_white_label' ) ? nxt_ct_white_label() : array( 'brand' => '', 'hide_ads' => false ),
+			'whiteLabel'       => function_exists( 'nxt_ct_white_label' ) ? nxt_ct_white_label() : array(
+				'brand'    => '',
+				'hide_ads' => false,
+			),
 		);
 	}
 
-	public function nexter_replace_url_tables_and_size(){
+	/**
+	 * Nexter replace url tables and size.
+	 */
+	public function nexter_replace_url_tables_and_size() {
 		$cache_key     = is_multisite()
 			? 'nexter_replace_url_tables_' . absint( get_current_blog_id() )
 			: 'nexter_replace_url_tables_single';
@@ -822,28 +863,27 @@ class Nxt_Dashboard_Data {
 				$tables = $wpdb->get_col( 'SHOW TABLES' );
 			} else {
 				$blog_id = get_current_blog_id();
-				$tables  = $wpdb->get_col( 'SHOW TABLES LIKE "'.$wpdb->base_prefix.absint( $blog_id ).'\_%"' );
+				$tables  = $wpdb->get_col( 'SHOW TABLES LIKE "' . $wpdb->base_prefix . absint( $blog_id ) . '\_%"' );
 			}
 		} else {
 			$tables = $wpdb->get_col( 'SHOW TABLES' );
 		}
 
-		// $sizes   = array();
-		$sizes    = [];
+		$sizes    = array();
 		$tablesNN = $wpdb->get_results( 'SHOW TABLE STATUS', ARRAY_A );
 		if ( is_array( $tablesNN ) && ! empty( $tablesNN ) ) {
 			foreach ( $tablesNN as $table ) {
 				$size = round( $table['Data_length'] / 1024 / 1024, 2 );
 				// Add a translators' comment explaining the placeholder
-				// translators: %s is the size of the table in megabytes
+				// translators: %s is the size of the table in megabytes.
 				$sizes[ $table['Name'] ] = sprintf( __( '(%s MB)', 'nexter-extension' ), $size );
 			}
 		}
 
-		$table_and_sizes = [];
+		$table_and_sizes = array();
 		foreach ( $tables as $tab ) {
 			$table_size              = isset( $sizes[ $tab ] ) ? $sizes[ $tab ] : '';
-			$table_and_sizes[ $tab ] = esc_attr( $tab )." ".esc_attr( $table_size );
+			$table_and_sizes[ $tab ] = esc_attr( $tab ) . ' ' . esc_attr( $table_size );
 		}
 
 		// Cache table metadata briefly to avoid repeated expensive SHOW queries.
@@ -851,10 +891,13 @@ class Nxt_Dashboard_Data {
 		return $table_and_sizes;
 	}
 
-	public function nexter_ext_get_post_type_list(){
+	/**
+	 * Nexter ext get post type list.
+	 */
+	public function nexter_ext_get_post_type_list() {
 		$args       = array(
 			'public'  => true,
-			'show_ui' => true
+			'show_ui' => true,
 		);
 		$post_types = get_post_types( $args, 'objects' );
 
@@ -862,7 +905,7 @@ class Nxt_Dashboard_Data {
 		foreach ( $post_types  as $post_type ) {
 
 			$exclude = array( 'elementor_library' );
-			if ( TRUE === in_array( $post_type->name, $exclude ) ) {
+			if ( true === in_array( $post_type->name, $exclude ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 				continue;
 			}
 
@@ -872,10 +915,10 @@ class Nxt_Dashboard_Data {
 		}
 		return $options;
 	}
-		/*
-		 * Taxonomy Listout
-		 * */
-	public function nexter_get_taxonomy_list(){
+	/**
+	 * Taxonomy Listout.
+	 */
+	public function nexter_get_taxonomy_list() {
 		$post_types = $this->nexter_ext_get_post_type_list();
 		$taxonomies = array();
 		if ( is_array( $post_types ) ) {
@@ -883,12 +926,11 @@ class Nxt_Dashboard_Data {
 
 				$post_type_taxonomies = get_object_taxonomies( $post_type_slug );
 
-
-				// Get the hierarchical taxonomies for the post type
+				// Get the hierarchical taxonomies for the post type.
 				foreach ( $post_type_taxonomies as $key => $taxonomy_name ) {
 					$taxonomy_info = get_taxonomy( $taxonomy_name );
 
-					if ( empty( $taxonomy_info->show_in_menu ) || $taxonomy_info->show_in_menu !== TRUE ) {
+					if ( empty( $taxonomy_info->show_in_menu ) || $taxonomy_info->show_in_menu !== true ) {
 						unset( $post_type_taxonomies[ $key ] );
 					} else {
 						$taxonomies[ $post_type_slug ][ $taxonomy_name ] = $taxonomy_info->label;
@@ -900,6 +942,14 @@ class Nxt_Dashboard_Data {
 		return $taxonomies;
 	}
 
+	/**
+	 * Nexter ext merge chunk translations.
+	 *
+	 * @param mixed $translations Translations.
+	 * @param mixed $file         File.
+	 * @param mixed $handle       Handle.
+	 * @param mixed $domain       Domain.
+	 */
 	public function nexter_ext_merge_chunk_translations( $translations, $file, $handle, $domain ) {
 		if ( 'nexter-ext-dashscript' !== $handle || 'nexter-extension' !== $domain ) {
 			return $translations;
@@ -957,16 +1007,19 @@ class Nxt_Dashboard_Data {
 		return $merged;
 	}
 
-	public function nexter_ext_get_users_roles(){
+	/**
+	 * Nexter ext get users roles.
+	 */
+	public function nexter_ext_get_users_roles() {
 		global $wp_roles;
 
 		if ( ! isset( $wp_roles ) ) {
-			$wp_roles = new WP_Roles();
+			$wp_roles = new WP_Roles(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Intentional: existing code sets this global (or runs at file scope).
 		}
 
 		$roles      = $wp_roles->roles;
 		$role_names = array_map(
-			function($role) {
+			function ( $role ) {
 				return translate_user_role( $role['name'] );
 			},
 			$roles

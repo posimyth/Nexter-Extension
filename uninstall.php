@@ -31,7 +31,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  *
  * @return bool
  */
-function nxt_ext_suite_sibling_present() {
+function nxt_ext_suite_sibling_present() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	$siblings = array(
 		'the-plus-addons-for-block-editor/the-plus-addons-for-block-editor.php',
 		'the-plus-addons-for-elementor-page-builder/theplus_elementor_addon.php',
@@ -46,8 +46,8 @@ function nxt_ext_suite_sibling_present() {
 	return false;
 }
 
-$nxt_ext_sdk_base = __DIR__ . '/include/posimyth-sdk/class-posimyth-tracker-base.php';
-$nxt_ext_tracker  = __DIR__ . '/include/posimyth-sdk/class-posimyth-tracker-ne.php';
+$nxt_ext_sdk_base = __DIR__ . '/include/posimyth-sdk/class-posimyth-tracker-base.php'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
+$nxt_ext_tracker  = __DIR__ . '/include/posimyth-sdk/class-posimyth-tracker-ne.php'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
 
 if ( file_exists( $nxt_ext_sdk_base ) && file_exists( $nxt_ext_tracker ) ) {
 	require_once $nxt_ext_sdk_base;
@@ -96,7 +96,7 @@ if ( class_exists( 'Posimyth_Tracker_NE' ) && method_exists( 'Posimyth_Tracker_N
 // is a job for "Import it again" on the migration screen, which clears both together.
 delete_option( 'nexter_content_seo_import_state' );
 
-foreach ( array( 'yoast', 'rankmath', 'surerank', 'aioseo' ) as $nxt_ext_seo_source ) {
+foreach ( array( 'yoast', 'rankmath', 'surerank', 'aioseo' ) as $nxt_ext_seo_source ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
 	delete_option( 'nexter_content_seo_import_state_lock_' . $nxt_ext_seo_source );
 }
 unset( $nxt_ext_seo_source );
@@ -109,7 +109,10 @@ delete_transient( 'nxt_content_seo_redirect_compiled' );
  * are user content and stay; only the ability journal and derived caches, locks and flags go.
  */
 if ( ! function_exists( 'nxt_ct_uninstall_site' ) ) {
-	function nxt_ct_uninstall_site() {
+	/**
+	 * Nxt ct uninstall site.
+	 */
+	function nxt_ct_uninstall_site() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}nxt_ability_journal" );
@@ -126,7 +129,12 @@ if ( ! function_exists( 'nxt_ct_uninstall_site' ) ) {
 }
 
 if ( is_multisite() && function_exists( 'get_sites' ) ) {
-	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $nxt_ct_site_id ) {
+	foreach ( get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	) as $nxt_ct_site_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
 		switch_to_blog( (int) $nxt_ct_site_id );
 		nxt_ct_uninstall_site();
 		restore_current_blog();
@@ -143,7 +151,10 @@ if ( is_multisite() && function_exists( 'get_sites' ) ) {
  * opted in via records.delete_on_uninstall. Housekeeping state and the retention cron always go.
  */
 if ( ! function_exists( 'nxt_cc_uninstall_site' ) ) {
-	function nxt_cc_uninstall_site() {
+	/**
+	 * Nxt cc uninstall site.
+	 */
+	function nxt_cc_uninstall_site() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 		global $wpdb;
 
 		$settings = get_option( 'nexter_cookie_consent_settings', array() );
@@ -165,7 +176,12 @@ if ( ! function_exists( 'nxt_cc_uninstall_site' ) ) {
 }
 
 if ( is_multisite() && function_exists( 'get_sites' ) ) {
-	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $nxt_cc_site_id ) {
+	foreach ( get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	) as $nxt_cc_site_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
 		switch_to_blog( (int) $nxt_cc_site_id );
 		nxt_cc_uninstall_site();
 		restore_current_blog();

@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * Two renderings of an ability's schema: lean for listing, rich for reading.
  *
@@ -126,7 +126,7 @@ if ( ! function_exists( 'nexter_ext_schema_lean' ) ) {
 
 		$args = array();
 		foreach ( $props as $key => $spec ) {
-			$type = isset( $spec['type'] ) ? $spec['type'] : 'string';
+			$type         = isset( $spec['type'] ) ? $spec['type'] : 'string';
 			$args[ $key ] = is_array( $type ) ? implode( '|', $type ) : (string) $type;
 		}
 
@@ -165,7 +165,7 @@ if ( ! function_exists( 'nexter_ext_schema_rich' ) ) {
 		$out['instructions'] = isset( $meta['annotations']['instructions'] ) ? (string) $meta['annotations']['instructions'] : '';
 
 		if ( 'write' === $out['mode'] ) {
-			$undo = nexter_ext_ability_reverses( $name );
+			$undo          = nexter_ext_ability_reverses( $name );
 			$out['safety'] = array(
 				'dry_run'    => in_array( 'dry_run', $props, true ),
 				'if_match'   => in_array( 'if_match', $props, true ),

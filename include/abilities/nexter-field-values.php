@@ -41,12 +41,12 @@ if ( nexter_mcp_ct_module_active() && nexter_mcp_ct_value_api_active() ) {
 	nexter_ext_register_ability(
 		'nexter/get-field-value',
 		array(
-			'label'               => __( 'Get Field Value', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Get Field Value', 'nexter-extension' ),
+			'description'      => __(
 				'Reads one Content Fields custom field value from a post, page, term, user, comment or the options screen.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'field'     => array(
@@ -66,9 +66,9 @@ if ( nexter_mcp_ct_module_active() && nexter_mcp_ct_value_api_active() ) {
 				'required'             => array( 'field', 'object_id' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_get_field_value',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_get_field_value',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -94,12 +94,12 @@ if ( nexter_mcp_ct_module_active() && nexter_mcp_ct_value_api_active() ) {
 	nexter_ext_register_ability(
 		'nexter/get-field-values',
 		array(
-			'label'               => __( 'Get All Field Values', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Get All Field Values', 'nexter-extension' ),
+			'description'      => __(
 				'Reads every Content Fields custom field value that applies to one post, term, user, comment or the options screen.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'object_id' => array(
@@ -115,9 +115,9 @@ if ( nexter_mcp_ct_module_active() && nexter_mcp_ct_value_api_active() ) {
 				'required'             => array( 'object_id' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_get_field_values',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_get_field_values',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -142,12 +142,12 @@ if ( nexter_mcp_ct_module_active() && nexter_mcp_ct_value_api_active() ) {
 	nexter_ext_register_ability(
 		'nexter/update-field-value',
 		array(
-			'label'               => __( 'Update Field Value', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Update Field Value', 'nexter-extension' ),
+			'description'      => __(
 				'Writes one Content Fields custom field value onto a post, term, user, comment or the options screen.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'field'     => array(
@@ -174,9 +174,9 @@ if ( nexter_mcp_ct_module_active() && nexter_mcp_ct_value_api_active() ) {
 				'required'             => array( 'field', 'object_id', 'value' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_update_field_value',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_update_field_value',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -203,12 +203,12 @@ if ( nexter_mcp_ct_module_active() && nexter_mcp_ct_value_api_active() ) {
 	nexter_ext_register_ability(
 		'nexter/delete-field-value',
 		array(
-			'label'               => __( 'Delete Field Value', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Delete Field Value', 'nexter-extension' ),
+			'description'      => __(
 				'Deletes one stored Content Fields custom field value from a post, term, user, comment or the options screen.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'field'     => array(
@@ -228,9 +228,9 @@ if ( nexter_mcp_ct_module_active() && nexter_mcp_ct_value_api_active() ) {
 				'required'             => array( 'field', 'object_id' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_delete_field_value',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_delete_field_value',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,

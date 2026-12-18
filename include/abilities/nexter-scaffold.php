@@ -17,12 +17,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/scaffold-content-model',
 		array(
-			'label'               => __( 'Scaffold Content Model', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Scaffold Content Model', 'nexter-extension' ),
+			'description'      => __(
 				'Creates a complete Content Fields content model in one atomic call — a custom post type, its taxonomies, and its field groups — wiring the relationships between them and rolling everything back if any step fails.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'model'   => array(
@@ -54,9 +54,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'model' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_scaffold_content_model',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_scaffold_content_model',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -273,7 +273,12 @@ function nexter_mcp_scaffold_check( array $post_type, array $taxonomies, array $
 	};
 
 	if ( ! empty( $post_type ) ) {
-		$result = nexter_mcp_create_cpt( array( 'data' => $post_type, 'dry_run' => true ) );
+		$result = nexter_mcp_create_cpt(
+			array(
+				'data'    => $post_type,
+				'dry_run' => true,
+			)
+		);
 		if ( empty( $result['success'] ) ) {
 			$problems[] = sprintf( 'Post type "%s": %s', $cpt_key, $reason( $result ) );
 		}
@@ -296,7 +301,12 @@ function nexter_mcp_scaffold_check( array $post_type, array $taxonomies, array $
 			}
 		}
 
-		$result = nexter_mcp_create_taxonomy( array( 'data' => $probe, 'dry_run' => true ) );
+		$result = nexter_mcp_create_taxonomy(
+			array(
+				'data'    => $probe,
+				'dry_run' => true,
+			)
+		);
 		if ( empty( $result['success'] ) ) {
 			$problems[] = sprintf( 'Taxonomy "%s": %s', (string) $taxonomy['taxonomy_key'], $reason( $result ) );
 		}
@@ -308,7 +318,12 @@ function nexter_mcp_scaffold_check( array $post_type, array $taxonomies, array $
 			continue;
 		}
 
-		$result = nexter_mcp_create_field_group( array( 'data' => $group, 'dry_run' => true ) );
+		$result = nexter_mcp_create_field_group(
+			array(
+				'data'    => $group,
+				'dry_run' => true,
+			)
+		);
 		if ( empty( $result['success'] ) ) {
 			$problems[] = sprintf( 'Field group "%s": %s', isset( $group['title'] ) ? (string) $group['title'] : '(untitled)', $reason( $result ) );
 		}

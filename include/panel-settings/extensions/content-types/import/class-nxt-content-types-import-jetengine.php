@@ -11,10 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Import_JetEngine
  */
 class Nxt_Content_Types_Import_JetEngine extends Nxt_Content_Types_Import_Source {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/** Where JetEngine keeps its meta boxes. Read through the runtime object; written here directly. */
 	const BOXES_OPTION = 'jet_engine_meta_boxes';

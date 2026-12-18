@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – Social meta tags (og:image, twitter:image) output on frontend.
  *
@@ -132,7 +132,10 @@ class Nexter_Content_SEO_Social_Meta {
 			}
 			$real_desc = self::get_social_description();
 
-			$fb_t = $tw_t = $fb_d = $tw_d = '';
+			$fb_t = '';
+			$tw_t = '';
+			$fb_d = '';
+			$tw_d = '';
 			if ( is_front_page() && $front_id > 0 ) {
 				$post_obj = get_post( $front_id );
 				if ( $post_obj instanceof WP_Post ) {
@@ -154,8 +157,10 @@ class Nexter_Content_SEO_Social_Meta {
 				$og_desc  = self::get_open_graph_description_for_post( $post_obj );
 				$tw_desc  = self::get_twitter_description_for_post( $post_obj );
 			} else {
-				$og_title = $tw_title = self::get_social_title();
-				$og_desc  = $tw_desc = self::get_social_description();
+				$tw_title = self::get_social_title();
+				$og_title = $tw_title;
+				$tw_desc  = self::get_social_description();
+				$og_desc  = $tw_desc;
 			}
 		} elseif ( self::is_term_archive() ) {
 			$term_obj = get_queried_object();
@@ -165,12 +170,16 @@ class Nexter_Content_SEO_Social_Meta {
 				$og_desc  = self::get_open_graph_description_for_term( $term_obj );
 				$tw_desc  = self::get_twitter_description_for_term( $term_obj );
 			} else {
-				$og_title = $tw_title = self::get_social_title();
-				$og_desc  = $tw_desc = self::get_social_description();
+				$tw_title = self::get_social_title();
+				$og_title = $tw_title;
+				$tw_desc  = self::get_social_description();
+				$og_desc  = $tw_desc;
 			}
 		} else {
-			$og_title = $tw_title = self::get_social_title();
-			$og_desc  = $tw_desc = self::get_social_description();
+			$tw_title = self::get_social_title();
+			$og_title = $tw_title;
+			$tw_desc  = self::get_social_description();
+			$og_desc  = $tw_desc;
 		}
 		// Home Page panel OG fields override the homepage title/description (falling back to the
 		// plain home title/description, then the site-level values resolved above).
@@ -891,7 +900,7 @@ class Nexter_Content_SEO_Social_Meta {
 	}
 
 	/**
-	 * cURL pin: force the OG-image fetch to connect to exactly the IPs we already validated, so a
+	 * CURL pin: force the OG-image fetch to connect to exactly the IPs we already validated, so a
 	 * DNS record that changes between validation and connection (DNS rebinding / TOCTOU) can't
 	 * redirect the request to an internal address. Scoped: only fires while $og_probe_curl_resolve
 	 * is populated around the single wp_remote_get() call in remote_image_dimensions().
@@ -971,6 +980,11 @@ class Nexter_Content_SEO_Social_Meta {
 		return array();
 	}
 
+	/**
+	 * Get singular post automatic description.
+	 *
+	 * @param WP_Post $post Post.
+	 */
 	private static function get_singular_post_automatic_description( WP_Post $post ) {
 		// Never derive og:/twitter: descriptions from password-protected content.
 		if ( '' !== (string) $post->post_password ) {
@@ -1153,6 +1167,9 @@ class Nexter_Content_SEO_Social_Meta {
 		}
 	}
 
+	/**
+	 * Get type.
+	 */
 	private static function get_type() {
 		if ( is_front_page() || is_home() ) {
 			return 'website';
@@ -1181,6 +1198,9 @@ class Nexter_Content_SEO_Social_Meta {
 		return (string) apply_filters( 'nexter_content_seo_og_type', $type );
 	}
 
+	/**
+	 * Nexter is product.
+	 */
 	private static function nexter_is_product() {
 		return function_exists( 'is_product' ) && is_product();
 	}
@@ -1541,6 +1561,11 @@ class Nexter_Content_SEO_Social_Meta {
 		return self::get_term_og_image_url( $term_id );
 	}
 
+	/**
+	 * Get post og image url.
+	 *
+	 * @param mixed $post_id Post id.
+	 */
 	private static function get_post_og_image_url( $post_id ) {
 		return self::get_post_social_image( $post_id );
 	}

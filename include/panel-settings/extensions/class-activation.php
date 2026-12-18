@@ -1,11 +1,17 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Activate Plugin Nexter Extension
+ *
  * @since 4.3.0
+ *
+ * @package Nexter Extensions
  */
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Class Nexter_Ext_Activation.
+ */
 class Nexter_Ext_Activation {
 
 	/**
@@ -18,11 +24,11 @@ class Nexter_Ext_Activation {
 
 		$table_name = $wpdb->prefix . 'nxtext_login_failed';
 
-		// Prepare charset and collation
+		// Prepare charset and collation.
 		$charset_collate = $wpdb->get_charset_collate();
 
 		// Never drop an existing table: dbDelta() creates it once and only alters it when the schema changes.
-		// SQL to create the table
+		// SQL to create the table.
 		$sql = "
             CREATE TABLE $table_name (
                 id              INT(6) UNSIGNED NOT NULL AUTO_INCREMENT,

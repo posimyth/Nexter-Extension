@@ -8,12 +8,18 @@
  * @package Nexter Extension
  * @since 4.6.3
  */
+
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/class-nxt-performance-head-tweaks.php';
 require_once __DIR__ . '/class-nxt-performance-feed-tweaks.php';
 require_once __DIR__ . '/class-nxt-performance-asset-tweaks.php';
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Performance_Tweaks.
+ */
 class Nxt_Performance_Tweaks {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 	/**
 	 * Head and embed related tweaks.
 	 *
@@ -36,6 +42,8 @@ class Nxt_Performance_Tweaks {
 	private $asset_tweaks;
 
 	/**
+	 * Constructor.
+	 *
 	 * @param array $perf_option   nexter_site_performance option value.
 	 * @param array $adv_perfor    advance-performance values array.
 	 */
@@ -45,7 +53,7 @@ class Nxt_Performance_Tweaks {
 		$this->asset_tweaks = new Nxt_Performance_Asset_Tweaks();
 
 		// Helper: check if a key is active (legacy flat array OR new advance-performance values).
-		$is_active = function( $key ) use ( $perf_option, $adv_perfor ) {
+		$is_active = function ( $key ) use ( $perf_option, $adv_perfor ) {
 			return in_array( $key, $perf_option, true )
 				|| ( ! empty( $adv_perfor ) && in_array( $key, $adv_perfor, true ) );
 		};
@@ -61,7 +69,7 @@ class Nxt_Performance_Tweaks {
 
 		/* Disable Embeds */
 		if ( $is_active( 'disable_embeds' ) ) {
-			add_action( 'init', [ $this->head_tweaks, 'disable_embeds' ], 9999 );
+			add_action( 'init', array( $this->head_tweaks, 'disable_embeds' ), 9999 );
 		}
 
 		/* Media Infinite Scroll */
@@ -77,12 +85,12 @@ class Nxt_Performance_Tweaks {
 		if ( $is_active( 'disable_dashicons' ) ) {
 			add_action(
 				'wp_enqueue_scripts',
-				function() {
+				function () {
 					if ( ! is_user_logged_in() ) {
 						wp_dequeue_style( 'dashicons' );
 						wp_deregister_style( 'dashicons' );
 					}
-				} 
+				}
 			);
 		}
 
@@ -112,7 +120,7 @@ class Nxt_Performance_Tweaks {
 
 		/* Remove RSS Feeds */
 		if ( $is_active( 'disable_rss_feeds' ) ) {
-			add_action( 'template_redirect', [ $this->feed_tweaks, 'disable_rss_feeds' ], 1 );
+			add_action( 'template_redirect', array( $this->feed_tweaks, 'disable_rss_feeds' ), 1 );
 		}
 
 		/* Remove RSS Feed Links */
@@ -123,7 +131,7 @@ class Nxt_Performance_Tweaks {
 
 		/* Disable Self Pingbacks */
 		if ( $is_active( 'disable_self_pingbacks' ) ) {
-			add_action( 'pre_ping', [ $this->feed_tweaks, 'disable_self_pingbacks' ] );
+			add_action( 'pre_ping', array( $this->feed_tweaks, 'disable_self_pingbacks' ) );
 		}
 
 		/**
@@ -132,13 +140,13 @@ class Nxt_Performance_Tweaks {
 
 		/* Disable Password Strength Meter */
 		if ( $is_active( 'disable_pw_strength_meter' ) ) {
-			add_action( 'wp_print_scripts', [ $this->asset_tweaks, 'disable_password_strength_meter' ], 100 );
+			add_action( 'wp_print_scripts', array( $this->asset_tweaks, 'disable_password_strength_meter' ), 100 );
 		}
 
 		/* Defer CSS/JS */
 		if ( ! is_admin() && $is_active( 'defer_css_js' ) ) {
-			add_filter( 'style_loader_tag', [ $this->asset_tweaks, 'onload_style_css' ], 10, 4 );
-			add_filter( 'script_loader_tag', [ $this->asset_tweaks, 'onload_defer_js' ], 10, 2 );
+			add_filter( 'style_loader_tag', array( $this->asset_tweaks, 'onload_style_css' ), 10, 4 );
+			add_filter( 'script_loader_tag', array( $this->asset_tweaks, 'onload_defer_js' ), 10, 2 );
 		}
 	}
 

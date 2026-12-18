@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – global settings helpers (templates, variables, validation).
  *
@@ -92,7 +92,7 @@ class Nexter_Content_SEO_Settings {
 	/**
 	 * Reduce stored content to clean plain text for use inside a meta value.
 	 *
-	 * wp_strip_all_tags() alone is NOT enough: it removes HTML but leaves shortcodes intact, so a
+	 * Wp_strip_all_tags() alone is NOT enough: it removes HTML but leaves shortcodes intact, so a
 	 * body like `Welcome. [rev_slider alias="home-gallery"] Oil paintings…` leaked the literal
 	 * shortcode into whatever consumed %post_content% / %post_excerpt% — most visibly og:description
 	 * and twitter:description (confirmed in Facebook's sharing debugger). Shortcodes are stripped
@@ -139,7 +139,7 @@ class Nexter_Content_SEO_Settings {
 			'%current_time%'  => current_time( get_option( 'time_format' ) ),
 		);
 		if ( ! empty( $context['post'] ) && $context['post'] instanceof WP_Post ) {
-			$post                          = $context['post'];
+			$post = $context['post'];
 			// Password-protected body text never feeds a template (meta / OG / schema reach every
 			// visitor, and full-page caches would keep it even after one visitor unlocks the post).
 			$protected                     = '' !== (string) $post->post_password;
@@ -249,8 +249,8 @@ class Nexter_Content_SEO_Settings {
 	 */
 	public static function get_preview_data() {
 		$data = array(
-			'%site_name%'         => get_bloginfo( 'name' ) ?: __( 'Site Name', 'nexter-extension' ),
-			'%tagline%'           => get_bloginfo( 'description' ) ?: __( 'Tagline', 'nexter-extension' ),
+			'%site_name%'         => get_bloginfo( 'name' ) ?: __( 'Site Name', 'nexter-extension' ), // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
+			'%tagline%'           => get_bloginfo( 'description' ) ?: __( 'Tagline', 'nexter-extension' ), // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 			'%term_title%'        => __( 'Term Title', 'nexter-extension' ),
 			'%post_title%'        => __( 'Sample Post', 'nexter-extension' ),
 			'%post_excerpt%'      => __( 'This content will be set as the meta description tag and may appear in search results. Keep it short and clearly explain what the page is about.', 'nexter-extension' ),
@@ -265,7 +265,7 @@ class Nexter_Content_SEO_Settings {
 			'%current_month%'     => current_time( 'm' ),
 			'%current_year%'      => current_time( 'Y' ),
 			'%current_time%'      => current_time( get_option( 'time_format' ) ),
-			'%organization_name%' => get_bloginfo( 'name' ) ?: __( 'Organization Name', 'nexter-extension' ),
+			'%organization_name%' => get_bloginfo( 'name' ) ?: __( 'Organization Name', 'nexter-extension' ), // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 			'%organization_logo%' => '',
 			'%organization_url%'  => home_url( '/' ),
 			'%post_author_name%'  => __( 'Author Name', 'nexter-extension' ),
@@ -307,8 +307,8 @@ class Nexter_Content_SEO_Settings {
 			$front_title = (string) get_post_meta( $front_id, '_nxt_seo_title', true );
 			$front_desc  = (string) get_post_meta( $front_id, '_nxt_seo_description', true );
 		}
-		$data['%homepage_title%']       = $front_title !== '' ? $front_title : ( get_bloginfo( 'name' ) ?: __( 'Site Name', 'nexter-extension' ) );
-		$data['%homepage_description%'] = $front_desc !== '' ? $front_desc : ( get_bloginfo( 'description' ) ?: __( 'Tagline', 'nexter-extension' ) );
+		$data['%homepage_title%']       = $front_title !== '' ? $front_title : ( get_bloginfo( 'name' ) ?: __( 'Site Name', 'nexter-extension' ) ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
+		$data['%homepage_description%'] = $front_desc !== '' ? $front_desc : ( get_bloginfo( 'description' ) ?: __( 'Tagline', 'nexter-extension' ) ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		$data['%homepage_url%']         = home_url( '/' );
 
 		if ( class_exists( 'WooCommerce' ) && class_exists( 'Nexter_Content_SEO_Schema' ) ) {

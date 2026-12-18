@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – URL redirection rules (REST + frontend redirect).
  *
@@ -57,6 +57,8 @@ class Nexter_Content_SEO_Redirection {
 	private static $old_term_urls = array();
 
 	/**
+	 * Get rules.
+	 *
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_rules() {
@@ -65,6 +67,8 @@ class Nexter_Content_SEO_Redirection {
 	}
 
 	/**
+	 * Save rules.
+	 *
 	 * @param array<int, array<string, mixed>> $rules Rules.
 	 */
 	public static function save_rules( $rules ) {
@@ -116,6 +120,8 @@ class Nexter_Content_SEO_Redirection {
 	}
 
 	/**
+	 * Get auto redirect.
+	 *
 	 * @return bool
 	 */
 	public static function get_auto_redirect() {
@@ -123,6 +129,8 @@ class Nexter_Content_SEO_Redirection {
 	}
 
 	/**
+	 * Set auto redirect.
+	 *
 	 * @param bool $on Auto redirect master switch.
 	 */
 	public static function set_auto_redirect( $on ) {
@@ -154,7 +162,7 @@ class Nexter_Content_SEO_Redirection {
 		if ( preg_match( '#^/#', $url ) ) {
 			return esc_url_raw( home_url( $url ), $protocols );
 		}
-		// A scheme that is not http/https (javascript:, data:, mailto:, tel:, ftp:, …).
+		// Any scheme other than http or https, such as javascript, data, mailto, tel or ftp.
 		if ( preg_match( '#^[a-z][a-z0-9+.\-]*:#i', $url ) ) {
 			return '';
 		}
@@ -328,9 +336,11 @@ class Nexter_Content_SEO_Redirection {
 	}
 
 	/**
-	 * @param array<string, mixed> $rule Rule.
-	 * @param string               $request_path Request path (no domain, leading slash).
-	 * @param string               $request_query Request query string.
+	 * Rule matches request.
+	 *
+	 * @param array<string, mixed>    $rule Rule.
+	 * @param string                  $request_path Request path (no domain, leading slash).
+	 * @param string                  $request_query Request query string.
 	 * @param array<int|string,mixed> $captures Regex capture groups of a matched regex rule (by reference).
 	 * @return bool
 	 */
@@ -346,7 +356,7 @@ class Nexter_Content_SEO_Redirection {
 		// include the request query only when the rule's compare string has one; otherwise compare
 		// path-only, so a query-less rule still matches regardless of the request's query string.
 		// (Previously the request was always path-only, so any rule whose source had a query string
-		// could never match.)
+		// could never match.).
 		$from_has_query = ( false !== strpos( $compare_from, '?' ) );
 		$compare_path   = ( $from_has_query && '' !== (string) $request_query )
 			? $request_path . '?' . $request_query
@@ -658,7 +668,8 @@ class Nexter_Content_SEO_Redirection {
 	/**
 	 * Find a self-redirect or multi-step loop among the given rules.
 	 *
-	 * @param array<int, array<string, mixed>> $rules Full prospective rule set.
+	 * @param array<int, $rules Array<string, mixed>> $rules Full prospective rule set.
+	 * @param mixed      $focus Focus.
 	 * @return string Human-readable error, or '' when no loop exists.
 	 */
 	private static function find_redirect_loop( $rules, $focus = null ) {
@@ -747,7 +758,7 @@ class Nexter_Content_SEO_Redirection {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public static function rest_get( $request ) {
+	public static function rest_get( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		return rest_ensure_response(
 			array(
 				'data' => array(

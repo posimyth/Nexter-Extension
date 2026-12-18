@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * Centralized Settings Cache
  *
@@ -19,21 +19,37 @@
  * @package Nexter Extension
  * @since 4.6.3
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Options.
+ */
 class Nxt_Options {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
-	/** @var array<string, mixed|null> */
-	private static $cache = [];
+	/**
+	 * Cache.
+	 *
+	 * @var array<string, mixed|null>
+	 */
+	private static $cache = array();
 
-	/** @var bool Whether auto-flush hooks have been registered. */
+	/**
+	 * Hooks registered.
+	 *
+	 * @var bool Whether auto-flush hooks have been registered.
+	 */
 	private static $hooks_registered = false;
 
 	/**
 	 * Option keys managed by this cache.
 	 * Maps a short alias to the real wp_options option_name.
+	 *
+	 * @var array
 	 */
-	private static $keys = [
+	private static $keys = array(
 		'extra_ext'            => 'nexter_extra_ext_options',
 		'performance'          => 'nexter_site_performance',
 		'security'             => 'nexter_site_security',
@@ -49,7 +65,7 @@ class Nxt_Options {
 		'notice_count'         => 'nxt_ext_menu_notice_count',
 		'tpgb_connection_data' => 'tpgb_connection_data',
 		'cookie_consent'       => 'nexter_cookie_consent_settings',
-	];
+	);
 
 	/**
 	 * Aliases whose stored value is always a nested settings tree (array).
@@ -57,7 +73,7 @@ class Nxt_Options {
 	 *
 	 * @var string[]
 	 */
-	private static $tree_option_aliases = [
+	private static $tree_option_aliases = array(
 		'extra_ext',
 		'performance',
 		'security',
@@ -70,11 +86,13 @@ class Nxt_Options {
 		'tpgb_white_label',
 		'tpgb_connection_data',
 		'cookie_consent',
-	];
+	);
 
 	// ── Public getters ─────────────────────────────────────────────
 
 	/**
+	 * Tpgb connection data.
+	 *
 	 * @return array|false  nexter_extra_ext_options value.
 	 */
 	public static function tpgb_connection_data() {
@@ -82,6 +100,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Extra ext.
+	 *
 	 * @return array|false  nexter_extra_ext_options value.
 	 */
 	public static function extra_ext() {
@@ -109,6 +129,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Performance.
+	 *
 	 * @return array|false  nexter_site_performance value.
 	 */
 	public static function performance() {
@@ -116,6 +138,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Security.
+	 *
 	 * @return array|false  nexter_site_security value.
 	 */
 	public static function security() {
@@ -123,6 +147,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * White label.
+	 *
 	 * @return array|false  nexter_white_label value.
 	 */
 	public static function white_label() {
@@ -130,6 +156,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Disabled images.
+	 *
 	 * @return array|false  nexter_disabled_images value.
 	 */
 	public static function disabled_images() {
@@ -137,6 +165,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Custom img sizes.
+	 *
 	 * @return array|false  nexter_custom_image_sizes value.
 	 */
 	public static function custom_img_sizes() {
@@ -144,6 +174,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Elementor icons.
+	 *
 	 * @return array|false  nexter_elementor_icons value.
 	 */
 	public static function elementor_icons() {
@@ -151,6 +183,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Google fonts.
+	 *
 	 * @return array|false  nexter_google_fonts value.
 	 */
 	public static function google_fonts() {
@@ -158,6 +192,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Activate.
+	 *
 	 * @return mixed  nexter_activate value.
 	 */
 	public static function activate() {
@@ -165,6 +201,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Settings opts.
+	 *
 	 * @return array|false  nexter_settings_opts value.
 	 */
 	public static function settings_opts() {
@@ -172,6 +210,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Builder switcher.
+	 *
 	 * @return mixed  nxt_builder_switcher value.
 	 */
 	public static function builder_switcher() {
@@ -179,6 +219,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Tpgb white label.
+	 *
 	 * @return array|false  tpgb_white_label value.
 	 */
 	public static function tpgb_white_label() {
@@ -186,6 +228,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Notice count.
+	 *
 	 * @return array|false  nxt_ext_menu_notice_count value.
 	 */
 	public static function notice_count() {
@@ -193,6 +237,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Cookie consent.
+	 *
 	 * @return array|false  nexter_cookie_consent_settings value.
 	 */
 	public static function cookie_consent() {
@@ -209,7 +255,7 @@ class Nxt_Options {
 	 */
 	public static function flush( $option_name = null ) {
 		if ( null === $option_name ) {
-			self::$cache = [];
+			self::$cache = array();
 			return;
 		}
 
@@ -233,8 +279,8 @@ class Nxt_Options {
 		self::$hooks_registered = true;
 
 		foreach ( self::$keys as $option_name ) {
-			$name     = $option_name; // capture for closure
-			$flush_cb = function() use ( $name ) {
+			$name     = $option_name; // capture for closure.
+			$flush_cb = function () use ( $name ) {
 				self::flush( $name );
 			};
 			add_action( "update_option_{$option_name}", $flush_cb );
@@ -280,6 +326,8 @@ class Nxt_Options {
 	}
 
 	/**
+	 * Json decode assoc.
+	 *
 	 * @param mixed $value Serializable value.
 	 * @return array
 	 */

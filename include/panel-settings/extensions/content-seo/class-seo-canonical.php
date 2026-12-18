@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – Canonical URL (`<link rel="canonical">`).
  *
@@ -185,6 +185,8 @@ class Nexter_Content_SEO_Canonical {
 	}
 
 	/**
+	 * Is valid absolute url.
+	 *
 	 * @param mixed $url Candidate URL.
 	 * @return bool
 	 */
@@ -200,9 +202,9 @@ class Nexter_Content_SEO_Canonical {
 	}
 
 	/**
-	 * get_pagenum_link() without request noise.
+	 * Get_pagenum_link() without request noise.
 	 *
-	 * get_pagenum_link() rebuilds the URL from REQUEST_URI, so it carries every query key the
+	 * Get_pagenum_link() rebuilds the URL from REQUEST_URI, so it carries every query key the
 	 * visitor sent, including ones WordPress never reads. Keep only registered public query vars
 	 * (e.g. `s`, `post_type`) so a crafted key cannot travel into canonical / rel=prev|next / og:url.
 	 *

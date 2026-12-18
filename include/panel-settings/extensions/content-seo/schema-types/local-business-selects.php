@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'nexter_content_seo_schema_local_business_accepts_reservations_groups' ) ) {
 	/**
+	 * Nexter content seo schema local business accepts reservations groups.
+	 *
 	 * @return array<string, array{label: string, options: array<string, string>}>
 	 */
 	function nexter_content_seo_schema_local_business_accepts_reservations_groups() {

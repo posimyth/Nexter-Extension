@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – Schema markup (global + per-post).
  * Schema variables, rules, validation, and JSON-LD output.
@@ -38,6 +38,9 @@ class Nexter_Content_SEO_Schema {
 	 */
 	private static $current_document_title = null;
 
+	/**
+	 * Init.
+	 */
 	public static function init() {
 		add_action( 'wp_head', array( __CLASS__, 'print_schema' ), 1 );
 		// Invalidate the per-object JSON-LD output cache when its source data changes.
@@ -1464,7 +1467,7 @@ class Nexter_Content_SEO_Schema {
 	/**
 	 * Current document title, resolved at most once per request.
 	 *
-	 * wp_get_document_title() runs the full title filter chain, which includes Nexter's own title
+	 * Wp_get_document_title() runs the full title filter chain, which includes Nexter's own title
 	 * resolver — so this is deliberately memoised. Nexter_Content_SEO_Title also holds a re-entry
 	 * guard, so a nested call here returns core's assembled title instead of recursing.
 	 *
@@ -1477,6 +1480,9 @@ class Nexter_Content_SEO_Schema {
 		return self::$current_document_title;
 	}
 
+	/**
+	 * Get current page variables.
+	 */
 	private static function get_current_page_variables() {
 		return array(
 			'%current.title%' => __( 'Current Page Title', 'nexter-extension' ),
@@ -1653,6 +1659,11 @@ class Nexter_Content_SEO_Schema {
 		return wp_json_encode( $items, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
 	}
 
+	/**
+	 * Build current breadcrumbs json.
+	 *
+	 * @param mixed $post Post.
+	 */
 	private static function build_current_breadcrumbs_json( $post ) {
 		if ( ! $post instanceof WP_Post || ! $post->ID ) {
 			return '[]';
@@ -1850,7 +1861,7 @@ class Nexter_Content_SEO_Schema {
 			? $primary_user->display_name
 			: get_bloginfo( 'name' );
 		$site_icon                               = get_site_icon_url();
-		$r['%site.icon%']                        = $site_icon ?: '';
+		$r['%site.icon%']                        = $site_icon ?: ''; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 
 		// Current page. Build the URL from the trusted site host (home_url), NOT the client-
 		// supplied Host header — a spoofed Host could otherwise be injected into rendered
@@ -1937,7 +1948,7 @@ class Nexter_Content_SEO_Schema {
 	public static function get_organization_token_values() {
 		$org          = self::get_organization_fields_from_schema();
 		$opts         = class_exists( 'Nexter_Content_SEO' ) ? Nexter_Content_SEO::get_options() : array();
-		$icon         = get_site_icon_url() ?: '';
+		$icon         = get_site_icon_url() ?: ''; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		$logo_default = ! empty( $opts['default_social_image'] ) ? (string) $opts['default_social_image'] : $icon;
 
 		$resolve = static function ( $value ) use ( $icon, $logo_default ) {
@@ -4328,6 +4339,8 @@ class Nexter_Content_SEO_Schema {
 	}
 
 	/**
+	 * Get local business day of week urls.
+	 *
 	 * @return string[]
 	 */
 	private static function get_local_business_day_of_week_urls() {
@@ -4343,7 +4356,9 @@ class Nexter_Content_SEO_Schema {
 	}
 
 	/**
-	 * @param array<string, mixed> $row
+	 * Local business postal address from flat row.
+	 *
+	 * @param array<string, $row Mixed> $row.
 	 * @return array<string, mixed>|null
 	 */
 	private static function local_business_postal_address_from_flat_row( $row ) {
@@ -4378,7 +4393,9 @@ class Nexter_Content_SEO_Schema {
 	}
 
 	/**
-	 * @param array<string, mixed> $row
+	 * Local business place from storage row.
+	 *
+	 * @param array<string, $row Mixed> $row.
 	 * @return array<string, mixed>|null
 	 */
 	private static function local_business_place_from_storage_row( $row ) {
@@ -4425,8 +4442,10 @@ class Nexter_Content_SEO_Schema {
 	}
 
 	/**
-	 * @param array<string, mixed> $fields
-	 * @param string               $prop
+	 * Finalize local business person name list.
+	 *
+	 * @param array<string, $fields Mixed> $fields.
+	 * @param string        $prop   Prop.
 	 */
 	private static function finalize_local_business_person_name_list( &$fields, $prop ) {
 		if ( ! isset( $fields[ $prop ] ) || ! is_array( $fields[ $prop ] ) ) {
@@ -4460,8 +4479,10 @@ class Nexter_Content_SEO_Schema {
 	}
 
 	/**
-	 * @param array<string, mixed> $fields
-	 * @param string               $key
+	 * Finalize local business place list key.
+	 *
+	 * @param array<string, $fields Mixed> $fields.
+	 * @param string        $key    Key.
 	 */
 	private static function finalize_local_business_place_list_key( &$fields, $key ) {
 		if ( ! isset( $fields[ $key ] ) ) {
@@ -4860,7 +4881,7 @@ class Nexter_Content_SEO_Schema {
 	 * @param array $list Raw list.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function normalize_breadcrumb_list_items_array( $list ) {
+	private static function normalize_breadcrumb_list_items_array( $list ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.listFound -- Existing parameter name; renaming breaks named-argument callers.
 		$out = array();
 		foreach ( (array) $list as $row ) {
 			if ( ! is_array( $row ) ) {
@@ -5015,7 +5036,7 @@ class Nexter_Content_SEO_Schema {
 		// this keeps the sitelinks-searchbox WebSite present even on unconfigured installs.
 		if ( empty( $fields['name'] ) ) {
 			$host           = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
-			$fields['name'] = get_bloginfo( 'name' ) ?: ( $host ? $host : home_url( '/' ) );
+			$fields['name'] = get_bloginfo( 'name' ) ?: ( $host ? $host : home_url( '/' ) ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		}
 		if ( empty( $fields['potentialAction'] ) ) {
 			$search_url                = apply_filters(
@@ -5108,7 +5129,7 @@ class Nexter_Content_SEO_Schema {
 		// get_robots_directives() would disagree with reality whenever a competing plugin owns the
 		// tag — suppressing schema on a page the competitor indexes, or emitting it on a page the
 		// competitor noindexes. The merged array is associative ( e.g. [ 'noindex' => true ] ).
-		$robots = apply_filters( 'wp_robots', array() );
+		$robots = apply_filters( 'wp_robots', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		return is_array( $robots ) && ! empty( $robots['noindex'] );
 	}
 
@@ -5329,7 +5350,7 @@ class Nexter_Content_SEO_Schema {
 			// Name falls back to host → home URL when blogname is empty, so the site-identity
 			// WebSite (and its sitelinks searchbox) is present even on an unconfigured install.
 			$auto_host    = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
-			$auto_name    = get_bloginfo( 'name' ) ?: ( $auto_host ? $auto_host : home_url( '/' ) );
+			$auto_name    = get_bloginfo( 'name' ) ?: ( $auto_host ? $auto_host : home_url( '/' ) ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 			$website_node = array(
 				'@type'           => 'WebSite',
 				'@id'             => home_url( '/#website' ),
@@ -5417,7 +5438,7 @@ class Nexter_Content_SEO_Schema {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
-	public static function rest_get_schema( $request ) {
+	public static function rest_get_schema( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		$option = get_option( self::OPTION_SCHEMA, array() );
 		$lists  = self::normalize_schema_lists( $option );
 		$static = self::get_cached_static_schema_config();

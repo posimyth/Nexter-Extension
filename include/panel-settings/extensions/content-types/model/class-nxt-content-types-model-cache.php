@@ -11,10 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Model_Cache
  */
 class Nxt_Content_Types_Model_Cache {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/** Option holding the derived model. NEVER autoloaded — it is the size of the whole model. */
 	const OPTION = 'nxt_model_cache';

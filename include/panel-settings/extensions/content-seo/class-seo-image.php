@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – Image SEO (attachment redirect, alt on upload, content/thumbnail enhancement).
  *
@@ -80,7 +80,7 @@ class Nexter_Content_SEO_Image {
 	 * @param mixed    $arg5 Unused.
 	 * @return string
 	 */
-	public static function filter_enhance_images( $html, $arg2 = null, $arg3 = null, $arg4 = null, $arg5 = null ) {
+	public static function filter_enhance_images( $html, $arg2 = null, $arg3 = null, $arg4 = null, $arg5 = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		if ( ! is_string( $html ) || $html === '' || strpos( $html, '<img' ) === false ) {
 			return $html;
 		}
@@ -460,6 +460,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Extract images missing alt.
+	 *
 	 * @param string $content Content.
 	 * @return array<int, string>
 	 */
@@ -471,6 +473,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Extract images missing title.
+	 *
 	 * @param string $content Content.
 	 * @return array<int, string>
 	 */
@@ -480,6 +484,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Build processing context.
+	 *
 	 * @param int|null $post_id Post ID.
 	 * @return object{title: string, slug: string, site_name: string}
 	 */
@@ -494,6 +500,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Enhance image tags.
+	 *
 	 * @param string                                                 $content Original content.
 	 * @param array<string>                                          $images  Image tag array.
 	 * @param object{title: string, slug: string, site_name: string} $context Processing context.
@@ -512,6 +520,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Enhance single image.
+	 *
 	 * @param string                                                 $tag     Original image tag.
 	 * @param object{title: string, slug: string, site_name: string} $context Processing context.
 	 * @return string
@@ -531,6 +541,8 @@ class Nexter_Content_SEO_Image {
 
 		$enhancements = self::calculate_needed_enhancements( $attributes );
 		/**
+		 * Enhancements.
+		 *
 		 * @param array<string, string> $enhancements Attribute => template.
 		 * @param array<string, string> $attributes   Parsed attributes.
 		 * @param string                $image_src    Resolved src.
@@ -546,6 +558,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Parse image attributes.
+	 *
 	 * @param string $tag Image tag.
 	 * @return array<string, string>
 	 */
@@ -562,6 +576,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Resolve image source.
+	 *
 	 * @param array<string, string> $attributes Image attributes.
 	 * @return string
 	 */
@@ -578,6 +594,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Calculate needed enhancements.
+	 *
 	 * @param array<string, string> $attributes Current attributes.
 	 * @return array<string, string> Needed enhancements (attr => template).
 	 */
@@ -603,10 +621,13 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
-	 * @param array<string, string> $attributes   Original attributes.
-	 * @param array<string, string> $enhancements Needed enhancements.
-	 * @param string                $src          Image source.
-	 * @param object                $context      Context.
+	 * Apply enhancements.
+	 *
+	 * @param array<string, $tag          String> $attributes   Original attributes.
+	 * @param array<string, $attributes   String> $enhancements Needed enhancements.
+	 * @param mixed         $enhancements Enhancements.
+	 * @param string        $src          Image source.
+	 * @param object        $context      Context.
 	 * @return string
 	 */
 	private static function apply_enhancements( $tag, $attributes, $enhancements, $src, $context ) {
@@ -667,6 +688,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Extract clean filename.
+	 *
 	 * @param string $url Image URL.
 	 * @return string
 	 */
@@ -679,6 +702,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Get basename without extension.
+	 *
 	 * @param string $url URL.
 	 * @return string
 	 */
@@ -689,6 +714,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Sanitize filename.
+	 *
 	 * @param string $filename Raw filename.
 	 * @return string
 	 */
@@ -699,6 +726,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Resolve template.
+	 *
 	 * @param string $template Template string.
 	 * @param object $context  Context.
 	 * @param string $filename Clean filename.
@@ -713,6 +742,8 @@ class Nexter_Content_SEO_Image {
 
 		$resolved = trim( strtr( $template, $variables ) );
 		/**
+		 * Resolved.
+		 *
 		 * @param string $resolved Resolved string.
 		 * @param string $template Original template.
 		 * @param object $context  Context.
@@ -722,6 +753,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Build variable map.
+	 *
 	 * @param object $context  Context.
 	 * @param string $filename Filename.
 	 * @return array<string, string>
@@ -738,6 +771,8 @@ class Nexter_Content_SEO_Image {
 	}
 
 	/**
+	 * Remove script style tags.
+	 *
 	 * @param string $content Raw content.
 	 * @return string
 	 */

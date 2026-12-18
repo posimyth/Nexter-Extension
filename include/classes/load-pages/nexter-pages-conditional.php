@@ -1,31 +1,41 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Builder Pages Conditional
  *
  * @package Nexter Extensions
  * @since 1.0.0
  */
+
 defined( 'ABSPATH' ) || exit;
 
 if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 
+	/**
+	 * Class Nexter_Builder_Pages_Conditional.
+	 */
 	class Nexter_Builder_Pages_Conditional {
 
 
 		/**
 		 * Member Variable
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
-		
+
 		/**
 		 * Get Locations Singluar/Archives
+		 *
+		 * @var array
 		 */
-		public static $location = [];
-		
+		public static $location = array();
+
 		/**
 		 * Load Documents IDs
+		 *
+		 * @var array
 		 */
-		public static $templates_ids = [];
+		public static $templates_ids = array();
 
 		/**
 		 * Unified request-level template registry for debugging/introspection.
@@ -43,7 +53,7 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 		 */
 		public static function get_instance() {
 			if ( ! isset( self::$instance ) ) {
-				self::$instance = new self;
+				self::$instance = new self();
 			}
 			return self::$instance;
 		}
@@ -52,14 +62,14 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 		 *  Constructor
 		 */
 		public function __construct() {
-			add_action( 'wp', [ $this, 'nexter_load_templates_ids' ], 1 ); //Load Documents IDs
-			add_action( 'wp', [ $this, 'nexter_builder_template' ], 1 ); //Load Documents IDs
-			add_filter( 'nexter_pages_hooks_template', [ $this, 'nexter_pages_hooks_template_content' ] );
-			add_filter( 'template_include', [ $this, 'load_template_include' ], 15 ); 
+			add_action( 'wp', array( $this, 'nexter_load_templates_ids' ), 1 ); // Load Documents IDs.
+			add_action( 'wp', array( $this, 'nexter_builder_template' ), 1 ); // Load Documents IDs.
+			add_filter( 'nexter_pages_hooks_template', array( $this, 'nexter_pages_hooks_template_content' ) );
+			add_filter( 'template_include', array( $this, 'load_template_include' ), 15 );
 			add_action( 'wp_enqueue_scripts', array( $this, 'load_pages_enqueue_styles' ) );
 			add_filter( 'single_template', array( $this, 'load_nxt_builder_template' ) );
 			if ( ! is_admin() ) {
-				add_filter( 'rank_math/frontend/robots', [ $this, 'filter_rank_math_robots' ] );
+				add_filter( 'rank_math/frontend/robots', array( $this, 'filter_rank_math_robots' ) );
 			}
 		}
 
@@ -77,9 +87,12 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 
 			return $robots;
 		}
-		
-		public function nexter_load_templates_ids(){
-		
+
+		/**
+		 * Nexter load templates ids.
+		 */
+		public function nexter_load_templates_ids() {
+
 			$singular_archives = '';
 			if ( function_exists( 'is_shop' ) && is_shop() ) {
 				$singular_archives = 'archives';
@@ -120,11 +133,11 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 		public static function get_request_template_registry() {
 			return self::$request_template_registry;
 		}
-		
-		/* Template Build Load Content
-		 *
+
+		/**
+		 * Template Build Load Content.
 		 */
-		public function nexter_pages_hooks_template_content(){
+		public function nexter_pages_hooks_template_content() {
 			if ( ! empty( self::$templates_ids ) ) {
 				foreach ( self::$templates_ids as $id => $priority ) {
 					// First-match-wins: subsequent matches are intentionally ignored.
@@ -145,20 +158,22 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 			}
 		}
 
-		public function nexter_builder_template(){
+		/**
+		 * Nexter builder template.
+		 */
+		public function nexter_builder_template() {
 			if ( is_singular( NXT_BUILD_POST ) ) {
 				$post_id           = get_the_id();
 				$nxt_hooks_layout  = get_post_meta( $post_id, 'nxt-hooks-layout', true );
 				$nxt_hooks_section = get_post_meta( $post_id, 'nxt-hooks-layout-sections', true );
-				
+
 				if ( 'sections' === $nxt_hooks_layout || ! empty( $nxt_hooks_section ) ) {
 					if ( 'header' === $nxt_hooks_section ) {
 						remove_action( 'nexter_header', 'nexter_header_template' );
 						remove_filter( 'nexter_pages_hooks_template', array( $this, 'nexter_pages_hooks_template_content' ) );
-						//add_action( 'nexter_pages_hooks_template', 'the_content' );
 						add_action(
 							'nexter_header',
-							function() use ( $post_id ) {
+							function () use ( $post_id ) {
 								$cont_classes = '';
 								if ( function_exists( 'nexter_get_container_class' ) ) {
 									$cont_classes = nexter_get_container_class( 'site-header-container' );
@@ -175,12 +190,12 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 							},
 							10
 						);
-					} else if ( 'footer' === $nxt_hooks_section ) {
+					} elseif ( 'footer' === $nxt_hooks_section ) {
 						remove_action( 'nexter_footer', 'nexter_footer_template' );
 						remove_filter( 'nexter_pages_hooks_template', array( $this, 'nexter_pages_hooks_template_content' ) );
 						add_action(
 							'nexter_footer',
-							function() use ( $post_id ) {
+							function () use ( $post_id ) {
 								$cont_classes = '';
 								if ( function_exists( 'nexter_get_container_class' ) ) {
 									$cont_classes = nexter_get_container_class( 'site-footer-container' );
@@ -198,15 +213,18 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 							10
 						);
 					}
-				} 
+				}
 			}
 		}
-		
+
+		/**
+		 * Get template path.
+		 */
 		public function get_template_path() {
 			$template_path = NEXTER_EXT_DIR . 'include/classes/load-pages/template/template.php';
 			return $template_path;
 		}
-		
+
 		/**
 		 * Custom template for Advanced Hook post type.
 		 *
@@ -216,31 +234,27 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 		public function load_nxt_builder_template( $template ) {
 			global $post;
 
-			$post_id = get_the_id();
-			// $nxt_hooks_layout = get_post_meta( $post_id, 'nxt-hooks-layout', true );
+			$post_id           = get_the_id();
 			$nxt_hooks_section = get_post_meta( $post_id, 'nxt-hooks-layout-sections', true );
-			
+
 			if ( NXT_BUILD_POST == $post->post_type ) {
-				
-				//if ( ( 'header' === $nxt_hooks_section || 'footer' === $nxt_hooks_section) ) {
-					//Nexter 
+
 					$template = $this->get_template_path();
 
-					//All Theme Elementor 
+					// All Theme Elementor.
 				if ( ! defined( 'NXT_VERSION' ) && defined( 'ELEMENTOR_PATH' ) ) {
 					$ele_2_0_canvas = ELEMENTOR_PATH . '/modules/page-templates/templates/canvas.php';
-		
+
 					if ( file_exists( $ele_2_0_canvas ) ) {
 						return $ele_2_0_canvas;
 					} else {
 						return ELEMENTOR_PATH . '/includes/page-templates/canvas.php';
 					}
 				}
-				//}
+				// }
 
-				
 			}
-			
+
 			return $template;
 		}
 
@@ -263,67 +277,68 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 
 					$nxt_hooks_layout  = get_post_meta( $post_id, 'nxt-hooks-layout', true );
 					$nxt_hooks_section = get_post_meta( $post_id, 'nxt-hooks-layout-sections', true );
-					if ( (( ! empty( $nxt_hooks_layout ) && $nxt_hooks_layout != 'none') || ! empty( $nxt_hooks_section )) && class_exists( 'Nexter_Builder_Compatibility' ) ) {
+					if ( ( ( ! empty( $nxt_hooks_layout ) && $nxt_hooks_layout != 'none' ) || ! empty( $nxt_hooks_section ) ) && class_exists( 'Nexter_Builder_Compatibility' ) ) {
 						$page_base_instance    = Nexter_Builder_Compatibility::get_instance();
-						$post_id               = apply_filters( 'wpml_object_id', $post_id, NXT_BUILD_POST, TRUE );
+						$post_id               = apply_filters( 'wpml_object_id', $post_id, NXT_BUILD_POST, true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 						$page_builder_instance = $page_base_instance->get_active_page_builder( $post_id );
 
 						if ( is_callable( array( $page_builder_instance, 'enqueue_scripts' ) ) ) {
-						
+
 							$page_builder_instance->enqueue_scripts( $post_id );
 						}
 					}
 				}
 			}
 		}
-		
-		/* Check Document Ids and Include Template
+
+		/**
+		 * Check Document Ids and Include Template.
 		 *
+		 * @param mixed $template Template.
 		 */
 		public function load_template_include( $template ) {
-			$sec_ids = [];
+			$sec_ids = array();
 			if ( class_exists( 'Nexter_Builder_Sections_Conditional' ) ) {
 				$section_ids = Nexter_Builder_Sections_Conditional::get_instance();
 				$section_ids->ensure_sections_ids_loaded();
 				$sec_ids = $section_ids::load_sections_id();
 			}
-			
+
 			if ( ! empty( $sec_ids ) ) {
-				$found = array_filter( $sec_ids, fn($item) => in_array( 'page-404', [$item['location']] ) );
+				$found = array_filter( $sec_ids, fn( $item ) => in_array( 'page-404', array( $item['location'] ) ) ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 			} else {
 				$found = false;
 			}
-			//$skip_404_template_override = apply_filters( 'nexter_skip_template_override', false );
-			//if ( ! $skip_404_template_override && self::$location === 'singular' && is_404() && ! empty( $found ) ) {
-			//  return $this->get_template_path();
-			//}
 			if ( ! defined( 'ASTRA_THEME_VERSION' ) && ! defined( 'GENERATE_VERSION' ) && ! defined( 'OCEANWP_THEME_VERSION' ) && ! defined( 'KADENCE_VERSION' ) && ! function_exists( 'blocksy_get_wp_theme' ) && ! defined( 'NEVE_VERSION' ) && ! defined( 'NXT_VERSION' ) && self::$location === 'singular' && is_404() && ! empty( $found ) ) {
 				return $this->get_template_path();
 			}
-			
-			//is empty documents default
+
+			// is empty documents default.
 			if ( empty( self::$templates_ids ) ) {
-				return $template; //default template
+				return $template; // default template.
 			}
-			
+
 			if ( self::$location === 'singular' || self::$location === 'archives' ) {
 				if ( ! empty( self::$templates_ids ) ) {
-					//Astra theme
+					// Astra theme.
 					if ( defined( 'ASTRA_THEME_VERSION' ) ) {
 						remove_action( 'astra_template_parts_content', array( \Astra_Loop::get_instance(), 'template_parts_post' ) );
 					}
-					
+
 					$template = $this->get_template_path();
 				}
 			}
-			
+
 			return $template;
 		}
-		
-		/*
-		 * Nexter Section Hooks Load
+
+		/**
+		 * Nexter Section Hooks Load.
+		 *
+		 * @param string $nxt_layout     Nxt layout.
+		 * @param string $sections_pages Sections pages.
 		 */
-		public static function nexter_get_pages_singular_archive( $nxt_layout='', $sections_pages='' ) {
+		public static function nexter_get_pages_singular_archive( $nxt_layout = '', $sections_pages = '' ) {
 			if ( $sections_pages == 'singular' ) {
 				$option = array(
 					'singular_group' => 'nxt-singular-group',
@@ -335,7 +350,7 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 				);
 				$result = Nexter_Builder_Display_Conditional_Rules::get_instance()->get_templates_by_singular_conditions( NXT_BUILD_POST, $option );
 			}
-			
+
 			if ( $sections_pages == 'archives' ) {
 				$option = array(
 					'archive_group' => 'nxt-archive-group',
@@ -352,10 +367,10 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 			if ( ! empty( $result ) ) {
 				foreach ( $result as $post_id => $post_data ) {
 					$post_type = get_post_type();
-					if ( ($pagenow == 'edit.php' && $post_type === NXT_BUILD_POST) || $post_type != NXT_BUILD_POST ) {
+					if ( ( $pagenow == 'edit.php' && $post_type === NXT_BUILD_POST ) || $post_type != NXT_BUILD_POST ) {
 						$nxt_hooks_layout = get_post_meta( $post_id, 'nxt-hooks-layout', true );
 						$pages            = get_post_meta( $post_id, 'nxt-hooks-layout-pages', false );
-						$sections         = get_post_meta( $post_id, 'nxt-hooks-layout-sections', false );                      
+						$sections         = get_post_meta( $post_id, 'nxt-hooks-layout-sections', false );
 						if ( ( ( ! empty( $nxt_layout ) && $nxt_hooks_layout == $nxt_layout ) && ( ! empty( $sections_pages ) && ! empty( $pages ) && isset( $pages[0] ) && $pages[0] == $sections_pages ) ) || ( ! empty( $sections ) && ! empty( $sections_pages ) && isset( $sections[0] ) && $sections[0] == $sections_pages ) ) {
 							if ( function_exists( 'pll_get_post' ) ) {
 								if ( pll_get_post( $post_id ) != $post_id ) {
@@ -367,22 +382,26 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 					}
 				}
 			}
-			
+
 			return $get_result;
 		}
-		
-		/*Get Query args Singular/Archive Data*/
+
+		/**
+		 * Get Query args Singular/Archive Data.
+		 *
+		 * @param mixed $data Data.
+		 */
 		public static function get_query_singular_archive_data( $data ) {
-			
+
 			if ( empty( $data['rules'] ) || empty( $data['object'] ) ) {
 				return new \WP_Error( 'empty_data', 'Empty data' );
 			}
 
 			$cond_rule = $data;
-			
-			if ( in_array( $cond_rule['object'], ['post', 'tax', 'author', 'user', 'attachment'], true ) ) {
+
+			if ( in_array( $cond_rule['object'], array( 'post', 'tax', 'author', 'user', 'attachment' ), true ) ) {
 				$function_name = 'nexter_query_for_' . $cond_rule['object'];
-				
+
 				$query = self::$function_name( $data );
 				if ( is_wp_error( $query ) ) {
 					return $query;
@@ -394,17 +413,25 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 
 			return $cond_rule;
 		}
-		
-		//Taxonomy Query
+
+		/**
+		 * Taxonomy Query.
+		 *
+		 * @param mixed $data Data.
+		 */
 		private static function nexter_query_for_tax( $data ) {
-			$field_name = empty( $data['get_titles']['field_name'] ) ? 'term_taxonomy_id' : $data['get_titles']['field_name'];          
-			return [
+			$field_name = empty( $data['get_titles']['field_name'] ) ? 'term_taxonomy_id' : $data['get_titles']['field_name'];
+			return array(
 				$field_name  => '',
 				'hide_empty' => false,
-			];
+			);
 		}
-		
-		//Posts Query
+
+		/**
+		 * Posts Query.
+		 *
+		 * @param mixed $data Data.
+		 */
 		private static function nexter_query_for_post( $data ) {
 			if ( ! isset( $data['query'] ) ) {
 				return new \WP_Error( 'empty_data', 'Missing data' );
@@ -416,20 +443,24 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 			}
 
 			// Server-side allowlist: only public post types, published posts, bounded result size.
-			$public_types = array_values( get_post_types( array( 'public' => true ) ) );
-			$requested    = empty( $query['post_type'] ) ? $public_types : (array) $query['post_type'];
-			$allowed      = array_values( array_intersect( $requested, $public_types ) );
+			$public_types            = array_values( get_post_types( array( 'public' => true ) ) );
+			$requested               = empty( $query['post_type'] ) ? $public_types : (array) $query['post_type'];
+			$allowed                 = array_values( array_intersect( $requested, $public_types ) );
 			$query['post_type']      = ! empty( $allowed ) ? $allowed : array( 'post' );
 			$query['post_status']    = 'publish';
 			$query['posts_per_page'] = (int) apply_filters( 'nexter_builder_condition_posts_limit', 200 );
 			if ( $query['posts_per_page'] < 1 ) {
-				$query['posts_per_page'] = 200;
+				$query['posts_per_page'] = 200; // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Larger batch size intended.
 			}
 
 			return $query;
 		}
-		
-		//Attachment Query
+
+		/**
+		 * Attachment Query.
+		 *
+		 * @param mixed $data Data.
+		 */
 		private static function nexter_query_for_attachment( $data ) {
 			$query = self::nexter_query_for_post( $data );
 			if ( is_wp_error( $query ) ) {
@@ -440,8 +471,12 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 
 			return $query;
 		}
-		
-		//Author Query
+
+		/**
+		 * Author Query.
+		 *
+		 * @param mixed $data Data.
+		 */
 		private static function nexter_query_for_author( $data ) {
 			$query = self::nexter_query_for_user( $data );
 			if ( is_wp_error( $query ) ) {
@@ -454,31 +489,34 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 				unset( $query['capability'] );
 			}
 			$query['has_published_posts'] = true;
-			
+
 			return $query;
 		}
-		
-		//User Query
+
+		/**
+		 * User Query.
+		 *
+		 * @param mixed $data Data.
+		 */
 		private static function nexter_query_for_user( $data ) {
 			$query = $data['query'];
 			if ( ! empty( $query ) ) {
 				return $query;
 			}
 
-			$query = [
-				'fields'         => [
+			$query = array(
+				'fields'         => array(
 					'ID',
 					'display_name',
-				],              
-				'search_columns' => [
+				),
+				'search_columns' => array(
 					'user_login',
 					'user_nicename',
-				],
-			];
-			
+				),
+			);
+
 			return $query;
 		}
-		
 	}
 }
 

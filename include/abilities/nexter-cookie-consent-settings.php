@@ -67,7 +67,7 @@ wp_register_ability(
 					'type'        => 'object',
 					'description' => 'Partial or full settings object. Merged over the current stored settings, then sanitized against the same allowlist the admin Save button uses.',
 				),
-				'dry_run' => nexter_ext_dry_run_arg( 'the cookie consent save' ),
+				'dry_run'  => nexter_ext_dry_run_arg( 'the cookie consent save' ),
 			),
 			'required'             => array( 'settings' ),
 			'additionalProperties' => false,
@@ -101,7 +101,7 @@ wp_register_ability(
  * @param array $input Ability input arguments (unused — no parameters accepted).
  * @return array
  */
-function nexter_mcp_get_cookie_consent_settings( array $input ): array {
+function nexter_mcp_get_cookie_consent_settings( array $input ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 	if ( ! class_exists( 'Nxt_Cookie_Consent' ) ) {
 		require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/cookie-consent/class-nxt-cookie-consent.php';
 	}
@@ -136,7 +136,7 @@ function nexter_mcp_update_cookie_consent_settings( array $input ): array {
 	$incoming = isset( $input['settings'] ) && is_array( $input['settings'] ) ? $input['settings'] : array();
 	// Not array_replace_recursive(): it merges lists by index, so a trimmed blocking-rule list
 	// would be topped up from the stored one and the deleted rules would come straight back.
-	$merged   = Nxt_Cookie_Consent::merge_with_defaults( Nxt_Cookie_Consent::get_settings(), $incoming );
+	$merged = Nxt_Cookie_Consent::merge_with_defaults( Nxt_Cookie_Consent::get_settings(), $incoming );
 
 	// Same sanitizer the admin AJAX handler calls, exposed as a public method so this
 	// ability never reimplements the allowlist logic.

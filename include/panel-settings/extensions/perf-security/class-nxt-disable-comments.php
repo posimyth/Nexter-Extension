@@ -6,17 +6,26 @@
  * @package Nexter Extension
  * @since 4.6.3
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Disable_Comments.
+ */
 class Nxt_Disable_Comments {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Cached comment settings.
+	 *
 	 * @var array
 	 */
-	protected static $disable_comments_opts = [];
+	protected static $disable_comments_opts = array();
 
 	/**
+	 * Constructor.
+	 *
 	 * @param array $perf_option   nexter_site_performance option value.
 	 * @param array $adv_perfor    advance-performance values array.
 	 */
@@ -26,19 +35,19 @@ class Nxt_Disable_Comments {
 
 		if ( ! empty( $disable_comments )
 			&& ( $disable_comments['disable_comments'] === 'custom' || $disable_comments['disable_comments'] === 'all' ) ) {
-			add_action( 'wp_loaded', [ $this, 'nxt_wp_loaded_comments' ] );
+			add_action( 'wp_loaded', array( $this, 'nxt_wp_loaded_comments' ) );
 		}
 
 		/* Disable Comments Entire Site */
 		if ( ! empty( $disable_comments ) && $disable_comments['disable_comments'] === 'all' ) {
 
-			// Disable Built-in Recent Comments Widget
+			// Disable Built-in Recent Comments Widget.
 			add_action(
 				'widgets_init',
-				function() {
+				function () {
 					unregister_widget( 'WP_Widget_Recent_Comments' );
 					add_filter( 'show_recent_comments_widget_style', '__return_false' );
-				} 
+				}
 			);
 
 			$is_rss_disabled = in_array( 'disable_rss_feed_link', $perf_option, true )
@@ -48,25 +57,28 @@ class Nxt_Disable_Comments {
 				remove_action( 'wp_head', 'feed_links_extra', 3 );
 			}
 
-			// Disable 403 for all comment feed requests
+			// Disable 403 for all comment feed requests.
 			add_action(
 				'template_redirect',
-				function() {
+				function () {
 					if ( is_comment_feed() ) {
 						wp_die( esc_html__( 'Comments are disabled.', 'nexter-extension' ), '', array( 'response' => 403 ) );
 					}
 				},
-				9 
+				9
 			);
 
-			// Remove Comment Admin bar filtering
-			add_action( 'template_redirect', [ $this, 'nxt_filter_admin_bar' ] );
-			add_action( 'admin_init', [ $this, 'nxt_filter_admin_bar' ] );
+			// Remove Comment Admin bar filtering.
+			add_action( 'template_redirect', array( $this, 'nxt_filter_admin_bar' ) );
+			add_action( 'admin_init', array( $this, 'nxt_filter_admin_bar' ) );
 
-			add_filter( 'rest_endpoints', [ $this, 'nxt_filter_rest_endpoints' ] );
+			add_filter( 'rest_endpoints', array( $this, 'nxt_filter_rest_endpoints' ) );
 		}
 	}
 
+	/**
+	 * Nxt comments enabled.
+	 */
 	public function nxt_comments_enabled() {
 		if ( ! empty( self::$disable_comments_opts ) ) {
 			return self::$disable_comments_opts;
@@ -74,10 +86,10 @@ class Nxt_Disable_Comments {
 
 		$extension_option = Nxt_Options::performance();
 
-		$data = [
+		$data = array(
 			'disable_comments'            => '',
-			'disble_custom_post_comments' => [],
-		];
+			'disble_custom_post_comments' => array(),
+		);
 
 		if ( ! empty( $extension_option ) ) {
 			if ( isset( $extension_option['disble_custom_post_comments'] ) && ! empty( $extension_option['disble_custom_post_comments'] ) ) {
@@ -103,8 +115,11 @@ class Nxt_Disable_Comments {
 		return self::$disable_comments_opts;
 	}
 
+	/**
+	 * Nxt wp loaded comments.
+	 */
 	public function nxt_wp_loaded_comments() {
-		$all_post_types = [];
+		$all_post_types = array();
 
 		$disable_comments = $this->nxt_comments_enabled();
 
@@ -123,11 +138,11 @@ class Nxt_Disable_Comments {
 			}
 		}
 
-		add_filter( 'render_block', [ $this, 'nxt_hide_comment_blocks' ], 10, 2 );
+		add_filter( 'render_block', array( $this, 'nxt_hide_comment_blocks' ), 10, 2 );
 
 		add_filter(
 			'comments_array',
-			function( $comments, $post_id ) {
+			function ( $comments, $post_id ) {
 				$disable_comments = $this->nxt_comments_enabled();
 				$post_type        = get_post_type( $post_id );
 				return ( ! empty( $disable_comments )
@@ -135,12 +150,12 @@ class Nxt_Disable_Comments {
 				? array() : $comments );
 			},
 			20,
-			2 
+			2
 		);
 
 		add_filter(
 			'comments_open',
-			function( $open, $post_id ) {
+			function ( $open, $post_id ) {
 				$disable_comments = $this->nxt_comments_enabled();
 				$post_type        = get_post_type( $post_id );
 				return ( ! empty( $disable_comments )
@@ -148,12 +163,12 @@ class Nxt_Disable_Comments {
 				? false : $open );
 			},
 			20,
-			2 
+			2
 		);
 
 		add_filter(
 			'pings_open',
-			function( $count, $post_id ) {
+			function ( $count, $post_id ) {
 				$disable_comments = $this->nxt_comments_enabled();
 				$post_type        = get_post_type( $post_id );
 				return ( ! empty( $disable_comments )
@@ -161,38 +176,38 @@ class Nxt_Disable_Comments {
 				? 0 : $count );
 			},
 			20,
-			2 
+			2
 		);
 
 		if ( is_admin() ) {
 			if ( $disable_comments['disable_comments'] === 'all' ) {
-				add_action( 'admin_menu', [ $this, 'nxt_admin_menu_comments' ], 9999 );
+				add_action( 'admin_menu', array( $this, 'nxt_admin_menu_comments' ), 9999 );
 
 				add_action(
 					'admin_print_styles-index.php',
-					function() {
-						echo "<style>#dashboard_right_now .comment-count, #dashboard_right_now .comment-mod-count, #latest-comments, #welcome-panel .welcome-comments {
+					function () {
+						echo '<style>#dashboard_right_now .comment-count, #dashboard_right_now .comment-mod-count, #latest-comments, #welcome-panel .welcome-comments {
 							display: none !important;
 						}
-					</style>";
-					} 
+					</style>';
+					}
 				);
 
 				add_action(
 					'admin_print_styles-profile.php',
-					function() {
-						echo "<style>.user-comment-shortcuts-wrap {
+					function () {
+						echo '<style>.user-comment-shortcuts-wrap {
 							display: none !important;
 						}
-					</style>";
-					} 
+					</style>';
+					}
 				);
 
-				add_action( 'wp_dashboard_setup', [ $this, 'nxt_recent_comments_dashboard' ] );
+				add_action( 'wp_dashboard_setup', array( $this, 'nxt_recent_comments_dashboard' ) );
 				add_filter( 'pre_option_default_pingback_flag', '__return_zero' );
 			}
 		} else {
-			add_action( 'template_redirect', [ $this, 'nxt_comment_template' ] );
+			add_action( 'template_redirect', array( $this, 'nxt_comment_template' ) );
 
 			if ( $disable_comments['disable_comments'] === 'all' ) {
 				add_filter( 'feed_links_show_comments_feed', '__return_false' );
@@ -200,9 +215,12 @@ class Nxt_Disable_Comments {
 		}
 	}
 
+	/**
+	 * Nxt get disabled post types.
+	 */
 	public function nxt_get_disabled_post_types() {
 		$data       = $this->nxt_comments_enabled();
-		$post_types = [];
+		$post_types = array();
 		if ( ! empty( $data['disable_comments'] ) && $data['disable_comments'] === 'custom' ) {
 			if ( isset( $data['disble_custom_post_comments'] ) && ! empty( $data['disble_custom_post_comments'] ) ) {
 				$post_types = $data['disble_custom_post_comments'];
@@ -211,10 +229,18 @@ class Nxt_Disable_Comments {
 		return $post_types;
 	}
 
+	/**
+	 * Nxt comment post type disabled.
+	 *
+	 * @param mixed $post_type Post type.
+	 */
 	public function nxt_comment_post_type_disabled( $post_type ) {
 		return $post_type && in_array( $post_type, $this->nxt_get_disabled_post_types(), true );
 	}
 
+	/**
+	 * Nxt admin menu comments.
+	 */
 	public function nxt_admin_menu_comments() {
 		global $pagenow;
 
@@ -231,19 +257,30 @@ class Nxt_Disable_Comments {
 		remove_submenu_page( 'options-general.php', 'options-discussion.php' );
 	}
 
+	/**
+	 * Nxt recent comments dashboard.
+	 */
 	public function nxt_recent_comments_dashboard() {
 		remove_meta_box( 'dashboard_recent_comments', 'dashboard', 'normal' );
 	}
 
+	/**
+	 * Nxt filter admin bar.
+	 */
 	public function nxt_filter_admin_bar() {
 		if ( is_admin_bar_showing() ) {
 			remove_action( 'admin_bar_menu', 'wp_admin_bar_comments_menu', 60 );
 			if ( is_multisite() ) {
-				add_action( 'admin_bar_menu', [ $this, 'nxt_remove_network_comment_links' ], 500 );
+				add_action( 'admin_bar_menu', array( $this, 'nxt_remove_network_comment_links' ), 500 );
 			}
 		}
 	}
 
+	/**
+	 * Nxt remove network comment links.
+	 *
+	 * @param mixed $wp_admin_bar Wp admin bar.
+	 */
 	public function nxt_remove_network_comment_links( $wp_admin_bar ) {
 		if ( ! function_exists( 'is_plugin_active_for_network' ) ) {
 			require_once ABSPATH . '/wp-admin/includes/plugin.php';
@@ -258,6 +295,11 @@ class Nxt_Disable_Comments {
 		}
 	}
 
+	/**
+	 * Nxt filter rest endpoints.
+	 *
+	 * @param mixed $endpoints Endpoints.
+	 */
 	public function nxt_filter_rest_endpoints( $endpoints ) {
 		// Route keys look like '/wp/v2/comments', so unset( $endpoints['comments'] ) removed nothing.
 		foreach ( array_keys( $endpoints ) as $route ) {
@@ -288,6 +330,9 @@ class Nxt_Disable_Comments {
 		return $content;
 	}
 
+	/**
+	 * Nxt comment template.
+	 */
 	public function nxt_comment_template() {
 		$data = $this->nxt_comments_enabled();
 		if ( is_singular()
@@ -298,14 +343,19 @@ class Nxt_Disable_Comments {
 			)
 		) {
 			if ( ! defined( 'DISABLE_COMMENTS_REMOVE_COMMENTS_TEMPLATE' ) || DISABLE_COMMENTS_REMOVE_COMMENTS_TEMPLATE === true ) {
-				add_filter( 'comments_template', [ $this, 'nxt_empty_comments_template' ], 20 );
+				add_filter( 'comments_template', array( $this, 'nxt_empty_comments_template' ), 20 );
 			}
 			wp_deregister_script( 'comment-reply' );
 			remove_action( 'wp_head', 'feed_links_extra', 3 );
 		}
 	}
 
-	public function nxt_empty_comments_template( $headers ) {
+	/**
+	 * Nxt empty comments template.
+	 *
+	 * @param mixed $headers Headers.
+	 */
+	public function nxt_empty_comments_template( $headers ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		return dirname( __DIR__, 2 ) . '/comments.php';
 	}
 }

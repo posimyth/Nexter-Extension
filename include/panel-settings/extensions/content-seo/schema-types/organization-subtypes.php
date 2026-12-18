@@ -11,6 +11,8 @@ defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'nexter_content_seo_schema_organization_subtype_groups' ) ) {
 	/**
+	 * Nexter content seo schema organization subtype groups.
+	 *
 	 * @return array<string, array{label: string, options: array<string, string>}>
 	 */
 	function nexter_content_seo_schema_organization_subtype_groups() {

@@ -156,7 +156,7 @@ function nexter_mcp_ct_definition( int $id ): ?array {
 /**
  * Add the key a save actually stored to that save's response.
  *
- * @param array $response Ability response to annotate.
+ * @param array  $response Ability response to annotate.
  * @param int    $id        Definition id the save returned.
  * @param string $requested Key the caller sent, if any.
  * @return array
@@ -321,7 +321,7 @@ function nexter_mcp_ct_field_type_catalog(): array {
 	);
 
 	// Nexter Pro adds Relationship and Repeater here.
-	return (array) apply_filters( 'nxt/field_type_catalog', $catalog );
+	return (array) apply_filters( 'nxt/field_type_catalog', $catalog ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 }
 
 /**

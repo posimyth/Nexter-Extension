@@ -21,7 +21,7 @@ if ( ! function_exists( 'nxt_repeater_rows' ) ) {
 	 * @param bool   $format    Whether to format subfields.
 	 * @return array Always empty without Pro.
 	 */
-	function nxt_repeater_rows( $selector, $object_id = false, $format = true ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature matches Pro.
+	function nxt_repeater_rows( $selector, $object_id = false, $format = true ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Signature matches Pro. Existing public name; renaming would break integrations.
 		return array();
 	}
 
@@ -32,7 +32,7 @@ if ( ! function_exists( 'nxt_repeater_rows' ) ) {
 	 * @param mixed  $object_id Object ID.
 	 * @return bool Always false without Pro.
 	 */
-	function nxt_repeater_has_next( $selector, $object_id = false ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature matches Pro.
+	function nxt_repeater_has_next( $selector, $object_id = false ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Signature matches Pro. Existing public name; renaming would break integrations.
 		return false;
 	}
 
@@ -42,7 +42,7 @@ if ( ! function_exists( 'nxt_repeater_rows' ) ) {
 	 * @param bool $format Unused.
 	 * @return bool Always false without Pro.
 	 */
-	function nxt_repeater_advance( $format = true ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature matches Pro.
+	function nxt_repeater_advance( $format = true ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed,Generic.CodeAnalysis.UnusedFunctionParameter.Found,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Signature matches Pro. Parameter required by the hook/callback signature. Existing public name; renaming would break integrations.
 		return false;
 	}
 
@@ -52,7 +52,7 @@ if ( ! function_exists( 'nxt_repeater_rows' ) ) {
 	 * @param bool $format Whether to format subfields.
 	 * @return null Always null without Pro.
 	 */
-	function nxt_repeater_row( $format = true ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature matches Pro.
+	function nxt_repeater_row( $format = true ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed,Generic.CodeAnalysis.UnusedFunctionParameter.Found,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Signature matches Pro. Parameter required by the hook/callback signature. Existing public name; renaming would break integrations.
 		return null;
 	}
 
@@ -61,7 +61,7 @@ if ( ! function_exists( 'nxt_repeater_rows' ) ) {
 	 *
 	 * @return int Always 0 without Pro.
 	 */
-	function nxt_repeater_index() {
+	function nxt_repeater_index() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 		return 0;
 	}
 
@@ -71,7 +71,7 @@ if ( ! function_exists( 'nxt_repeater_rows' ) ) {
 	 * @param bool $hard Clear every frame.
 	 * @return void
 	 */
-	function nxt_repeater_rewind( $hard = false ) {} // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature matches Pro.
+	function nxt_repeater_rewind( $hard = false ) {} // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Signature matches Pro. Existing public name; renaming would break integrations.
 
 	/**
 	 * Sub value of the current repeater row (Nexter Pro).
@@ -80,7 +80,7 @@ if ( ! function_exists( 'nxt_repeater_rows' ) ) {
 	 * @param bool   $format   Whether to format.
 	 * @return null Always null without Pro.
 	 */
-	function nxt_repeater_value( $selector, $format = true ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature matches Pro.
+	function nxt_repeater_value( $selector, $format = true ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Signature matches Pro. Existing public name; renaming would break integrations.
 		return null;
 	}
 
@@ -90,7 +90,7 @@ if ( ! function_exists( 'nxt_repeater_rows' ) ) {
 	 * @param string $selector Subfield name or key.
 	 * @return string Always '' without Pro.
 	 */
-	function nxt_repeater_value_type( $selector ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature matches Pro.
+	function nxt_repeater_value_type( $selector ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed,Generic.CodeAnalysis.UnusedFunctionParameter.Found,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Signature matches Pro. Parameter required by the hook/callback signature. Existing public name; renaming would break integrations.
 		return '';
 	}
 
@@ -100,5 +100,5 @@ if ( ! function_exists( 'nxt_repeater_rows' ) ) {
 	 * @param string $selector Subfield name or key.
 	 * @return void Prints nothing without Pro.
 	 */
-	function nxt_print_repeater_value( $selector ) {} // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature matches Pro.
+	function nxt_print_repeater_value( $selector ) {} // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Signature matches Pro. Existing public name; renaming would break integrations.
 }

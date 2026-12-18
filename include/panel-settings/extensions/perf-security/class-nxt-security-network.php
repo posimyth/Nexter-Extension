@@ -6,9 +6,15 @@
  * @package Nexter Extension
  * @since 4.6.3
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Security_Network.
+ */
 class Nxt_Security_Network {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Deep-convert options to plain arrays (handles stdClass trees and arrays with nested objects).
@@ -29,6 +35,8 @@ class Nxt_Security_Network {
 	}
 
 	/**
+	 * Constructor.
+	 *
 	 * @param array $adv_sec_opt       Advance security values.
 	 * @param array $nxt_security_raw  Raw nexter_site_security option (for SVG).
 	 */
@@ -54,34 +62,34 @@ class Nxt_Security_Network {
 			// methods and the auth pipeline cannot be probed even if the hard block below is bypassed
 			// on an unusual server config. Defense-in-depth alongside the 403 on the endpoint.
 			add_filter( 'xmlrpc_methods', '__return_empty_array' );
-			add_filter( 'wp_headers', [ $this, 'nxt_remove_x_pingback' ] );
+			add_filter( 'wp_headers', array( $this, 'nxt_remove_x_pingback' ) );
 			add_filter( 'pings_open', '__return_false', 9999 );
 			add_filter( 'pre_update_option_enable_xmlrpc', '__return_false' );
 			add_filter( 'pre_option_enable_xmlrpc', '__return_zero' );
-			add_action( 'init', [ $this, 'nxt_xmlrpc_header' ] );
+			add_action( 'init', array( $this, 'nxt_xmlrpc_header' ) );
 		}
 
-		// Disable WP Version
+		// Disable WP Version.
 		if ( is_array( $adv_sec_opt ) && in_array( 'disable_wp_version', $adv_sec_opt, true ) ) {
 			remove_action( 'wp_head', 'wp_generator' );
 			add_filter( 'the_generator', '__return_empty_string' );
-			add_filter( 'style_loader_src', [ $this, 'remove_wp_version_from_src' ], 9999 );
-			add_filter( 'script_loader_src', [ $this, 'remove_wp_version_from_src' ], 9999 );
+			add_filter( 'style_loader_src', array( $this, 'remove_wp_version_from_src' ), 9999 );
+			add_filter( 'script_loader_src', array( $this, 'remove_wp_version_from_src' ), 9999 );
 		}
 
-		// Disable REST API Links
+		// Disable REST API Links.
 		if ( is_array( $adv_sec_opt ) && in_array( 'disable_rest_api_links', $adv_sec_opt, true ) ) {
 			remove_action( 'wp_head', 'rest_output_link_wp_head' );
 			remove_action( 'xmlrpc_rsd_apis', 'rest_output_rsd' );
 			remove_action( 'template_redirect', 'rest_output_link_header', 11, 0 );
 		}
 
-		// Disable REST API
+		// Disable REST API.
 		if ( isset( $adv_sec_opt['disable_rest_api'] ) && ! empty( $adv_sec_opt['disable_rest_api'] ) ) {
 			$rest_api_mode = $adv_sec_opt['disable_rest_api'];
 			add_filter(
 				'rest_authentication_errors',
-				function( $result ) use ( $rest_api_mode ) {
+				function ( $result ) use ( $rest_api_mode ) {
 					if ( ! empty( $result ) ) {
 						return $result;
 					}
@@ -109,17 +117,22 @@ class Nxt_Security_Network {
 
 					return $result;
 				},
-				20 
+				20
 			);
 		}
 
-		// SVG Upload
+		// SVG Upload.
 		$svg_upload = isset( $nxt_security_raw['svg-upload'] ) && is_array( $nxt_security_raw['svg-upload'] ) ? $nxt_security_raw['svg-upload'] : array();
 		if ( ! empty( $svg_upload['switch'] ) && ! empty( $svg_upload['values'] ) ) {
 			require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-svg-upload.php';
 		}
 	}
 
+	/**
+	 * Remove wp version from src.
+	 *
+	 * @param mixed $src Src.
+	 */
 	public function remove_wp_version_from_src( $src ) {
 		if ( strpos( $src, 'ver=' . get_bloginfo( 'version' ) ) !== false ) {
 			$src = remove_query_arg( 'ver', $src );
@@ -127,11 +140,19 @@ class Nxt_Security_Network {
 		return $src;
 	}
 
+	/**
+	 * Nxt remove x pingback.
+	 *
+	 * @param mixed $headers Headers.
+	 */
 	public function nxt_remove_x_pingback( $headers ) {
 		unset( $headers['X-Pingback'], $headers['x-pingback'] );
 		return $headers;
 	}
 
+	/**
+	 * Nxt xmlrpc header.
+	 */
 	public function nxt_xmlrpc_header() {
 		// Canonical detection: xmlrpc.php defines XMLRPC_REQUEST before wp-load, so it is reliable
 		// across servers/proxies. basename( SCRIPT_FILENAME ) can be rewritten to index.php behind

@@ -31,11 +31,11 @@ if ( ! function_exists( 'nexter_ext_mcp_manual' ) ) {
 			return '';
 		}
 
-		$reads     = array();
-		$writes    = array();
-		$dry       = array();
-		$if_match  = array();
-		$confirm   = array();
+		$reads    = array();
+		$writes   = array();
+		$dry      = array();
+		$if_match = array();
+		$confirm  = array();
 
 		foreach ( function_exists( 'wp_get_abilities' ) ? wp_get_abilities() : array() as $ability ) {
 			if ( ! is_object( $ability ) || ! method_exists( $ability, 'get_name' ) ) {

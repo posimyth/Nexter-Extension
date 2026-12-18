@@ -9,9 +9,15 @@
  * @package Nexter Extension
  * @since   4.6.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Rule_Evaluator.
+ */
 class Nxt_Rule_Evaluator {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Reference to the parent conditional rules instance.
@@ -21,9 +27,11 @@ class Nxt_Rule_Evaluator {
 	private $parent;
 
 	/**
+	 * Constructor.
+	 *
 	 * @param Nexter_Builder_Display_Conditional_Rules $parent Parent instance for static data access.
 	 */
-	public function __construct( $parent ) {
+	public function __construct( $parent ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.parentFound -- Existing parameter name; renaming breaks named-argument callers.
 		$this->parent = $parent;
 	}
 
@@ -51,7 +59,7 @@ class Nxt_Rule_Evaluator {
 					} else {
 						$check_cond = $condition['value'];
 					}
-				} else if ( ! is_array( $condition ) && strrpos( $condition, 'entire' ) !== false ) {
+				} elseif ( ! is_array( $condition ) && strrpos( $condition, 'entire' ) !== false ) {
 					$check_cond = 'entire';
 				} else {
 					$check_cond = $condition;
@@ -60,17 +68,17 @@ class Nxt_Rule_Evaluator {
 				if ( ! empty( $check_cond ) ) {
 					if ( $check_cond == 'standard-universal' ) {
 						$display = true;
-					} else if ( $check_cond == 'entire' ) {
+					} elseif ( $check_cond == 'entire' ) {
 
-						// Fix: Handle array condition properly before explode
+						// Fix: Handle array condition properly before explode.
 						$condition_value = $condition;
 						if ( is_array( $condition ) && isset( $condition['value'] ) ) {
 							$condition_value = $condition['value'];
 						}
 
-						// Ensure we have a string before using explode
+						// Ensure we have a string before using explode.
 						if ( ! is_string( $condition_value ) ) {
-							continue; // Skip this condition if it's not a string
+							continue; // Skip this condition if it's not a string.
 						}
 
 						$condition_data = explode( '|', $condition_value );
@@ -85,50 +93,48 @@ class Nxt_Rule_Evaluator {
 							if ( $post_id !== false && $current_post_type == $post_type ) {
 								$display = true;
 							}
-						} else {
+						} elseif ( is_archive() ) {
 
-							if ( is_archive() ) {
 								$current_post_type = get_post_type();
-								if ( $current_post_type == $post_type ) {
-									if ( $archive == 'archive' ) {
+							if ( $current_post_type == $post_type ) {
+								if ( $archive == 'archive' ) {
+									$display = true;
+								} elseif ( $archive == 'tax-archive' ) {
+
+									$object          = get_queried_object();
+									$object_taxonomy = '';
+									if ( $object !== '' && $object !== null ) {
+										$object_taxonomy = $object->taxonomy;
+									}
+
+									if ( $object_taxonomy == $taxonomy ) {
 										$display = true;
-									} else if ( $archive == 'tax-archive' ) {
-
-										$object          = get_queried_object();
-										$object_taxonomy = '';
-										if ( $object !== '' && $object !== null ) {
-											$object_taxonomy = $object->taxonomy;
-										}
-
-										if ( $object_taxonomy == $taxonomy ) {
-											$display = true;
-										}
 									}
 								}
 							}
 						}
-					} else if ( ! empty( $check_cond ) && ! empty( $conditions ) ) {
+					} elseif ( ! empty( $check_cond ) && ! empty( $conditions ) ) {
 						if ( $check_cond == 'standard-singulars' && is_singular() ) {
 							$display = true;
-						} else if ( $check_cond == 'standard-archives' && is_archive() ) {
+						} elseif ( $check_cond == 'standard-archives' && is_archive() ) {
 							$display = true;
-						} else if ( $check_cond == 'default-front' && is_front_page() ) {
+						} elseif ( $check_cond == 'default-front' && is_front_page() ) {
 							$display = true;
-						} else if ( $check_cond == 'default-blog' && is_home() ) {
+						} elseif ( $check_cond == 'default-blog' && is_home() ) {
 							$display = true;
-						} else if ( $check_cond == 'default-date' && is_date() ) {
+						} elseif ( $check_cond == 'default-date' && is_date() ) {
 							$display = true;
-						} else if ( $check_cond == 'default-author' && is_author() ) {
+						} elseif ( $check_cond == 'default-author' && is_author() ) {
 							$display = true;
-						} else if ( $check_cond == 'default-search' && is_search() ) {
+						} elseif ( $check_cond == 'default-search' && is_search() ) {
 							$display = true;
-						} else if ( $check_cond == 'default-404' && is_404() ) {
+						} elseif ( $check_cond == 'default-404' && is_404() ) {
 							$display = true;
-						} else if ( $check_cond == 'default-woo-shop' ) {
+						} elseif ( $check_cond == 'default-woo-shop' ) {
 							if ( function_exists( 'is_shop' ) && is_shop() ) {
 								$display = true;
 							}
-						} else if ( $check_cond == 'particular-post' && isset( $conditions['specific'] ) && is_array( $conditions['specific'] ) ) {
+						} elseif ( $check_cond == 'particular-post' && isset( $conditions['specific'] ) && is_array( $conditions['specific'] ) ) {
 							foreach ( $conditions['specific'] as $specific_page ) {
 
 								$specific_data = explode( '-', $specific_page );
@@ -139,7 +145,7 @@ class Nxt_Rule_Evaluator {
 									if ( $specific_post_id == $post_id ) {
 										$display = true;
 									}
-								} else if ( isset( $specific_data[2] ) && ( $specific_data[2] == 'singular' ) && $specific_post_type == 'taxonomy' ) {
+								} elseif ( isset( $specific_data[2] ) && ( $specific_data[2] == 'singular' ) && $specific_post_type == 'taxonomy' ) {
 
 									if ( is_singular() ) {
 										$terms = get_term( $specific_post_id );
@@ -150,21 +156,21 @@ class Nxt_Rule_Evaluator {
 											}
 										}
 									}
-								} else if ( $specific_post_type == 'taxonomy' ) {
+								} elseif ( $specific_post_type == 'taxonomy' ) {
 									if ( $specific_post_id == get_queried_object_id() ) {
 										$display = true;
 									}
 								}
 							}
-						} else if ( $check_cond == 'set-day' && isset( $conditions['set-day'] ) && is_array( $conditions['set-day'] ) ) {
+						} elseif ( $check_cond == 'set-day' && isset( $conditions['set-day'] ) && is_array( $conditions['set-day'] ) ) {
 							$display = Nexter_Builder_Display_Conditional_Rules::check_condition_set_day( $conditions['set-day'], $display );
-						} else if ( $check_cond == 'os' && isset( $conditions['os'] ) && is_array( $conditions['os'] ) ) {
+						} elseif ( $check_cond == 'os' && isset( $conditions['os'] ) && is_array( $conditions['os'] ) ) {
 							$display = Nexter_Builder_Display_Conditional_Rules::check_condition_os( $conditions['os'], $display );
-						} else if ( $check_cond == 'browser' && isset( $conditions['browser'] ) && is_array( $conditions['browser'] ) ) {
+						} elseif ( $check_cond == 'browser' && isset( $conditions['browser'] ) && is_array( $conditions['browser'] ) ) {
 							$display = Nexter_Builder_Display_Conditional_Rules::check_condition_browser( $conditions['browser'], $display );
-						} else if ( $check_cond == 'login-status' && isset( $conditions['login-status'] ) && is_array( $conditions['login-status'] ) ) {
+						} elseif ( $check_cond == 'login-status' && isset( $conditions['login-status'] ) && is_array( $conditions['login-status'] ) ) {
 							$display = Nexter_Builder_Display_Conditional_Rules::check_condition_login_status( $conditions['login-status'], $display );
-						} else if ( $check_cond == 'user-roles' && isset( $conditions['user-roles'] ) && is_array( $conditions['user-roles'] ) ) {
+						} elseif ( $check_cond == 'user-roles' && isset( $conditions['user-roles'] ) && is_array( $conditions['user-roles'] ) ) {
 							$display = Nexter_Builder_Display_Conditional_Rules::check_condition_user_roles( $conditions['user-roles'], $display );
 						}
 					}
@@ -194,26 +200,26 @@ class Nxt_Rule_Evaluator {
 
 			$exclusion_rules = get_post_meta( $c_post_id, $exclusion, true );
 			if ( ! empty( $exclusion_rules ) && ! empty( $c_post_id ) ) {
-				$code_condition = [];
-				$get_sub_field  = [];
+				$code_condition = array();
+				$get_sub_field  = array();
 				if ( isset( $exclusion_rules[0] ) && isset( $exclusion_rules[0]['value'] ) ) {
 					$code_condition = array_column( $exclusion_rules, 'value' );
 					$get_sub_field  = get_post_meta( $c_post_id, 'nxt-ex-sub-rule', true );
 				}
 
-				if ( ! empty( $code_condition ) && in_array( 'particular-post',$code_condition ) && ! empty( $get_sub_field ) && isset( $get_sub_field['specific'] ) ) {
+				if ( ! empty( $code_condition ) && in_array( 'particular-post', $code_condition ) && ! empty( $get_sub_field ) && isset( $get_sub_field['specific'] ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 					$exclusion_rules['specific'] = array_column( $get_sub_field['specific'], 'value' );
-				} else if ( ! empty( $exclusion_rules ) && in_array( 'particular-post',$exclusion_rules ) ) {
+				} elseif ( ! empty( $exclusion_rules ) && in_array( 'particular-post', $exclusion_rules ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 					$exclusion_rules['specific'] = get_post_meta( $c_post_id, 'nxt-hooks-layout-exclude-specific', true );
 				}
 
-				$exclude_array = [ 'set-day', 'os', 'browser', 'login-status', 'user-roles' ];
+				$exclude_array = array( 'set-day', 'os', 'browser', 'login-status', 'user-roles' );
 
 				foreach ( $exclude_array as $exclude ) {
 					if ( ! empty( $code_condition ) && ! empty( $get_sub_field ) && isset( $get_sub_field[ $exclude ] ) ) {
 						$exclusion_rules[ $exclude ] = array_column( $get_sub_field[ $exclude ], 'value' );
-					} else if ( ! empty( $exclusion_rules ) && in_array( $exclude, $exclusion_rules ) ) {
-						$exclusion_rules[ $exclude ] = get_post_meta( $c_post_id, 'nxt-hooks-layout-exclude-'.$exclude, true );
+					} elseif ( ! empty( $exclusion_rules ) && in_array( $exclude, $exclusion_rules ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+						$exclusion_rules[ $exclude ] = get_post_meta( $c_post_id, 'nxt-hooks-layout-exclude-' . $exclude, true );
 					}
 				}
 			}
@@ -231,15 +237,15 @@ class Nxt_Rule_Evaluator {
 	/**
 	 * Sort data array by priority.
 	 *
-	 * @param array $data_array Data to sort.
+	 * @param array  $data_array Data to sort.
 	 * @param string $on        Key to sort by.
 	 * @param int    $order     SORT_ASC or SORT_DESC.
 	 * @return array Sorted array (only items with condition==1).
 	 */
 	public function array_sort_by_priority( $data_array, $on, $order = SORT_ASC ) {
 
-		$new_array     = [];
-		$sorting_array = [];
+		$new_array     = array();
+		$sorting_array = array();
 
 		if ( count( $data_array ) > 0 ) {
 			foreach ( $data_array as $key => $val ) {

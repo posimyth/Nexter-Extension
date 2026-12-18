@@ -1,13 +1,17 @@
 <?php
-/*
- * Nexter Builder Register Post Type
+/**
+ * Nexter Builder Register Post Type.
  *
  * @package Nexter Extensions
  * @since 1.0.0
  */
+
 defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'nexter_builders_register_post' ) ) {
+	/**
+	 * Nexter builders register post.
+	 */
 	function nexter_builders_register_post() {
 		$builder_name = 'Theme Builder';
 		$labels       = array(
@@ -39,8 +43,7 @@ if ( ! function_exists( 'nexter_builders_register_post' ) ) {
 			'items_list_navigation' => __( 'Templates list navigation', 'nexter-extension' ),
 			'filter_items_list'     => __( 'Filter templates list', 'nexter-extension' ),
 		);
-		// $builder_switch = get_option('nxt_builder_switcher', false);
-		$args = array(
+		$args         = array(
 			'label'               => __( 'Post Type', 'nexter-extension' ),
 			'description'         => __( 'Post Type Description', 'nexter-extension' ),
 			'labels'              => $labels,
@@ -80,6 +83,9 @@ add_filter(
 	3
 );
 
+/**
+ * Nexter template frontend.
+ */
 function nexter_template_frontend() {
 	if ( is_singular( 'nxt_builder' ) && ! current_user_can( 'edit_posts' ) ) {
 		wp_safe_redirect( home_url(), 301 );
@@ -95,26 +101,26 @@ add_action(
 			return;
 		}
 
-		// Check for preview query
-		if ( ! isset( $_GET['preview_template'] ) ) {
+		// Check for preview query.
+		if ( ! isset( $_GET['preview_template'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 			return;
 		}
 
 		global $post;
 
-		// Disable admin bar and default layout
+		// Disable admin bar and default layout.
 		add_filter( 'show_admin_bar', '__return_false' );
 
-		// Output minimal clean HTML
+		// Output minimal clean HTML.
 		header( 'Content-Type: text/html; charset=utf-8' );
 
 		echo '<!DOCTYPE html><html style="margin-top: 0 !important;">';
 		wp_head();
 		echo '<body class="nxt-builder-preview-only">';
 
-		// Render the builder content properly
+		// Render the builder content properly.
 		if ( ! empty( $post->post_content ) ) {
-			$content = apply_filters( 'the_content', $post->post_content );
+			$content = apply_filters( 'the_content', $post->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress hook.
 			echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Builder content already passed through the_content filters.
 		} else {
 			$layout = get_post_meta( $post->ID, 'nxt-hooks-layout-sections', true );

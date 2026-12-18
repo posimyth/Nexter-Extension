@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * Image Frontend Replacement
  *
@@ -9,9 +9,15 @@
  * @package Nexter Extension
  * @since   4.6.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Image_Frontend_Replacement.
+ */
 class Nxt_Image_Frontend_Replacement {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Parent optimizer instance for shared data access.
@@ -20,16 +26,33 @@ class Nxt_Image_Frontend_Replacement {
 	 */
 	private $parent;
 
-	/** @var array URL-to-optimised-URL cache. */
+	/**
+	 * Direct replacement cache.
+	 *
+	 * @var array URL-to-optimised-URL cache.
+	 */
 	private static $direct_replacement_cache = array();
 
-	/** @var array|null Browser accept header capabilities (avif/webp). */
+	/**
+	 * Browser support.
+	 *
+	 * @var array|null Browser accept header capabilities (avif/webp).
+	 */
 	private static $browser_support = null;
 
-	/** @var array Per-URL file-driven variants (avif/webp/original) used by the <picture> output. */
+	/**
+	 * Variant cache.
+	 *
+	 * @var array Per-URL file-driven variants (avif/webp/original) used by the <picture> output.
+	 */
 	private static $variant_cache = array();
 
-	public function __construct( $parent ) {
+	/**
+	 * Constructor.
+	 *
+	 * @param mixed $parent Parent.
+	 */
+	public function __construct( $parent ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.parentFound -- Existing parameter name; renaming breaks named-argument callers.
 		$this->parent = $parent;
 	}
 
@@ -62,8 +85,10 @@ class Nxt_Image_Frontend_Replacement {
 		add_action(
 			'shutdown',
 			function () use ( $nxt_ob_level ) {
-				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
-					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
+				while ( ob_get_level() >= $nxt_ob_level ) {
+					if ( ! @ob_end_flush() ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- another plugin may have added a buffer that cannot be removed.
+						break;
+					}
 				}
 			},
 			0
@@ -86,7 +111,7 @@ class Nxt_Image_Frontend_Replacement {
 		$base_url   = $upload_dir['baseurl'];
 		$base_path  = wp_normalize_path( $upload_dir['basedir'] );
 
-		// Only process URLs from uploads directory
+		// Only process URLs from uploads directory.
 		if ( strpos( $url, $base_url ) === false ) {
 			return false;
 		}
@@ -100,13 +125,13 @@ class Nxt_Image_Frontend_Replacement {
 			);
 		}
 
-		// Extract relative path from URL
+		// Extract relative path from URL.
 		$rel = str_replace( $base_url, '', $url );
 		$rel = ltrim( str_replace( '\\', '/', $rel ), '/' );
-		// Remove query strings and fragments
+		// Remove query strings and fragments.
 		$rel = preg_replace( '/[?#].*$/', '', $rel );
 
-		// Skip if empty after cleaning
+		// Skip if empty after cleaning.
 		if ( empty( $rel ) ) {
 			return false;
 		}
@@ -118,7 +143,7 @@ class Nxt_Image_Frontend_Replacement {
 			return false;
 		}
 
-		// Convert to absolute path
+		// Convert to absolute path.
 		$abs = wp_normalize_path( $base_path . '/' . $rel );
 
 		// The original may be gone from uploads (kept in the optimizer's backups), so only the
@@ -128,12 +153,12 @@ class Nxt_Image_Frontend_Replacement {
 		}
 
 		// Check cache, but verify file still exists before returning cached URL
-		// This handles cases where optimised files were deleted after restore
+		// This handles cases where optimised files were deleted after restore.
 		$opt_base = $this->parent->get_output_path( $abs );
 		if ( isset( self::$direct_replacement_cache[ $url ] ) ) {
 			$cached_url = self::$direct_replacement_cache[ $url ];
 			if ( false !== $cached_url ) {
-				// Verify the cached optimised file still exists
+				// Verify the cached optimised file still exists.
 				$format = preg_match( '/\.(webp|avif)$/i', $cached_url, $format_match ) ? strtolower( $format_match[1] ) : '';
 				if ( 'avif' === $format && file_exists( $opt_base . '.avif' ) ) {
 					return $cached_url;
@@ -142,10 +167,10 @@ class Nxt_Image_Frontend_Replacement {
 				} elseif ( '' === $format && file_exists( $opt_base ) ) {
 					return $cached_url;
 				}
-				// Cached file no longer exists, clear cache and continue to check
+				// Cached file no longer exists, clear cache and continue to check.
 				unset( self::$direct_replacement_cache[ $url ] );
 			} else {
-				// Cached as false (no optimised version), return false
+				// Cached as false (no optimised version), return false.
 				return false;
 			}
 		}
@@ -163,7 +188,7 @@ class Nxt_Image_Frontend_Replacement {
 			$new_url = $this->parent->get_output_url( $abs );
 		}
 
-		// Cache result (even if false to avoid repeated file checks)
+		// Cache result (even if false to avoid repeated file checks).
 		self::$direct_replacement_cache[ $url ] = $new_url;
 
 		return $new_url;
@@ -194,7 +219,7 @@ class Nxt_Image_Frontend_Replacement {
 		}
 		$content = implode( '', $parts );
 
-		// Replace background-image URLs
+		// Replace background-image URLs.
 		$bg_pattern = '/url\(\s*["\']?([^"\'\)]+)\.(jpg|jpeg|png)([^"\'\)]*)["\']?\s*\)/i';
 		$content    = preg_replace_callback( $bg_pattern, array( $this, 'background_replacement_callback' ), $content );
 
@@ -208,15 +233,15 @@ class Nxt_Image_Frontend_Replacement {
 	 * @return string
 	 */
 	private function legacy_replace_images( $content ) {
-		// First pass: Replace src and srcset for images with original formats (jpg/jpeg/png)
+		// First pass: Replace src and srcset for images with original formats (jpg/jpeg/png).
 		$img_pattern = '/<img([^>]*?)src=["\']([^"\']+)\.(jpg|jpeg|png)([^"\']*)["\']([^>]*?)>/i';
 		$content     = preg_replace_callback( $img_pattern, array( $this, 'direct_replacement_callback' ), $content );
 
-		// Second pass: Replace srcset for images that already have optimised src (webp/avif) but srcset still has original formats
+		// Second pass: Replace srcset for images that already have optimised src (webp/avif) but srcset still has original formats.
 		$img_with_srcset_pattern = '/<img([^>]*?)src=["\']([^"\']+)\.(webp|avif)([^"\']*)["\']([^>]*?)>/i';
 		$content                 = preg_replace_callback( $img_with_srcset_pattern, array( $this, 'optimize_srcset_callback' ), $content );
 
-		// Third pass: Revert optimised URLs back to original if optimised files don't exist
+		// Third pass: Revert optimised URLs back to original if optimised files don't exist.
 		$img_optimized_pattern = '/<img([^>]*?)src=["\']([^"\']*nexter-optimizer[^"\']+)\.(webp|avif|jpg|jpeg|png)([^"\']*)["\']([^>]*?)>/i';
 		return preg_replace_callback( $img_optimized_pattern, array( $this, 'revert_optimized_url_callback' ), $content );
 	}
@@ -479,8 +504,8 @@ class Nxt_Image_Frontend_Replacement {
 		if ( ! $new_url ) {
 			return $matches[0];
 		}
-		$tag = str_replace( $full_path, $new_url, $matches[0] );
-		// Replace srcset URLs with optimised versions
+		$tag = str_replace( $full_path, esc_url( $new_url ), $matches[0] );
+		// Replace srcset URLs with optimised versions.
 		$tag = preg_replace_callback(
 			'/srcset=(["\'])([^"\']+)\1/i',
 			array( $this, 'replace_srcset_urls' ),
@@ -541,7 +566,7 @@ class Nxt_Image_Frontend_Replacement {
 		if ( ! file_exists( $opt_abs_path ) ) {
 			// Optimised file gone: revert src to original upload URL.
 			$original_url = $upload_dir['baseurl'] . '/' . $original_rel_path;
-			$tag          = str_replace( $optimized_url, $original_url, $tag );
+			$tag          = str_replace( $optimized_url, esc_url( $original_url ), $tag );
 			$tag          = preg_replace_callback(
 				'/srcset=(["\'])([^"\']+)\1/i',
 				array( $this, 'revert_srcset_urls' ),
@@ -568,11 +593,11 @@ class Nxt_Image_Frontend_Replacement {
 			$webp_abs    = $base_no_ext . '.webp';
 			if ( self::$browser_support['webp'] && file_exists( $webp_abs ) ) {
 				$webp_url = preg_replace( '/\.avif(\?|$)/i', '.webp$1', $optimized_url );
-				$tag      = str_replace( $optimized_url, $webp_url, $tag );
+				$tag      = str_replace( $optimized_url, esc_url( $webp_url ), $tag );
 			} else {
 				// No WebP available (or browser doesn't support it): serve original.
 				$original_url = $upload_dir['baseurl'] . '/' . $original_rel_path;
-				$tag          = str_replace( $optimized_url, $original_url, $tag );
+				$tag          = str_replace( $optimized_url, esc_url( $original_url ), $tag );
 				$tag          = preg_replace_callback(
 					'/srcset=(["\'])([^"\']+)\1/i',
 					array( $this, 'revert_srcset_urls' ),
@@ -618,7 +643,7 @@ class Nxt_Image_Frontend_Replacement {
 				$opt_abs_path = wp_normalize_path( WP_CONTENT_DIR . '/nexter-optimizer/uploads/' . $rel_path );
 				if ( ! file_exists( $opt_abs_path ) ) {
 					$original_rel_path = preg_replace( '/\.(webp|avif)$/i', '', $rel_path );
-					$url               = $upload_dir['baseurl'] . '/' . $original_rel_path;
+					$url               = esc_url( $upload_dir['baseurl'] . '/' . $original_rel_path );
 				}
 			}
 
@@ -654,7 +679,7 @@ class Nxt_Image_Frontend_Replacement {
 				if ( preg_match( '/[?#].*$/', $url, $qf_matches ) ) {
 					$query_fragment = $qf_matches[0];
 				}
-				$url = $opt_url . $query_fragment;
+				$url = esc_url( $opt_url . $query_fragment );
 			}
 			$new_parts[] = $url . $descriptor;
 		}
@@ -673,7 +698,7 @@ class Nxt_Image_Frontend_Replacement {
 		if ( ! $new_url ) {
 			return $matches[0];
 		}
-		return str_replace( $full_url, $new_url, $matches[0] );
+		return str_replace( $full_url, esc_url( $new_url ), $matches[0] );
 	}
 
 	/**

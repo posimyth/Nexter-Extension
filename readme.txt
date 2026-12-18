@@ -3,7 +3,7 @@ Contributors: posimyththemes, nirmalkavaiya, sagarpatel124
 Tags: seo, security, theme-builder, code-snippet, image-optimizer
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 4.9.5
+Stable tag: 4.9.6
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
@@ -161,7 +161,6 @@ Fix WordPress emails going to spam in minutes. The built-in [WordPress smtp plug
 * **[Post & Page Duplication](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Clone any post or page with full layout and metadata preserved. No separate post duplicator plugin needed.
 * **[Bulk Text & URL Replacement](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Find and replace any string across your entire database in one click. Essential after domain migrations.
 * **[Thumbnail Regeneration](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Regenerate all image thumbnails after changing image sizes. No extra plugin.
-* **[Rollback Manager](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Downgrade any plugin to a previous version instantly if a new update causes conflicts.
 * **[Admin Role Switcher](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Switch between any WordPress user role without logging out. Perfect for testing permissions.
 * **[Disable Gutenberg](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Restore Classic Editor on specific post types without an extra plugin.
 * **[WP Debug Mode](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Toggle WP_DEBUG on/off from your dashboard. No wp-config.php editing.
@@ -308,8 +307,6 @@ Nexter Extension may connect to external services below only when the related fe
 
 * **youtube-nocookie.com** — the dashboard welcome video loads from YouTube only after you click Play. [Terms](https://www.youtube.com/t/terms) · [Privacy](https://policies.google.com/privacy)
 
-* **api.wordpress.org, themes.svn.wordpress.org** — Rollback Manager lookups and downloads. [Privacy](https://wordpress.org/about/privacy/)
-
 
 == Source code ==
 
@@ -320,6 +317,18 @@ Third-party libraries bundled unmodified (minified builds from the upstream proj
 == Changelog ==
 
 ### View Complete Changelog at [changelog.nexterwp.com](https://roadmap.nexterwp.com/en/changelogs)
+
+= V4.9.6 = 18 December 2026
+- Removed : Rollback Manager (plugin/theme version rollback) and its dashboard tab.
+- Improved : Code Editor now uses WordPress core's code editor instead of a bundled CodeMirror.
+- Improved : Bundled PHPMailer reduced to the OAuth classes only; WordPress core PHPMailer is used for sending.
+- Improved : Gmail SMTP OAuth token handling moved to dedicated classes.
+- Improved : Secure Cookies option now applies its session-cookie hardening on send_headers, admin, front-end, login and REST responses.
+- Improved : Removed unused legacy Code Snippets page-specific code.
+- Improved : Removed the free-plan Image Optimization usage and limit interface.
+- Improved : Code standards (PHPCS / WordPress Coding Standards) and Plugin Check cleanup.
+- Fixed : Removed the deprecated libxml_disable_entity_loader() call (SVG upload and template importer).
+- Fixed : Bug Fixes and Improvements
 
 = V4.9.5 = 11 December 2026
 - Improved : Security : Theme and plugin installs from the Nexter dashboard now require the standard WordPress install_themes / install_plugins / activate_plugins capabilities and use the WordPress upgrader.

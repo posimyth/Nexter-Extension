@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – Permalinks: optional /category/ base removal.
  *
@@ -138,9 +138,9 @@ class Nexter_Content_SEO_Permalinks {
 			}
 			$pattern = preg_quote( $slug, '`' );
 
-			$rules[ '^' . $pattern . '/(feed|rdf|rss|rss2|atom)/?$' ]  = 'index.php?category_name=' . $slug . '&feed=$matches[1]';
-			$rules[ '^' . $pattern . '/page/([0-9]+)/?$' ]             = 'index.php?category_name=' . $slug . '&paged=$matches[1]';
-			$rules[ '^' . $pattern . '/?$' ]                           = 'index.php?category_name=' . $slug;
+			$rules[ '^' . $pattern . '/(feed|rdf|rss|rss2|atom)/?$' ] = 'index.php?category_name=' . $slug . '&feed=$matches[1]';
+			$rules[ '^' . $pattern . '/page/([0-9]+)/?$' ]            = 'index.php?category_name=' . $slug . '&paged=$matches[1]';
+			$rules[ '^' . $pattern . '/?$' ]                          = 'index.php?category_name=' . $slug;
 		}
 
 		/**

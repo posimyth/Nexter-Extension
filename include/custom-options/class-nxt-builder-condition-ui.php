@@ -9,32 +9,38 @@
  * @package Nexter Extension
  * @since   4.6.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Builder_Condition_UI.
+ */
 class Nxt_Builder_Condition_UI {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Register AJAX hooks for UI popup methods.
 	 */
 	public function register_hooks() {
-		add_action( 'wp_ajax_nexter_ext_temp_popup', [ $this, 'nexter_ext_temp_popup_ajax' ] );
-		add_action( 'wp_ajax_nexter_ext_sections_condition_popup', [ $this, 'nexter_ext_sections_condition_popup_ajax' ] );
-		add_action( 'wp_ajax_nexter_ext_pages_condition_popup', [ $this, 'nexter_ext_pages_condition_popup_ajax' ] );
-		add_action( 'wp_ajax_nexter_ext_pages_404_condition_popup', [ $this, 'nexter_ext_pages_404_condition_popup_ajax' ] );
-		add_action( 'wp_ajax_nexter_ext_repeater_custom_structure', [ $this, 'nexter_ext_repeater_custom_structure_ajax' ] );
+		add_action( 'wp_ajax_nexter_ext_temp_popup', array( $this, 'nexter_ext_temp_popup_ajax' ) );
+		add_action( 'wp_ajax_nexter_ext_sections_condition_popup', array( $this, 'nexter_ext_sections_condition_popup_ajax' ) );
+		add_action( 'wp_ajax_nexter_ext_pages_condition_popup', array( $this, 'nexter_ext_pages_condition_popup_ajax' ) );
+		add_action( 'wp_ajax_nexter_ext_pages_404_condition_popup', array( $this, 'nexter_ext_pages_404_condition_popup_ajax' ) );
+		add_action( 'wp_ajax_nexter_ext_repeater_custom_structure', array( $this, 'nexter_ext_repeater_custom_structure_ajax' ) );
 	}
 
 	/**
 	 * Nexter Builder Save Warning Popup
 	 */
-	public function nexter_close_warning_popup(){
+	public function nexter_close_warning_popup() {
 		$output          = '';
 		$output         .= '<div class="nxt-close-warning-popup">';
 			$output     .= '<div class="warning-popup-inner">';
-				$output .= '<img src="'.esc_url( NEXTER_EXT_URL . 'assets/images/nxt-close-warning.png' ).'" class="warning-popup-img" />';
-				$output .= '<h3 class="warning-popup-title">'.__( "Are you sure?", 'nexter-extension' ).'</h3>';
-				$output .= '<p class="warning-popup-desc">'.__( "Leaving the changes without saving the data cause unsaved material", 'nexter-extension' ).'</p>';
-				$output .= '<a class="popup-leave-btn">'.__( "Yes I want to leave", 'nexter-extension' ).'</a>';
+				$output .= '<img src="' . esc_url( NEXTER_EXT_URL . 'assets/images/nxt-close-warning.png' ) . '" class="warning-popup-img" />';
+				$output .= '<h3 class="warning-popup-title">' . __( 'Are you sure?', 'nexter-extension' ) . '</h3>';
+				$output .= '<p class="warning-popup-desc">' . __( 'Leaving the changes without saving the data cause unsaved material', 'nexter-extension' ) . '</p>';
+				$output .= '<a class="popup-leave-btn">' . __( 'Yes I want to leave', 'nexter-extension' ) . '</a>';
 			$output     .= '</div>';
 		$output         .= '</div>';
 
@@ -44,7 +50,7 @@ class Nxt_Builder_Condition_UI {
 	/**
 	 * Nexter Builder Create Temp Popup
 	 */
-	public function nexter_ext_temp_popup_ajax(){
+	public function nexter_ext_temp_popup_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_success(
@@ -54,36 +60,44 @@ class Nxt_Builder_Condition_UI {
 			);
 		}
 
-		$hooks_action_list = class_exists( 'Nexter_Builder_Display_Conditional_Rules' ) ? Nexter_Builder_Display_Conditional_Rules::get_sections_hooks_options() : [];
+		$hooks_action_list = class_exists( 'Nexter_Builder_Display_Conditional_Rules' ) ? Nexter_Builder_Display_Conditional_Rules::get_sections_hooks_options() : array();
 
-		$sec_type  = [
+		$sec_type  = array(
 			'header'     => __( 'Header', 'nexter-extension' ),
 			'footer'     => __( 'Footer', 'nexter-extension' ),
 			'breadcrumb' => __( 'Breadcrumb', 'nexter-extension' ),
 			'hooks'      => __( 'Hooks', 'nexter-extension' ),
 			'section'    => __( 'Sections', 'nexter-extension' ),
-		];
-		$page_type = [
+		);
+		$page_type = array(
 			'singular' => __( 'Singular', 'nexter-extension' ),
 			'archives' => __( 'Archives', 'nexter-extension' ),
 			'page-404' => __( '404 Page', 'nexter-extension' ),
-		];
+		);
 
-		$header_type = [
+		$header_type = array(
 			'normal' => __( 'Normal', 'nexter-extension' ),
 			'sticky' => __( 'Sticky', 'nexter-extension' ),
 			'both'   => __( 'Normal + Sticky', 'nexter-extension' ),
-		];
+		);
 
-		$footer_type = [
+		$footer_type = array(
 			'normal' => __( 'Normal', 'nexter-extension' ),
 			'fixed'  => __( 'Fixed', 'nexter-extension' ),
 			'smart'  => __( 'Zoom Out Effect', 'nexter-extension' ),
-		];
+		);
 
 		$post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : '';
 
-		$title = $disableSel = $selectedLayout = $footerStyle = $headerType = $headerTrans = $bgColor = $hooksActions = $hooksPriority = '';
+		$title          = '';
+		$disableSel     = '';
+		$selectedLayout = '';
+		$footerStyle    = '';
+		$headerType     = '';
+		$headerTrans    = '';
+		$bgColor        = '';
+		$hooksActions   = '';
+		$hooksPriority  = '';
 		if ( ! empty( $post_id ) ) {
 			$title      = get_the_title( $post_id );
 			$disableSel = 'disabled';
@@ -91,7 +105,7 @@ class Nxt_Builder_Condition_UI {
 			$oldLayout = get_post_meta( $post_id, 'nxt-hooks-layout', true );
 			if ( ! empty( $oldLayout ) && $oldLayout == 'sections' ) {
 				$selectedLayout = get_post_meta( $post_id, 'nxt-hooks-layout-sections', true );
-			} else if ( ! empty( $oldLayout ) && $oldLayout == 'pages' ) {
+			} elseif ( ! empty( $oldLayout ) && $oldLayout == 'pages' ) {
 				$selectedLayout = get_post_meta( $post_id, 'nxt-hooks-layout-pages', true );
 			} else {
 				$selectedLayout = get_post_meta( $post_id, 'nxt-hooks-layout-sections', true );
@@ -105,39 +119,38 @@ class Nxt_Builder_Condition_UI {
 			$hooksPriority = get_post_meta( $post_id, 'nxt-hooks-priority', true );
 		}
 
-		$footerClass = ( ! empty( $footerStyle ) && $footerStyle == 'smart') ? 'visible' : '';
-		$checkornot  = ( ! empty( $headerTrans ) && $headerTrans == 'on') ? 'checked' : '';
+		$footerClass = ( ! empty( $footerStyle ) && $footerStyle == 'smart' ) ? 'visible' : '';
+		$checkornot  = ( ! empty( $headerTrans ) && $headerTrans == 'on' ) ? 'checked' : '';
 
-		$type = $subtype = '';
+		$type    = '';
+		$subtype = '';
 
 		$accActive = '';
-		if ( ! empty( $selectedLayout ) && ($selectedLayout == 'header' || $selectedLayout == 'footer' || $selectedLayout == 'hooks') ) {
+		if ( ! empty( $selectedLayout ) && ( $selectedLayout == 'header' || $selectedLayout == 'footer' || $selectedLayout == 'hooks' ) ) {
 			$accActive = 'visible';
 		}
 
 		$theme_comp_option = true;
 		if ( ! defined( 'NXT_VERSION' ) ) {
 			$theme_comp_option = false;
-			if ( ! empty( $selectedLayout ) && ($selectedLayout == 'header' || $selectedLayout == 'footer') ) {
+			if ( ! empty( $selectedLayout ) && ( $selectedLayout == 'header' || $selectedLayout == 'footer' ) ) {
 				$accActive = '';
 			}
 		}
 
-		$output          = '';
-		$output         .= '<div class="nxt-bul-temp">';
-			$output     .= '<div class="nxt-temp-heading">';
-				$output .= '<h3 class="temp-head-title">'.__( "Create your New Templates", 'nexter-extension' ).'</h3>';
-				$output .= '<p class="temp-head-desc">'.__( "Start by selecting the template type & post source.", 'nexter-extension' ).'</p>';
-			$output     .= '</div>';
-			// $output .= '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
-			$output             .= '<form method="post">';
-				$output         .= '<div class="nxt-common-cnt-wrap nxt-temp-details">';
-					$output     .= '<div class="nxt-common-cnt-inner">';
-						$output .= '<div>';
-							// $output .= ' <input type="hidden" name="action" value="nexter_ext_save_template">';
-							$output     .= '<label>'.__( "Select Template", 'nexter-extension' ).'</label>';
-							$output     .= '<select class="nxt-temp-select nxt-temp-layout" name="nxt-hooks-layout_sections" '.$disableSel.'>';
-								$output .= '<option value="" disabled selected>'.__( "Select Type", 'nexter-extension' ).'</option>';
+		$output                          = '';
+		$output                         .= '<div class="nxt-bul-temp">';
+			$output                     .= '<div class="nxt-temp-heading">';
+				$output                 .= '<h3 class="temp-head-title">' . __( 'Create your New Templates', 'nexter-extension' ) . '</h3>';
+				$output                 .= '<p class="temp-head-desc">' . __( 'Start by selecting the template type & post source.', 'nexter-extension' ) . '</p>';
+			$output                     .= '</div>';
+			$output                     .= '<form method="post">';
+				$output                 .= '<div class="nxt-common-cnt-wrap nxt-temp-details">';
+					$output             .= '<div class="nxt-common-cnt-inner">';
+						$output         .= '<div>';
+							$output     .= '<label>' . __( 'Select Template', 'nexter-extension' ) . '</label>';
+							$output     .= '<select class="nxt-temp-select nxt-temp-layout" name="nxt-hooks-layout_sections" ' . $disableSel . '>';
+								$output .= '<option value="" disabled selected>' . __( 'Select Type', 'nexter-extension' ) . '</option>';
 								$output .= '<optgroup label="' . esc_attr__( 'Layouts', 'nexter-extension' ) . '">';
 		foreach ( $sec_type as $index => $label ) :
 			$selected = '';
@@ -146,7 +159,7 @@ class Nxt_Builder_Condition_UI {
 				$type     = 'sections';
 				$subtype  = $index;
 			}
-			$output .= '<option value="'.esc_attr( $index ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+			$output .= '<option value="' . esc_attr( $index ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 									endforeach;
 
 								$output .= '</optgroup>';
@@ -158,35 +171,35 @@ class Nxt_Builder_Condition_UI {
 				$type     = 'pages';
 				$subtype  = $index;
 			}
-			$output .= '<option value="'.esc_attr( $index ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+			$output .= '<option value="' . esc_attr( $index ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 									endforeach;
 								$output .= '</optgroup>';
 							$output     .= '</select>';
 		if ( ! empty( $disableSel ) && $disableSel == 'disabled' ) {
-			$output .= '<input type="hidden" name="nxt-hooks-layout_sections" value="'.esc_attr( $selectedLayout ).'">';
+			$output .= '<input type="hidden" name="nxt-hooks-layout_sections" value="' . esc_attr( $selectedLayout ) . '">';
 		}
 						$output     .= '</div>';
 						$output     .= '<div>';
-							$output .= '<label>'.__( "Name of Template", 'nexter-extension' ).'</label>';
-							$output .= '<input name="template_name" class="nxt-temp-name" placeholder="'.__( "Enter Template Name", 'nexter-extension' ).'" required value="'.esc_attr( $title ).'"/>';
+							$output .= '<label>' . __( 'Name of Template', 'nexter-extension' ) . '</label>';
+							$output .= '<input name="template_name" class="nxt-temp-name" placeholder="' . __( 'Enter Template Name', 'nexter-extension' ) . '" required value="' . esc_attr( $title ) . '"/>';
 						$output     .= '</div>';
 
 		if ( $theme_comp_option ) {
 			$output     .= '<div class="nxt-header-type-wrap">';
-				$output .= '<label>'.__( "Type", 'nexter-extension' ).'</label>';
+				$output .= '<label>' . __( 'Type', 'nexter-extension' ) . '</label>';
 				$output .= '<select class="nxt-temp-select nxt-header-type" id="nxt-normal-sticky-header" name="nxt-normal-sticky-header">';
 			foreach ( $header_type as $index => $label ) :
 						$selected = '';
 				if ( ! empty( $headerType ) && $index == $headerType ) {
 					$selected = 'selected';
 				}
-						$output .= '<option value="'.esc_attr( $index ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+						$output .= '<option value="' . esc_attr( $index ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 					endforeach;
 				$output             .= '</select>';
 				$output             .= '<div class="nxt-trans-header-wrap">';
-					$output         .= '<label>'.__( "Transparent Header", 'nexter-extension' ).'</label>';
+					$output         .= '<label>' . __( 'Transparent Header', 'nexter-extension' ) . '</label>';
 					$output         .= '<div class="nxt-trans-header-inner">';
-						$output     .= '<input type="checkbox" class="nxt-trans-header" name="nxt-transparent-header" id="nxt-transparent-header" value="on" '.$checkornot.'>';
+						$output     .= '<input type="checkbox" class="nxt-trans-header" name="nxt-transparent-header" id="nxt-transparent-header" value="on" ' . $checkornot . '>';
 						$output     .= '<label for="nxt-transparent-header"></label>';
 					$output         .= '</div>';
 				$output             .= '</div>';
@@ -195,20 +208,19 @@ class Nxt_Builder_Condition_UI {
 		if ( $theme_comp_option ) {
 			$output         .= '<div class="nxt-footer-type-wrap">';
 				$output     .= '<div class="nxt-footer-type-inner">';
-					$output .= '<label>'.__( "Footer Effects", 'nexter-extension' ).'</label>';
+					$output .= '<label>' . __( 'Footer Effects', 'nexter-extension' ) . '</label>';
 					$output .= '<select class="nxt-temp-select nxt-footer-type" id="nxt-hooks-footer-style" name="nxt-hooks-footer-style">';
 			foreach ( $footer_type as $index => $label ) :
 					$selected = '';
 				if ( ! empty( $footerStyle ) && $index == $footerStyle ) {
 						$selected = 'selected';
 				}
-					$output .= '<option value="'.esc_attr( $index ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+					$output .= '<option value="' . esc_attr( $index ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 						endforeach;
-					$output .= '</select>';
-				$output     .= '</div>';
-				$output     .= '<div class="nxt-footer-smart-bgcolor '.esc_attr( $footerClass ).'">';
-					// $output .= '<span class="nxt-color-preview"></span>';
-					$output         .= '<input type="text" id="nxt-hooks-footer-smart-bgcolor" name="nxt-hooks-footer-smart-bgcolor" value="'.esc_attr( $bgColor ).'"/>';
+					$output         .= '</select>';
+				$output             .= '</div>';
+				$output             .= '<div class="nxt-footer-smart-bgcolor ' . esc_attr( $footerClass ) . '">';
+					$output         .= '<input type="text" id="nxt-hooks-footer-smart-bgcolor" name="nxt-hooks-footer-smart-bgcolor" value="' . esc_attr( $bgColor ) . '"/>';
 					$output         .= '<span class="nxt-footer-picker-icon">';
 						$output     .= '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 12 13" fill="none"><path d="M12.0002 2.95534C11.9998 2.46962 11.8555 1.99491 11.5855 1.59117C11.3155 1.18742 10.9319 0.872766 10.4831 0.686939C10.0343 0.501113 9.54056 0.452456 9.06416 0.547115C8.58775 0.641774 8.15009 0.875503 7.80646 1.21878L6.23758 2.78766C5.90479 2.60737 5.52318 2.53791 5.14821 2.58935C4.77324 2.64079 4.42444 2.81046 4.1525 3.0737C3.82613 3.40027 3.6428 3.84306 3.6428 4.30475C3.6428 4.76644 3.82613 5.20924 4.1525 5.5358L4.27086 5.65416L0.610323 9.3147C0.534181 9.39143 0.482174 9.48878 0.460723 9.59472L0.0108274 11.8442C-0.00542624 11.9238 -0.00376571 12.0061 0.0156886 12.085C0.0351429 12.1639 0.071904 12.2375 0.123309 12.3004C0.174714 12.3634 0.239475 12.4141 0.312903 12.4489C0.38633 12.4837 0.466584 12.5018 0.547853 12.5018C0.584674 12.5021 0.621424 12.4984 0.65745 12.4908L2.90419 12.0415C3.01031 12.0202 3.10774 11.9679 3.18421 11.8913L6.84475 8.23024L6.96311 8.34915C7.2609 8.64563 7.65584 8.82444 8.07511 8.8526C8.49437 8.88076 8.90968 8.75637 9.24444 8.50238C9.5792 8.24839 9.81084 7.88192 9.89663 7.47057C9.98242 7.05921 9.91658 6.6307 9.71126 6.26407L11.2801 4.69519C11.5095 4.46737 11.6912 4.19624 11.8148 3.89755C11.9384 3.59887 12.0014 3.27859 12.0002 2.95534ZM2.52608 10.997L1.24818 11.2507L1.50409 9.97064L5.04516 6.42847L6.07044 7.4532L2.52608 10.997ZM10.5053 3.9176L8.59391 5.82897C8.49135 5.93171 8.43375 6.07095 8.43375 6.21612C8.43375 6.3613 8.49135 6.50053 8.59391 6.60327L8.64871 6.65807C8.76945 6.77909 8.83725 6.94305 8.83725 7.114C8.83725 7.28494 8.76945 7.4489 8.64871 7.56992C8.52581 7.68704 8.36256 7.75237 8.19279 7.75237C8.02302 7.75237 7.85976 7.68704 7.73687 7.56992L4.9257 4.75821C4.80486 4.63729 4.737 4.47332 4.73705 4.30237C4.7371 4.13141 4.80506 3.96748 4.92598 3.84664C5.0469 3.72579 5.21087 3.65793 5.38182 3.65798C5.55277 3.65803 5.7167 3.72599 5.83755 3.84691L5.89235 3.90171C5.99511 4.00444 6.13447 4.06215 6.27977 4.06215C6.42508 4.06215 6.56444 4.00444 6.6672 3.90171L8.57857 1.99034C8.70412 1.86051 8.85425 1.75698 9.02023 1.68578C9.1862 1.61458 9.36468 1.57713 9.54528 1.57562C9.72587 1.57411 9.90496 1.60856 10.0721 1.67697C10.2392 1.74539 10.3911 1.84639 10.5188 1.97409C10.6465 2.1018 10.7475 2.25365 10.8159 2.42079C10.8843 2.58793 10.9188 2.76701 10.9173 2.94761C10.9158 3.1282 10.8783 3.30669 10.8071 3.47266C10.7359 3.63863 10.6324 3.78877 10.5025 3.91431L10.5053 3.9176Z" fill="#040404"/></svg>';
 					$output         .= '</span>';
@@ -218,44 +230,44 @@ class Nxt_Builder_Condition_UI {
 
 						$output         .= '<div class="nxt-hooks-type-wrap">';
 							$output     .= '<div class="nxt-hooks-type-inner">';
-								$output .= '<label>'.__( "Actions Hooks", 'nexter-extension' ).'</label>';
+								$output .= '<label>' . __( 'Actions Hooks', 'nexter-extension' ) . '</label>';
 								$output .= '<select class="nxt-temp-select nxt-hooks-action-type" id="nxt-display-hooks-action" name="nxt-display-hooks-action">';
 		foreach ( $hooks_action_list as $index => $label ) :
 			$selected = '';
 			if ( ! empty( $hooksActions ) && $index == $hooksActions ) {
 				$selected = 'selected';
 			}
-			$output .= '<option value="'.esc_attr( $index ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+			$output .= '<option value="' . esc_attr( $index ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 									endforeach;
 								$output .= '</select>';
 							$output     .= '</div>';
 							$output     .= '<div class="nxt-hooks-type-inner">';
-								$output .= '<label>'.__( "Priority", 'nexter-extension' ).'</label>';
-								$output .= '<input name="nxt-hooks-priority" class="nxt-hooks-priority" type="number" placeholder="'.__( "10", 'nexter-extension' ).'" value="'.esc_attr( $hooksPriority ).'" max="100" min="1" step="1"/>';
+								$output .= '<label>' . __( 'Priority', 'nexter-extension' ) . '</label>';
+								$output .= '<input name="nxt-hooks-priority" class="nxt-hooks-priority" type="number" placeholder="' . __( '10', 'nexter-extension' ) . '" value="' . esc_attr( $hooksPriority ) . '" max="100" min="1" step="1"/>';
 							$output     .= '</div>';
 						$output         .= '</div>';
 
-						$output         .= '<div class="nxt-addition-toggle-wrap '.esc_attr( $accActive ).'">';
+						$output         .= '<div class="nxt-addition-toggle-wrap ' . esc_attr( $accActive ) . '">';
 							$output     .= '<a class="nxt-addition-toggle">';
-								$output .= '<span class="nxt-open active">'.__( "Additional Settings", 'nexter-extension' ).'</span>';
-								$output .= '<span class="nxt-close">'.__( "Close Settings", 'nexter-extension' ).'</span>';
-								$output .= '<p class="nxt-close nxt-header-note">'.__( "You can set your header effect from here or directly from your Navigation Menu block or widget.", 'nexter-extension' ).'</p>';
+								$output .= '<span class="nxt-open active">' . __( 'Additional Settings', 'nexter-extension' ) . '</span>';
+								$output .= '<span class="nxt-close">' . __( 'Close Settings', 'nexter-extension' ) . '</span>';
+								$output .= '<p class="nxt-close nxt-header-note">' . __( 'You can set your header effect from here or directly from your Navigation Menu block or widget.', 'nexter-extension' ) . '</p>';
 							$output     .= '</a>';
 						$output         .= '</div>';
 					$output             .= '</div>';
 				$output                 .= '</div>';
 				$output                 .= '<div class="nxt-temp-action">';
-					$output             .= '<a href="'.esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ).'" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
-						$output         .= __( "Read How it Works", 'nexter-extension' );
+					$output             .= '<a href="' . esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ) . '" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
+						$output         .= __( 'Read How it Works', 'nexter-extension' );
 					$output             .= '</a>';
 
 		if ( ! empty( $post_id ) ) {
-			$output     .= '<a type="submit" href="" class="temp-next-button" data-post="'.esc_attr( $post_id ).'" data-type="'.esc_attr( $type ).'" data-subtype="'.esc_attr( $subtype ).'">';
-				$output .= __( "Next", 'nexter-extension' );
+			$output     .= '<a type="submit" href="" class="temp-next-button" data-post="' . esc_attr( $post_id ) . '" data-type="' . esc_attr( $type ) . '" data-subtype="' . esc_attr( $subtype ) . '">';
+				$output .= __( 'Next', 'nexter-extension' );
 			$output     .= '</a>';
 		} else {
 			$output     .= '<a type="submit" href="" class="temp-action-btn">';
-				$output .= __( "Next", 'nexter-extension' );
+				$output .= __( 'Next', 'nexter-extension' );
 			$output     .= '</a>';
 		}
 
@@ -275,7 +287,7 @@ class Nxt_Builder_Condition_UI {
 	/**
 	 * Nexter Builder Display Rules / Condition For Sections
 	 */
-	public function nexter_ext_sections_condition_popup_ajax(){
+	public function nexter_ext_sections_condition_popup_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_success(
@@ -285,42 +297,42 @@ class Nxt_Builder_Condition_UI {
 			);
 		}
 
-		$getPost_Id = (isset( $_POST['post_id'] ) && ! empty( $_POST['post_id'] )) ? absint( $_POST['post_id'] ) : '';
+		$getPost_Id = ( isset( $_POST['post_id'] ) && ! empty( $_POST['post_id'] ) ) ? absint( $_POST['post_id'] ) : '';
 
-		$conType = (isset( $_POST['type'] ) && ! empty( $_POST['type'] )) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : 'edit';
+		$conType = ( isset( $_POST['type'] ) && ! empty( $_POST['type'] ) ) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : 'edit';
 
-		$btnText = ($conType == 'edit' || $conType == 'update') ? __( 'Save', 'nexter-extension' ) : __( 'Create', 'nexter-extension' );
+		$btnText = ( $conType == 'edit' || $conType == 'update' ) ? __( 'Save', 'nexter-extension' ) : __( 'Create', 'nexter-extension' );
 
-		$add_Display     = ( ! empty( $getPost_Id )) ? get_post_meta( $getPost_Id, 'nxt-add-display-rule', true ) : [];
-		$exclude_Display = ( ! empty( $getPost_Id )) ? get_post_meta( $getPost_Id, 'nxt-exclude-display-rule', true ) : [];
+		$add_Display     = ( ! empty( $getPost_Id ) ) ? get_post_meta( $getPost_Id, 'nxt-add-display-rule', true ) : array();
+		$exclude_Display = ( ! empty( $getPost_Id ) ) ? get_post_meta( $getPost_Id, 'nxt-exclude-display-rule', true ) : array();
 
-		$hiddenAttr = [];
+		$hiddenAttr = array();
 
 		if ( $conType == 'new' || $conType == 'update' ) {
-			$layoutType                              = (isset( $_POST['nxt-hooks-layout_sections'] ) && ! empty( $_POST['nxt-hooks-layout_sections'] )) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-layout_sections'] ) ) : 'header';
-			$tempName                                = (isset( $_POST['template_name'] ) && ! empty( $_POST['template_name'] )) ? sanitize_text_field( wp_unslash( $_POST['template_name'] ) ) : 'Nexter Builder';
+			$layoutType                              = ( isset( $_POST['nxt-hooks-layout_sections'] ) && ! empty( $_POST['nxt-hooks-layout_sections'] ) ) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-layout_sections'] ) ) : 'header';
+			$tempName                                = ( isset( $_POST['template_name'] ) && ! empty( $_POST['template_name'] ) ) ? sanitize_text_field( wp_unslash( $_POST['template_name'] ) ) : 'Nexter Builder';
 			$hiddenAttr['nxt-hooks-layout_sections'] = $layoutType;
 			$hiddenAttr['template_name']             = $tempName;
 			if ( $layoutType == 'footer' ) {
-				$footerStyle                          = (isset( $_POST['nxt-hooks-footer-style'] ) && ! empty( $_POST['nxt-hooks-footer-style'] )) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-footer-style'] ) ) : 'normal';
+				$footerStyle                          = ( isset( $_POST['nxt-hooks-footer-style'] ) && ! empty( $_POST['nxt-hooks-footer-style'] ) ) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-footer-style'] ) ) : 'normal';
 				$hiddenAttr['nxt-hooks-footer-style'] = $footerStyle;
 
-				$footerBG                                     = (isset( $_POST['nxt-hooks-footer-smart-bgcolor'] ) && ! empty( $_POST['nxt-hooks-footer-smart-bgcolor'] )) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-footer-smart-bgcolor'] ) ) : '#000';
+				$footerBG                                     = ( isset( $_POST['nxt-hooks-footer-smart-bgcolor'] ) && ! empty( $_POST['nxt-hooks-footer-smart-bgcolor'] ) ) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-footer-smart-bgcolor'] ) ) : '#000';
 				$hiddenAttr['nxt-hooks-footer-smart-bgcolor'] = $footerBG;
 			}
 
 			if ( $layoutType == 'header' ) {
-				$nexterStyle                            = (isset( $_POST['nxt-normal-sticky-header'] ) && ! empty( $_POST['nxt-normal-sticky-header'] )) ? sanitize_text_field( wp_unslash( $_POST['nxt-normal-sticky-header'] ) ) : 'normal';
+				$nexterStyle                            = ( isset( $_POST['nxt-normal-sticky-header'] ) && ! empty( $_POST['nxt-normal-sticky-header'] ) ) ? sanitize_text_field( wp_unslash( $_POST['nxt-normal-sticky-header'] ) ) : 'normal';
 				$hiddenAttr['nxt-normal-sticky-header'] = $nexterStyle;
-				$nexterTrans                            = (isset( $_POST['nxt-transparent-header'] ) && ! empty( $_POST['nxt-transparent-header'] )) ? sanitize_text_field( wp_unslash( $_POST['nxt-transparent-header'] ) ) : '';
+				$nexterTrans                            = ( isset( $_POST['nxt-transparent-header'] ) && ! empty( $_POST['nxt-transparent-header'] ) ) ? sanitize_text_field( wp_unslash( $_POST['nxt-transparent-header'] ) ) : '';
 				$hiddenAttr['nxt-transparent-header']   = $nexterTrans;
 			}
 
 			if ( $layoutType == 'hooks' ) {
-				$hooks_action                           = (isset( $_POST['nxt-display-hooks-action'] ) && ! empty( $_POST['nxt-display-hooks-action'] )) ? sanitize_text_field( wp_unslash( $_POST['nxt-display-hooks-action'] ) ) : '';
+				$hooks_action                           = ( isset( $_POST['nxt-display-hooks-action'] ) && ! empty( $_POST['nxt-display-hooks-action'] ) ) ? sanitize_text_field( wp_unslash( $_POST['nxt-display-hooks-action'] ) ) : '';
 				$hiddenAttr['nxt-display-hooks-action'] = $hooks_action;
 
-				$hooks_priority                   = (isset( $_POST['nxt-hooks-priority'] ) && ! empty( $_POST['nxt-hooks-priority'] )) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-priority'] ) ) : '';
+				$hooks_priority                   = ( isset( $_POST['nxt-hooks-priority'] ) && ! empty( $_POST['nxt-hooks-priority'] ) ) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-priority'] ) ) : '';
 				$hiddenAttr['nxt-hooks-priority'] = $hooks_priority;
 			}
 		}
@@ -328,34 +340,34 @@ class Nxt_Builder_Condition_UI {
 		$output          = '';
 		$output         .= '<div class="nxt-bul-temp">';
 			$output     .= '<div class="nxt-temp-heading">';
-				$output .= '<h3 class="temp-head-title">'.__( "Set Display Conditions", 'nexter-extension' ).'</h3>';
-				$output .= '<p class="temp-head-desc">'.__( "Select where you want to load the template", 'nexter-extension' ).'</p>';
+				$output .= '<h3 class="temp-head-title">' . __( 'Set Display Conditions', 'nexter-extension' ) . '</h3>';
+				$output .= '<p class="temp-head-desc">' . __( 'Select where you want to load the template', 'nexter-extension' ) . '</p>';
 			$output     .= '</div>';
-			$output     .= '<form method="post" action="'.esc_url( admin_url( 'admin-post.php' ) ).'">';
+			$output     .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		if ( $conType == 'new' ) {
 			$output .= '<input type="hidden" name="action" value="nexter_ext_save_template">';
 		} else {
 			$output .= '<input type="hidden" name="action" value="nexter_ext_edit_template">';
-			$output .= '<input type="hidden" name="post_id" value="'.esc_attr( $getPost_Id ).'">';
+			$output .= '<input type="hidden" name="post_id" value="' . esc_attr( $getPost_Id ) . '">';
 		}
 
-				$output .= '<input type="hidden" name="nonce" value="'. esc_attr( wp_create_nonce( "nxt-builder" ) ).'" />';
+				$output .= '<input type="hidden" name="nonce" value="' . esc_attr( wp_create_nonce( 'nxt-builder' ) ) . '" />';
 
 				$output     .= '<div class="nxt-common-cnt-wrap nxt-condition-main-wrap">';
 					$output .= '<div class="nxt-common-cnt-inner">';
 		if ( ! empty( $hiddenAttr ) ) {
 			foreach ( $hiddenAttr as $type => $label ) :
-				$output .= '<input type="hidden" name="'.esc_attr( $type ).'" value="'.esc_attr( $label ).'">';
+				$output .= '<input type="hidden" name="' . esc_attr( $type ) . '" value="' . esc_attr( $label ) . '">';
 			endforeach;
 		}
 						$output     .= '<div class="nxt-condition-include">';
-							$output .= '<label class="nxt-main-label">'.__( "Include In", 'nexter-extension' ).'</label>';
+							$output .= '<label class="nxt-main-label">' . __( 'Include In', 'nexter-extension' ) . '</label>';
 							$output .= self::nxt_include_exclude_dis_rules( 'add', $add_Display, $conType );
 							$output .= self::nxt_include_exclude_value( $getPost_Id, '', $conType );
 						$output     .= '</div>';
 						$output     .= '<div class="nxt-include-exclude-sep"></div>';
 						$output     .= '<div class="nxt-condition-exclude">';
-							$output .= '<label class="nxt-main-label">'.__( "Exclude From", 'nexter-extension' ).'</label>';
+							$output .= '<label class="nxt-main-label">' . __( 'Exclude From', 'nexter-extension' ) . '</label>';
 							$output .= self::nxt_include_exclude_dis_rules( 'exclude', $exclude_Display, $conType );
 							$output .= self::nxt_include_exclude_value( $getPost_Id, 'exclude-', $conType );
 						$output     .= '</div>';
@@ -363,14 +375,13 @@ class Nxt_Builder_Condition_UI {
 				$output             .= '</div>';
 
 				$output         .= '<div class="nxt-temp-action">';
-					$output     .= '<a href="'.esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ).'" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
-						$output .= __( "Read How it Works", 'nexter-extension' );
+					$output     .= '<a href="' . esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ) . '" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
+						$output .= __( 'Read How it Works', 'nexter-extension' );
 					$output     .= '</a>';
-					// $output .= '<button type="submit" class="temp-create-btn">'.$btnText.'</button>';
-					$output .= '<div class="nxt-action-btn-wrap">';
+					$output     .= '<div class="nxt-action-btn-wrap">';
 		if ( ! empty( $getPost_Id ) ) {
 			$output     .= '<a class="nxt-action-back">';
-				$output .= __( "Go Back", 'nexter-extension' );
+				$output .= __( 'Go Back', 'nexter-extension' );
 			$output     .= '</a>';
 		}
 
@@ -389,7 +400,6 @@ class Nxt_Builder_Condition_UI {
 			$output .= '</form>';
 		$output     .= '</div>';
 		$output     .= self::nexter_close_warning_popup();
-
 
 		wp_send_json_success(
 			array(
@@ -402,7 +412,7 @@ class Nxt_Builder_Condition_UI {
 	/**
 	 * Nexter Builder Display Rules / Condition Pages
 	 */
-	public function nexter_ext_pages_condition_popup_ajax(){
+	public function nexter_ext_pages_condition_popup_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_success(
@@ -412,19 +422,20 @@ class Nxt_Builder_Condition_UI {
 			);
 		}
 
-		$conType = (isset( $_POST['type'] ) && ! empty( $_POST['type'] )) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : 'edit';
+		$conType = ( isset( $_POST['type'] ) && ! empty( $_POST['type'] ) ) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : 'edit';
 
-		$btnText = ($conType == 'edit' || $conType == 'update') ? __( 'Save', 'nexter-extension' ) : __( 'Create', 'nexter-extension' );
+		$btnText = ( $conType == 'edit' || $conType == 'update' ) ? __( 'Save', 'nexter-extension' ) : __( 'Create', 'nexter-extension' );
 
-		$layoutType = (isset( $_POST['layout_type'] ) && ! empty( $_POST['layout_type'] )) ? sanitize_text_field( wp_unslash( $_POST['layout_type'] ) ) : 'singular';
+		$layoutType = ( isset( $_POST['layout_type'] ) && ! empty( $_POST['layout_type'] ) ) ? sanitize_text_field( wp_unslash( $_POST['layout_type'] ) ) : 'singular';
 
-		$getPost_Id = (isset( $_POST['post_id'] ) && ! empty( $_POST['post_id'] )) ? absint( $_POST['post_id'] ) : '';
+		$getPost_Id = ( isset( $_POST['post_id'] ) && ! empty( $_POST['post_id'] ) ) ? absint( $_POST['post_id'] ) : '';
 
-		$hiddenAttr = [];
+		$hiddenAttr = array();
 
 		if ( $conType == 'new' ) {
-			$layoutType = (isset( $_POST['nxt-hooks-layout_sections'] ) && ! empty( $_POST['nxt-hooks-layout_sections'] )) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-layout_sections'] ) ) : 'header';
-			$tempName   = (isset( $_POST['template_name'] ) && ! empty( $_POST['template_name'] )) ? sanitize_text_field( wp_unslash( $_POST['template_name'] ) ) : 'Nexter Builder';;
+			$layoutType = ( isset( $_POST['nxt-hooks-layout_sections'] ) && ! empty( $_POST['nxt-hooks-layout_sections'] ) ) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-layout_sections'] ) ) : 'header';
+			$tempName   = ( isset( $_POST['template_name'] ) && ! empty( $_POST['template_name'] ) ) ? sanitize_text_field( wp_unslash( $_POST['template_name'] ) ) : 'Nexter Builder';
+
 			$hiddenAttr['nxt-hooks-layout_sections'] = $layoutType;
 			$hiddenAttr['template_name']             = $tempName;
 		}
@@ -432,24 +443,24 @@ class Nxt_Builder_Condition_UI {
 		$output          = '';
 		$output         .= '<div class="nxt-bul-temp">';
 			$output     .= '<div class="nxt-temp-heading">';
-				$output .= '<h3 class="temp-head-title">'.__( "Set Display Conditions", 'nexter-extension' ).'</h3>';
-				$output .= '<p class="temp-head-desc">'.__( "Select where you want to load the template", 'nexter-extension' ).'</p>';
+				$output .= '<h3 class="temp-head-title">' . __( 'Set Display Conditions', 'nexter-extension' ) . '</h3>';
+				$output .= '<p class="temp-head-desc">' . __( 'Select where you want to load the template', 'nexter-extension' ) . '</p>';
 			$output     .= '</div>';
-			$output     .= '<form method="post" action="'.esc_url( admin_url( 'admin-post.php' ) ).'">';
+			$output     .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		if ( $conType == 'new' ) {
 			$output .= '<input type="hidden" name="action" value="nexter_ext_save_template">';
 		} else {
 			$output .= '<input type="hidden" name="action" value="nexter_ext_edit_template">';
-			$output .= '<input type="hidden" name="post_id" value="'.esc_attr( $getPost_Id ).'">';
+			$output .= '<input type="hidden" name="post_id" value="' . esc_attr( $getPost_Id ) . '">';
 		}
 
-				$output .= '<input type="hidden" name="nonce" value="'. esc_attr( wp_create_nonce( "nxt-builder" ) ).'" />';
+				$output .= '<input type="hidden" name="nonce" value="' . esc_attr( wp_create_nonce( 'nxt-builder' ) ) . '" />';
 
 				$output     .= '<div class="nxt-common-cnt-wrap nxt-condition-main-wrap">';
 					$output .= '<div class="nxt-common-cnt-inner">';
 		if ( ! empty( $hiddenAttr ) ) {
 			foreach ( $hiddenAttr as $type => $label ) :
-				$output .= '<input type="hidden" name="'.esc_attr( $type ).'" value="'.esc_attr( $label ).'">';
+				$output .= '<input type="hidden" name="' . esc_attr( $type ) . '" value="' . esc_attr( $label ) . '">';
 			endforeach;
 		}
 						$output .= self::render_accordion_repeater_field( $layoutType, $getPost_Id );
@@ -458,17 +469,13 @@ class Nxt_Builder_Condition_UI {
 				$output         .= '</div>';
 
 				$output         .= '<div class="nxt-temp-action">';
-					$output     .= '<a href="'.esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ).'" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
-						$output .= __( "Read How it Works", 'nexter-extension' );
+					$output     .= '<a href="' . esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ) . '" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
+						$output .= __( 'Read How it Works', 'nexter-extension' );
 					$output     .= '</a>';
-					// $output .= '<button type="submit" class="temp-create-btn">';
-					// $output .= '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 15" fill="none"><path d="M10.5 0.572266H2.50003C1.86885 0.572266 1.35718 1.08394 1.35718 1.71512V13.6001C1.35718 14.1603 2.07955 14.386 2.39843 13.9254L5.56039 9.35811C6.01485 8.70166 6.98522 8.70166 7.43968 9.35811L10.6016 13.9254C10.9205 14.386 11.6429 14.1603 11.6429 13.6001V1.71512C11.6429 1.08394 11.1312 0.572266 10.5 0.572266Z" stroke="white" stroke-linecap="round"/></svg>';
-					// $output .= esc_html($btnText);
-					// $output .= '</button>';
-					$output .= '<div class="nxt-action-btn-wrap">';
+					$output     .= '<div class="nxt-action-btn-wrap">';
 		if ( ! empty( $getPost_Id ) ) {
 			$output     .= '<a class="nxt-action-back">';
-				$output .= __( "Go Back", 'nexter-extension' );
+				$output .= __( 'Go Back', 'nexter-extension' );
 			$output     .= '</a>';
 		}
 
@@ -494,24 +501,29 @@ class Nxt_Builder_Condition_UI {
 			)
 		);
 		wp_die();
-
 	}
 
-	public function nxt_pages_preview_field($layoutType, $post_id ='') {
+	/**
+	 * Nxt pages preview field.
+	 *
+	 * @param mixed  $layoutType Layout type.
+	 * @param string $post_id    Post id.
+	 */
+	public function nxt_pages_preview_field( $layoutType, $post_id = '' ) {
 		$output          = '';
 		$output         .= '<div class="nxt-pages-preview-wrap">';
 			$output     .= '<div class="nxt-pages-preview-inner">';
-				$output .= '<label>'.__( "Preview Type", 'nexter-extension' ).'</label>';
+				$output .= '<label>' . __( 'Preview Type', 'nexter-extension' ) . '</label>';
 		if ( $layoutType == 'archives' ) {
-			$get_arc_prev = ( ! empty( $post_id )) ? get_post_meta( $post_id, 'nxt-archive-preview-type', true ) : '';
+			$get_arc_prev = ( ! empty( $post_id ) ) ? get_post_meta( $post_id, 'nxt-archive-preview-type', true ) : '';
 			$output      .= self::nxt_generate_select_from_array( Nexter_Builders_Archives_Conditional_Rules::register_post_type_conditions( 'preview' ), 'nxt-archive-preview-type', '', '', $get_arc_prev );
 		} else {
-			$get_sin_prev = ( ! empty( $post_id )) ? get_post_meta( $post_id, 'nxt-singular-preview-type', true ) : '';
-			$output      .= self::nxt_generate_select_from_array( Nexter_Builders_Singular_Conditional_Rules::register_post_types_conditions( 'preview' ), 'nxt-singular-preview-type', '', '',  $get_sin_prev );
+			$get_sin_prev = ( ! empty( $post_id ) ) ? get_post_meta( $post_id, 'nxt-singular-preview-type', true ) : '';
+			$output      .= self::nxt_generate_select_from_array( Nexter_Builders_Singular_Conditional_Rules::register_post_types_conditions( 'preview' ), 'nxt-singular-preview-type', '', '', $get_sin_prev );
 		}
 			$output     .= '</div>';
 			$output     .= '<div class="nxt-pages-preview-inner">';
-				$output .= '<label>'.__( "Preview ID", 'nexter-extension' ).'</label>';
+				$output .= '<label>' . __( 'Preview ID', 'nexter-extension' ) . '</label>';
 		if ( $layoutType == 'archives' ) {
 			$arc_pre_opt = self::nxt_get_type_archives_preview_id_new( $post_id );
 			$arc_pre_id  = get_post_meta( $post_id, 'nxt-archive-preview-id', true );
@@ -521,7 +533,7 @@ class Nxt_Builder_Condition_UI {
 				if ( ! empty( $arc_pre_id ) && $index == $arc_pre_id ) {
 					$selected = 'selected';
 				}
-						$output .= '<option value="'.esc_attr( $index ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+						$output .= '<option value="' . esc_attr( $index ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 				endforeach;
 						$output .= '</select>';
 		} else {
@@ -533,7 +545,7 @@ class Nxt_Builder_Condition_UI {
 				if ( ! empty( $sin_pre_id ) && $index == $sin_pre_id ) {
 					$selected = 'selected';
 				}
-						$output .= '<option value="'.esc_attr( $index ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+						$output .= '<option value="' . esc_attr( $index ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 				endforeach;
 						$output .= '</select>';
 
@@ -544,13 +556,19 @@ class Nxt_Builder_Condition_UI {
 		return $output;
 	}
 
-	public function render_accordion_repeater_field($layoutType, $post_id = '') {
-		$include_exclude = [
+	/**
+	 * Render accordion repeater field.
+	 *
+	 * @param mixed  $layoutType Layout type.
+	 * @param string $post_id    Post id.
+	 */
+	public function render_accordion_repeater_field( $layoutType, $post_id = '' ) {
+		$include_exclude = array(
 			'include' => __( 'Include', 'nexter-extension' ),
-			'exclude' => __( 'Exclude', 'nexter-extension' )
-		];
+			'exclude' => __( 'Exclude', 'nexter-extension' ),
+		);
 
-		$get_singular_group = [];
+		$get_singular_group = array();
 		$output             = '<div id="accordion-container">';
 		if ( $layoutType == 'archives' ) {
 			$get_archive_group = get_post_meta( $post_id, 'nxt-archive-group', true );
@@ -561,35 +579,35 @@ class Nxt_Builder_Condition_UI {
 			if ( ! empty( $get_archive_group ) ) {
 				foreach ( $get_archive_group as $index => $ag ) :
 					$get_sin_in_ex   = $ag['nxt-archive-include-exclude'];
-					$output         .= '<div class="accordion-item" data-id="'.esc_attr( $index ).'">';
+					$output         .= '<div class="accordion-item" data-id="' . esc_attr( $index ) . '">';
 						$output     .= '<div class="accordion-content">';
-							$output .= '<select name="nxt-archive-group['.esc_attr( $index ).'][nxt-archive-include-exclude]" id="nxt-archive-group_'.esc_attr( $index ).'_nxt-archive-include-exclude">';
+							$output .= '<select name="nxt-archive-group[' . esc_attr( $index ) . '][nxt-archive-include-exclude]" id="nxt-archive-group_' . esc_attr( $index ) . '_nxt-archive-include-exclude">';
 					foreach ( $include_exclude as $type => $label ) :
 						$selected = '';
 						if ( $type == $get_sin_in_ex ) {
 										$selected = 'selected';
 						}
-									$output .= '<option value="'.esc_attr( $type ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+									$output .= '<option value="' . esc_attr( $type ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 									endforeach;
 							$output      .= '</select>';
 							$get_arc_rule = $ag['nxt-archive-conditional-rule'];
 							$output      .= self::nxt_generate_select_from_array( Nexter_Builders_Archives_Conditional_Rules::register_post_type_conditions(), 'nxt-archive-group', $index, 'nxt-archive-conditional-rule', $get_arc_rule );
 
-							$output .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-archive-group['.esc_attr( $index ).'][nxt-archive-conditional-type][]" id="nxt-archive-group_'.esc_attr( $index ).'_nxt-archive-conditional-type">';
+							$output .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-archive-group[' . esc_attr( $index ) . '][nxt-archive-conditional-type][]" id="nxt-archive-group_' . esc_attr( $index ) . '_nxt-archive-conditional-type">';
 
-								$archive_opt = self::nxt_get_type_archives_field_new( "nxt-archive-group_".$index."_nxt-archive-conditional-type" , $post_id, $index );
+								$archive_opt = self::nxt_get_type_archives_field_new( 'nxt-archive-group_' . $index . '_nxt-archive-conditional-type', $post_id, $index );
 					if ( ! empty( $archive_opt ) ) {
 						foreach ( $archive_opt as $ind => $ao ) :
 										$selected = '';
-							if ( ! empty( $get_archive_group ) && ! empty( $get_archive_group[ $index ]['nxt-archive-conditional-type'] ) && in_array( $ind, $get_archive_group[ $index ]['nxt-archive-conditional-type'] ) ) {
-								$selected = "selected";
+							if ( ! empty( $get_archive_group ) && ! empty( $get_archive_group[ $index ]['nxt-archive-conditional-type'] ) && in_array( $ind, $get_archive_group[ $index ]['nxt-archive-conditional-type'] ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+								$selected = 'selected';
 							}
-										$output .= '<option value="'.esc_attr( $ind ).'" '.esc_attr( $selected ).'>'.esc_html( $ao ).'</option>';
+										$output .= '<option value="' . esc_attr( $ind ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $ao ) . '</option>';
 					endforeach;
 					}
 							$output .= '</select>';
 							$output .= '</div>';
-							$output .= '<div class="accordion-header '.esc_attr( $hide_remove_btn ).'">';
+							$output .= '<div class="accordion-header ' . esc_attr( $hide_remove_btn ) . '">';
 							$output .= '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" class="remove-accordion" viewBox="0 0 16 16"><path stroke="#615e83" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3" d="M6.385 11.23V6.924m3.23 4.308V6.923M1 3.693h14m-3.23 10.769H4.23a1.077 1.077 0 0 1-1.077-1.077V3.692h9.692v9.693a1.077 1.077 0 0 1-1.076 1.077M9.615 1.538h-3.23a1.077 1.077 0 0 0-1.078 1.077v1.077h5.385V2.615a1.077 1.077 0 0 0-1.077-1.077" class="remove-accordion-path"/></svg>';
 							$output .= '</div>';
 							$output .= '</div>';
@@ -599,14 +617,14 @@ class Nxt_Builder_Condition_UI {
 					$output     .= '<div class="accordion-content">';
 						$output .= '<select name="nxt-archive-group[0][nxt-archive-include-exclude]" id="nxt-archive-group_0_nxt-archive-include-exclude">';
 				foreach ( $include_exclude as $type => $label ) :
-					$output .= '<option value="'.esc_attr( $type ).'">'.esc_html( $label ).'</option>';
+					$output .= '<option value="' . esc_attr( $type ) . '">' . esc_html( $label ) . '</option>';
 							endforeach;
 						$output .= '</select>';
 
 						$output .= self::nxt_generate_select_from_array( Nexter_Builders_Archives_Conditional_Rules::register_post_type_conditions(), 'nxt-archive-group', 0, 'nxt-archive-conditional-rule', '' );
 
 						$output     .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-archive-group[0][nxt-archive-conditional-type][]" id="nxt-archive-group_0_nxt-archive-conditional-type">';
-							$output .= '<option value="attachment">'.__( "All", 'nexter-extension' ).'</option>';
+							$output .= '<option value="attachment">' . __( 'All', 'nexter-extension' ) . '</option>';
 						$output     .= '</select>';
 					$output         .= '</div>';
 					$output         .= '<div class="accordion-header hide-remove-btn">';
@@ -625,36 +643,36 @@ class Nxt_Builder_Condition_UI {
 			if ( ! empty( $get_singular_group ) ) {
 				foreach ( $get_singular_group as $index => $sg ) :
 					$get_sin_in_ex   = $sg['nxt-singular-include-exclude'];
-					$output         .= '<div class="accordion-item" data-id="'.esc_attr( $index ).'">';
+					$output         .= '<div class="accordion-item" data-id="' . esc_attr( $index ) . '">';
 						$output     .= '<div class="accordion-content">';
-							$output .= '<select name="nxt-singular-group['.esc_attr( $index ).'][nxt-singular-include-exclude]" id="nxt-singular-group_'.esc_attr( $index ).'_nxt-singular-include-exclude">';
+							$output .= '<select name="nxt-singular-group[' . esc_attr( $index ) . '][nxt-singular-include-exclude]" id="nxt-singular-group_' . esc_attr( $index ) . '_nxt-singular-include-exclude">';
 					foreach ( $include_exclude as $type => $label ) :
 						$selected = '';
 						if ( $type == $get_sin_in_ex ) {
 										$selected = 'selected';
 						}
-									$output .= '<option value="'.esc_attr( $type ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+									$output .= '<option value="' . esc_attr( $type ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 									endforeach;
 							$output      .= '</select>';
 							$get_sin_rule = $sg['nxt-singular-conditional-rule'];
 							$output      .= self::nxt_generate_select_from_array( Nexter_Builders_Singular_Conditional_Rules::register_post_types_conditions(), 'nxt-singular-group', $index, 'nxt-singular-conditional-rule', $get_sin_rule );
 
-							$output .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-singular-group['.esc_attr( $index ).'][nxt-singular-conditional-type][]" id="nxt-singular-group_'.esc_attr( $index ).'_nxt-singular-conditional-type">';
+							$output .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-singular-group[' . esc_attr( $index ) . '][nxt-singular-conditional-type][]" id="nxt-singular-group_' . esc_attr( $index ) . '_nxt-singular-conditional-type">';
 
-							$singular_opt = self::nxt_get_type_singular_field_new( "nxt-singular-group_".$index."_nxt-singular-conditional-type" , $post_id );
+							$singular_opt = self::nxt_get_type_singular_field_new( 'nxt-singular-group_' . $index . '_nxt-singular-conditional-type', $post_id );
 					if ( ! empty( $singular_opt ) ) {
 						foreach ( $singular_opt as $ind => $so ) :
 							$selected = '';
-							if ( ! empty( $get_singular_group ) && ! empty( $get_singular_group[ $index ]['nxt-singular-conditional-type'] ) && in_array( $ind, $get_singular_group[ $index ]['nxt-singular-conditional-type'] ) ) {
-								$selected = "selected";
+							if ( ! empty( $get_singular_group ) && ! empty( $get_singular_group[ $index ]['nxt-singular-conditional-type'] ) && in_array( $ind, $get_singular_group[ $index ]['nxt-singular-conditional-type'] ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+								$selected = 'selected';
 							}
-							$output .= '<option value="'.esc_attr( $ind ).'" '.esc_attr( $selected ).'>'.esc_html( $so ).'</option>';
+							$output .= '<option value="' . esc_attr( $ind ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $so ) . '</option>';
 							endforeach;
 					}
 
 							$output .= '</select>';
 							$output .= '</div>';
-							$output .= '<div class="accordion-header '.esc_attr( $hide_remove_btn ).'">';
+							$output .= '<div class="accordion-header ' . esc_attr( $hide_remove_btn ) . '">';
 							$output .= '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" class="remove-accordion" viewBox="0 0 16 16"><path stroke="#615e83" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3" d="M6.385 11.23V6.924m3.23 4.308V6.923M1 3.693h14m-3.23 10.769H4.23a1.077 1.077 0 0 1-1.077-1.077V3.692h9.692v9.693a1.077 1.077 0 0 1-1.076 1.077M9.615 1.538h-3.23a1.077 1.077 0 0 0-1.078 1.077v1.077h5.385V2.615a1.077 1.077 0 0 0-1.077-1.077" class="remove-accordion-path"/></svg>';
 							$output .= '</div>';
 							$output .= '</div>';
@@ -664,14 +682,14 @@ class Nxt_Builder_Condition_UI {
 					$output     .= '<div class="accordion-content">';
 						$output .= '<select name="nxt-singular-group[0][nxt-singular-include-exclude]" id="nxt-singular-group_0_nxt-singular-include-exclude">';
 				foreach ( $include_exclude as $type => $label ) :
-					$output .= '<option value="'.esc_attr( $type ).'">'.esc_html( $label ).'</option>';
+					$output .= '<option value="' . esc_attr( $type ) . '">' . esc_html( $label ) . '</option>';
 							endforeach;
 						$output .= '</select>';
 
 						$output .= self::nxt_generate_select_from_array( Nexter_Builders_Singular_Conditional_Rules::register_post_types_conditions(), 'nxt-singular-group', 0, 'nxt-singular-conditional-rule', '' );
 
 						$output     .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-singular-group[0][nxt-singular-conditional-type][]" id="nxt-singular-group_0_nxt-singular-conditional-type">';
-							$output .= '<option value="attachment">'.__( "All", 'nexter-extension' ).'</option>';
+							$output .= '<option value="attachment">' . __( 'All', 'nexter-extension' ) . '</option>';
 						$output     .= '</select>';
 					$output         .= '</div>';
 					$output         .= '<div class="accordion-header hide-remove-btn">';
@@ -680,16 +698,19 @@ class Nxt_Builder_Condition_UI {
 					$output         .= '</div>';
 			}
 		}
-			$output     .= '<button type="button" class="nxt-add-accordion" data-type="'.esc_attr( $layoutType ).'">';
+			$output     .= '<button type="button" class="nxt-add-accordion" data-type="' . esc_attr( $layoutType ) . '">';
 				$output .= '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="15" fill="none" viewBox="0 0 16 15"><path stroke="#1717cc" stroke-linecap="round" stroke-linejoin="round" d="M8 4.834v5.333M5.333 7.501h5.334m4 0a6.667 6.667 0 1 1-13.334 0 6.667 6.667 0 0 1 13.334 0"/></svg>';
-				$output .= __( "Add Condition", 'nexter-extension' );
+				$output .= __( 'Add Condition', 'nexter-extension' );
 			$output     .= '</button>';
 		$output         .= '</div>';
 
 		return $output;
 	}
 
-	public function nexter_ext_repeater_custom_structure_ajax(){
+	/**
+	 * Nexter ext repeater custom structure ajax.
+	 */
+	public function nexter_ext_repeater_custom_structure_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_success(
@@ -698,40 +719,40 @@ class Nxt_Builder_Condition_UI {
 				)
 			);
 		}
-		$layoutType = (isset( $_POST['type'] ) && ! empty( $_POST['type'] )) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : 'singular';
+		$layoutType = ( isset( $_POST['type'] ) && ! empty( $_POST['type'] ) ) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : 'singular';
 
-		$include_exclude = [
+		$include_exclude = array(
 			'include' => __( 'Include', 'nexter-extension' ),
-			'exclude' => __( 'Exclude', 'nexter-extension' )
-		];
+			'exclude' => __( 'Exclude', 'nexter-extension' ),
+		);
 
-		$getId = (isset( $_POST['nextId'] ) && ! empty( $_POST['nextId'] )) ? sanitize_text_field( wp_unslash( $_POST['nextId'] ) ) : 0;
+		$getId = ( isset( $_POST['nextId'] ) && ! empty( $_POST['nextId'] ) ) ? sanitize_text_field( wp_unslash( $_POST['nextId'] ) ) : 0;
 
 		$output      = '';
-		$output     .= '<div class="accordion-item" data-id="'.esc_attr( $getId ).'">';
+		$output     .= '<div class="accordion-item" data-id="' . esc_attr( $getId ) . '">';
 			$output .= '<div class="accordion-content">';
 		if ( $layoutType == 'archives' ) {
-			$output .= '<select name="nxt-archive-group['.esc_attr( $getId ).'][nxt-archive-include-exclude]" id="nxt-archive-group_'.esc_attr( $getId ).'_nxt-archive-include-exclude">';
+			$output .= '<select name="nxt-archive-group[' . esc_attr( $getId ) . '][nxt-archive-include-exclude]" id="nxt-archive-group_' . esc_attr( $getId ) . '_nxt-archive-include-exclude">';
 			foreach ( $include_exclude as $type => $label ) :
-					$output .= '<option value="'.esc_attr( $type ).'">'.esc_html( $label ).'</option>';
+					$output .= '<option value="' . esc_attr( $type ) . '">' . esc_html( $label ) . '</option>';
 				endforeach;
 					$output .= '</select>';
 					$output .= self::nxt_generate_select_from_array( Nexter_Builders_Archives_Conditional_Rules::register_post_type_conditions(), 'nxt-archive-group', $getId, 'nxt-archive-conditional-rule', '' );
 
-					$output .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-archive-group['.esc_attr( $getId ).'][nxt-archive-conditional-type][]" id="nxt-archive-group_'.esc_attr( $getId ).'_nxt-archive-conditional-type">';
-				$output     .= '<option value="attachment">'.__( "All", 'nexter-extension' ).'</option>';
+					$output .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-archive-group[' . esc_attr( $getId ) . '][nxt-archive-conditional-type][]" id="nxt-archive-group_' . esc_attr( $getId ) . '_nxt-archive-conditional-type">';
+				$output     .= '<option value="attachment">' . __( 'All', 'nexter-extension' ) . '</option>';
 					$output .= '</select>';
 		} else {
-			$output .= '<select name="nxt-singular-group['.esc_attr( $getId ).'][nxt-singular-include-exclude]" id="nxt-singular-group_'.esc_attr( $getId ).'_nxt-singular-include-exclude">';
+			$output .= '<select name="nxt-singular-group[' . esc_attr( $getId ) . '][nxt-singular-include-exclude]" id="nxt-singular-group_' . esc_attr( $getId ) . '_nxt-singular-include-exclude">';
 			foreach ( $include_exclude as $type => $label ) :
-					$output .= '<option value="'.esc_attr( $type ).'">'.esc_html( $label ).'</option>';
+					$output .= '<option value="' . esc_attr( $type ) . '">' . esc_html( $label ) . '</option>';
 				endforeach;
 					$output .= '</select>';
 
 					$output .= self::nxt_generate_select_from_array( Nexter_Builders_Singular_Conditional_Rules::register_post_types_conditions(), 'nxt-singular-group', $getId, 'nxt-singular-conditional-rule', '' );
 
-					$output .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-singular-group['.esc_attr( $getId ).'][nxt-singular-conditional-type][]" id="nxt-singular-group_'.esc_attr( $getId ).'_nxt-singular-conditional-type">';
-				$output     .= '<option value="attachment">'.__( "All", 'nexter-extension' ).'</option>';
+					$output .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-singular-group[' . esc_attr( $getId ) . '][nxt-singular-conditional-type][]" id="nxt-singular-group_' . esc_attr( $getId ) . '_nxt-singular-conditional-type">';
+				$output     .= '<option value="attachment">' . __( 'All', 'nexter-extension' ) . '</option>';
 					$output .= '</select>';
 		}
 			$output     .= '</div>';
@@ -748,8 +769,10 @@ class Nxt_Builder_Condition_UI {
 		);
 	}
 
-	/** Page 404 */
-	public function nexter_ext_pages_404_condition_popup_ajax(){
+	/**
+	 * Page 404.
+	 */
+	public function nexter_ext_pages_404_condition_popup_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_success(
@@ -759,22 +782,22 @@ class Nxt_Builder_Condition_UI {
 			);
 		}
 
-		$getPost_Id = (isset( $_POST['post_id'] ) && ! empty( $_POST['post_id'] )) ? absint( $_POST['post_id'] ) : '';
+		$getPost_Id = ( isset( $_POST['post_id'] ) && ! empty( $_POST['post_id'] ) ) ? absint( $_POST['post_id'] ) : '';
 
-		$conType = (isset( $_POST['type'] ) && ! empty( $_POST['type'] )) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : 'edit';
+		$conType = ( isset( $_POST['type'] ) && ! empty( $_POST['type'] ) ) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : 'edit';
 
-		$btnText = ($conType == 'edit' || $conType == 'update') ? __( 'Save', 'nexter-extension' ) : __( 'Create', 'nexter-extension' );
+		$btnText = ( $conType == 'edit' || $conType == 'update' ) ? __( 'Save', 'nexter-extension' ) : __( 'Create', 'nexter-extension' );
 
 		$get_header = get_post_meta( $getPost_Id, 'nxt-404-disable-header', true );
 		$get_footer = get_post_meta( $getPost_Id, 'nxt-404-disable-footer', true );
 
-		$headSelected = (( ! empty( $get_header ) && $get_header == 'on') ? "checked" : "");
-		$footSelected = (( ! empty( $get_footer ) && $get_footer == 'on') ? "checked" : "");
+		$headSelected = ( ( ! empty( $get_header ) && $get_header == 'on' ) ? 'checked' : '' );
+		$footSelected = ( ( ! empty( $get_footer ) && $get_footer == 'on' ) ? 'checked' : '' );
 
-		$hiddenAttr = [];
+		$hiddenAttr = array();
 
 		if ( $conType == 'new' || $conType == 'update' ) {
-			$layoutType                              = (isset( $_POST['nxt-hooks-layout_sections'] ) && ! empty( $_POST['nxt-hooks-layout_sections'] )) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-layout_sections'] ) ) : 'header';
+			$layoutType                              = ( isset( $_POST['nxt-hooks-layout_sections'] ) && ! empty( $_POST['nxt-hooks-layout_sections'] ) ) ? sanitize_text_field( wp_unslash( $_POST['nxt-hooks-layout_sections'] ) ) : 'header';
 			$tempName                                = ! empty( $_POST['template_name'] ) ? sanitize_text_field( wp_unslash( $_POST['template_name'] ) ) : 'Nexter Builder';
 			$hiddenAttr['nxt-hooks-layout_sections'] = $layoutType;
 			$hiddenAttr['template_name']             = $tempName;
@@ -783,42 +806,42 @@ class Nxt_Builder_Condition_UI {
 		$output          = '';
 		$output         .= '<div class="nxt-bul-temp">';
 			$output     .= '<div class="nxt-temp-heading">';
-				$output .= '<h3 class="temp-head-title">'.__( "Set Display Conditions", 'nexter-extension' ).'</h3>';
-				$output .= '<p class="temp-head-desc">'.__( "Select where you want to load the template", 'nexter-extension' ).'</p>';
+				$output .= '<h3 class="temp-head-title">' . __( 'Set Display Conditions', 'nexter-extension' ) . '</h3>';
+				$output .= '<p class="temp-head-desc">' . __( 'Select where you want to load the template', 'nexter-extension' ) . '</p>';
 			$output     .= '</div>';
-			$output     .= '<form method="post" action="'.esc_url( admin_url( 'admin-post.php' ) ).'">';
+			$output     .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		if ( $conType == 'new' ) {
 			$output .= '<input type="hidden" name="action" value="nexter_ext_save_template">';
 		} else {
 			$output .= '<input type="hidden" name="action" value="nexter_ext_edit_template">';
-			$output .= '<input type="hidden" name="post_id" value="'.esc_attr( $getPost_Id ).'">';
+			$output .= '<input type="hidden" name="post_id" value="' . esc_attr( $getPost_Id ) . '">';
 		}
 
-				$output .= '<input type="hidden" name="nonce" value="'. esc_attr( wp_create_nonce( "nxt-builder" ) ).'" />';
+				$output .= '<input type="hidden" name="nonce" value="' . esc_attr( wp_create_nonce( 'nxt-builder' ) ) . '" />';
 
 				$output     .= '<div class="nxt-common-cnt-wrap nxt-condition-main-wrap">';
 					$output .= '<div class="nxt-common-cnt-inner">';
 		if ( ! empty( $hiddenAttr ) ) {
 			foreach ( $hiddenAttr as $type => $label ) :
-				$output .= '<input type="hidden" name="'.esc_attr( $type ).'" value="'.esc_attr( $label ).'">';
+				$output .= '<input type="hidden" name="' . esc_attr( $type ) . '" value="' . esc_attr( $label ) . '">';
 			endforeach;
 		}
 						$output             .= '<div class="nxt-condition-include">';
-							$output         .= '<label class="nxt-main-label">'.__( "Disable Header", 'nexter-extension' ).'</label>';
+							$output         .= '<label class="nxt-main-label">' . __( 'Disable Header', 'nexter-extension' ) . '</label>';
 							$output         .= '<div class="nxt-trans-header-wrap">';
-								$output     .= '<label>'.__( "Check this option to disable header.", 'nexter-extension' ).'</label>';
+								$output     .= '<label>' . __( 'Check this option to disable header.', 'nexter-extension' ) . '</label>';
 								$output     .= '<div class="nxt-trans-header-inner">';
-									$output .= '<input type="checkbox" class="nxt-trans-header" name="nxt-404-disable-header" id="nxt-404-disable-header" value="on" '.$headSelected.'>';
+									$output .= '<input type="checkbox" class="nxt-trans-header" name="nxt-404-disable-header" id="nxt-404-disable-header" value="on" ' . $headSelected . '>';
 									$output .= '<label for="nxt-404-disable-header"></label>';
 								$output     .= '</div>';
 							$output         .= '</div>';
 						$output             .= '</div>';
 						$output             .= '<div class="nxt-condition-exclude">';
-							$output         .= '<label class="nxt-main-label">'.__( "Disable Footer", 'nexter-extension' ).'</label>';
+							$output         .= '<label class="nxt-main-label">' . __( 'Disable Footer', 'nexter-extension' ) . '</label>';
 							$output         .= '<div class="nxt-trans-header-wrap">';
-								$output     .= '<label>'.__( "Check this option to disable footer.", 'nexter-extension' ).'</label>';
+								$output     .= '<label>' . __( 'Check this option to disable footer.', 'nexter-extension' ) . '</label>';
 								$output     .= '<div class="nxt-trans-header-inner">';
-									$output .= '<input type="checkbox" class="nxt-trans-header" name="nxt-404-disable-footer" id="nxt-404-disable-footer" value="on" '.$footSelected.'>';
+									$output .= '<input type="checkbox" class="nxt-trans-header" name="nxt-404-disable-footer" id="nxt-404-disable-footer" value="on" ' . $footSelected . '>';
 									$output .= '<label for="nxt-404-disable-footer"></label>';
 								$output     .= '</div>';
 							$output         .= '</div>';
@@ -827,13 +850,13 @@ class Nxt_Builder_Condition_UI {
 				$output                     .= '</div>';
 
 				$output         .= '<div class="nxt-temp-action">';
-					$output     .= '<a href="'.esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ).'" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
-						$output .= __( "Read How it Works", 'nexter-extension' );
+					$output     .= '<a href="' . esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ) . '" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
+						$output .= __( 'Read How it Works', 'nexter-extension' );
 					$output     .= '</a>';
 					$output     .= '<div class="nxt-action-btn-wrap">';
 		if ( ! empty( $getPost_Id ) ) {
 			$output     .= '<a class="nxt-action-back">';
-				$output .= __( "Go Back", 'nexter-extension' );
+				$output .= __( 'Go Back', 'nexter-extension' );
 			$output     .= '</a>';
 		}
 		if ( $conType == 'new' ) {
@@ -858,11 +881,13 @@ class Nxt_Builder_Condition_UI {
 			)
 		);
 		wp_die();
-
 	}
 
 	/**
 	 * Get Generate Post Types Of Rules Options
+	 *
+	 * @param mixed $post_type Post type.
+	 * @param mixed $taxonomy  Taxonomy.
 	 */
 	public static function get_post_type_rule_options( $post_type, $taxonomy ) {
 
@@ -880,7 +905,7 @@ class Nxt_Builder_Condition_UI {
 			$options[ $post_name . '|entire|archive' ] = sprintf( __( 'All %s Archive', 'nexter-extension' ), $post_label );
 		}
 
-		if ( in_array( $post_type->name, $taxonomy->object_type ) ) {
+		if ( in_array( $post_type->name, $taxonomy->object_type ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 			$taxo_name  = $taxonomy->name;
 			$taxo_label = ucwords( $taxonomy->label );
 			/* translators: %s: Post type or taxonomy archive label */
@@ -894,47 +919,54 @@ class Nxt_Builder_Condition_UI {
 		return $post_output;
 	}
 
-	public function nxt_include_exclude_dis_rules($type = '', $add_exclude = [], $conType='') {
-		$standard_opt = [
+	/**
+	 * Nxt include exclude dis rules.
+	 *
+	 * @param string $type        Type.
+	 * @param array  $add_exclude Add exclude.
+	 * @param string $conType     Con type.
+	 */
+	public function nxt_include_exclude_dis_rules( $type = '', $add_exclude = array(), $conType = '' ) {
+		$standard_opt = array(
 			'standard-universal' => __( 'Entire Website', 'nexter-extension' ),
 			'standard-singulars' => __( 'All Singulars', 'nexter-extension' ),
-			'standard-archives'  => __( 'All Archives', 'nexter-extension' )
-		];
+			'standard-archives'  => __( 'All Archives', 'nexter-extension' ),
+		);
 
-		$def_page_opt = [
+		$def_page_opt = array(
 			'default-front'  => __( 'Front Page', 'nexter-extension' ),
 			'default-blog'   => __( 'Blog / Posts Page', 'nexter-extension' ),
 			'default-date'   => __( 'Date Archive', 'nexter-extension' ),
 			'default-author' => __( 'Author Archive', 'nexter-extension' ),
 			'default-search' => __( 'Search Page', 'nexter-extension' ),
-			'default-404'    => __( '404 Page', 'nexter-extension' )
-		];
+			'default-404'    => __( '404 Page', 'nexter-extension' ),
+		);
 		if ( class_exists( 'WooCommerce' ) ) {
 			$def_page_opt['default-woo-shop'] = __( 'WooCommerce Shop Page', 'nexter-extension' );
 		}
 
-		$day_opt = [
+		$day_opt = array(
 			'set-day' => __( 'Day of Week', 'nexter-extension' ),
-		];
+		);
 
-		$visitor_opt = [
+		$visitor_opt = array(
 			'os'           => __( 'Operating System', 'nexter-extension' ),
 			'browser'      => __( 'Browser', 'nexter-extension' ),
 			'login-status' => __( 'Login Status', 'nexter-extension' ),
-			'user-roles'   => __( 'User Roles', 'nexter-extension' )
-		];
+			'user-roles'   => __( 'User Roles', 'nexter-extension' ),
+		);
 
-		$parti_post_opt = [
-			'particular-post' => __( 'Particular Posts / Pages / Taxonomies, etc.', 'nexter-extension' )
-		];
+		$parti_post_opt = array(
+			'particular-post' => __( 'Particular Posts / Pages / Taxonomies, etc.', 'nexter-extension' ),
+		);
 
-		//Post Types Options
+		// Post Types Options.
 		$get_post_types = get_post_types( array( 'show_in_nav_menus' => true ), 'objects' );
 		unset( $get_post_types[ NXT_BUILD_POST ] );
 
 		$taxonomy_lists = get_taxonomies( array( 'public' => true ), 'objects' );
 
-		$pages_posts = [];
+		$pages_posts = array();
 		if ( ! empty( $taxonomy_lists ) ) {
 			foreach ( $taxonomy_lists as $taxonomy ) {
 
@@ -949,26 +981,26 @@ class Nxt_Builder_Condition_UI {
 					if ( isset( $pages_posts[ $post_options['label'] ] ) ) {
 						if ( ! empty( $post_options['value'] ) && is_array( $post_options['value'] ) ) {
 							foreach ( $post_options['value'] as $key => $value ) {
-								if ( ! in_array( $value, $pages_posts[ $post_options['label'] ] ) ) {
+								if ( ! in_array( $value, $pages_posts[ $post_options['label'] ] ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 									$pages_posts[ $post_options['label'] ][ $key ] = $value;
 								}
 							}
 						}
 					} else {
 						$pages_posts[ $post_options['label'] ] = $post_options['value'];
-					}               
+					}
 				}
 			}
 		}
 
 		$output        = '<select class="nxt-temp-select nxt-' . esc_attr( $type ) . '-display-rule" name="nxt-' . esc_attr( $type ) . '-display-rule[]" id="nxt-' . esc_attr( $type ) . '-display-rule" multiple="multiple">';
-			$optgroups = [
+			$optgroups = array(
 				'Standard'        => $standard_opt,
 				'Default Pages'   => $def_page_opt,
 				'Date & Time'     => $day_opt,
 				'Visitors Source' => $visitor_opt,
-			];
-			$optgroups = array_merge( $optgroups, $pages_posts,['Particular Posts/Pages/Taxonomies' => $parti_post_opt] );
+			);
+			$optgroups = array_merge( $optgroups, $pages_posts, array( 'Particular Posts/Pages/Taxonomies' => $parti_post_opt ) );
 			foreach ( $optgroups as $label => $options ) {
 				$output .= '<optgroup label="' . esc_attr( $label ) . '">';
 				$output .= self::generate_options( $options, $add_exclude, $conType );
@@ -979,29 +1011,43 @@ class Nxt_Builder_Condition_UI {
 			return $output;
 	}
 
-	public function generate_options($options, $add_exclude, $conType) {
+	/**
+	 * Generate options.
+	 *
+	 * @param mixed $options     Options.
+	 * @param mixed $add_exclude Add exclude.
+	 * @param mixed $conType     Con type.
+	 */
+	public function generate_options( $options, $add_exclude, $conType ) {
 		$output = '';
 		foreach ( $options as $typ => $label ) {
-			$selected = ( ! empty( $add_exclude ) && ($conType == 'edit' || $conType == 'update') && in_array( $typ, $add_exclude )) ? 'selected' : '';
+			$selected = ( ! empty( $add_exclude ) && ( $conType == 'edit' || $conType == 'update' ) && in_array( $typ, $add_exclude ) ) ? 'selected' : ''; // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 			$output  .= '<option value="' . esc_attr( $typ ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 		}
 		return $output;
 	}
 
-	public function nxt_include_exclude_value($post_id, $exClass = '', $conType=''){
+	/**
+	 * Nxt include exclude value.
+	 *
+	 * @param mixed  $post_id Post id.
+	 * @param string $exClass Ex class.
+	 * @param string $conType Con type.
+	 */
+	public function nxt_include_exclude_value( $post_id, $exClass = '', $conType = '' ) {
 		global $wp_roles;
 		$roles = $wp_roles->get_names();
 
-		$days_list    = [
+		$days_list    = array(
 			'1' => __( 'Monday', 'nexter-extension' ),
 			'2' => __( 'Tuesday', 'nexter-extension' ),
 			'3' => __( 'Wednesday', 'nexter-extension' ),
 			'4' => __( 'Thursday', 'nexter-extension' ),
 			'5' => __( 'Friday', 'nexter-extension' ),
 			'6' => __( 'Saturday', 'nexter-extension' ),
-			'7' => __( 'Sunday', 'nexter-extension' )
-		];
-		$os_list      = [
+			'7' => __( 'Sunday', 'nexter-extension' ),
+		);
+		$os_list      = array(
 			'windows'    => __( 'Windows', 'nexter-extension' ),
 			'open_bsd'   => __( 'OpenBSD', 'nexter-extension' ),
 			'sun_os'     => __( 'SunOS', 'nexter-extension' ),
@@ -1011,29 +1057,29 @@ class Nxt_Builder_Condition_UI {
 			'qnx'        => __( 'QNX', 'nexter-extension' ),
 			'beos'       => __( 'BeOS', 'nexter-extension' ),
 			'os2'        => __( 'OS/2', 'nexter-extension' ),
-			'search_bot' => __( 'Search Bot', 'nexter-extension' )
-		];
-		$browser_list = [
+			'search_bot' => __( 'Search Bot', 'nexter-extension' ),
+		);
+		$browser_list = array(
 			'ie'         => __( 'Internet Explorer', 'nexter-extension' ),
 			'firefox'    => __( 'Mozilla Firefox', 'nexter-extension' ),
 			'chrome'     => __( 'Google Chrome', 'nexter-extension' ),
 			'opera_mini' => __( 'Opera Mini', 'nexter-extension' ),
 			'opera'      => __( 'Opera', 'nexter-extension' ),
-			'safari'     => __( 'Safari', 'nexter-extension' )
-		];
-		$login_list   = [
+			'safari'     => __( 'Safari', 'nexter-extension' ),
+		);
+		$login_list   = array(
 			'logged-in'  => __( 'Logged In', 'nexter-extension' ),
-			'logged-out' => __( 'Logged Out', 'nexter-extension' )
-		];
+			'logged-out' => __( 'Logged Out', 'nexter-extension' ),
+		);
 
-		$fields = [
+		$fields = array(
 			'set-day'      => "nxt-hooks-layout-{$exClass}set-day",
 			'os'           => "nxt-hooks-layout-{$exClass}os",
 			'browser'      => "nxt-hooks-layout-{$exClass}browser",
 			'login-status' => "nxt-hooks-layout-{$exClass}login-status",
 			'user-roles'   => "nxt-hooks-layout-{$exClass}user-roles",
-			'specific'     => "nxt-hooks-layout-{$exClass}specific"
-		];
+			'specific'     => "nxt-hooks-layout-{$exClass}specific",
+		);
 
 		$get_days    = get_post_meta( $post_id, $fields['set-day'], true );
 		$get_os      = get_post_meta( $post_id, $fields['os'], true );
@@ -1043,82 +1089,82 @@ class Nxt_Builder_Condition_UI {
 		$specific    = get_post_meta( $post_id, $fields['specific'], true );
 
 		$output      = '<div class="nxt-set-day-wrap">';
-			$output .= '<label>'.__( "Select Days", 'nexter-extension' ).'</label>';
-			$output .= '<select class="nxt-temp-select nxt-set-day" name="nxt-hooks-layout-'.esc_attr( $exClass ).'set-day[]" id="nxt-hooks-layout-'.esc_attr( $exClass ).'set-day" multiple="multiple">';
+			$output .= '<label>' . __( 'Select Days', 'nexter-extension' ) . '</label>';
+			$output .= '<select class="nxt-temp-select nxt-set-day" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'set-day[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'set-day" multiple="multiple">';
 		foreach ( $days_list as $typ => $label ) :
-			$selected = "";
-			if ( ! empty( $get_days ) && ($conType == 'edit' || $conType == 'update') && in_array( $typ, $get_days ) ) {
-				$selected = "selected";
+			$selected = '';
+			if ( ! empty( $get_days ) && ( $conType == 'edit' || $conType == 'update' ) && in_array( $typ, $get_days ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+				$selected = 'selected';
 			}
-			$output .= '<option value="'.esc_attr( $typ ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+			$output .= '<option value="' . esc_attr( $typ ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 				endforeach;
 			$output .= '</select>';
 		$output     .= '</div>';
 
 		$output     .= '<div class="nxt-layout-os-wrap">';
-			$output .= '<label>'.__( "Select Operating System", 'nexter-extension' ).'</label>';
-			$output .= '<select class="nxt-temp-select nxt-layout-os" name="nxt-hooks-layout-'.esc_attr( $exClass ).'os[]" id="nxt-hooks-layout-'.esc_attr( $exClass ).'os" multiple="multiple">';
+			$output .= '<label>' . __( 'Select Operating System', 'nexter-extension' ) . '</label>';
+			$output .= '<select class="nxt-temp-select nxt-layout-os" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'os[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'os" multiple="multiple">';
 		foreach ( $os_list as $typ => $label ) :
-			$selected = "";
-			if ( ! empty( $get_os ) && ($conType == 'edit' || $conType == 'update') && in_array( $typ, $get_os ) ) {
-				$selected = "selected";
+			$selected = '';
+			if ( ! empty( $get_os ) && ( $conType == 'edit' || $conType == 'update' ) && in_array( $typ, $get_os ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+				$selected = 'selected';
 			}
-			$output .= '<option value="'.esc_attr( $typ ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+			$output .= '<option value="' . esc_attr( $typ ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 				endforeach;
 			$output .= '</select>';
 		$output     .= '</div>';
 
 		$output     .= '<div class="nxt-layout-browser-wrap">';
-			$output .= '<label>'.__( "Select Browser", 'nexter-extension' ).'</label>';
-			$output .= '<select class="nxt-temp-select nxt-layout-browser" name="nxt-hooks-layout-'.esc_attr( $exClass ).'browser[]" id="nxt-hooks-layout-'.esc_attr( $exClass ).'browser" multiple="multiple">';
+			$output .= '<label>' . __( 'Select Browser', 'nexter-extension' ) . '</label>';
+			$output .= '<select class="nxt-temp-select nxt-layout-browser" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'browser[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'browser" multiple="multiple">';
 		foreach ( $browser_list as $typ => $label ) :
-			 $selected = "";
-			if ( ! empty( $get_browser ) && ($conType == 'edit' || $conType == 'update') && in_array( $typ, $get_browser ) ) {
-					  $selected = "selected";
+			$selected = '';
+			if ( ! empty( $get_browser ) && ( $conType == 'edit' || $conType == 'update' ) && in_array( $typ, $get_browser ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+						$selected = 'selected';
 			}
-			 $output .= '<option value="'.esc_attr( $typ ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+			$output .= '<option value="' . esc_attr( $typ ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 				endforeach;
 			$output .= '</select>';
 		$output     .= '</div>';
 
 		$output     .= '<div class="nxt-layout-login-status-wrap">';
-			$output .= '<label>'.__( "Select Login Status", 'nexter-extension' ).'</label>';
-			$output .= '<select class="nxt-temp-select nxt-layout-login-status" name="nxt-hooks-layout-'.esc_attr( $exClass ).'login-status[]" id="nxt-hooks-layout-'.esc_attr( $exClass ).'login-status" multiple="multiple">';
+			$output .= '<label>' . __( 'Select Login Status', 'nexter-extension' ) . '</label>';
+			$output .= '<select class="nxt-temp-select nxt-layout-login-status" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'login-status[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'login-status" multiple="multiple">';
 		foreach ( $login_list as $typ => $label ) :
-			$selected = "";
-			if ( ! empty( $get_login ) && ($conType == 'edit' || $conType == 'update') && in_array( $typ, $get_login ) ) {
-				$selected = "selected";
+			$selected = '';
+			if ( ! empty( $get_login ) && ( $conType == 'edit' || $conType == 'update' ) && in_array( $typ, $get_login ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+				$selected = 'selected';
 			}
-			$output .= '<option value="'.esc_attr( $typ ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+			$output .= '<option value="' . esc_attr( $typ ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 				endforeach;
 			$output .= '</select>';
 		$output     .= '</div>';
 
 		$output     .= '<div class="nxt-layout-login-user-roles-wrap">';
-			$output .= '<label>'.__( "Select User Roles", 'nexter-extension' ).'</label>';
-			$output .= '<select class="nxt-temp-select nxt-layout-user-roles" name="nxt-hooks-layout-'.esc_attr( $exClass ).'user-roles[]" id="nxt-hooks-layout-'.esc_attr( $exClass ).'user-roles" multiple="multiple">';
+			$output .= '<label>' . __( 'Select User Roles', 'nexter-extension' ) . '</label>';
+			$output .= '<select class="nxt-temp-select nxt-layout-user-roles" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'user-roles[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'user-roles" multiple="multiple">';
 		foreach ( $roles as $type => $label ) :
 			$selected = '';
-			if ( ! empty( $get_user ) && ($conType == 'edit' || $conType == 'update') && in_array( $type, $get_user ) ) {
-				$selected = "selected";
+			if ( ! empty( $get_user ) && ( $conType == 'edit' || $conType == 'update' ) && in_array( $type, $get_user ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+				$selected = 'selected';
 			}
-			$output .= '<option value="'.esc_attr( $type ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+			$output .= '<option value="' . esc_attr( $type ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 			endforeach;
 			$output .= '</select>';
 		$output     .= '</div>';
 
 		$output     .= '<div class="nxt-layout-specific-post-wrap">';
-			$output .= '<label>'.__( "Specific Pages/Posts", 'nexter-extension' ).'</label>';
-			$output .= '<select class="nxt-temp-select nxt-layout-user-roles" name="nxt-hooks-layout-'.esc_attr( $exClass ).'specific[]" id="nxt-hooks-layout-'.esc_attr( $exClass ).'specific" multiple="multiple">';
+			$output .= '<label>' . __( 'Specific Pages/Posts', 'nexter-extension' ) . '</label>';
+			$output .= '<select class="nxt-temp-select nxt-layout-user-roles" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'specific[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'specific" multiple="multiple">';
 
-			$specific_get = self::nexter_get_posts_query_specific_new( 'nxt-hooks-layout-'.esc_attr( $exClass ).'specific', $post_id );
+			$specific_get = self::nexter_get_posts_query_specific_new( 'nxt-hooks-layout-' . esc_attr( $exClass ) . 'specific', $post_id );
 		if ( ! empty( $specific_get ) ) {
 			foreach ( $specific_get as $type => $label ) :
 				$selected = '';
-				if ( ! empty( $specific ) && ($conType == 'edit' || $conType == 'update') && in_array( $type, $specific ) ) {
-					$selected = "selected";
+				if ( ! empty( $specific ) && ( $conType == 'edit' || $conType == 'update' ) && in_array( $type, $specific ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+					$selected = 'selected';
 				}
-				$output .= '<option value="'.esc_attr( $type ).'" '.esc_attr( $selected ).'>'.esc_html( $label ).'</option>';
+				$output .= '<option value="' . esc_attr( $type ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $label ) . '</option>';
 				endforeach;
 		}
 			$output .= '</select>';
@@ -1127,24 +1173,31 @@ class Nxt_Builder_Condition_UI {
 		return $output;
 	}
 
-	/***
-	 * Array into Select/Dropdown
-	*/
-	public function nxt_generate_select_from_array($array, $prefix = '', $id = '', $postfix = '', $rule = '') {
-		$sname = $sid = $sclass = '';
+	/**
+	 * Array into Select/Dropdown.
+	 *
+	 * @param array  $array   Array.
+	 * @param string $prefix  Prefix.
+	 * @param string $id      Id.
+	 * @param string $postfix Postfix.
+	 * @param string $rule    Rule.
+	 */
+	public function nxt_generate_select_from_array( $array, $prefix = '', $id = '', $postfix = '', $rule = '' ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.arrayFound -- Existing parameter name; renaming breaks named-argument callers.
+		$sname  = '';
+		$sid    = '';
+		$sclass = '';
 
 		if ( ! empty( $prefix ) && ! empty( $postfix ) ) {
-			$sname  = $prefix.'['.$id.']['.$postfix.']';
-			$sid    = $prefix.'_'.$id.'_'.$postfix;
-			$sclass = $prefix.'-select';
+			$sname  = $prefix . '[' . $id . '][' . $postfix . ']';
+			$sid    = $prefix . '_' . $id . '_' . $postfix;
+			$sclass = $prefix . '-select';
 		} else {
 			$sname  = $prefix;
 			$sid    = $prefix;
-			$sclass = $prefix.'-select';
+			$sclass = $prefix . '-select';
 		}
 
-
-		$html = '<select class="'.esc_attr( $sclass ).'" name="'.esc_attr( $sname ).'" id="'.esc_attr( $sid ).'">';
+		$html = '<select class="' . esc_attr( $sclass ) . '" name="' . esc_attr( $sname ) . '" id="' . esc_attr( $sid ) . '">';
 
 		foreach ( $array as $group ) {
 			$html .= '<optgroup label="' . htmlspecialchars( $group['label'] ) . '">';
@@ -1153,7 +1206,7 @@ class Nxt_Builder_Condition_UI {
 				if ( $rule == $key ) {
 					$selected = 'selected';
 				}
-				$html .= '<option value="' . htmlspecialchars( $key ) . '" '.esc_attr( $selected ).'>' . htmlspecialchars( $value ) . '</option>';
+				$html .= '<option value="' . htmlspecialchars( $key ) . '" ' . esc_attr( $selected ) . '>' . htmlspecialchars( $value ) . '</option>';
 			}
 			$html .= '</optgroup>';
 		}
@@ -1162,7 +1215,13 @@ class Nxt_Builder_Condition_UI {
 		return $html;
 	}
 
-	public static function nexter_get_posts_query_specific_new( $specific_id, $post_id ){
+	/**
+	 * Nexter get posts query specific new.
+	 *
+	 * @param mixed $specific_id Specific id.
+	 * @param mixed $post_id     Post id.
+	 */
+	public static function nexter_get_posts_query_specific_new( $specific_id, $post_id ) {
 		$specific_value = get_post_meta( $post_id, $specific_id, true );
 
 		$options = array();
@@ -1176,7 +1235,12 @@ class Nxt_Builder_Condition_UI {
 		return $options;
 	}
 
-	/** Singular Options */
+	/**
+	 * Singular Options.
+	 *
+	 * @param mixed $group_field Group field.
+	 * @param mixed $post_id     Post id.
+	 */
 	public function nxt_get_type_singular_field_new( $group_field, $post_id ) {
 
 		$group_field = str_replace( 'nxt-singular-group_', '', $group_field );
@@ -1184,7 +1248,7 @@ class Nxt_Builder_Condition_UI {
 
 		$group_value = get_post_meta( $post_id, 'nxt-singular-group', true );
 
-		$index_id = ( ! empty( $index_id )) ? $index_id : 0;
+		$index_id = ( ! empty( $index_id ) ) ? $index_id : 0;
 		$options  = '';
 		$data     = Nexter_Builders_Singular_Conditional_Rules::$Nexter_Singular_Config;
 
@@ -1204,8 +1268,12 @@ class Nxt_Builder_Condition_UI {
 		return $options;
 	}
 
-	/** Singular Preview Options */
-	public function nxt_get_type_singular_preview_id_new($post_id) {
+	/**
+	 * Singular Preview Options.
+	 *
+	 * @param mixed $post_id Post id.
+	 */
+	public function nxt_get_type_singular_preview_id_new( $post_id ) {
 
 		$type_value = get_post_meta( $post_id, 'nxt-singular-preview-type', true );
 		if ( ! empty( $type_value ) ) {
@@ -1217,59 +1285,69 @@ class Nxt_Builder_Condition_UI {
 		return $options;
 	}
 
-	/** Archive Options */
+	/**
+	 * Archive Options.
+	 *
+	 * @param mixed $group_field Group field.
+	 * @param mixed $post_id     Post id.
+	 * @param mixed $index_id    Index id.
+	 */
 	public function nxt_get_type_archives_field_new( $group_field, $post_id, $index_id ) {
 		$group_value = get_post_meta( $post_id, 'nxt-archive-group', true );
 
-		$index_id = ( ! empty( $index_id )) ? $index_id : 0;
+		$index_id = ( ! empty( $index_id ) ) ? $index_id : 0;
 		$options  = '';
 		$data     = Nexter_Builders_Archives_Conditional_Rules::$Nexter_Archives_Config;
 
 		if ( ! empty( $group_value ) && isset( $group_value[ $index_id ]['nxt-archive-conditional-rule'] ) ) {
 
 			$value = $group_value[ $index_id ]['nxt-archive-conditional-rule'];
-			if ( isset( $data[ $value ] ) && ! empty( $data[ $value ]["condition_type"] ) && $data[ $value ]["condition_type"] == 'yes' ) {
+			if ( isset( $data[ $value ] ) && ! empty( $data[ $value ]['condition_type'] ) && $data[ $value ]['condition_type'] == 'yes' ) {
 				$query          = $data[ $value ];
 				$query['rules'] = $value;
 				$options        = Nexter_Builders_Archives_Conditional_Rules::get_archives_options( $query );
 			} else {
-				$options = array('all' => __( 'All','nexter-extension' ));
-			}       
+				$options = array( 'all' => __( 'All', 'nexter-extension' ) );
+			}
 		} else {
 			$data = $data['all'];
-			if ( ! empty( $data["condition_type"] ) && $data["condition_type"] == 'yes' ) {
+			if ( ! empty( $data['condition_type'] ) && $data['condition_type'] == 'yes' ) {
 				$query['rules'] = 'all';
 				$options        = Nexter_Builders_Archives_Conditional_Rules::get_archives_options( $query );
 			} else {
-				$options = array('all' => __( 'All','nexter-extension' ));
+				$options = array( 'all' => __( 'All', 'nexter-extension' ) );
 			}
 		}
 
 		return $options;
 	}
 
-	/** Archives Preview Options */
-	public function nxt_get_type_archives_preview_id_new( $post_id ){
+	/**
+	 * Archives Preview Options.
+	 *
+	 * @param mixed $post_id Post id.
+	 */
+	public function nxt_get_type_archives_preview_id_new( $post_id ) {
 
 		$archive_value = get_post_meta( $post_id, 'nxt-archive-preview-type', true );
 		$data          = Nexter_Builders_Archives_Conditional_Rules::$Nexter_Archives_Config;
 
-		if ( ! empty( $archive_value ) && isset( $data[ $archive_value ] ) && ! empty( $data[ $archive_value ]["condition_type"] ) && $data[ $archive_value ]["condition_type"] == 'yes' ) {
+		if ( ! empty( $archive_value ) && isset( $data[ $archive_value ] ) && ! empty( $data[ $archive_value ]['condition_type'] ) && $data[ $archive_value ]['condition_type'] == 'yes' ) {
 				$query          = $data[ $archive_value ];
 				$query['rules'] = $archive_value;
 			$options            = Nexter_Builders_Archives_Conditional_Rules::get_terms_by_taxonomy( $query );
 		} else {
 			$data = $data['category'];
-			if ( ! empty( $data["condition_type"] ) && $data["condition_type"] == 'yes' ) {
+			if ( ! empty( $data['condition_type'] ) && $data['condition_type'] == 'yes' ) {
 				$query          = $data;
 				$query['rules'] = 'category';
 				$options        = Nexter_Builders_Archives_Conditional_Rules::get_terms_by_taxonomy( $query );
 			} else {
-				$options = array( 'all' => __( 'All','nexter-extension' ) );
+				$options = array( 'all' => __( 'All', 'nexter-extension' ) );
 			}
 		}
 		if ( empty( $options ) ) {
-			$options = array( 'all' => __( 'All','nexter-extension' ) );
+			$options = array( 'all' => __( 'All', 'nexter-extension' ) );
 		}
 
 		return $options;

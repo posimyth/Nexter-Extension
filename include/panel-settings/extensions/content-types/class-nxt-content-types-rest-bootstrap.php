@@ -11,10 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_REST_Bootstrap
  */
 class Nxt_Content_Types_REST_Bootstrap {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	const NAMESPACE = 'content-types/v1';
 
@@ -267,7 +269,7 @@ class Nxt_Content_Types_REST_Bootstrap {
 	 * @param WP_REST_Request $request Request.
 	 * @return bool
 	 */
-	public function check_permission( $request ) {
+	public function check_permission( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		return current_user_can( 'manage_options' );
 	}
 
@@ -277,7 +279,7 @@ class Nxt_Content_Types_REST_Bootstrap {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
-	public function get_list( $request ) {
+	public function get_list( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		$items = array();
 		foreach ( $this->iterate_definitions() as $row ) {
 			$items[] = $this->format_list_row( $row );
@@ -291,7 +293,7 @@ class Nxt_Content_Types_REST_Bootstrap {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
-	public function get_bootstrap( $request ) {
+	public function get_bootstrap( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		$cpt_tax      = array();
 		$field_groups = array();
 		foreach ( $this->iterate_definitions() as $row ) {
@@ -481,7 +483,7 @@ class Nxt_Content_Types_REST_Bootstrap {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
-	public function get_trash( $request ) {
+	public function get_trash( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		$items = array();
 		foreach ( Nxt_Content_Types_Admin_Logic::get_trashed_definitions() as $row ) {
 			$items[] = ( 'group_fields' === $row['kind'] )
@@ -562,7 +564,7 @@ class Nxt_Content_Types_REST_Bootstrap {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
-	public function get_post_object_terms( $request ) {
+	public function get_post_object_terms( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		return rest_ensure_response( Nxt_Content_Types_Admin_Logic::get_post_object_terms_payload() );
 	}
 }

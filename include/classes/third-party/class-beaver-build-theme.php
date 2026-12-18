@@ -1,10 +1,11 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Beaver Theme Build Compatibility
  *
  * @package Nexter
  * @since 1.0.0
  */
+
 defined( 'ABSPATH' ) || exit;
 
 if ( ! class_exists( 'FLBuilderModel' ) || ! class_exists( 'FLThemeBuilderLoader' ) ) {
@@ -12,10 +13,15 @@ if ( ! class_exists( 'FLBuilderModel' ) || ! class_exists( 'FLThemeBuilderLoader
 }
 if ( ! class_exists( 'Nexter_Beaver_Theme_Build' ) ) {
 
+	/**
+	 * Class Nexter_Beaver_Theme_Build.
+	 */
 	class Nexter_Beaver_Theme_Build {
 
 		/**
 		 * Instance
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
 
@@ -28,7 +34,7 @@ if ( ! class_exists( 'Nexter_Beaver_Theme_Build' ) ) {
 			}
 			return self::$instance;
 		}
-		
+
 		/**
 		 * Constructor
 		 */
@@ -37,7 +43,7 @@ if ( ! class_exists( 'Nexter_Beaver_Theme_Build' ) ) {
 			add_action( 'wp', array( $this, 'nexter_header_footer_render' ) );
 			add_filter( 'fl_theme_builder_part_hooks', array( $this, 'nexter_register_hooks_list' ) );
 		}
-		
+
 		/**
 		 * Add theme support
 		 */
@@ -46,12 +52,12 @@ if ( ! class_exists( 'Nexter_Beaver_Theme_Build' ) ) {
 			add_theme_support( 'fl-theme-builder-footers' );
 			add_theme_support( 'fl-theme-builder-parts' );
 		}
-		
+
 		/**
 		 * Compatibility header/footer Beaver template
 		 */
-		public function nexter_header_footer_render(){
-			// Get the header ID
+		public function nexter_header_footer_render() {
+			// Get the header ID.
 			$header_ids = FLThemeBuilderLayoutData::get_current_page_header_ids();
 
 			// If beaver build header, remove the nexter header and hook in Theme Builder's.
@@ -69,7 +75,7 @@ if ( ! class_exists( 'Nexter_Beaver_Theme_Build' ) ) {
 				add_action( 'nexter_footer', 'FLThemeBuilderLayoutRenderer::render_footer' );
 			}
 		}
-		
+
 		/**
 		 * Register hooks list
 		 */
@@ -127,7 +133,6 @@ if ( ! class_exists( 'Nexter_Beaver_Theme_Build' ) ) {
 				),
 			);
 		}
-		
 	}
 }
 

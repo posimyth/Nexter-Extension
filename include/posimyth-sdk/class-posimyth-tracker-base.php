@@ -677,12 +677,12 @@ if ( ! class_exists( 'Posimyth_Tracker_Base' ) ) {
 		 */
 		protected static function detect_posimyth_products( array $plugins ): array {
 			$known = array(
-				'nexter-extension'                 => 'nexter-extension',
+				'nexter-extension'                    => 'nexter-extension',
 				'the-plus-addons-for-elementor-page-builder' => 'the-plus-addons-for-elementor',
-				'the-plus-addons-for-block-editor' => 'the-plus-addons-for-block-editor',
-				'nexter'                           => 'nexter-theme',
-				'uichemy'                          => 'uichemy',
-				'wdesignkit'                       => 'wdesignkit',
+				'the-plus-addons-for-block-editor'    => 'the-plus-addons-for-block-editor',
+				'nexter'                              => 'nexter-theme',
+				'uichemy'                             => 'uichemy',
+				'wdesignkit'                          => 'wdesignkit',
 				// Sticky Header Effects for Elementor. Added to SHE's own copy in SDK 2.7.0 and merged
 				// back here in 2.9.0 — while it was only in SHE's copy, any site where an older sibling
 				// won the loader reported no SHE at all.

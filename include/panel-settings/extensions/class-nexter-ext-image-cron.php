@@ -1,8 +1,15 @@
 <?php
 /**
- * WP-Cron Batch Processing Handler
+ * Class Nexter_Ext_Image_Cron.
+ *
+ * @package Nexter Extensions
  */
+
 defined( 'ABSPATH' ) || exit;
+
+/**
+ * Class Nexter_Ext_Image_Cron.
+ */
 class Nexter_Ext_Image_Cron {
 
 	/**
@@ -34,8 +41,11 @@ class Nexter_Ext_Image_Cron {
 	 */
 	const MAX_FALLBACK_RETRIES = 3;
 
+	/**
+	 * Constructor.
+	 */
 	public function __construct() {
-		add_filter( 'cron_schedules', array( $this, 'register_cron_interval' ) );
+		add_filter( 'cron_schedules', array( $this, 'register_cron_interval' ) ); // phpcs:ignore WordPress.WP.CronInterval.ChangeDetected -- Custom cron interval intended.
 		add_action( 'init', array( $this, 'check_schedule' ) );
 		add_action( self::RECURRING_HOOK, array( $this, 'process_scheduled_optimization' ) );
 
@@ -101,6 +111,8 @@ class Nexter_Ext_Image_Cron {
 	 * plugin calling wp_schedule_event() there reaches it — and translating that early triggers
 	 * WP 6.7+'s `_load_textdomain_just_in_time was called incorrectly` notice. The label is only
 	 * read by cron-listing tools, which run well after `init`.
+	 *
+	 * @param mixed $schedules Schedules.
 	 */
 	public function register_cron_interval( $schedules ) {
 		$schedules['nxt_ext_image_cron_interval'] = array(
@@ -117,17 +129,11 @@ class Nexter_Ext_Image_Cron {
 		if ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) {
 			return;
 		}
-		$settings      = Nexter_Ext_Image_Upload_Optimization::get_instance()->get_settings();
-		$limit_handler = Nexter_Ext_Image_Optimization_Limit::get_instance();
+		$settings = Nexter_Ext_Image_Upload_Optimization::get_instance()->get_settings();
 
-		$enabled       = ! empty( $settings['enabled'] ) && ! empty( $settings['run_in_background'] );
-		$limit_reached = $limit_handler->is_limit_reached();
-
-		if ( ! $enabled || $limit_reached ) {
+		if ( empty( $settings['enabled'] ) || empty( $settings['run_in_background'] ) ) {
 			$this->stop_cron();
 			return;
-		} else {
-			$limit_handler->mark_cron_stopped( false );
 		}
 
 		if ( ! wp_next_scheduled( self::RECURRING_HOOK ) ) {
@@ -139,16 +145,9 @@ class Nexter_Ext_Image_Cron {
 	 * Process scheduled batch.
 	 */
 	public function process_scheduled_optimization() {
-		
+
 		$settings = Nexter_Ext_Image_Upload_Optimization::get_instance()->get_settings();
 		if ( empty( $settings['enabled'] ) || empty( $settings['run_in_background'] ) ) {
-			return;
-		}
-
-		$limit_handler = Nexter_Ext_Image_Optimization_Limit::get_instance();
-		if ( $limit_handler->is_limit_reached() ) {
-			$this->stop_cron();
-			$limit_handler->mark_cron_stopped( true );
 			return;
 		}
 
@@ -185,7 +184,7 @@ class Nexter_Ext_Image_Cron {
 
 	/**
 	 * Get unoptimised attachment IDs.
-	 * 
+	 *
 	 * @param int $limit Limit.
 	 * @return array
 	 */
@@ -235,7 +234,7 @@ class Nexter_Ext_Image_Cron {
 
 			// Already optimised in a prior version — the data lives inside _wp_attachment_metadata
 			// but the standalone marker is missing. Backfill the marker and skip it, so the cron
-			// does not re-optimise already-done images and re-consume optimisation credits.
+			// does not re-optimise already-done images and re-process them.
 			$existing_meta = wp_get_attachment_metadata( $attachment_id );
 			if ( is_array( $existing_meta ) && ! empty( $existing_meta['nxt_optimized_file'] ) ) {
 				update_post_meta( $attachment_id, 'nxt_optimized_file', $existing_meta['nxt_optimized_file'] );
@@ -259,9 +258,6 @@ class Nexter_Ext_Image_Cron {
 		$optimizer->create_optimizer_folders();
 
 		foreach ( $batch as $attachment_id ) {
-			if ( $limit_handler->is_limit_reached() && ! $limit_handler->can_optimize( $attachment_id ) ) {
-				break;
-			}
 			$file_path = get_attached_file( $attachment_id );
 			if ( ! $file_path || ! file_exists( $file_path ) ) {
 				continue;
@@ -303,7 +299,7 @@ class Nexter_Ext_Image_Cron {
 				wp_mkdir_p( $backup_parent );
 			}
 			if ( ! file_exists( $backup_path ) && file_exists( $original_path ) ) {
-				@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
+				@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
 			}
 			$backup_relative = file_exists( $backup_path ) ? Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $backup_path ) : '';
 
@@ -344,7 +340,7 @@ class Nexter_Ext_Image_Cron {
 					if ( ! in_array( $size_mime, $valid_mimes, true ) ) {
 						continue;
 					}
-					
+
 					if ( $optimizer->is_path_excluded( $size_file_path, $settings['exclude_paths'] ) ) {
 						continue;
 					}
@@ -358,7 +354,7 @@ class Nexter_Ext_Image_Cron {
 						wp_mkdir_p( $size_backup_parent );
 					}
 					if ( ! file_exists( $size_backup_path ) ) {
-						@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
+						@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
 					}
 					$size_backup_rel = file_exists( $size_backup_path ) ? Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $size_backup_path ) : '';
 
@@ -388,16 +384,14 @@ class Nexter_Ext_Image_Cron {
 			wp_cache_delete( $attachment_id, 'post_meta' );
 			clean_post_cache( $attachment_id );
 
-			// Credits = 1 (original) + number of thumbnail sizes optimized
-			$credit_count = 1 + ( isset( $metadata['nxt_optimized_sizes'] ) && is_array( $metadata['nxt_optimized_sizes'] ) ? count( $metadata['nxt_optimized_sizes'] ) : 0 );
-			$limit_handler->record_optimization( $attachment_id, (int) $total_original, (int) $total_optimized, $credit_count );
+			$limit_handler->record_optimization( $attachment_id, (int) $total_original, (int) $total_optimized );
 		}
 	}
 
 	/**
 	 * Record a failed optimisation attempt and advance retry state.
 	 *
-	 * primary phase (avif/smart/webp, whatever is configured):
+	 * Primary phase (avif/smart/webp, whatever is configured):
 	 *   - under MAX_PRIMARY_RETRIES: just count the attempt, try again next run.
 	 *   - at MAX_PRIMARY_RETRIES:
 	 *       - if the format tried was avif/smart, switch to the webp fallback phase.

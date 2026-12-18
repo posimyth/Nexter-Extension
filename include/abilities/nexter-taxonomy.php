@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * Abilities: Content Fields — custom taxonomy writes (create, update).
  *
@@ -17,12 +17,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/create-taxonomy',
 		array(
-			'label'               => __( 'Create Custom Taxonomy', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Create Custom Taxonomy', 'nexter-extension' ),
+			'description'      => __(
 				'Registers a new custom taxonomy through Content Fields and attaches it to one or more post types.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'data'    => array(
@@ -38,9 +38,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'data' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_create_taxonomy',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_create_taxonomy',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -68,12 +68,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/update-taxonomy',
 		array(
-			'label'               => __( 'Update Custom Taxonomy', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Update Custom Taxonomy', 'nexter-extension' ),
+			'description'      => __(
 				'Updates an existing Content Fields custom taxonomy definition by ID.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'id'      => array(
@@ -99,9 +99,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'id', 'data' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_update_taxonomy',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_update_taxonomy',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -186,7 +186,13 @@ function nexter_mcp_update_taxonomy( array $input ): array {
 
 	$definition = nexter_mcp_ct_definition( $id );
 	if ( ! $definition ) {
-		return nexter_mcp_ct_fail( sprintf( 'No Content Fields definition exists with ID %d.', $id ), array( 'code' => 'nexter_not_found', 'status' => 404 ) );
+		return nexter_mcp_ct_fail(
+			sprintf( 'No Content Fields definition exists with ID %d.', $id ),
+			array(
+				'code'   => 'nexter_not_found',
+				'status' => 404,
+			)
+		);
 	}
 	if ( 'taxonomy' !== $definition['kind'] ) {
 		return nexter_mcp_ct_fail(

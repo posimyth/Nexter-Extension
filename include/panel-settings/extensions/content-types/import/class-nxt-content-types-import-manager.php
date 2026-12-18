@@ -11,10 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Import_Manager
  */
 class Nxt_Content_Types_Import_Manager {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/** Back-reference written on the Nexter definition, naming where it came from. */
 	/**
@@ -544,7 +546,7 @@ class Nxt_Content_Types_Import_Manager {
 		 *
 		 * @param Nxt_Content_Types_Import_Source[] $out Sources keyed by slug.
 		 */
-		return apply_filters( 'nxt/import_sources', $out );
+		return apply_filters( 'nxt/import_sources', $out ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 	}
 
 	/**
@@ -630,7 +632,7 @@ class Nxt_Content_Types_Import_Manager {
 				'suggested_key' => $t_info['suggested_key'],
 				'warnings'      => $t_warnings,
 			);
-			$plan['warnings'] = array_merge( $plan['warnings'], $t_warnings );
+			$plan['warnings']     = array_merge( $plan['warnings'], $t_warnings );
 		}
 		foreach ( $post_types as $p ) {
 			$p_warnings           = isset( $p['warnings'] ) ? (array) $p['warnings'] : array();
@@ -643,7 +645,7 @@ class Nxt_Content_Types_Import_Manager {
 				'suggested_key' => $p_info['suggested_key'],
 				'warnings'      => $p_warnings,
 			);
-			$plan['warnings'] = array_merge( $plan['warnings'], $p_warnings );
+			$plan['warnings']     = array_merge( $plan['warnings'], $p_warnings );
 		}
 
 		foreach ( $groups as $g ) {
@@ -693,7 +695,7 @@ class Nxt_Content_Types_Import_Manager {
 			return new WP_Error( 'nxt_import_unavailable', __( 'This source has nothing to import on this site.', 'nexter-extension' ), array( 'status' => 400 ) );
 		}
 
-		$args = wp_parse_args(
+		$args    = wp_parse_args(
 			$args,
 			array(
 				'disable_source' => false,
@@ -774,9 +776,9 @@ class Nxt_Content_Types_Import_Manager {
 			// PHASE 1 — post types.
 			$created_post_types = array();
 			foreach ( $source->read_post_types() as $p ) {
-				$src_key    = isset( $p['data']['post_type_key'] ) ? $p['data']['post_type_key'] : '';
-				$p['data']  = self::apply_key_map( $p['data'], 'cpt', $key_map );
-				$final_key  = isset( $p['data']['post_type_key'] ) ? $p['data']['post_type_key'] : '';
+				$src_key   = isset( $p['data']['post_type_key'] ) ? $p['data']['post_type_key'] : '';
+				$p['data'] = self::apply_key_map( $p['data'], 'cpt', $key_map );
+				$final_key = isset( $p['data']['post_type_key'] ) ? $p['data']['post_type_key'] : '';
 				if ( $final_key !== $src_key ) {
 					$report['renamed'][] = array(
 						'kind' => 'cpt',
@@ -790,7 +792,7 @@ class Nxt_Content_Types_Import_Manager {
 				$res    = Nxt_Content_Types_Admin_Logic::save_cpt( $target, $p['data'], true );
 				if ( is_wp_error( $res ) ) {
 					++$report['post_types']['failed'];
-					$report['errors'][] = sprintf( 'post type %s: %s', '' !== $final_key ? $final_key : '?', $res->get_error_message() );
+					$report['errors'][]             = sprintf( 'post type %s: %s', '' !== $final_key ? $final_key : '?', $res->get_error_message() );
 					$failed_keys['cpt'][ $src_key ] = $res->get_error_message();
 					$report['skipped'][]            = array(
 						'kind'          => 'cpt',
@@ -835,7 +837,7 @@ class Nxt_Content_Types_Import_Manager {
 				$res    = Nxt_Content_Types_Admin_Logic::save_taxonomy( $target, $t['data'], true );
 				if ( is_wp_error( $res ) ) {
 					++$report['taxonomies']['failed'];
-					$report['errors'][] = sprintf( 'taxonomy %s: %s', '' !== $final_key ? $final_key : '?', $res->get_error_message() );
+					$report['errors'][]                  = sprintf( 'taxonomy %s: %s', '' !== $final_key ? $final_key : '?', $res->get_error_message() );
 					$failed_keys['taxonomy'][ $src_key ] = $res->get_error_message();
 					$report['skipped'][]                 = array(
 						'kind'          => 'taxonomy',
@@ -915,7 +917,7 @@ class Nxt_Content_Types_Import_Manager {
 				$id       = $existing ? self::update_group( $existing, $g['data'] ) : self::create_group( $g['data'] );
 				if ( is_wp_error( $id ) ) {
 					++$report['groups']['failed'];
-					$report['errors'][] = sprintf( 'group %s: %s', '' !== $g_key ? $g_key : '?', $id->get_error_message() );
+					$report['errors'][]  = sprintf( 'group %s: %s', '' !== $g_key ? $g_key : '?', $id->get_error_message() );
 					$report['skipped'][] = array(
 						'kind'          => 'group_fields',
 						'key'           => $g_key,
@@ -1057,7 +1059,7 @@ class Nxt_Content_Types_Import_Manager {
 		if ( ! $info || ! class_exists( 'Nxt_Content_Types_Field_Groups_Render' ) ) {
 			return false;
 		}
-		$value  = apply_filters( 'nxt/update_value', $value, $info['field'], $context );
+		$value  = apply_filters( 'nxt/update_value', $value, $info['field'], $context ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 		$clean  = Nxt_Content_Types_Field_Groups_Render::get_instance()->sanitize_value_for_field( $value, $info['field'] );
 		$key    = nxt_build_meta_key( $info['object_type'], $info['group_key'], $info['field']['name'] );
 		$stored = nxt_get_stored_value( $key, $info['object_type'], $info['object_id'], null );
@@ -2039,9 +2041,9 @@ class Nxt_Content_Types_Import_Manager {
 				}
 				continue;
 			}
-			$nested            = self::location_dependencies( $rule );
-			$out['cpt']        = array_merge( $out['cpt'], $nested['cpt'] );
-			$out['taxonomy']   = array_merge( $out['taxonomy'], $nested['taxonomy'] );
+			$nested          = self::location_dependencies( $rule );
+			$out['cpt']      = array_merge( $out['cpt'], $nested['cpt'] );
+			$out['taxonomy'] = array_merge( $out['taxonomy'], $nested['taxonomy'] );
 		}
 		$out['cpt']      = array_values( array_unique( $out['cpt'] ) );
 		$out['taxonomy'] = array_values( array_unique( $out['taxonomy'] ) );

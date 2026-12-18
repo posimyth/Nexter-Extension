@@ -1,8 +1,16 @@
 <?php
-// Exit if accessed directly
-if ( ! defined( 'ABSPATH' )) exit;
+/**
+ * Smtp gmail auth.
+ *
+ * @package Nexter Extensions
+ */
 
-// PHP Version Check
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+// PHP Version Check.
 if ( version_compare( PHP_VERSION, '8.0.2', '<' ) ) {
 	if ( is_admin() ) {
 		add_action(
@@ -22,12 +30,12 @@ if ( version_compare( PHP_VERSION, '8.0.2', '<' ) ) {
 			}
 		);
 	}
-	
+
 	return;
 }
 
 
-// Load PHPMailer classes
+// Load the OAuth2 client libraries. PHPMailer itself is the copy bundled with WordPress.
 if ( file_exists( NEXTER_EXT_DIR . 'vendor/autoload.php' ) ) {
 	require_once NEXTER_EXT_DIR . 'vendor/autoload.php';
 }
@@ -36,23 +44,21 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 use League\OAuth2\Client\Provider\Google;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
-use PHPMailer\PHPMailer\OAuth;
 
-// Configure WordPress to use SMTP with OAuth
+// Configure WordPress to use SMTP with OAuth.
 add_action(
 	'phpmailer_init',
-	function (PHPMailer $phpmailer) {
-		$options = Nxt_Options::extra_ext() ?: [];
-		$smtp    = $options['smtp-email']['values'] ?? [];
+	function ( PHPMailer $phpmailer ) {
+		$options = Nxt_Options::extra_ext() ?: array(); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
+		$smtp    = $options['smtp-email']['values'] ?? array();
 
-		// Check for all required credentials
+		// Check for all required credentials.
 		if (
 		empty( $smtp['gclient_id'] ) ||
 		empty( $smtp['gsecret_key'] ) ||
 		'' === Nxt_Secret::smtp( $smtp, 'refresh_token' ) ||
 		empty( $smtp['email'] )
 		) {
-			// error_log('SMTP OAuth: Missing required credentials.');
 			return;
 		}
 
@@ -60,7 +66,7 @@ add_action(
 			return;
 		}
 
-		// Set up PHPMailer for Gmail SMTP with OAuth2
+		// Set up PHPMailer for Gmail SMTP with OAuth2.
 		$phpmailer->isSMTP();
 		$phpmailer->Host       = 'smtp.gmail.com';
 		$phpmailer->Port       = 587;
@@ -70,46 +76,38 @@ add_action(
 
 		try {
 			$provider = new \League\OAuth2\Client\Provider\Google(
-				[
-				'clientId'     => $smtp['gclient_id'],
-				'clientSecret' => $smtp['gsecret_key'],
-				//   'redirectUri'  => admin_url('admin.php?page=nexter-smtp-settings'),
-				]
+				array(
+					'clientId'     => $smtp['gclient_id'],
+					'clientSecret' => $smtp['gsecret_key'],
+				)
 			);
 
 			// Validate credentials by attempting to get a new access token
 			// This prevents the "Uncaught IdentityProviderException" from crashing the script later in PHPMailer core
-			//$grant = new \League\OAuth2\Client\Grant\RefreshToken();
-			// $token = $provider->getAccessToken($grant, ['refresh_token' => $smtp['refresh_token']]);
+			// $grant = new \League\OAuth2\Client\Grant\RefreshToken();
+			// $token = $provider->getAccessToken($grant, ['refresh_token' => $smtp['refresh_token']]).
 
-			// PHPMailer's OAuth class will handle token refresh automatically
-			// We pass the provider we just verified
+			// The token provider refreshes the access token when PHPMailer authenticates.
+			require_once __DIR__ . '/nxt-oauth-token-interface.php';
+			require_once __DIR__ . '/class-nxt-smtp-oauth-token.php';
 			$phpmailer->setOAuth(
-				new \PHPMailer\PHPMailer\OAuth(
-					[
-					'provider'     => $provider,
-					'clientId'     => $smtp['gclient_id'],
-					'clientSecret' => $smtp['gsecret_key'],
-					'refreshToken' => Nxt_Secret::smtp( $smtp, 'refresh_token' ),
-					'userName'     => $smtp['email'],
-					]
-				)
+				new Nxt_Smtp_OAuth_Token( $provider, Nxt_Secret::smtp( $smtp, 'refresh_token' ), $smtp['email'] )
 			);
 
 			$phpmailer->setFrom( $smtp['email'], $smtp['name'] ?? get_bloginfo( 'name' ) );
 
 		} catch ( IdentityProviderException $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'SMTP OAuth Check Failed: IdentityProviderException - ' . $e->getMessage() ); }
-			// Do NOT set up OAuth if check fails, to avoid fatal error during connection
+				error_log( 'SMTP OAuth Check Failed: IdentityProviderException - ' . $e->getMessage() ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
+			// Do NOT set up OAuth if check fails, to avoid fatal error during connection.
 			return;
 		} catch ( Exception $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'SMTP OAuth Check Failed: Exception - ' . $e->getMessage() ); }
+				error_log( 'SMTP OAuth Check Failed: Exception - ' . $e->getMessage() ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 			return;
 		} catch ( \Throwable $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'SMTP OAuth Check Failed: Throwable - ' . $e->getMessage() ); }
+				error_log( 'SMTP OAuth Check Failed: Throwable - ' . $e->getMessage() ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 			return;
 		}
 	}

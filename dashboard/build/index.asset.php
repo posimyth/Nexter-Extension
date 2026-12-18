@@ -7,5 +7,5 @@
 		'wp-dom-ready',
 		'wp-i18n'
 	),
-	'version' => 'fb3b30ef02aeca61fe15'
+	'version' => '94c49cafe4fbf8822983'
 );

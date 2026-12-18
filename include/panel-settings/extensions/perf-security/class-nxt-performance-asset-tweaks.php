@@ -5,9 +5,15 @@
  * @package Nexter Extension
  * @since 4.6.3
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Performance_Asset_Tweaks.
+ */
 class Nxt_Performance_Asset_Tweaks {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 	/**
 	 * Dequeue password strength scripts except for required auth/account contexts.
 	 *
@@ -18,7 +24,7 @@ class Nxt_Performance_Asset_Tweaks {
 			return;
 		}
 
-		$get_action      = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : '';
+		$get_action      = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 		$allowed_actions = array( 'register', 'rp', 'lostpassword' );
 		if ( ( isset( $GLOBALS['pagenow'] ) && $GLOBALS['pagenow'] === 'wp-login.php' )
 			|| ( ! empty( $get_action ) && in_array( $get_action, $allowed_actions, true ) ) ) {

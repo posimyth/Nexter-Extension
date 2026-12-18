@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * The ability write journal, stored in its own table.
  *
@@ -15,10 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'Nxt_Ability_Journal' ) ) {
 
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 	/**
 	 * Stores and reads ability write activity.
 	 */
 	class Nxt_Ability_Journal {
+		// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 		const TABLE_SUFFIX      = 'nxt_ability_journal';
 		const SCHEMA_VERSION    = 2;

@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter SEO – Legacy admin-ajax handlers for Site Audit (mirrors REST).
  *

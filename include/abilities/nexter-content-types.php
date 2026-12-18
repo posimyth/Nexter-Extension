@@ -18,12 +18,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/list-content-types',
 		array(
-			'label'               => __( 'List Content Types', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'List Content Types', 'nexter-extension' ),
+			'description'      => __(
 				'Lists every Content Fields definition — custom post types, taxonomies and field groups — with its ID, key, kind, status and active flag.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'kind' => array(
@@ -34,7 +34,7 @@ if ( nexter_mcp_ct_module_active() ) {
 				),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success' => array( 'type' => 'boolean' ),
@@ -42,8 +42,8 @@ if ( nexter_mcp_ct_module_active() ) {
 					'items'   => array( 'type' => 'array' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_list_content_types',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_list_content_types',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -69,12 +69,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/get-content-type',
 		array(
-			'label'               => __( 'Get Content Type', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Get Content Type', 'nexter-extension' ),
+			'description'      => __(
 				'Retrieves one Content Fields definition (post type, taxonomy or field group) by ID, with its full stored configuration.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'id' => array(
@@ -86,9 +86,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'id' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_get_content_type',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_get_content_type',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -113,19 +113,19 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/get-content-types-bootstrap',
 		array(
-			'label'               => __( 'Get Content Types Bootstrap', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Get Content Types Bootstrap', 'nexter-extension' ),
+			'description'      => __(
 				'Returns every Content Fields definition in one call, already split into post types/taxonomies and field groups.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_get_content_types_bootstrap',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_get_content_types_bootstrap',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -149,12 +149,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/delete-content-type',
 		array(
-			'label'               => __( 'Delete Content Type (Trash)', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Delete Content Type (Trash)', 'nexter-extension' ),
+			'description'      => __(
 				'Moves a Content Fields definition to the Trash. The stored posts, terms or field values are left untouched and the definition can be restored.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'id'      => array(
@@ -172,9 +172,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'id' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_delete_content_type',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_delete_content_type',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -200,17 +200,17 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/list-content-types-trash',
 		array(
-			'label'               => __( 'List Trashed Content Types', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'List Trashed Content Types', 'nexter-extension' ),
+			'description'      => __(
 				'Lists Content Fields definitions currently in the Trash, i.e. what can still be restored.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success' => array( 'type' => 'boolean' ),
@@ -218,8 +218,8 @@ if ( nexter_mcp_ct_module_active() ) {
 					'items'   => array( 'type' => 'array' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_list_content_types_trash',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_list_content_types_trash',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -243,15 +243,15 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/restore-content-type',
 		array(
-			'label'               => __( 'Restore Content Type', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Restore Content Type', 'nexter-extension' ),
+			'description'      => __(
 				'Restores a trashed Content Fields definition, bringing its post type, taxonomy or field group back.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'id' => array(
+					'id'      => array(
 						'type'        => 'integer',
 						'description' => 'Trashed definition ID from nexter/list-content-types-trash.',
 						'minimum'     => 1,
@@ -261,9 +261,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'id' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_restore_content_type',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_restore_content_type',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -287,15 +287,15 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/delete-content-type-permanently',
 		array(
-			'label'               => __( 'Delete Content Type Permanently', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Delete Content Type Permanently', 'nexter-extension' ),
+			'description'      => __(
 				'Permanently deletes a trashed Content Fields definition. This cannot be undone.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'id' => array(
+					'id'      => array(
 						'type'        => 'integer',
 						'description' => 'Trashed definition ID to delete for good.',
 						'minimum'     => 1,
@@ -305,9 +305,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'id' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_delete_content_type_permanently',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_delete_content_type_permanently',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -333,12 +333,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/import-content-types',
 		array(
-			'label'               => __( 'Import Content Types', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Import Content Types', 'nexter-extension' ),
+			'description'      => __(
 				'Imports post type, taxonomy and field group definitions in bulk, upserting by key: an existing definition with the same key is updated, otherwise a new one is created.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'items'   => array(
@@ -356,9 +356,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'items' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_import_content_types',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_import_content_types',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -386,12 +386,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/get-content-types-export',
 		array(
-			'label'               => __( 'Export Content Types', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Export Content Types', 'nexter-extension' ),
+			'description'      => __(
 				'Exports all Content Fields definitions as a portable payload that nexter/import-content-types can read back.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'kind' => array(
@@ -402,7 +402,7 @@ if ( nexter_mcp_ct_module_active() ) {
 				),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success' => array( 'type' => 'boolean' ),
@@ -410,8 +410,8 @@ if ( nexter_mcp_ct_module_active() ) {
 					'items'   => array( 'type' => 'array' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_get_content_types_export',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_get_content_types_export',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -694,10 +694,13 @@ function nexter_mcp_import_content_types( array $input ): array {
 		return array_merge( nexter_mcp_ct_fail( 'No item was imported; see results for each reason.', array( 'code' => 'nexter_import_failed' ) ), $data );
 	}
 
-	return array_merge( array(
+	return array_merge(
+		array(
 			'success' => true,
 			'partial' => $failed > 0,
-		), $data );
+		),
+		$data
+	);
 }
 
 /**

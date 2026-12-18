@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'nexter_content_seo_schema_claim_review_author_type_groups' ) ) {
 	/**
+	 * Nexter content seo schema claim review author type groups.
+	 *
 	 * @return array<string, array{label: string, options: array<string, string>}>
 	 */
 	function nexter_content_seo_schema_claim_review_author_type_groups() {

@@ -11,10 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Import_Source
  */
 abstract class Nxt_Content_Types_Import_Source {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Field types Nexter actually offers.
@@ -480,18 +482,49 @@ abstract class Nxt_Content_Types_Import_Source {
 	protected function advanced_keys( $kind ) {
 		if ( 'taxonomy' === $kind ) {
 			return array(
-				'show_ui', 'show_admin_column', 'show_tag_cloud', 'show_in_nav_menus', 'show_in_rest',
-				'rewrite', 'rewrite_slug', 'rewrite_hierarchical', 'query_var', 'query_var_string',
-				'rest_base', 'rest_controller_class', 'sort', 'capabilities', 'default_term_enabled',
-				'default_term', 'labels',
+				'show_ui',
+				'show_admin_column',
+				'show_tag_cloud',
+				'show_in_nav_menus',
+				'show_in_rest',
+				'rewrite',
+				'rewrite_slug',
+				'rewrite_hierarchical',
+				'query_var',
+				'query_var_string',
+				'rest_base',
+				'rest_controller_class',
+				'sort',
+				'capabilities',
+				'default_term_enabled',
+				'default_term',
+				'labels',
 			);
 		}
 		return array(
-			'show_in_menu', 'show_in_admin_bar', 'show_in_nav_menus', 'exclude_from_search',
-			'publicly_queryable', 'can_export', 'delete_with_user', 'menu_position', 'archive_slug',
-			'rewrite_enabled', 'rewrite_slug', 'rewrite_with_front', 'rewrite_pages', 'rewrite_feeds',
-			'query_var', 'query_var_string', 'show_in_rest', 'rest_base', 'rest_controller_class',
-			'capability_type', 'map_meta_cap', 'capabilities', 'labels',
+			'show_in_menu',
+			'show_in_admin_bar',
+			'show_in_nav_menus',
+			'exclude_from_search',
+			'publicly_queryable',
+			'can_export',
+			'delete_with_user',
+			'menu_position',
+			'archive_slug',
+			'rewrite_enabled',
+			'rewrite_slug',
+			'rewrite_with_front',
+			'rewrite_pages',
+			'rewrite_feeds',
+			'query_var',
+			'query_var_string',
+			'show_in_rest',
+			'rest_base',
+			'rest_controller_class',
+			'capability_type',
+			'map_meta_cap',
+			'capabilities',
+			'labels',
 		);
 	}
 
@@ -546,7 +579,7 @@ abstract class Nxt_Content_Types_Import_Source {
 	/**
 	 * Whether the imported definition needs Advanced Settings switched on.
 	 *
-	 * register_one_cpt()/register_one_taxonomy() only APPLY the advanced args when this flag is true, so
+	 * Register_one_cpt()/register_one_taxonomy() only APPLY the advanced args when this flag is true, so
 	 * carrying advanced values with the flag off stores them and registers none of them.
 	 *
 	 * @param array  $data           Mapped Nexter definition data.
@@ -592,7 +625,7 @@ abstract class Nxt_Content_Types_Import_Source {
 	/**
 	 * Whether this site's permalink structure has a front base before the post name.
 	 *
-	 * with_front only changes a URL when there is a front base to prepend; without one it is a no-op,
+	 * With_front only changes a URL when there is a front base to prepend; without one it is a no-op,
 	 * so carrying it would switch Advanced Settings on for no visible difference.
 	 *
 	 * @return bool

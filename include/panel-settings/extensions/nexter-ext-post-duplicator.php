@@ -1,8 +1,12 @@
-<?php
-/*
- *  Nexter Duplicate Post/Page
- *  @since 1.1.0
-**/
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
+/**
+ * Nexter Duplicate Post/Page.
+ *
+ * @since 1.1.0
+ *
+ * @package Nexter Extensions
+ */
+
 defined( 'ABSPATH' ) || exit;
 
 // Admin-only feature: post list row actions, admin scripts, and AJAX handlers.
@@ -11,62 +15,74 @@ if ( ! is_admin() ) {
 	return;
 }
 
-$extension_option = Nxt_Options::extra_ext();
+$extension_option = Nxt_Options::extra_ext(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
 
 if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 
 	if ( ! function_exists( 'nxt_duplicate_post_action_link' ) ) {
-		function nxt_duplicate_post_action_link( $post ) {
+		/**
+		 * Nxt duplicate post action link.
+		 *
+		 * @param mixed $post Post.
+		 */
+		function nxt_duplicate_post_action_link( $post ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 
 			$extension_option = Nxt_Options::extra_ext();
 			$wpDupPostSet     = $extension_option['wp-duplicate-post']['values'];
 			if ( ! empty( $wpDupPostSet ) ) {
-	
-				$duplicate_access  = ( ! empty( $wpDupPostSet['nxt-duppost-access'] )) ? $wpDupPostSet['nxt-duppost-access'] : 'all_users';
-				$duplicate_author  = ( ! empty( $wpDupPostSet['nxt-duppost-author'] )) ? $wpDupPostSet['nxt-duppost-author'] : 'current_author';
-				$duplicate_date    = ( ! empty( $wpDupPostSet['nxt-duppost-date'] )) ? $wpDupPostSet['nxt-duppost-date'] : 'original_date';
-				$duplicate_status  = ( ! empty( $wpDupPostSet['nxt-duppost-status'] )) ? $wpDupPostSet['nxt-duppost-status'] : 'same';
-				$duplicate_postfix = ( ! empty( $wpDupPostSet['nxt-duplicate-postfix'] )) ? $wpDupPostSet['nxt-duplicate-postfix'] : 'Copy';
-				$duplicate_slug    = ( ! empty( $wpDupPostSet['nxt-duplicate-slug'] )) ? $wpDupPostSet['nxt-duplicate-slug'] : 'copy';
-			
-				$settings = [
-				'duplicate_access'        => $duplicate_access,
-							'post_author' => $duplicate_author,
-							'timestamp'   => $duplicate_date,
-							'status'      => $duplicate_status,
-							'title'       => $duplicate_postfix,
-							'slug'        => $duplicate_slug];
-				
-				// Hide on trash page
-				$post_status = isset( $_GET['post_status'] ) ? sanitize_text_field( wp_unslash( $_GET['post_status'] ) ) : false;
+
+				$duplicate_access  = ( ! empty( $wpDupPostSet['nxt-duppost-access'] ) ) ? $wpDupPostSet['nxt-duppost-access'] : 'all_users';
+				$duplicate_author  = ( ! empty( $wpDupPostSet['nxt-duppost-author'] ) ) ? $wpDupPostSet['nxt-duppost-author'] : 'current_author';
+				$duplicate_date    = ( ! empty( $wpDupPostSet['nxt-duppost-date'] ) ) ? $wpDupPostSet['nxt-duppost-date'] : 'original_date';
+				$duplicate_status  = ( ! empty( $wpDupPostSet['nxt-duppost-status'] ) ) ? $wpDupPostSet['nxt-duppost-status'] : 'same';
+				$duplicate_postfix = ( ! empty( $wpDupPostSet['nxt-duplicate-postfix'] ) ) ? $wpDupPostSet['nxt-duplicate-postfix'] : 'Copy';
+				$duplicate_slug    = ( ! empty( $wpDupPostSet['nxt-duplicate-slug'] ) ) ? $wpDupPostSet['nxt-duplicate-slug'] : 'copy';
+
+				$settings = array(
+					'duplicate_access' => $duplicate_access,
+					'post_author'      => $duplicate_author,
+					'timestamp'        => $duplicate_date,
+					'status'           => $duplicate_status,
+					'title'            => $duplicate_postfix,
+					'slug'             => $duplicate_slug,
+				);
+
+				// Hide on trash page.
+				$post_status = isset( $_GET['post_status'] ) ? sanitize_text_field( wp_unslash( $_GET['post_status'] ) ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 				if ( $post_status == 'trash' ) {
 					return false;
 				}
-	
+
 				if ( $settings['duplicate_access'] == 'original_user' ) {
 					if ( $post->post_author != get_current_user_id() ) {
 						return false;
 					}
 				}
-	
-				// Get post type
+
+				// Get post type.
 				$post_type = get_post_type_object( $post->post_type );
-				
-				// Security: Create and Return Link with proper escaping
+
+				// Security: Create and Return Link with proper escaping.
 				$post_type_label = isset( $post_type->labels->singular_name ) ? esc_html( $post_type->labels->singular_name ) : '';
-				return '<a class="nxt-post-duplicate" href="" data-postid="'.esc_attr( $post->ID ).'">'. esc_html__( 'Duplicate', 'nexter-extension' ).'</a><div class="nxt-dp-post-modal"><div class="nxt-post-modal-inner"><div class="nxt-post-dp-input-wrap"><input class="nxt-dp-post-input" type="number" min="1" value="1"/><span class="nxt-dp-post-total-text">: '.esc_html( $post_type_label ).'(s)</span></div><a class="nxt-dp-post-btn" href="">'.esc_html__( 'Duplicate','nexter-extension' ).'</a></div></div>';
+				return '<a class="nxt-post-duplicate" href="" data-postid="' . esc_attr( $post->ID ) . '">' . esc_html__( 'Duplicate', 'nexter-extension' ) . '</a><div class="nxt-dp-post-modal"><div class="nxt-post-modal-inner"><div class="nxt-post-dp-input-wrap"><input class="nxt-dp-post-input" type="number" min="1" value="1"/><span class="nxt-dp-post-total-text">: ' . esc_html( $post_type_label ) . '(s)</span></div><a class="nxt-dp-post-btn" href="">' . esc_html__( 'Duplicate', 'nexter-extension' ) . '</a></div></div>';
 			}
 		}
 	}
-	
+
 	if ( ! function_exists( 'nxt_duplicator_post_action' ) ) {
-		// Duplicate Post Link Action
-		function nxt_duplicator_post_action( $actions, $post ){
-			
+		/**
+		 * Duplicate Post Link Action.
+		 *
+		 * @param mixed $actions Actions.
+		 * @param mixed $post    Post.
+		 */
+		function nxt_duplicator_post_action( $actions, $post ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
+
 			if ( function_exists( 'nxt_duplicate_post_action_link' ) && current_user_can( 'edit_posts' ) ) {
-				if ( $link = nxt_duplicate_post_action_link( $post ) ) {
+				$link = nxt_duplicate_post_action_link( $post );
+				if ( $link ) {
 					$actions['nexter_duplicate_post'] = $link;
-				}   
+				}
 			}
 			return $actions;
 		}
@@ -77,10 +93,10 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 
 	add_action(
 		'admin_enqueue_scripts',
-		function(){
+		function () {
 			$minified = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
-			wp_enqueue_style( 'nxt-duplicate-post-css', NEXTER_EXT_URL .'assets/css/admin/nxt-duplicate-post'. $minified .'.css', array(), NEXTER_EXT_VER );
-			wp_enqueue_script( 'nexter-duplicate-post-js', NEXTER_EXT_URL . 'assets/js/admin/nexter-duplicate-post'. $minified .'.js', array(), NEXTER_EXT_VER, true );
+			wp_enqueue_style( 'nxt-duplicate-post-css', NEXTER_EXT_URL . 'assets/css/admin/nxt-duplicate-post' . $minified . '.css', array(), NEXTER_EXT_VER );
+			wp_enqueue_script( 'nexter-duplicate-post-js', NEXTER_EXT_URL . 'assets/js/admin/nexter-duplicate-post' . $minified . '.js', array(), NEXTER_EXT_VER, true );
 
 			/*
 			 * Localise the handful of values this script needs, on its own handle.
@@ -115,7 +131,10 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 	 * @return string[]
 	 */
 	if ( ! function_exists( 'nxt_duplicate_post_skip_meta_keys' ) ) {
-		function nxt_duplicate_post_skip_meta_keys() {
+		/**
+		 * Nxt duplicate post skip meta keys.
+		 */
+		function nxt_duplicate_post_skip_meta_keys() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 			$skip_keys = array(
 				'_edit_lock',
 				'_edit_last',
@@ -138,7 +157,7 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 			 *
 			 * @param string[] $skip_keys Meta keys to skip.
 			 */
-			return apply_filters( 'nxt_duplicate_post_skip_meta_keys', $skip_keys );
+			return apply_filters( 'nxt_duplicate_post_skip_meta_keys', $skip_keys ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		}
 	}
 
@@ -150,7 +169,12 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 	 * @return mixed
 	 */
 	if ( ! function_exists( 'nxt_duplicate_post_maybe_unserialize' ) ) {
-		function nxt_duplicate_post_maybe_unserialize( $value ) {
+		/**
+		 * Nxt duplicate post maybe unserialize.
+		 *
+		 * @param mixed $value Value.
+		 */
+		function nxt_duplicate_post_maybe_unserialize( $value ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 			if ( is_serialized( $value ) ) {
 				return @unserialize( trim( $value ), array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged
 			}
@@ -165,7 +189,13 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 	 * @param int $duplicate_id New post ID.
 	 */
 	if ( ! function_exists( 'nxt_duplicate_post_copy_meta' ) ) {
-		function nxt_duplicate_post_copy_meta( $original_id, $duplicate_id ) {
+		/**
+		 * Nxt duplicate post copy meta.
+		 *
+		 * @param mixed $original_id  Original id.
+		 * @param mixed $duplicate_id Duplicate id.
+		 */
+		function nxt_duplicate_post_copy_meta( $original_id, $duplicate_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 			global $wpdb;
 
 			$original_id  = absint( $original_id );
@@ -207,7 +237,14 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 	 * @param string $post_type    Post type.
 	 */
 	if ( ! function_exists( 'nxt_duplicate_post_copy_taxonomies' ) ) {
-		function nxt_duplicate_post_copy_taxonomies( $original_id, $duplicate_id, $post_type ) {
+		/**
+		 * Nxt duplicate post copy taxonomies.
+		 *
+		 * @param mixed $original_id  Original id.
+		 * @param mixed $duplicate_id Duplicate id.
+		 * @param mixed $post_type    Post type.
+		 */
+		function nxt_duplicate_post_copy_taxonomies( $original_id, $duplicate_id, $post_type ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 			$taxonomies = get_object_taxonomies( $post_type );
 			foreach ( $taxonomies as $taxonomy ) {
 				$terms = wp_get_object_terms( $original_id, $taxonomy, array( 'fields' => 'slugs' ) );
@@ -225,7 +262,12 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 	 * @return array
 	 */
 	if ( ! function_exists( 'nxt_duplicate_post_bricks_regenerate_element_ids' ) ) {
-		function nxt_duplicate_post_bricks_regenerate_element_ids( $elements ) {
+		/**
+		 * Nxt duplicate post bricks regenerate element ids.
+		 *
+		 * @param mixed $elements Elements.
+		 */
+		function nxt_duplicate_post_bricks_regenerate_element_ids( $elements ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 			if ( ! is_array( $elements ) || empty( $elements ) ) {
 				return $elements;
 			}
@@ -274,7 +316,12 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 	 * @param int $duplicate_id New post ID.
 	 */
 	if ( ! function_exists( 'nxt_duplicate_post_bricks_compat' ) ) {
-		function nxt_duplicate_post_bricks_compat( $duplicate_id ) {
+		/**
+		 * Nxt duplicate post bricks compat.
+		 *
+		 * @param mixed $duplicate_id Duplicate id.
+		 */
+		function nxt_duplicate_post_bricks_compat( $duplicate_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 			if ( ! defined( 'BRICKS_VERSION' ) ) {
 				return;
 			}
@@ -316,7 +363,13 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 	 * @param int $duplicate_id New post ID.
 	 */
 	if ( ! function_exists( 'nxt_duplicate_post_page_builder_compat' ) ) {
-		function nxt_duplicate_post_page_builder_compat( $original_id, $duplicate_id ) {
+		/**
+		 * Nxt duplicate post page builder compat.
+		 *
+		 * @param mixed $original_id  Original id.
+		 * @param mixed $duplicate_id Duplicate id.
+		 */
+		function nxt_duplicate_post_page_builder_compat( $original_id, $duplicate_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 			$original_id  = absint( $original_id );
 			$duplicate_id = absint( $duplicate_id );
 
@@ -367,39 +420,43 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 			 * @param int $original_id  Source post ID.
 			 * @param int $duplicate_id New post ID.
 			 */
-			do_action( 'nxt_post_duplicate_page_builder_compat', $original_id, $duplicate_id );
+			do_action( 'nxt_post_duplicate_page_builder_compat', $original_id, $duplicate_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		}
 	}
 
-	/**********************************************************/
-	/*
-	 * Nexter Function For Ajax Call
-	 */
+	// Nexter Function For Ajax Call.
 	if ( ! function_exists( 'nxt_post_duplicate' ) ) {
-		function nxt_post_duplicate( $original_id,$p) {
+		/**
+		 * Nxt post duplicate.
+		 *
+		 * @param mixed $original_id Original id.
+		 * @param mixed $p           P.
+		 */
+		function nxt_post_duplicate( $original_id, $p ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 			$extension_option = Nxt_Options::extra_ext();
 			$wpDupPostSet     = $extension_option['wp-duplicate-post']['values'];
 			if ( ! empty( $wpDupPostSet ) ) {
 
-				$args = array(); $do_action = true ;
+				$args      = array();
+				$do_action = true;
 
-				$duplicate_access  = ( ! empty( $wpDupPostSet['nxt-duppost-access'] )) ? $wpDupPostSet['nxt-duppost-access'] : 'all_users';
-				$duplicate_author  = ( ! empty( $wpDupPostSet['nxt-duppost-author'] )) ? $wpDupPostSet['nxt-duppost-author'] : 'current_author';
-				$duplicate_date    = ( ! empty( $wpDupPostSet['nxt-duppost-date'] )) ? $wpDupPostSet['nxt-duppost-date'] : 'original_date';
-				$duplicate_status  = ( ! empty( $wpDupPostSet['nxt-duppost-status'] )) ? $wpDupPostSet['nxt-duppost-status'] : 'same';
-				$duplicate_postfix = ( ! empty( $wpDupPostSet['nxt-duplicate-postfix'] )) ? $wpDupPostSet['nxt-duplicate-postfix'] : 'Copy';
-				$duplicate_slug    = ( ! empty( $wpDupPostSet['nxt-duplicate-slug'] )) ? $wpDupPostSet['nxt-duplicate-slug'] : 'copy';
-			
-				$new_settings = [
-				'duplicate_access' => $duplicate_access,
-					'post_author'  => $duplicate_author,
-					'timestamp'    => $duplicate_date,
-					'status'       => $duplicate_status,
-					'title'        => $duplicate_postfix,
-					'slug'         => $duplicate_slug
-				];
+				$duplicate_access  = ( ! empty( $wpDupPostSet['nxt-duppost-access'] ) ) ? $wpDupPostSet['nxt-duppost-access'] : 'all_users';
+				$duplicate_author  = ( ! empty( $wpDupPostSet['nxt-duppost-author'] ) ) ? $wpDupPostSet['nxt-duppost-author'] : 'current_author';
+				$duplicate_date    = ( ! empty( $wpDupPostSet['nxt-duppost-date'] ) ) ? $wpDupPostSet['nxt-duppost-date'] : 'original_date';
+				$duplicate_status  = ( ! empty( $wpDupPostSet['nxt-duppost-status'] ) ) ? $wpDupPostSet['nxt-duppost-status'] : 'same';
+				$duplicate_postfix = ( ! empty( $wpDupPostSet['nxt-duplicate-postfix'] ) ) ? $wpDupPostSet['nxt-duplicate-postfix'] : 'Copy';
+				$duplicate_slug    = ( ! empty( $wpDupPostSet['nxt-duplicate-slug'] ) ) ? $wpDupPostSet['nxt-duplicate-slug'] : 'copy';
+
+				$new_settings = array(
+					'duplicate_access' => $duplicate_access,
+					'post_author'      => $duplicate_author,
+					'timestamp'        => $duplicate_date,
+					'status'           => $duplicate_status,
+					'title'            => $duplicate_postfix,
+					'slug'             => $duplicate_slug,
+				);
 				$settings     = wp_parse_args( $args, $new_settings );
-				
+
 				$original_post = get_post( $original_id );
 				if ( ! $original_post ) {
 					return false;
@@ -411,13 +468,13 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 					}
 				}
 
-				// Change elements
+				// Change elements.
 				$postfixText = isset( $settings['title'] ) ? sanitize_text_field( $settings['title'] ) : esc_html__( 'Copy', 'nexter-extension' );
 				$p           = absint( $p );
 				$new_title   = sanitize_text_field( $original_post->post_title . ' ' . $postfixText . ' #' . $p );
 				$new_slug    = sanitize_title( $original_post->post_name . '-' . $settings['slug'] . '-' . $p );
 
-				// Set the status
+				// Set the status.
 				$new_status = $original_post->post_status;
 				if ( $settings['status'] != 'same' ) {
 					$new_status = sanitize_text_field( $settings['status'] );
@@ -429,9 +486,9 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 					$new_status = 'pending';
 				}
 
-				// Set the post date
-				$timestamp     = ( $settings['timestamp'] == 'original_date' ) ? strtotime( $original_post->post_date ) : current_time( 'timestamp', 0 );
-				$timestamp_gmt = ( $settings['timestamp'] == 'original_date' ) ? strtotime( $original_post->post_date_gmt ) : current_time( 'timestamp', 1 );
+				// Set the post date.
+				$timestamp     = ( $settings['timestamp'] == 'original_date' ) ? strtotime( $original_post->post_date ) : current_time( 'timestamp', 0 ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- Site-local timestamp intended; changing would shift times.
+				$timestamp_gmt = ( $settings['timestamp'] == 'original_date' ) ? strtotime( $original_post->post_date_gmt ) : time();
 
 				$post_author = (int) $original_post->post_author;
 				if ( $settings['post_author'] == 'current_author' ) {
@@ -452,7 +509,7 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 				 * @param WP_Post $original_post  Source post object.
 				 * @param array   $settings       Duplicator settings.
 				 */
-				$post_content = apply_filters( 'nxt_duplicate_post_content', $post_content, $original_post, $settings );
+				$post_content = apply_filters( 'nxt_duplicate_post_content', $post_content, $original_post, $settings ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 
 				$insert_args = array(
 					'comment_status'    => $original_post->comment_status,
@@ -468,8 +525,8 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 					'post_type'         => $original_post->post_type,
 					'post_date'         => gmdate( 'Y-m-d H:i:s', $timestamp ),
 					'post_date_gmt'     => gmdate( 'Y-m-d H:i:s', $timestamp_gmt ),
-					'post_modified'     => gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', 0 ) ),
-					'post_modified_gmt' => gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', 1 ) ),
+					'post_modified'     => gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', 0 ) ), // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- Site-local timestamp intended; changing would shift times.
+					'post_modified_gmt' => gmdate( 'Y-m-d H:i:s', time() ),
 					'to_ping'           => $original_post->to_ping,
 					'menu_order'        => $original_post->menu_order,
 				);
@@ -485,7 +542,7 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 				nxt_duplicate_post_page_builder_compat( $original_id, $duplicate_id );
 
 				if ( $do_action ) {
-					do_action( 'nxt_post_duplicate_custom', $original_id, $duplicate_id, $settings );
+					do_action( 'nxt_post_duplicate_custom', $original_id, $duplicate_id, $settings ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 				}
 				return $duplicate_id;
 			}
@@ -493,26 +550,29 @@ if ( ! empty( $extension_option['wp-duplicate-post']['values'] ) ) {
 	}
 	/******
 	Nexter Duplicate Ajax Function
-	******/
+	*/
 	if ( ! function_exists( 'nxt_duplicate_post_ajax' ) ) {
-		function nxt_duplicate_post_ajax() {
+		/**
+		 * Nxt duplicate post ajax.
+		 */
+		function nxt_duplicate_post_ajax() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 			check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 			if ( ! is_user_logged_in() || ! current_user_can( 'edit_posts' ) ) {
-				wp_send_json_error( __( 'Insufficient permissions.','nexter-extension' ) );
+				wp_send_json_error( __( 'Insufficient permissions.', 'nexter-extension' ) );
 			}
-			
+
 			$original_id = ( isset( $_POST['original_id'] ) ) ? sanitize_text_field( intval( $_POST['original_id'] ) ) : '';
 
 			if ( ! current_user_can( 'edit_post', $original_id ) ) {
-				wp_send_json_error( __( 'You do not have permission to duplicate this post.','nexter-extension' ) );
+				wp_send_json_error( __( 'You do not have permission to duplicate this post.', 'nexter-extension' ) );
 			}
 
 			// Cap the count: any user who can edit a post can call this, and each copy is a full post insert.
-			$max_copies = (int) apply_filters( 'nxt_duplicate_post_max_copies', 50 );
+			$max_copies = (int) apply_filters( 'nxt_duplicate_post_max_copies', 50 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 			$total      = isset( $_POST['total'] ) ? min( absint( $_POST['total'] ), $max_copies ) : 0;
 
 			for ( $p = 1; $p <= $total;$p++ ) {
-				nxt_post_duplicate( $original_id,$p );
+				nxt_post_duplicate( $original_id, $p );
 			}
 			wp_send_json_success();
 		}

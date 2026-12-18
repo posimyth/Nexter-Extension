@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – frontend meta description output.
  *
@@ -19,10 +19,18 @@ class Nexter_Content_SEO_Description {
 	/** Matches Nexter_Content_SeoRank::META_DESCRIPTION. */
 	const META_DESCRIPTION = '_nxt_seo_description';
 
-	/** @var bool Whether the wp_head description-dedup buffer is active this request. */
+	/**
+	 * Buffering.
+	 *
+	 * @var bool Whether the wp_head description-dedup buffer is active this request.
+	 */
 	private static $buffering = false;
 
-	/** @var int|null ob nesting level captured when the head buffer started. */
+	/**
+	 * Head ob level.
+	 *
+	 * @var int|null ob nesting level captured when the head buffer started.
+	 */
 	private static $head_ob_level = null;
 
 	/**
@@ -212,9 +220,24 @@ class Nexter_Content_SEO_Description {
 		if ( ! apply_filters( 'nexter_content_seo_dedupe_head_description', true ) ) {
 			return;
 		}
-		ob_start();
+		ob_start( array( __CLASS__, 'dedupe_description_meta' ) );
 		self::$head_ob_level = ob_get_level();
 		self::$buffering     = true;
+
+		// Backstop: if wp_head never reaches flush_head_buffer(), close the buffer at shutdown.
+		$level = self::$head_ob_level;
+		add_action(
+			'shutdown',
+			static function () use ( $level ) {
+				while ( self::$buffering && ob_get_level() >= $level ) {
+					if ( ! @ob_end_flush() ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- another plugin may have added a buffer that cannot be removed.
+						break;
+					}
+				}
+				self::$buffering = false;
+			},
+			0
+		);
 	}
 
 	/**
@@ -226,18 +249,14 @@ class Nexter_Content_SEO_Description {
 		if ( ! self::$buffering ) {
 			return;
 		}
-		self::$buffering = false;
-		// Only unwind OUR buffer. If another plugin left an unbalanced output buffer open on top
-		// of ours, ob_get_clean() would capture their content instead — so bail and let PHP flush
-		// normally (no dedup this request, but no corruption either).
-		if ( null === self::$head_ob_level || ob_get_level() !== self::$head_ob_level ) {
-			self::$head_ob_level = null;
+		// Only close OUR buffer. If another plugin left one open on top of it, leave both to the
+		// shutdown backstop; the output callback still removes the duplicates when ours closes.
+		if ( ob_get_level() !== self::$head_ob_level ) {
 			return;
 		}
+		ob_end_flush();
+		self::$buffering     = false;
 		self::$head_ob_level = null;
-		$html                = (string) ob_get_clean();
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Re-emitting the already-built <head> markup verbatim except for removing duplicate description metas.
-		echo self::dedupe_description_meta( $html );
 	}
 
 	/**
@@ -247,7 +266,7 @@ class Nexter_Content_SEO_Description {
 	 * @param string $html Captured <head> markup.
 	 * @return string
 	 */
-	private static function dedupe_description_meta( $html ) {
+	public static function dedupe_description_meta( $html ) {
 		$marker = '<!--nxt-seo-desc-->';
 		if ( ! preg_match_all( '/<meta\b[^>]*\bname=(["\'])description\1[^>]*>/i', $html, $m, PREG_OFFSET_CAPTURE ) ) {
 			return str_replace( $marker, '', $html );

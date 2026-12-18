@@ -31,7 +31,7 @@ if ( ! function_exists( 'nexter_content_seo_schema_software_play_mode_groups' ) 
 
 if ( ! function_exists( 'nexter_content_seo_schema_software_application_category_groups' ) ) {
 	/**
-	 * applicationCategory (Google / schema.org application category tokens).
+	 * ApplicationCategory (Google / schema.org application category tokens).
 	 *
 	 * @return array<string, array{label: string, options: array<string, string>}>
 	 */

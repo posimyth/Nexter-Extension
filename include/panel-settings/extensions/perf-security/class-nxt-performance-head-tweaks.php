@@ -5,9 +5,15 @@
  * @package Nexter Extension
  * @since 4.6.3
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Performance_Head_Tweaks.
+ */
 class Nxt_Performance_Head_Tweaks {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 	/**
 	 * Remove emoji scripts/styles and related resource hints.
 	 *
@@ -24,23 +30,23 @@ class Nxt_Performance_Head_Tweaks {
 
 		add_filter(
 			'tiny_mce_plugins',
-			function( $plugins ) {
+			function ( $plugins ) {
 				return is_array( $plugins ) ? array_diff( $plugins, array( 'wpemoji' ) ) : array();
-			} 
+			}
 		);
 
 		add_filter(
 			'wp_resource_hints',
-			function( $urls, $relation_type ) {
+			function ( $urls, $relation_type ) {
 				if ( 'dns-prefetch' === $relation_type ) {
 					// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- core's own emoji URL, used only to remove it from resource hints; nothing is loaded from it.
-					$emoji_svg_url = apply_filters( 'emoji_svg_url', 'https://s.w.org/images/core/emoji/2/svg/' );
+					$emoji_svg_url = apply_filters( 'emoji_svg_url', 'https://s.w.org/images/core/emoji/2/svg/' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress hook.
 					$urls          = array_diff( $urls, array( $emoji_svg_url ) );
 				}
 				return $urls;
 			},
 			10,
-			2 
+			2
 		);
 	}
 
@@ -58,20 +64,20 @@ class Nxt_Performance_Head_Tweaks {
 		remove_action( 'wp_head', 'wp_oembed_add_host_js' );
 		add_filter(
 			'tiny_mce_plugins',
-			function( $plugins ) {
+			function ( $plugins ) {
 				return array_diff( $plugins, array( 'wpembed' ) );
-			} 
+			}
 		);
 		add_filter(
 			'rewrite_rules_array',
-			function( $rules ) {
+			function ( $rules ) {
 				foreach ( $rules as $rule => $rewrite ) {
 					if ( false !== strpos( $rewrite, 'embed=true' ) ) {
 						unset( $rules[ $rule ] );
 					}
 				}
 				return $rules;
-			} 
+			}
 		);
 		remove_filter( 'pre_oembed_result', 'wp_filter_pre_oembed_result', 10 );
 	}

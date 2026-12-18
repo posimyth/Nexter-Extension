@@ -59,7 +59,7 @@ wp_register_ability(
  * @param array $input Ability input arguments (unused — no parameters accepted).
  * @return array
  */
-function nexter_mcp_get_cookie_consent_compliance_check( array $input ): array {
+function nexter_mcp_get_cookie_consent_compliance_check( array $input ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 	if ( ! class_exists( 'Nxt_Cookie_Consent' ) ) {
 		require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/cookie-consent/class-nxt-cookie-consent.php';
 	}

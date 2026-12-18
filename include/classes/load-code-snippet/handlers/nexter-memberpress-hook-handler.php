@@ -1,9 +1,9 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * MemberPress Hook Handler
- * 
+ *
  * Handles MemberPress-specific hooks and their execution
- * 
+ *
  * @package Nexter_Extension
  */
 
@@ -18,11 +18,15 @@ class Nexter_MemberPress_Hook_Handler {
 
 	/**
 	 * Singleton instance
+	 *
+	 * @var mixed
 	 */
 	private static $instance = null;
 
 	/**
 	 * Track executed locations to prevent duplicates
+	 *
+	 * @var array
 	 */
 	private static $executed_locations = array();
 
@@ -47,12 +51,12 @@ class Nexter_MemberPress_Hook_Handler {
 	 * Initialize MemberPress hooks
 	 */
 	public function init_hooks() {
-		// Only initialize if MemberPress is active
+		// Only initialize if MemberPress is active.
 		if ( ! class_exists( 'MeprAppCtrl' ) ) {
 			return;
 		}
 
-		// Prevent multiple initializations
+		// Prevent multiple initializations.
 		static $initialized = false;
 		if ( $initialized ) {
 			return;
@@ -60,44 +64,44 @@ class Nexter_MemberPress_Hook_Handler {
 		$initialized = true;
 
 		// Hook into actual MemberPress hooks that exist
-		// Only register hooks that are known to exist in MemberPress
-		if ( has_action( 'mepr_before_account_subscriptions' ) !== false || 
-			function_exists( 'MeprAppCtrl' ) || 
+		// Only register hooks that are known to exist in MemberPress.
+		if ( has_action( 'mepr_before_account_subscriptions' ) !== false ||
+			function_exists( 'MeprAppCtrl' ) ||
 			class_exists( 'MeprAppCtrl' ) ) {
-			add_action( 'mepr_before_account_subscriptions', array($this, 'before_account_subscriptions') );
+			add_action( 'mepr_before_account_subscriptions', array( $this, 'before_account_subscriptions' ) );
 		}
-		
-		// Hook into MemberPress checkout form hooks (if they exist)
-		if ( has_action( 'mepr-above-checkout-form' ) !== false || 
-			function_exists( 'MeprAppCtrl' ) || 
-			class_exists( 'MeprAppCtrl' ) ) {
-			add_action( 'mepr-above-checkout-form', array($this, 'above_checkout_form') );
-		}
-		
-		if ( has_action( 'mepr-checkout-before-submit' ) !== false || 
-			function_exists( 'MeprAppCtrl' ) || 
-			class_exists( 'MeprAppCtrl' ) ) {
-			add_action( 'mepr-checkout-before-submit', array($this, 'before_checkout_submit') );
-		}
-		
-		if ( has_action( 'mepr-checkout-before-coupon-field' ) !== false || 
-			function_exists( 'MeprAppCtrl' ) || 
-			class_exists( 'MeprAppCtrl' ) ) {
-			add_action( 'mepr-checkout-before-coupon-field', array($this, 'before_checkout_coupon') );
-		}
-		
-		// Login form hooks
-		if ( has_action( 'mepr-login-form-before-submit' ) !== false || 
-			function_exists( 'MeprAppCtrl' ) || 
-			class_exists( 'MeprAppCtrl' ) ) {
-			add_action( 'mepr-login-form-before-submit', array($this, 'login_before_submit') );
-		}
-		
-		// Unauthorized message hooks (using filters)
-		add_filter( 'mepr-unauthorized-message', array($this, 'before_unauthorized_message') );
-		add_filter( 'mepr-unauthorized-message', array($this, 'after_unauthorized_message') );
 
-		// Add custom hooks to MemberPress templates where needed
+		// Hook into MemberPress checkout form hooks (if they exist).
+		if ( has_action( 'mepr-above-checkout-form' ) !== false ||
+			function_exists( 'MeprAppCtrl' ) ||
+			class_exists( 'MeprAppCtrl' ) ) {
+			add_action( 'mepr-above-checkout-form', array( $this, 'above_checkout_form' ) );
+		}
+
+		if ( has_action( 'mepr-checkout-before-submit' ) !== false ||
+			function_exists( 'MeprAppCtrl' ) ||
+			class_exists( 'MeprAppCtrl' ) ) {
+			add_action( 'mepr-checkout-before-submit', array( $this, 'before_checkout_submit' ) );
+		}
+
+		if ( has_action( 'mepr-checkout-before-coupon-field' ) !== false ||
+			function_exists( 'MeprAppCtrl' ) ||
+			class_exists( 'MeprAppCtrl' ) ) {
+			add_action( 'mepr-checkout-before-coupon-field', array( $this, 'before_checkout_coupon' ) );
+		}
+
+		// Login form hooks.
+		if ( has_action( 'mepr-login-form-before-submit' ) !== false ||
+			function_exists( 'MeprAppCtrl' ) ||
+			class_exists( 'MeprAppCtrl' ) ) {
+			add_action( 'mepr-login-form-before-submit', array( $this, 'login_before_submit' ) );
+		}
+
+		// Unauthorized message hooks (using filters).
+		add_filter( 'mepr-unauthorized-message', array( $this, 'before_unauthorized_message' ) );
+		add_filter( 'mepr-unauthorized-message', array( $this, 'after_unauthorized_message' ) );
+
+		// Add custom hooks to MemberPress templates where needed.
 		$this->add_custom_template_hooks();
 	}
 
@@ -106,14 +110,14 @@ class Nexter_MemberPress_Hook_Handler {
 	 */
 	private function add_custom_template_hooks() {
 		// Only add custom hooks where MemberPress doesn't provide native hooks
-		// These are for locations where we need to inject our own hooks
-		
-		// Hook into MemberPress login form template to trigger our custom hook
-		add_action( 'mepr_login_form_before_submit_button', array($this, 'trigger_login_before_submit') );
-		
-		// Add hooks for unauthorized message if MemberPress doesn't provide them
-		add_action( 'mepr_unauthorized_message_before', array($this, 'trigger_unauthorized_message_before') );
-		add_action( 'mepr_unauthorized_message_after', array($this, 'trigger_unauthorized_message_after') );
+		// These are for locations where we need to inject our own hooks.
+
+		// Hook into MemberPress login form template to trigger our custom hook.
+		add_action( 'mepr_login_form_before_submit_button', array( $this, 'trigger_login_before_submit' ) );
+
+		// Add hooks for unauthorized message if MemberPress doesn't provide them.
+		add_action( 'mepr_unauthorized_message_before', array( $this, 'trigger_unauthorized_message_before' ) );
+		add_action( 'mepr_unauthorized_message_after', array( $this, 'trigger_unauthorized_message_after' ) );
 	}
 
 	/**
@@ -153,16 +157,20 @@ class Nexter_MemberPress_Hook_Handler {
 
 	/**
 	 * Add content before unauthorized message
+	 *
+	 * @param mixed $message Message.
 	 */
-	public function before_unauthorized_message($message) {
+	public function before_unauthorized_message( $message ) {
 		$before_content = $this->get_location_content( 'mepr_unauthorized_message_before' );
 		return $before_content . $message;
 	}
 
 	/**
 	 * Add content after unauthorized message
+	 *
+	 * @param mixed $message Message.
 	 */
-	public function after_unauthorized_message($message) {
+	public function after_unauthorized_message( $message ) {
 		$after_content = $this->get_location_content( 'mepr_unauthorized_message_after' );
 		return $message . $after_content;
 	}
@@ -171,56 +179,64 @@ class Nexter_MemberPress_Hook_Handler {
 	 * Trigger hooks for custom template integration (only where MemberPress doesn't provide hooks)
 	 */
 	public function trigger_login_before_submit() {
-		do_action( 'mepr-login-form-before-submit' );
+		do_action( 'mepr-login-form-before-submit' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 	}
 
+	/**
+	 * Trigger unauthorized message before.
+	 */
 	public function trigger_unauthorized_message_before() {
-		do_action( 'mepr_unauthorized_message_before' );
+		do_action( 'mepr_unauthorized_message_before' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 	}
 
+	/**
+	 * Trigger unauthorized message after.
+	 */
 	public function trigger_unauthorized_message_after() {
-		do_action( 'mepr_unauthorized_message_after' );
+		do_action( 'mepr_unauthorized_message_after' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 	}
 
 	/**
 	 * Output snippets for a specific location
+	 *
+	 * @param mixed $location Location.
 	 */
-	private function output_location($location) {
-		// Prevent duplicate execution
-		if ( in_array( $location, self::$executed_locations ) ) {
+	private function output_location( $location ) {
+		// Prevent duplicate execution.
+		if ( in_array( $location, self::$executed_locations ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 			return;
 		}
 
-		// Prevent infinite recursion
+		// Prevent infinite recursion.
 		static $recursion_depth = 0;
 		if ( $recursion_depth > 10 ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'Nexter Extension: Maximum recursion depth exceeded for location: ' . $location ); }
+				error_log( 'Nexter Extension: Maximum recursion depth exceeded for location: ' . $location ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 			return;
 		}
-		$recursion_depth++;
+		++$recursion_depth;
 
-		// Check memory usage to prevent exhaustion
+		// Check memory usage to prevent exhaustion.
 		$memory_limit = ini_get( 'memory_limit' );
 		$memory_usage = memory_get_usage( true );
 		if ( $memory_limit !== '-1' ) {
 			$limit_bytes = $this->return_bytes( $memory_limit );
-			if ( $memory_usage > ($limit_bytes * 0.8) ) {
+			if ( $memory_usage > ( $limit_bytes * 0.8 ) ) {
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					error_log( 'Nexter Extension: Memory usage too high, skipping snippet execution for location: ' . $location ); }
-				$recursion_depth--;
+					error_log( 'Nexter Extension: Memory usage too high, skipping snippet execution for location: ' . $location ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
+				--$recursion_depth;
 				return;
 			}
 		}
-		
-		// Get snippets from the eCommerce handler
+
+		// Get snippets from the eCommerce handler.
 		if ( class_exists( 'Nexter_ECommerce_Code_Handler' ) ) {
 			$snippets = Nexter_ECommerce_Code_Handler::get_memberpress_snippets( $location );
-			
+
 			if ( ! empty( $snippets ) ) {
-				// Mark this location as executed
+				// Mark this location as executed.
 				self::$executed_locations[] = $location;
-				
+
 				foreach ( $snippets as $snippet ) {
 					if ( $snippet['type'] === 'html' ) {
 						echo $snippet['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Snippet code is authored by administrators and must be output as written.
@@ -236,30 +252,32 @@ class Nexter_MemberPress_Hook_Handler {
 				}
 			}
 		}
-		
-		// Decrement recursion depth
-		$recursion_depth--;
+
+		// Decrement recursion depth.
+		--$recursion_depth;
 	}
 
 	/**
 	 * Get content for a specific location (for filters)
+	 *
+	 * @param mixed $location Location.
 	 */
-	private function get_location_content($location) {
+	private function get_location_content( $location ) {
 		$content = '';
-		
-		// Prevent infinite recursion
+
+		// Prevent infinite recursion.
 		static $recursion_depth = 0;
 		if ( $recursion_depth > 10 ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'Nexter Extension: Maximum recursion depth exceeded for location: ' . $location ); }
+				error_log( 'Nexter Extension: Maximum recursion depth exceeded for location: ' . $location ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 			return $content;
 		}
-		$recursion_depth++;
-		
-		// Get snippets from the eCommerce handler
+		++$recursion_depth;
+
+		// Get snippets from the eCommerce handler.
 		if ( class_exists( 'Nexter_ECommerce_Code_Handler' ) ) {
 			$snippets = Nexter_ECommerce_Code_Handler::get_memberpress_snippets( $location );
-			
+
 			if ( ! empty( $snippets ) ) {
 				foreach ( $snippets as $snippet ) {
 					if ( $snippet['type'] === 'html' ) {
@@ -273,24 +291,28 @@ class Nexter_MemberPress_Hook_Handler {
 			}
 		}
 
-		// Decrement recursion depth
-		$recursion_depth--;
-		
+		// Decrement recursion depth.
+		--$recursion_depth;
+
 		return $content;
 	}
 
 	/**
 	 * Convert memory limit string to bytes
+	 *
+	 * @param mixed $val Val.
 	 */
-	private function return_bytes($val) {
+	private function return_bytes( $val ) {
 		$val  = trim( $val );
 		$last = strtolower( $val[ strlen( $val ) - 1 ] );
-		$val  = (int)$val;
+		$val  = (int) $val;
 		switch ( $last ) {
 			case 'g':
 				$val *= 1024;
+				// Fall through.
 			case 'm':
 				$val *= 1024;
+				// Fall through.
 			case 'k':
 				$val *= 1024;
 		}
@@ -298,11 +320,11 @@ class Nexter_MemberPress_Hook_Handler {
 	}
 }
 
-// Initialize the MemberPress hook handler after WordPress is fully loaded
+// Initialize the MemberPress hook handler after WordPress is fully loaded.
 add_action(
 	'wp_loaded',
-	function() {
+	function () {
 		Nexter_MemberPress_Hook_Handler::get_instance();
 	},
 	20
-); 
+);

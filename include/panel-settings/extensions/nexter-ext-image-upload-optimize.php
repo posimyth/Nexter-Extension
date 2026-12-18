@@ -1,9 +1,12 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Image Upload Optimisation Extension
  *
  * @since 4.2.0
+ *
+ * @package Nexter Extensions
  */
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -11,7 +14,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class Nexter_Ext_Image_Upload_Optimization {
 
-	/** Singleton instance */
+	/**
+	 * Singleton instance.
+	 *
+	 * @var mixed
+	 */
 	private static $instance = null;
 
 	/**
@@ -26,25 +33,53 @@ class Nexter_Ext_Image_Upload_Optimization {
 		return self::$instance;
 	}
 
-	/** Pending upload metadata keyed by original file path (for wp_generate_attachment_metadata). */
+	/**
+	 * Pending upload metadata keyed by original file path (for wp_generate_attachment_metadata).
+	 *
+	 * @var array
+	 */
 	private static $pending_upload_metadata = array();
 
-	/** Cached settings per request to avoid repeated get_option() and parsing. */
+	/**
+	 * Cached settings per request to avoid repeated get_option() and parsing.
+	 *
+	 * @var mixed
+	 */
 	private static $settings_cache = null;
 
-	/** Whether optimiser folders have been created this request. */
+	/**
+	 * Whether optimiser folders have been created this request.
+	 *
+	 * @var bool
+	 */
 	private static $optimizer_folders_created = false;
 
-	/** Cached Imagick format list per request. */
+	/**
+	 * Cached Imagick format list per request.
+	 *
+	 * @var mixed
+	 */
 	private static $imagick_formats_cache = null;
 
-	/** Per-request cache: "attachment_id" or "attachment_id_size" => optimised URL (or false). */
+	/**
+	 * Per-request cache: "attachment_id" or "attachment_id_size" => optimised URL (or false).
+	 *
+	 * @var array
+	 */
 	private static $attachment_url_cache = array();
 
-	/** Cached upload dir. */
+	/**
+	 * Cached upload dir.
+	 *
+	 * @var mixed
+	 */
 	private static $upload_dir_cache = null;
 
-	/** Whether the current run is bulk convert (AJAX), for internal use. */
+	/**
+	 * Whether the current run is bulk convert (AJAX), for internal use.
+	 *
+	 * @var bool
+	 */
 	public $is_bulk_run = false;
 
 	/**
@@ -59,10 +94,18 @@ class Nexter_Ext_Image_Upload_Optimization {
 		return self::$upload_dir_cache;
 	}
 
-	/** Direct Replacement: cache URL => optimised URL for HTML replacement. */
+	/**
+	 * Direct Replacement: cache URL => optimised URL for HTML replacement.
+	 *
+	 * @var array
+	 */
 	private static $direct_replacement_cache = array();
 
-	/** Direct Replacement: browser Accept header support (avif, webp). */
+	/**
+	 * Direct Replacement: browser Accept header support (avif, webp).
+	 *
+	 * @var mixed
+	 */
 	private static $browser_support = null;
 
 	/**
@@ -103,11 +146,11 @@ class Nexter_Ext_Image_Upload_Optimization {
 		if ( null !== self::$settings_cache ) {
 			return self::$settings_cache;
 		}
-		$option = Nxt_Options::performance() ?: array();
+		$option = Nxt_Options::performance() ?: array(); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		$raw    = isset( $option['image-upload-optimize'] ) ? (array) $option['image-upload-optimize'] : array();
 		$switch = ! empty( $raw['switch'] );
 		$values = isset( $raw['values'] ) ? (array) $raw['values'] : array();
-		
+
 		$values = wp_parse_args( $values, self::get_default_values() );
 
 		$max_width  = isset( $values['max_width'] ) ? max( 1, (int) $values['max_width'] ) : 1920;
@@ -120,7 +163,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		if ( is_array( $pro_formats ) && ! empty( $pro_formats ) ) {
 			$allowed_formats = array_merge( $allowed_formats, $pro_formats );
 		}
-		
+
 		$allowed_formats = array_unique( array_values( $allowed_formats ) );
 		if ( empty( $allowed_formats ) ) {
 			$allowed_formats = array( 'webp', 'original' );
@@ -135,17 +178,17 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 		// WebP quality: higher value = better quality / less compressed.
 		$webp_quality_map = array(
-		'balanced'   => 80,
-		'lossless'   => 90,
-		'aggressive' => 70
+			'balanced'   => 80,
+			'lossless'   => 90,
+			'aggressive' => 70,
 		);
 		// AVIF quality: AVIF uses a different perceptual scale — quality 80 in AVIF produces
 		// larger files than WebP at 80.  Use lower quality values so AVIF is actually more
 		// compressed (and competes with WebP in Smart mode).
 		$avif_quality_map   = array(
-		'balanced'   => 70,
-		'lossless'   => 80,
-		'aggressive' => 60
+			'balanced'   => 70,
+			'lossless'   => 80,
+			'aggressive' => 60,
 		);
 		$quality_value      = isset( $webp_quality_map[ $quality_mode ] ) ? $webp_quality_map[ $quality_mode ] : 80;
 		$avif_quality_value = isset( $avif_quality_map[ $quality_mode ] ) ? $avif_quality_map[ $quality_mode ] : 70;
@@ -201,40 +244,40 @@ class Nexter_Ext_Image_Upload_Optimization {
 		if ( empty( $exclude_paths ) || ! is_array( $exclude_paths ) ) {
 			return false;
 		}
-	
+
 		$upload_dir = wp_upload_dir();
 		$base       = isset( $upload_dir['basedir'] ) ? wp_normalize_path( $upload_dir['basedir'] ) : '';
-	
+
 		$file_path = wp_normalize_path( $file_path );
-	
-		// Convert to relative uploads path
+
+		// Convert to relative uploads path.
 		$relative = $base ? str_replace( $base . '/', '', $file_path ) : $file_path;
 		$relative = ltrim( $relative, '/' );
-	
+
 		foreach ( $exclude_paths as $exclude ) {
-	
+
 			$exclude = trim( str_replace( '\\', '/', $exclude ) );
 			$exclude = ltrim( $exclude, '/' );
-	
+
 			if ( empty( $exclude ) ) {
 				continue;
 			}
-	
-			// Remove uploads/ prefix
+
+			// Remove uploads/ prefix.
 			if ( 0 === strpos( $exclude, 'uploads/' ) ) {
 				$exclude = substr( $exclude, 8 );
 			}
-	
+
 			// 1️⃣ Exact file match
 			if ( $relative === $exclude ) {
 				return true;
 			}
-	
+
 			// 2️⃣ Folder match
 			if ( strpos( $relative, $exclude . '/' ) === 0 ) {
 				return true;
 			}
-	
+
 			// 3️⃣ Wildcard support (*)
 			if ( strpos( $exclude, '*' ) !== false ) {
 				$pattern = '#^' . str_replace( '\*', '.*', preg_quote( $exclude, '#' ) ) . '$#i';
@@ -242,7 +285,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 					return true;
 				}
 			}
-	
+
 			// 4️⃣ Extension match (*.png)
 			if ( strpos( $exclude, '*.' ) === 0 ) {
 				$ext = substr( $exclude, 2 );
@@ -254,6 +297,14 @@ class Nexter_Ext_Image_Upload_Optimization {
 		return false;
 	}
 
+	/**
+	 * Calculate dimensions.
+	 *
+	 * @param mixed $width      Width.
+	 * @param mixed $height     Height.
+	 * @param mixed $max_width  Max width.
+	 * @param mixed $max_height Max height.
+	 */
 	private static function calculate_dimensions( $width, $height, $max_width, $max_height ) {
 		return Nxt_Image_Processor::calculate_dimensions( $width, $height, $max_width, $max_height );
 	}
@@ -298,7 +349,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		// Optional: require minimum free disk space (bytes). Filter 0 = skip check.
 		$min_free = apply_filters( 'nexter_image_optimizer_min_disk_free_bytes', 5 * 1024 * 1024 ); // 5MB default.
 		if ( $min_free > 0 && function_exists( 'disk_free_space' ) ) {
-			$free = @disk_free_space( dirname( $root ) );
+			$free = @disk_free_space( dirname( $root ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 			if ( false !== $free && $free < $min_free ) {
 				return;
 			}
@@ -332,7 +383,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			insert_with_markers( $htaccess, 'Nexter Image Optimiser', $lines );
 		} elseif ( ! file_exists( $htaccess ) ) {
 			$content = '# BEGIN Nexter Image Optimiser' . "\n" . implode( "\n", $lines ) . "\n" . '# END Nexter Image Optimiser' . "\n";
-			file_put_contents( $htaccess, $content ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
+			file_put_contents( $htaccess, $content ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- writes to wp-content/nexter-optimizer, outside the plugin folder. Writes a local plugin-managed file; WP_Filesystem not needed.
 		}
 		self::$optimizer_folders_created = true;
 	}
@@ -404,17 +455,28 @@ class Nexter_Ext_Image_Upload_Optimization {
 		return ltrim( str_replace( '\\', '/', $absolute_path ), '/' );
 	}
 
-	/** @var Nxt_Image_Processor Image processing sub-class. */
+	/**
+	 * Processor.
+	 *
+	 * @var Nxt_Image_Processor Image processing sub-class.
+	 */
 	private $processor;
 
-	/** @var Nxt_Image_Frontend_Replacement Frontend URL replacement sub-class. */
+	/**
+	 * Frontend replacement.
+	 *
+	 * @var Nxt_Image_Frontend_Replacement Frontend URL replacement sub-class.
+	 */
 	private $frontend_replacement;
 
+	/**
+	 * Constructor.
+	 */
 	public function __construct() {
 		self::$instance = $this;
 		add_action( 'update_option_nexter_site_performance', array( __CLASS__, 'clear_settings_cache' ) );
 
-		// Initialize Cron
+		// Initialize Cron.
 		require_once plugin_dir_path( __FILE__ ) . 'class-nexter-ext-image-cron.php';
 		new Nexter_Ext_Image_Cron();
 
@@ -440,61 +502,112 @@ class Nexter_Ext_Image_Upload_Optimization {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_media_convert_script' ) );
 		add_action( 'elementor/editor/after_enqueue_scripts', array( $this, 'enqueue_media_convert_script_elementor_editor' ) );
 		add_action( 'elementor/preview/enqueue_scripts', array( $this, 'enqueue_media_convert_script_elementor_preview' ) );
-		// Serve optimised URL when nxt_optimized_file exists
+		// Serve optimised URL when nxt_optimized_file exists.
 		add_filter( 'wp_get_attachment_url', array( $this, 'filter_attachment_url' ), 10, 2 );
 		add_filter( 'wp_get_attachment_image_src', array( $this, 'filter_attachment_image_src' ), 10, 4 );
-		// Media Library grid and REST: rewrite attachment data so thumbnails
+		// Media Library grid and REST: rewrite attachment data so thumbnails.
 		add_filter( 'wp_prepare_attachment_for_js', array( $this, 'filter_attachment_for_js' ), 10, 3 );
 		add_filter( 'rest_prepare_attachment', array( $this, 'filter_rest_attachment' ), 10, 3 );
 		// Direct Replacement : replace img/background URLs in content with .webp/.avif (delegated to frontend replacement).
 		add_action( 'init', array( $this->frontend_replacement, 'register_direct_replacement_hooks' ), 20 );
 
-		// Media Library List View Customization
+		// Media Library List View Customization.
 		add_filter( 'manage_media_columns', array( $this, 'add_optimize_column_header' ) );
 		add_action( 'manage_media_custom_column', array( $this, 'add_optimize_column_content' ), 10, 2 );
 		add_action( 'admin_head', array( $this, 'add_admin_list_styles' ) );
 	}
 
+	/**
+	 * Register direct replacement hooks.
+	 */
 	public function register_direct_replacement_hooks() {
 		$this->frontend_replacement->register_direct_replacement_hooks();
 	}
 
+	/**
+	 * Start direct replacement buffer.
+	 */
 	public function start_direct_replacement_buffer() {
 		$this->frontend_replacement->start_direct_replacement_buffer();
 	}
 
-	private function get_optimized_url_for_url( $url ) {
+	/**
+	 * Get optimized url for url.
+	 *
+	 * @param mixed $url Url.
+	 */
+	private function get_optimized_url_for_url( $url ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		return false;
 	}
 
+	/**
+	 * Replace img with webp.
+	 *
+	 * @param mixed $content Content.
+	 */
 	public function replace_img_with_webp( $content ) {
 		return $this->frontend_replacement->replace_img_with_webp( $content );
 	}
 
+	/**
+	 * Direct replacement callback.
+	 *
+	 * @param mixed $matches Matches.
+	 */
 	private function direct_replacement_callback( $matches ) {
 		return $matches[0];
 	}
 
+	/**
+	 * Optimize srcset callback.
+	 *
+	 * @param mixed $matches Matches.
+	 */
 	private function optimize_srcset_callback( $matches ) {
 		return $matches[0];
 	}
 
+	/**
+	 * Revert optimized url callback.
+	 *
+	 * @param mixed $matches Matches.
+	 */
 	private function revert_optimized_url_callback( $matches ) {
 		return $matches[0];
 	}
 
+	/**
+	 * Revert srcset urls.
+	 *
+	 * @param mixed $matches Matches.
+	 */
 	private function revert_srcset_urls( $matches ) {
 		return $matches[0];
 	}
 
+	/**
+	 * Replace srcset urls.
+	 *
+	 * @param mixed $matches Matches.
+	 */
 	private function replace_srcset_urls( $matches ) {
 		return $matches[0];
 	}
 
+	/**
+	 * Background replacement callback.
+	 *
+	 * @param mixed $matches Matches.
+	 */
 	private function background_replacement_callback( $matches ) {
 		return $matches[0];
 	}
 
+	/**
+	 * Filter global buffer.
+	 *
+	 * @param mixed $buffer Buffer.
+	 */
 	public function filter_global_buffer( $buffer ) {
 		return $this->frontend_replacement->filter_global_buffer( $buffer );
 	}
@@ -547,7 +660,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 					wp_mkdir_p( dirname( $scaled_backup ) );
 				}
 				if ( ! file_exists( $scaled_backup ) ) {
-					@copy( $file_path, $scaled_backup ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
+					@copy( $file_path, $scaled_backup ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
 				}
 				$pending['original_size']      = $scaled_result['original_size'];
 				$pending['optimized_size']     = $scaled_result['optimized_size'];
@@ -575,7 +688,6 @@ class Nexter_Ext_Image_Upload_Optimization {
 		}
 
 		// Process all thumbnail sizes (medium, large, thumbnail, etc.).
-		// Credit counting: record once after sizes with credits = 1 (original) + number of sizes optimized.
 		$settings           = $this->get_settings();
 		$base_dir           = dirname( $file_path );
 		$upload_dir         = self::get_upload_dir();
@@ -612,7 +724,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 					wp_mkdir_p( $size_backup_parent );
 				}
 				if ( ! file_exists( $size_backup_path ) ) {
-					@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
+					@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
 				}
 				$size_backup_relative = file_exists( $size_backup_path ) ? self::absolute_to_relative_content( $size_backup_path ) : '';
 				$size_result          = $this->process_image( $size_file_path, $settings );
@@ -634,10 +746,9 @@ class Nexter_Ext_Image_Upload_Optimization {
 			$metadata['nxt_optimized_size'] = $total_optimized;
 		}
 
-		// Record optimization credits once: 1 (original) + number of thumbnail sizes optimized = total credits used
-		if ( ! empty( $pending['needs_limit_increment'] ) ) {
-			$credit_count = 1 + ( isset( $metadata['nxt_optimized_sizes'] ) && is_array( $metadata['nxt_optimized_sizes'] ) ? count( $metadata['nxt_optimized_sizes'] ) : 0 );
-			Nexter_Ext_Image_Optimization_Limit::get_instance()->record_optimization( $attachment_id, (int) $total_original, (int) $total_optimized, $credit_count );
+		// Record lifetime stats once.
+		if ( ! empty( $pending['needs_stats_record'] ) ) {
+			Nexter_Ext_Image_Optimization_Limit::get_instance()->record_optimization( $attachment_id, (int) $total_original, (int) $total_optimized );
 		}
 
 		// Standalone marker so the background cron's "unoptimised" query (which checks for the
@@ -700,10 +811,10 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 		$optimized_path_abs = ! empty( $metadata['nxt_optimized_file'] ) ? self::get_absolute_path( $metadata['nxt_optimized_file'] ) : null;
 		$is_optimized       = ( $optimized_path_abs && file_exists( $optimized_path_abs ) );
-		
+
 		$html = '';
 
-		// Shared Styles
+		// Shared Styles.
 		$html .= '<style>
 			.media-types.media-types-required-info {display: none;}
 			.nxt-opt-card { background: #F5F7FE; border: 1px solid #1717CC; border-radius: 8px; padding: 16px; max-width: 100%; box-sizing: border-box; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; }
@@ -731,34 +842,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			
 			.nxt-ext-image-convert-spinner { float: none; vertical-align: middle; margin-left: 5px; }
 
-			.nxt-opt-usage-wrap { margin-top: 20px;}
-			.nxt-opt-usage-hdr { display: flex; justify-content: space-between; font-size: 12px; line-height: 18px; color: #1A1A1A; margin-bottom: 12px; font-weight: 400;}
-			.nxt-opt-progress-bar { height: 6px; background: #D1D1D6; border-radius: 10px; overflow: hidden; margin-bottom: 12px;}
-			.nxt-opt-progress-fill { height: 100%; background: #1717CC; border-radius: 10px; transition: width 0.3s ease;}
-			.nxt-opt-reset-days { display: flex; align-items: center; gap: 6px; color: #666; font-size: 12px;line-height: 1; }
-			.nxt-opt-reset-days svg { width: 14px; height: 14px; }
 		</style>';
-
-		$stats      = Nexter_Ext_Image_Optimization_Limit::get_instance()->get_ui_stats();
-		$show_usage = false; // Usage cap removed: no usage meter shown.
-
-		$usage_count   = (int) ( $stats['monthly_count'] ?? 0 );
-		$usage_limit   = (int) ( $stats['monthly_limit'] ?? 500 );
-		$limit_reached = ( ! empty( $show_usage ) && $usage_count >= $usage_limit );
-
-		$usage_html = '';
-		if ( $show_usage ) {
-			$usage_pct  = $usage_limit > 0 ? min( 100, ( $usage_count / $usage_limit ) * 100 ) : 0;
-			$reset_days = (int) $stats['resets_in_days'];
-			$fill_color = $limit_reached ? '#FF1400' : '#1717CC';
-			
-			$usage_html .= '<div class="nxt-opt-usage-wrap">';
-			$usage_html .= '<div class="nxt-opt-usage-hdr"><span>' . esc_html__( 'Monthly Usage', 'nexter-extension' ) . '</span><span>' . $usage_count . ' / ' . $usage_limit . '</span></div>';
-			$usage_html .= '<div class="nxt-opt-progress-bar"><div class="nxt-opt-progress-fill" style="width: ' . $usage_pct . '%; background: ' . $fill_color . ';"></div></div>';
-			/* translators: %d: Number of days until monthly limit resets */
-			$usage_html .= '<div class="nxt-opt-reset-days"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><g stroke="#666" clip-path="url(#aasdda)"><path d="M8 14.667A6.667 6.667 0 1 0 8 1.334a6.667 6.667 0 0 0 0 13.333Z"/><path stroke-linecap="round" d="M8 4.445v3.556l2.222 2.222"/></g><defs><clipPath id="aasdda"><path fill="#fff" d="M0 0h16v16H0z"/></clipPath></defs></svg>' . sprintf( esc_html__( 'Resets in %d days', 'nexter-extension' ), $reset_days ) . '</div>';
-			$usage_html .= '</div>';
-		}
 
 		if ( $is_optimized ) {
 			$original_size    = isset( $metadata['nxt_main_original_size'] ) ? (int) $metadata['nxt_main_original_size'] : 0;
@@ -777,60 +861,48 @@ class Nexter_Ext_Image_Upload_Optimization {
 			$html .= '<h3>' . esc_html__( 'Image Successfully Optimised', 'nexter-extension' ) . '</h3>';
 			/* translators: 1: Image format (e.g. WebP, AVIF), 2: Percentage of file size reduction */
 			$html .= '<p class="nxt-opt-desc">' . sprintf( esc_html__( 'Your image has been optimised and converted to %1$s format, reducing file size by %2$s%%.', 'nexter-extension' ), esc_html( $format_upper ), esc_html( number_format_i18n( $saved_pct, 2 ) ) ) . '</p>';
-			$html .= '</div>'; // nxt-opt-title-grp
-			$html .= '</div>'; // nxt-opt-header
+			$html .= '</div>'; // nxt-opt-title-grp.
+			$html .= '</div>'; // nxt-opt-header.
 
 			$html .= '<div class="nxt-opt-stats">';
 			$html .= '<div class="nxt-opt-row"><span>' . esc_html__( 'Original Size', 'nexter-extension' ) . '</span><span style="color: #1A1A1A">' . esc_html( size_format( $original_size, 2 ) ) . '</span></div>';
 			$html .= '<div class="nxt-opt-row"><span>' . esc_html__( 'Optimised Size', 'nexter-extension' ) . '</span><span class="nxt-opt-val-green">' . esc_html( size_format( $optimized_size, 2 ) ) . '</span></div>';
-			$html .= '</div>'; // nxt-opt-stats
+			$html .= '</div>'; // nxt-opt-stats.
 
 			$html .= '<div class="nxt-opt-btn-wrap">';
-			if ( $limit_reached ) {
-				$html .= '<a href="https://nexterwp.com/pricing/" target="_blank" class="nxt-ext-image-upgrade-btn nxt-opt-primary-btn">' . esc_html__( 'Upgrade Pro', 'nexter-extension' ) . '</a>';
-			} else {
-				$html .= '<button type="button" class="button nxt-ext-image-convert-btn" data-attachment-id="' . esc_attr( $post->ID ) . '">';
-				$html .= esc_html__( 'Re-convert Image', 'nexter-extension' );
-				$html .= '</button>';
-				$html .= '<span class="nxt-ext-image-convert-spinner spinner" style="display:none;position:absolute;right:10px;top:8px;"></span>';
-				$html .= '<div class="nxt-ext-image-convert-message"></div>';
-			}
-			$html .= '</div>'; // nxt-opt-btn-wrap
+			$html .= '<button type="button" class="button nxt-ext-image-convert-btn" data-attachment-id="' . esc_attr( $post->ID ) . '">';
+			$html .= esc_html__( 'Re-convert Image', 'nexter-extension' );
+			$html .= '</button>';
+			$html .= '<span class="nxt-ext-image-convert-spinner spinner" style="display:none;position:absolute;right:10px;top:8px;"></span>';
+			$html .= '<div class="nxt-ext-image-convert-message"></div>';
+			$html .= '</div>'; // nxt-opt-btn-wrap.
 
-			$html .= $usage_html;
-
-			$html .= '</div>'; // nxt-opt-card
+			$html .= '</div>'; // nxt-opt-card.
 		} else {
-			// Unoptimised state: New Card Design
+			// Unoptimised state: New Card Design.
 			$html .= '<div class="nxt-opt-card">';
 			$html .= '<div class="nxt-opt-header">';
 			$html .= '<div class="nxt-opt-icon"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="12" fill="none" viewBox="0 0 11 12"><path stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.05" d="M1.052 6.827a.525.525 0 0 1-.41-.856L5.84.616a.263.263 0 0 1 .451.242l-1.008 3.16a.525.525 0 0 0 .494.709h3.675a.525.525 0 0 1 .41.856l-5.198 5.355a.262.262 0 0 1-.452-.242l1.008-3.16a.525.525 0 0 0-.493-.71z"/></svg></div>';
 			$html .= '<div class="nxt-opt-title-grp">';
 			$html .= '<h3>' . esc_html__( 'Image Needs To Be Optimised', 'nexter-extension' ) . '</h3>';
 			$html .= '<p class="nxt-opt-desc">' . esc_html__( 'Optimising this image will reduce its file size and help the page load faster with Nexter Image Optimiser.', 'nexter-extension' ) . '</p>';
-			$html .= '</div>'; // nxt-opt-title-grp
-			$html .= '</div>'; // nxt-opt-header
+			$html .= '</div>'; // nxt-opt-title-grp.
+			$html .= '</div>'; // nxt-opt-header.
 
 			$html .= '<div class="nxt-opt-btn-wrap">';
-			if ( $limit_reached ) {
-				$html .= '<a href="https://nexterwp.com/pricing/" target="_blank" class="button nxt-ext-image-upgrade-btn nxt-opt-primary-btn" style="text-decoration:none; display:flex; align-items:center; justify-content:center;">' . esc_html__( 'Upgrade Pro', 'nexter-extension' ) . '</a>';
-			} else {
-				$html .= '<button type="button" class="button nxt-ext-image-convert-btn nxt-opt-primary-btn" data-attachment-id="' . esc_attr( $post->ID ) . '">';
-				$html .= esc_html__( 'Optimise Image', 'nexter-extension' );
-				$html .= '</button>';
-				$html .= '<span class="nxt-ext-image-convert-spinner spinner" style="display:none;position:absolute;right:10px;top:8px;"></span>';
-				$html .= '<div class="nxt-ext-image-convert-message"></div>';
-			}
-			$html .= '</div>'; // nxt-opt-btn-wrap
+			$html .= '<button type="button" class="button nxt-ext-image-convert-btn nxt-opt-primary-btn" data-attachment-id="' . esc_attr( $post->ID ) . '">';
+			$html .= esc_html__( 'Optimise Image', 'nexter-extension' );
+			$html .= '</button>';
+			$html .= '<span class="nxt-ext-image-convert-spinner spinner" style="display:none;position:absolute;right:10px;top:8px;"></span>';
+			$html .= '<div class="nxt-ext-image-convert-message"></div>';
+			$html .= '</div>'; // nxt-opt-btn-wrap.
 
-			$html .= $usage_html;
-
-			$html .= '</div>'; // nxt-opt-card
+			$html .= '</div>'; // nxt-opt-card.
 		}
 
 		$new_form_fields = array();
-		
-		// Rebuild fields, substituting URL if optimised
+
+		// Rebuild fields, substituting URL if optimised.
 		foreach ( $form_fields as $key => $field ) {
 			if ( 'nxt_ext_image_convert' === $key || 'nxt_ext_image_optimization' === $key ) {
 				continue;
@@ -844,20 +916,20 @@ class Nexter_Ext_Image_Upload_Optimization {
 			$new_form_fields[ $key ] = $field;
 		}
 
-		// Inject our field
+		// Inject our field.
 		if ( $is_optimized ) {
 			$new_form_fields['nxt_ext_image_optimization'] = array(
 				'label' => '',
-				'input' => 'html', // Media Modal uses 'html' input type to render raw HTML
+				'input' => 'html', // Media Modal uses 'html' input type to render raw HTML.
 				'html'  => $html,
 				'value' => '',
 			);
 		} else {
 			$new_form_fields['nxt_ext_image_convert'] = array(
-				'label' => '', // No label for button
+				'label' => '', // No label for button.
 				'input' => 'html',
 				'html'  => $html,
-				'value' => '', // value not used for html input
+				'value' => '', // value not used for html input.
 			);
 		}
 
@@ -908,12 +980,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			'successDesc'         => __( 'Your image has been optimised and converted to %1$s format, reducing file size by %2$s%.', 'nexter-extension' ),
 			'originalSizeLabel'   => __( 'Original Size', 'nexter-extension' ),
 			'optimizedSizeLabel'  => __( 'Optimised Size', 'nexter-extension' ),
-			'monthlyUsageLabel'   => __( 'Monthly Usage', 'nexter-extension' ),
-			/* translators: %d: Number of days until monthly limit resets */
-			'resetsInDaysLabel'   => __( 'Resets in %d days', 'nexter-extension' ),
 			'reconvertLabel'      => __( 'Re-convert Image', 'nexter-extension' ),
-			'upgradeLabel'        => __( 'Upgrade Pro', 'nexter-extension' ),
-			'upgradeUrl'          => 'https://nexterwp.com/pricing/',
 			'imageOptimisedLabel' => __( 'Image Optimised', 'nexter-extension' ),
 			/* translators: %s: Amount the image is smaller (e.g. "45%") */
 			'smallerLabel'        => __( '%s smaller', 'nexter-extension' ),
@@ -936,6 +1003,8 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 	/**
 	 * Pre-filter to fix image orientation from EXIF before processing.
+	 *
+	 * @param mixed $file File.
 	 */
 	public function prefilter_fix_orientation( $file ) {
 		$ext = strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) );
@@ -947,6 +1016,8 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 	/**
 	 * Fix orientation after upload (for EXIF-capable types).
+	 *
+	 * @param mixed $file File.
 	 */
 	public function fix_orientation_on_save( $file ) {
 		$ext = strtolower( pathinfo( $file['file'], PATHINFO_EXTENSION ) );
@@ -965,7 +1036,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		if ( ! file_exists( $path ) || ! is_readable( $path ) || ! function_exists( 'exif_read_data' ) ) {
 			return;
 		}
-		$exif = @exif_read_data( $path );
+		$exif = @exif_read_data( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 		if ( empty( $exif['Orientation'] ) || (int) $exif['Orientation'] <= 1 ) {
 			return;
 		}
@@ -976,15 +1047,32 @@ class Nexter_Ext_Image_Upload_Optimization {
 		$angle = 0;
 		$flip  = false;
 		switch ( (int) $exif['Orientation'] ) {
-			case 2: $flip = array( false, true ); break;
-			case 3: $angle = -180; break;
-			case 4: $flip = array( true, false ); break;
-			case 5: $angle = -90; $flip = array( false, true ); break;
-			case 6: $angle = -90; break;
-			case 7: $angle = -270; $flip = array( false, true ); break;
+			case 2:
+				$flip = array( false, true );
+				break;
+			case 3:
+				$angle = -180;
+				break;
+			case 4:
+				$flip = array( true, false );
+				break;
+			case 5:
+				$angle = -90;
+				$flip  = array( false, true );
+				break;
+			case 6:
+				$angle = -90;
+				break;
+			case 7:
+				$angle = -270;
+				$flip  = array( false, true );
+				break;
 			case 8:
-			case 9: $angle = -270; break;
-			default: return;
+			case 9:
+				$angle = -270;
+				break;
+			default:
+				return;
 		}
 		if ( $angle !== 0 ) {
 			$editor->rotate( $angle );
@@ -1019,7 +1107,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		if ( $max_size > 0 && $file_size > $max_size ) {
 			return $upload;
 		}
-		
+
 		$settings = $this->get_settings();
 		if ( ! $settings['enabled'] || ! $settings['auto_convert'] ) {
 			return $upload;
@@ -1031,7 +1119,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		// fire reliably (blocked loopback on many shared hosts / LiteSpeed / staging) meant uploaded
 		// images were never optimised. "Run in Background" now governs only the automatic conversion
 		// of the EXISTING media library backlog (see Nexter_Ext_Image_Cron), not new uploads.
-		// (Oversized files are still skipped above via nexter_image_optimizer_max_file_size.)
+		// (Oversized files are still skipped above via nexter_image_optimizer_max_file_size.).
 
 		// Only optimise source raster formats. Already next-gen uploads (.webp / .avif) are skipped by
 		// extension — re-encoding them would create broken "name.webp.webp" / "name.avif.avif" files.
@@ -1044,16 +1132,9 @@ class Nexter_Ext_Image_Upload_Optimization {
 			return $upload;
 		}
 
-		$limit_handler = Nexter_Ext_Image_Optimization_Limit::get_instance();
-		// For new uploads we don't have attachment ID yet, so we use 0 or skip ID check.
-		// image_upload_handler runs before attachment is created.
-		if ( $limit_handler->is_limit_reached() ) {
-			return $upload;
-		}
-
 		$this->create_optimizer_folders();
 		$result = $this->process_image( $upload['file'], $settings );
-		
+
 		if ( $result && ! empty( $result['success'] ) && ! empty( $result['file'] ) ) {
 			$original_path      = $upload['file'];
 			$optimized_path     = $result['file'];
@@ -1072,7 +1153,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 				wp_mkdir_p( $backup_parent );
 			}
 			if ( ! file_exists( $backup_path ) && file_exists( $original_path ) ) {
-				@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- writes to wp-content/nexter-optimizer, outside the plugin folder.
+				@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
 			}
 			$backup_relative = '';
 			if ( file_exists( $backup_path ) ) {
@@ -1082,44 +1163,93 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 			// Keep original in uploads; store pending metadata for wp_generate_attachment_metadata.
 			self::$pending_upload_metadata[ wp_normalize_path( $original_path ) ] = array(
-				'original_size'         => $result['original_size'],
-				'optimized_size'        => $result['optimized_size'],
-				'original_relative'     => $original_relative,
-				'optimized_relative'    => $optimized_relative,
-				'format'                => $result['format'],
-				'original_mime'         => isset( $result['original_mime'] ) ? $result['original_mime'] : $upload['type'],
-				'backup_relative'       => $backup_relative,
-				'needs_limit_increment' => true,
+				'original_size'      => $result['original_size'],
+				'optimized_size'     => $result['optimized_size'],
+				'original_relative'  => $original_relative,
+				'optimized_relative' => $optimized_relative,
+				'format'             => $result['format'],
+				'original_mime'      => isset( $result['original_mime'] ) ? $result['original_mime'] : $upload['type'],
+				'backup_relative'    => $backup_relative,
+				'needs_stats_record' => true,
 			);
 			// Do not change $upload['file'] or $upload['url'] — attachment stays as original; rewrite will serve optimised.
 		}
 		return $upload;
 	}
 
+	/**
+	 * Process image original.
+	 *
+	 * @param mixed $file_path File path.
+	 * @param mixed $settings  Settings.
+	 */
 	public function process_image_original( $file_path, $settings ) {
 		return $this->processor->process_image_original( $file_path, $settings );
 	}
 
-	private function process_image_original_imagick( $file_path, $settings, $original_size, $output_path ) {
+	/**
+	 * Process image original imagick.
+	 *
+	 * @param mixed $file_path     File path.
+	 * @param mixed $settings      Settings.
+	 * @param mixed $original_size Original size.
+	 * @param mixed $output_path   Output path.
+	 */
+	private function process_image_original_imagick( $file_path, $settings, $original_size, $output_path ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		return $this->processor->process_image_original( $file_path, $settings );
 	}
 
-	private function process_image_original_gd( $file_path, $settings, $original_size, $output_path ) {
+	/**
+	 * Process image original gd.
+	 *
+	 * @param mixed $file_path     File path.
+	 * @param mixed $settings      Settings.
+	 * @param mixed $original_size Original size.
+	 * @param mixed $output_path   Output path.
+	 */
+	private function process_image_original_gd( $file_path, $settings, $original_size, $output_path ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		return $this->processor->process_image_original( $file_path, $settings );
 	}
 
+	/**
+	 * Process image.
+	 *
+	 * @param mixed $file_path File path.
+	 * @param mixed $settings  Settings.
+	 */
 	public function process_image( $file_path, $settings ) {
 		return $this->processor->process_image( $file_path, $settings );
 	}
 
-	private function process_image_imagick( $file_path, $settings, $original_size, $base_output_path ) {
+	/**
+	 * Process image imagick.
+	 *
+	 * @param mixed $file_path        File path.
+	 * @param mixed $settings         Settings.
+	 * @param mixed $original_size    Original size.
+	 * @param mixed $base_output_path Base output path.
+	 */
+	private function process_image_imagick( $file_path, $settings, $original_size, $base_output_path ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		return $this->processor->process_image( $file_path, $settings );
 	}
 
-	private function process_image_gd( $file_path, $settings, $original_size, $base_output_path ) {
+	/**
+	 * Process image gd.
+	 *
+	 * @param mixed $file_path        File path.
+	 * @param mixed $settings         Settings.
+	 * @param mixed $original_size    Original size.
+	 * @param mixed $base_output_path Base output path.
+	 */
+	private function process_image_gd( $file_path, $settings, $original_size, $base_output_path ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		return $this->processor->process_image( $file_path, $settings );
 	}
 
+	/**
+	 * Fix imagick orientation.
+	 *
+	 * @param mixed $imagick Imagick.
+	 */
 	private function fix_imagick_orientation( $imagick ) {
 		// Delegated to Nxt_Image_Processor.
 	}
@@ -1159,7 +1289,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 	/**
 	 * Get optimised URL for an attachment (and optionally a specific size); uses per-request cache.
 	 *
-	 * @param int         $attachment_id Attachment ID.
+	 * @param int          $attachment_id Attachment ID.
 	 * @param string|array $size         Optional. Image size name ('full', 'medium', etc.) or array; default 'full'.
 	 * @return string|false Optimised URL or false if not available.
 	 */
@@ -1358,7 +1488,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 	 * @param bool         $icon           Icon.
 	 * @return array|false
 	 */
-	public function filter_attachment_image_src( $image, $attachment_id, $size, $icon ) {
+	public function filter_attachment_image_src( $image, $attachment_id, $size, $icon ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		if ( ! $image || ! is_array( $image ) || empty( $image[0] ) ) {
 			return $image;
 		}
@@ -1382,8 +1512,8 @@ class Nexter_Ext_Image_Upload_Optimization {
 	 * Filter attachment data for JS (Media Library grid/list). Rewrites url and sizes[].url to optimised .webp/.avif.
 	 * thumbnails load in admin.
 	 *
-	 * @param array      $response   Attachment data for JS.
-	 * @param WP_Post    $attachment Attachment post.
+	 * @param array       $response   Attachment data for JS.
+	 * @param WP_Post     $attachment Attachment post.
 	 * @param array|false $meta      Attachment metadata (optional).
 	 * @return array
 	 */
@@ -1410,7 +1540,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		if ( ! $original_file ) {
 			return $response;
 		}
-		
+
 		$format          = isset( $metadata['nxt_optimized_format'] ) ? $metadata['nxt_optimized_format'] : 'webp';
 		$optimized_url   = ( 'original' === $format )
 			? $this->get_output_url( $original_file )
@@ -1439,7 +1569,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			$response['filesizeHumanReadable'] = size_format( $optimized_size_bytes, 2 );
 		}
 		if ( $optimized_path && file_exists( $optimized_path ) && function_exists( 'getimagesize' ) ) {
-			$dims = @getimagesize( $optimized_path );
+			$dims = @getimagesize( $optimized_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 			if ( ! empty( $dims[0] ) && ! empty( $dims[1] ) ) {
 				$response['width']  = (int) $dims[0];
 				$response['height'] = (int) $dims[1];
@@ -1493,8 +1623,8 @@ class Nexter_Ext_Image_Upload_Optimization {
 			echo '—';
 			return;
 		}
-		
-		// Check exclusions
+
+		// Check exclusions.
 		$settings  = $this->get_settings();
 		$file_path = get_attached_file( $post_id );
 		if ( $file_path && $this->is_path_excluded( $file_path, $settings['exclude_paths'] ) ) {
@@ -1512,7 +1642,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		if ( ! is_array( $metadata ) ) {
 			$metadata = get_post_meta( $post_id, '_wp_attachment_metadata', true );
 		}
-		
+
 		$is_optimized = false;
 		if ( is_array( $metadata ) && ! empty( $metadata['nxt_optimized_file'] ) ) {
 			$opt_path = self::get_absolute_path( $metadata['nxt_optimized_file'] );
@@ -1523,23 +1653,23 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 		if ( $is_optimized ) {
 			echo '<div class="nxt-opt-status-wrap">';
-			// Success Text
+			// Success Text.
 			echo '<div style="font-size:13px;color:#1a1a1a;margin-bottom:2px;">' . esc_html__( 'Image Optimised', 'nexter-extension' ) . '</div>';
-			
-			// Details
+
+			// Details.
 			$original_size  = isset( $metadata['nxt_main_original_size'] ) ? (int) $metadata['nxt_main_original_size'] : 0;
 			$optimized_size = isset( $metadata['nxt_main_optimized_size'] ) ? (int) $metadata['nxt_main_optimized_size'] : 0;
 			if ( $original_size > 0 ) {
 				$saved     = $original_size - $optimized_size;
 				$saved_pct = round( ( $saved / $original_size ) * 100, 2 );
-				
-				// Percentage in Blue
+
+				// Percentage in Blue.
 				/* translators: %s: Amount the image is smaller (e.g. "45%") */
 				echo '<div style="font-size:13px;color:#1717cc;">' . esc_html( sprintf( __( '%s smaller', 'nexter-extension' ), number_format_i18n( $saved_pct, 2 ) . '%' ) ) . '</div>';
 			}
 			echo '</div>';
 		} else {
-			// Button for Optimisation (Blue filled button with lightning icon)
+			// Button for Optimisation (Blue filled button with lightning icon).
 			echo '<div class="nxt-ext-image-convert-wrapper">';
 			echo '<button type="button" class="nxt-ext-image-convert-btn" data-attachment-id="' . esc_attr( $post_id ) . '" style="background: #1717CC; border-radius: 4px; border: none; padding: 6px 12px; color: #fff; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; transition: background 0.2s;width:100%;justify-content:center;">';
 			echo '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="12" fill="none" viewBox="0 0 10 12"><path d="M4.333 11.333L9 5.333H5.667L6.333 0.666992L1.667 6.66699H5L4.333 11.333Z" stroke="white" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1575,7 +1705,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 	 * @param WP_REST_Request  $request Request.
 	 * @return WP_REST_Response
 	 */
-	public function filter_rest_attachment( $response, $post, $request ) {
+	public function filter_rest_attachment( $response, $post, $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		if ( ! isset( $response->data['source_url'] ) ) {
 			return $response;
 		}
@@ -1636,68 +1766,70 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 	/**
 	 * AJAX: Convert a single attachment to optimised format (WebP/AVIF) from Media edit.
+	 *
+	 * @param mixed $attachment_id Attachment id.
 	 */
 	public function get_optimization_skip_reason( $attachment_id ) {
 		if ( ! $attachment_id ) {
 			return array(
-			'skip'    => true,
-			'message' => __( 'Invalid attachment ID.', 'nexter-extension' )
+				'skip'    => true,
+				'message' => __( 'Invalid attachment ID.', 'nexter-extension' ),
 			);
 		}
 
 		$file_path = get_attached_file( $attachment_id );
 		if ( ! $file_path || ! file_exists( $file_path ) ) {
 			return array(
-			'skip'    => true,
-			'message' => __( 'File not found.', 'nexter-extension' )
+				'skip'    => true,
+				'message' => __( 'File not found.', 'nexter-extension' ),
 			);
 		}
 
 		$file_size = filesize( $file_path );
 		if ( false === $file_size || $file_size < 1 ) {
 			return array(
-			'skip'    => true,
-			'message' => __( 'File is empty or invalid. Skipped.', 'nexter-extension' )
+				'skip'    => true,
+				'message' => __( 'File is empty or invalid. Skipped.', 'nexter-extension' ),
 			);
 		}
 
 		$max_size = apply_filters( 'nexter_image_optimizer_max_file_size', 20 * 1024 * 1024 );
 		if ( $max_size > 0 && $file_size > $max_size ) {
 			return array(
-			'skip'    => true,
-			/* translators: %s: Maximum file size (e.g. "20 MB") */
-			'message' => sprintf( __( 'File exceeds maximum size for optimisation (%s). Skipped.', 'nexter-extension' ), size_format( $max_size ) )
+				'skip'    => true,
+				/* translators: %s: Maximum file size (e.g. "20 MB") */
+				'message' => sprintf( __( 'File exceeds maximum size for optimisation (%s). Skipped.', 'nexter-extension' ), size_format( $max_size ) ),
 			);
 		}
 
 		$mime_type = get_post_mime_type( $attachment_id );
 		if ( 'image/webp' === $mime_type || 'image/avif' === $mime_type ) {
 			return array(
-			'skip'    => true,
-			'message' => __( 'Already optimised.', 'nexter-extension' )
+				'skip'    => true,
+				'message' => __( 'Already optimised.', 'nexter-extension' ),
 			);
 		}
 
 		$valid_mimes = array( 'image/jpeg', 'image/jpg', 'image/png', 'image/gif' );
 		if ( ! in_array( $mime_type, $valid_mimes, true ) ) {
 			return array(
-			'skip'    => true,
-			'message' => __( 'Unsupported image format. Skipped.', 'nexter-extension' )
+				'skip'    => true,
+				'message' => __( 'Unsupported image format. Skipped.', 'nexter-extension' ),
 			);
 		}
 
 		$settings = $this->get_settings();
 		if ( $file_path && $this->is_path_excluded( $file_path, $settings['exclude_paths'] ) ) {
 			return array(
-			'skip'    => true,
-			'message' => __( 'Image path is excluded from optimisation in settings. Skipped.', 'nexter-extension' )
+				'skip'    => true,
+				'message' => __( 'Image path is excluded from optimisation in settings. Skipped.', 'nexter-extension' ),
 			);
 		}
 
 		if ( ! $settings['enabled'] ) {
 			return array(
-			'skip'    => true,
-			'message' => __( 'Image Optimisation is disabled.', 'nexter-extension' )
+				'skip'    => true,
+				'message' => __( 'Image Optimisation is disabled.', 'nexter-extension' ),
 			);
 		}
 
@@ -1707,17 +1839,8 @@ class Nexter_Ext_Image_Upload_Optimization {
 		$can_optimize = $has_imagick || $has_webp || ( $has_gd && 'original' === ( isset( $settings['output_format'] ) ? $settings['output_format'] : 'webp' ) );
 		if ( ! $can_optimize ) {
 			return array(
-			'skip'    => true,
-			'message' => __( 'Imagick or GD is required for image optimisation. Skipped.', 'nexter-extension' )
-			);
-		}
-
-		$limit_handler = Nexter_Ext_Image_Optimization_Limit::get_instance();
-		if ( ! $limit_handler->can_optimize( $attachment_id ) ) {
-			return array(
-			'skip'    => true,
-			/* translators: %d: Monthly image optimisation limit */
-			'message' => sprintf( __( 'Monthly Optimisation limit reached (%d images). Upgrade to Pro for unlimited Optimisation.', 'nexter-extension' ), $limit_handler->get_monthly_limit() )
+				'skip'    => true,
+				'message' => __( 'Imagick or GD is required for image optimisation. Skipped.', 'nexter-extension' ),
 			);
 		}
 
@@ -1758,7 +1881,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			wp_mkdir_p( $backup_parent );
 		}
 		if ( ! file_exists( $backup_path ) && file_exists( $source_path ) ) {
-			@copy( $source_path, $backup_path );
+			@copy( $source_path, $backup_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 		}
 
 		return file_exists( $backup_path ) ? self::absolute_to_relative_content( $backup_path ) : '';
@@ -1829,6 +1952,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 		// This used to convert the original and every thumbnail size in one request, which ran the
 		// PHP worker out of memory or time on large libraries and reached the browser as a 503.
+
 		if ( function_exists( 'wp_raise_memory_limit' ) ) {
 			wp_raise_memory_limit( 'image' );
 		}
@@ -1952,7 +2076,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 		$sizes_count   = count( $metadata['nxt_optimized_sizes'] ) + 1;
 		$limit_handler = Nexter_Ext_Image_Optimization_Limit::get_instance();
-		$limit_handler->record_optimization( $attachment_id, $total_original, $total_optimized, $sizes_count );
+		$limit_handler->record_optimization( $attachment_id, $total_original, $total_optimized );
 
 		$this->is_bulk_run = false;
 
@@ -1971,7 +2095,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			'total'           => $total,
 		);
 
-		// Always include fresh stats for UI update
+		// Always include fresh stats for UI update.
 		$data['stats'] = $limit_handler->get_ui_stats();
 
 		wp_send_json_success( $data );
@@ -2059,7 +2183,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 			$restore_target = get_attached_file( $attachment_id );
 			if ( ! $restore_target ) {
-				$failed++;
+				++$failed;
 				continue;
 			}
 			$restore_target = wp_normalize_path( $restore_target );
@@ -2070,8 +2194,8 @@ class Nexter_Ext_Image_Upload_Optimization {
 				if ( ! is_dir( $target_dir ) ) {
 					wp_mkdir_p( $target_dir );
 				}
-				if ( ! @copy( $backup_path, $restore_target ) ) {
-					$failed++;
+				if ( ! @copy( $backup_path, $restore_target ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
+					++$failed;
 					continue;
 				}
 			}
@@ -2109,7 +2233,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 						if ( ! is_dir( $size_target_dir ) ) {
 							wp_mkdir_p( $size_target_dir );
 						}
-						@copy( $size_backup_path, $size_target_path );
+						@copy( $size_backup_path, $size_target_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 					}
 					if ( ! empty( $metadata['nxt_optimized_sizes'][ $size_name ]['file'] ) ) {
 						$size_opt_path = self::get_absolute_path( $metadata['nxt_optimized_sizes'][ $size_name ]['file'] );
@@ -2133,25 +2257,25 @@ class Nexter_Ext_Image_Upload_Optimization {
 			wp_cache_delete( $attachment_id, 'post_meta' );
 			clean_post_cache( $attachment_id );
 
-			// Record restoration in statistics
+			// Record restoration in statistics.
 			$orig_size = (int) ( $metadata['nxt_main_original_size'] ?? 0 );
 			$opt_size  = (int) ( $metadata['nxt_main_optimized_size'] ?? 0 );
 			Nexter_Ext_Image_Optimization_Limit::get_instance()->record_restoration( $attachment_id, $orig_size, $opt_size );
 
-			$restored++;
+			++$restored;
 		}
 
 		// Clear direct replacement cache after restore to ensure frontend uses original URLs
-		// This prevents stale optimised URLs from being used after optimised files are deleted
+		// This prevents stale optimised URLs from being used after optimised files are deleted.
 		self::$direct_replacement_cache = array();
 
 		wp_send_json_success(
 			array(
-			'restored' => $restored,
-			'failed'   => $failed,
-			/* translators: 1: Number of images restored, 2: Number of images that failed to restore */
-			'message'  => sprintf( __( 'Restored %1$d images. %2$d failed.', 'nexter-extension' ), $restored, $failed ),
-			) 
+				'restored' => $restored,
+				'failed'   => $failed,
+				/* translators: 1: Number of images restored, 2: Number of images that failed to restore */
+				'message'  => sprintf( __( 'Restored %1$d images. %2$d failed.', 'nexter-extension' ), $restored, $failed ),
+			)
 		);
 	}
 }

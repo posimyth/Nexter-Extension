@@ -7,11 +7,12 @@
  * @package Nexter Extensions
  * @since 1.0.0
  */
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-//Get header 
+// Get header.
 get_header();
 
 /*
@@ -19,5 +20,5 @@ get_header();
  */
 do_action( 'nexter_pages_hooks_template' );
 
-//Get Footer
+// Get Footer.
 get_footer();

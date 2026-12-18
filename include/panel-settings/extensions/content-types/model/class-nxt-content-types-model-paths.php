@@ -11,10 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Model_Paths
  */
 class Nxt_Content_Types_Model_Paths {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/** Directory under wp-content/. Never inside the plugin — plugin writes are wiped on update. */
 	const DIR_NAME = 'nexter-model';

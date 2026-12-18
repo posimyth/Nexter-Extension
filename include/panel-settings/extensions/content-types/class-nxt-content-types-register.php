@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * Conditionally register Custom Post Types and Taxonomies from nxt_content_types posts.
  * Optimized: minimal DB load, caching, secure validation. Only runs when needed.
@@ -12,10 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Register
  */
 class Nxt_Content_Types_Register {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	const CACHE_GROUP   = 'nxt_content_types';
 	const CACHE_KEY_CPT = 'nxt_registered_cpt';
@@ -218,7 +220,7 @@ class Nxt_Content_Types_Register {
 	 * @param WP_Post $post    Post object (optional).
 	 * @param bool    $update  Whether this is an existing post update (optional).
 	 */
-	public function flush_cache( $post_id = 0, $post = null, $update = false ) {
+	public function flush_cache( $post_id = 0, $post = null, $update = false ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		Nxt_Content_Types_Definitions_Repository::get_instance()->flush();
 	}
 
@@ -829,7 +831,7 @@ class Nxt_Content_Types_Register {
 		 * @param string $key      Post type key.
 		 * @param array  $args      Sanitized definition args.
 		 */
-		$cpt_args = apply_filters( 'nxt/register_post_type_args', $cpt_args, $key, $args );
+		$cpt_args = apply_filters( 'nxt/register_post_type_args', $cpt_args, $key, $args ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 
 		$object = register_post_type( $key, $cpt_args );
 
@@ -840,7 +842,7 @@ class Nxt_Content_Types_Register {
 		 * @param WP_Post_Type|WP_Error $object Result of register_post_type().
 		 * @param array                 $args   Sanitized definition args.
 		 */
-		do_action( 'nxt/registered_post_type', $key, $object, $args );
+		do_action( 'nxt/registered_post_type', $key, $object, $args ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 	}
 
 	/**
@@ -966,7 +968,7 @@ class Nxt_Content_Types_Register {
 		 * @param string $key    Taxonomy key.
 		 * @param array  $args   Sanitized definition args.
 		 */
-		$params = apply_filters( 'nxt/register_taxonomy_args', $params, $key, $args );
+		$params = apply_filters( 'nxt/register_taxonomy_args', $params, $key, $args ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 
 		$object = register_taxonomy( $key, $args['object_type'], $params );
 
@@ -992,7 +994,7 @@ class Nxt_Content_Types_Register {
 		 * @param WP_Taxonomy|WP_Error  $object Result of register_taxonomy().
 		 * @param array                 $args   Sanitized definition args.
 		 */
-		do_action( 'nxt/registered_taxonomy', $key, $object, $args );
+		do_action( 'nxt/registered_taxonomy', $key, $object, $args ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 	}
 
 	/**

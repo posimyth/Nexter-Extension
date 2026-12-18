@@ -14,12 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 nexter_ext_register_ability(
 	'nexter/apply-changes',
 	array(
-		'label'               => __( 'Apply Changes as One Batch', 'nexter-extension' ),
-		'description'         => __(
+		'label'            => __( 'Apply Changes as One Batch', 'nexter-extension' ),
+		'description'      => __(
 			'Runs several Nexter write abilities in the order given, under a single lock and a single batch id, and returns one combined undo list.',
 			'nexter-extension',
 		),
-		'input_schema'        => array(
+		'input_schema'     => array(
 			'type'                 => 'object',
 			'properties'           => array(
 				'steps'         => array(
@@ -61,7 +61,7 @@ nexter_ext_register_ability(
 			'required'             => array( 'steps' ),
 			'additionalProperties' => false,
 		),
-		'output_schema'       => array(
+		'output_schema'    => array(
 			'type'       => 'object',
 			'properties' => array(
 				'success'   => array( 'type' => 'boolean' ),
@@ -72,8 +72,8 @@ nexter_ext_register_ability(
 				'undo'      => array( 'type' => 'array' ),
 			),
 		),
-		'execute_callback'    => 'nexter_mcp_apply_changes',
-		'meta'                => array(
+		'execute_callback' => 'nexter_mcp_apply_changes',
+		'meta'             => array(
 			'mode'           => 'write',
 			'targets_object' => false,
 			'show_in_rest'   => true,
@@ -211,7 +211,7 @@ function nexter_mcp_apply_changes( array $input ) {
 				$entry['label'] = $step['label'];
 			}
 			if ( is_wp_error( $result ) ) {
-				$entry['error'] = $result->get_error_code();
+				$entry['error']   = $result->get_error_code();
 				$entry['message'] = $result->get_error_message();
 			} elseif ( is_array( $result ) ) {
 				$entry['result'] = $result;

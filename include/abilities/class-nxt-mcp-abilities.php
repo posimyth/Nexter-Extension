@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * Bootstraps Nexter Extension MCP abilities and their category.
  *
@@ -26,7 +26,7 @@ if ( ! function_exists( 'nexter_mcp_permission_callback' ) ) {
 	 * @param mixed $input Ability input arguments (unused).
 	 * @return bool Whether the current user may use the ability.
 	 */
-	function nexter_mcp_permission_callback( $input = null ) {
+	function nexter_mcp_permission_callback( $input = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		return current_user_can( 'manage_options' );
 	}
 }
@@ -41,15 +41,17 @@ if ( ! function_exists( 'nexter_mcp_code_permission_callback' ) ) {
 	 * @param mixed $input Ability input arguments (unused).
 	 * @return bool
 	 */
-	function nexter_mcp_code_permission_callback( $input = null ) {
+	function nexter_mcp_code_permission_callback( $input = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		return current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
 	}
 }
 
+// phpcs:disable Universal.Files.SeparateFunctionsFromOO.Mixed,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing file layout; splitting would change load order. nxt is the plugin's established prefix.
 /**
  * Registers the Nexter Extension ability category and loads each ability file.
  */
 class Nxt_MCP_Abilities {
+	// phpcs:enable Universal.Files.SeparateFunctionsFromOO.Mixed,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Singleton instance.

@@ -1,21 +1,30 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Extension Deactivate Survey
  *
  * @since 4.2.0
+ *
+ * @package Nexter Extensions
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly
+	exit; // Exit if accessed directly.
 }
 
 if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+	/**
+	 * Class Nxt_Ext_Whats_New.
+	 */
 	class Nxt_Ext_Whats_New {
+		// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 
 		/**
 		 * Member Variable
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
 
@@ -29,7 +38,7 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 		 */
 		public static function get_instance() {
 			if ( ! isset( self::$instance ) ) {
-				self::$instance = new self;
+				self::$instance = new self();
 			}
 			return self::$instance;
 		}
@@ -39,10 +48,10 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 		 */
 		public function __construct() {
 			$this->initialize_notice_data();
-			// Set feed cache first, then check new item
-			add_action( 'admin_init', [ $this, 'nxtext_cache_whats_new_feed' ], 10 );
-			add_action( 'admin_init', [ $this, 'check_and_store_latest_item' ], 15 );
-			add_action( 'wp_ajax_nxtext_fetch_whats_new', [ $this, 'nxtext_fetch_whats_new_data' ] );
+			// Set feed cache first, then check new item.
+			add_action( 'admin_init', array( $this, 'nxtext_cache_whats_new_feed' ), 10 );
+			add_action( 'admin_init', array( $this, 'check_and_store_latest_item' ), 15 );
+			add_action( 'wp_ajax_nxtext_fetch_whats_new', array( $this, 'nxtext_fetch_whats_new_data' ) );
 		}
 
 		/**
@@ -51,10 +60,10 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 		private function initialize_notice_data() {
 			$data = get_option( self::OPTION_NAME );
 			if ( ! is_array( $data ) ) {
-				$data = [
+				$data = array(
 					'menu_notice_count' => 0,
 					'notice_flag'       => 1,
-				];
+				);
 				update_option( self::OPTION_NAME, $data );
 			}
 		}
@@ -66,18 +75,18 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 		 * @return array
 		 */
 		private function sanitize_feed_items( $items ) {
-			$clean = [];
+			$clean = array();
 			foreach ( (array) $items as $item ) {
 				if ( ! is_array( $item ) ) {
 					continue;
 				}
-				$row = [];
+				$row = array();
 				foreach ( $item as $key => $value ) {
 					if ( ! is_scalar( $value ) ) {
 						continue;
 					}
-					if ( in_array( $key, [ 'link', 'image', 'url' ], true ) ) {
-						$row[ $key ] = esc_url_raw( (string) $value, [ 'http', 'https' ] );
+					if ( in_array( $key, array( 'link', 'image', 'url' ), true ) ) {
+						$row[ $key ] = esc_url_raw( (string) $value, array( 'http', 'https' ) );
 					} elseif ( 'desc' === $key || 'content' === $key ) {
 						$row[ $key ] = wp_kses_post( (string) $value );
 					} else {
@@ -96,14 +105,14 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 		 * @return bool
 		 */
 		public static function is_opted_in() {
-			return (bool) apply_filters( 'nxt_ext_whats_new_remote_enabled', 'yes' === get_option( 'nxt_ext_whats_new_optin', 'no' ) );
+			return (bool) apply_filters( 'nxt_ext_whats_new_remote_enabled', 'yes' === get_option( 'nxt_ext_whats_new_optin', 'no' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		}
 
 		/**
 		 * Unified function to fetch or return cached feed data
 		 */
 		private function get_or_fetch_feed_items() {
-			
+
 			$cached = get_transient( self::TRANSIENT_FEED );
 			if ( $cached && is_array( $cached ) ) {
 				return $cached;
@@ -111,22 +120,22 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 
 			// Remote request only after the administrator has explicitly opted in (off by default).
 			if ( ! self::is_opted_in() ) {
-				return [];
+				return array();
 			}
 
-			$response = wp_remote_get( self::FEED_URL, [ 'timeout' => 15 ] );
+			$response = wp_remote_get( self::FEED_URL, array( 'timeout' => 15 ) );
 			if ( is_wp_error( $response ) ) {
-				return [];
+				return array();
 			}
 
 			$body = wp_remote_retrieve_body( $response );
 			$data = json_decode( $body, true );
 
 			if ( ! is_array( $data ) ) {
-				return [];
+				return array();
 			}
 
-			$results = $this->sanitize_feed_items( isset( $data['all'] ) ? $data['all'] : (isset( $data['nexter-extension'] ) ? $data['nexter-extension'] : []) );
+			$results = $this->sanitize_feed_items( isset( $data['all'] ) ? $data['all'] : ( isset( $data['nexter-extension'] ) ? $data['nexter-extension'] : array() ) );
 
 			set_transient( self::TRANSIENT_FEED, $results, 4 * DAY_IN_SECONDS );
 
@@ -137,10 +146,10 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 		 * Caches the feed when the welcome page is accessed
 		 */
 		public function nxtext_cache_whats_new_feed() {
-			if ( empty( $_GET['page'] ) || $_GET['page'] !== 'nexter_welcome' ) {
+			if ( empty( $_GET['page'] ) || $_GET['page'] !== 'nexter_welcome' ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 				return;
 			}
-			$this->get_or_fetch_feed_items(); // Will set the transient if not present
+			$this->get_or_fetch_feed_items(); // Will set the transient if not present.
 		}
 
 		/**
@@ -182,26 +191,25 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 
 			$stored = get_transient( self::TRANSIENT_ITEM );
 			if ( empty( $stored ) || ( isset( $stored['title'] ) && $stored['title'] !== $new_title ) ) {
-				$latest = [
+				$latest = array(
 					'title' => $new_title,
 					'link'  => $new_link,
 					'date'  => $new_date,
-				];
+				);
 				set_transient( self::TRANSIENT_ITEM, $latest, 4 * DAY_IN_SECONDS );
 
-				$data = get_option( self::OPTION_NAME, [] );
+				$data = get_option( self::OPTION_NAME, array() );
 				if ( ! is_array( $data ) ) {
-					$data = [
+					$data = array(
 						'menu_notice_count' => 0,
 						'notice_flag'       => 1,
-					];
+					);
 				}
 
 				$data['notice_flag'] = isset( $data['notice_flag'] ) ? (int) $data['notice_flag'] + 1 : 1;
 				update_option( self::OPTION_NAME, $data );
 			}
 		}
-
 	}
 
 	Nxt_Ext_Whats_New::get_instance();

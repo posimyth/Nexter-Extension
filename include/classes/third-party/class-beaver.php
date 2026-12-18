@@ -1,5 +1,4 @@
-<?php
-defined( 'ABSPATH' ) || exit;
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Beaver Builder Compatibility
  *
@@ -7,12 +6,19 @@ defined( 'ABSPATH' ) || exit;
  * @since 1.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'Nexter_Beaver_Builder' ) ) {
 
+	/**
+	 * Class Nexter_Beaver_Builder.
+	 */
 	class Nexter_Beaver_Builder extends Nexter_Builder_Compatibility {
 
 		/**
 		 * Instance
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
 
@@ -28,6 +34,8 @@ if ( ! class_exists( 'Nexter_Beaver_Builder' ) ) {
 
 		/**
 		 * Render content for post
+		 *
+		 * @param mixed $post_id Post id.
 		 */
 		public function render_content( $post_id ) {
 				echo do_shortcode( '[fl_builder_insert_layout id="' . $post_id . '"]' );
@@ -35,6 +43,8 @@ if ( ! class_exists( 'Nexter_Beaver_Builder' ) ) {
 
 		/**
 		 * Load enqueue styles and scripts
+		 *
+		 * @param mixed $post_id Post id.
 		 */
 		public function enqueue_scripts( $post_id ) {
 
@@ -44,6 +54,5 @@ if ( ! class_exists( 'Nexter_Beaver_Builder' ) ) {
 				}
 			}
 		}
-
 	}
 }

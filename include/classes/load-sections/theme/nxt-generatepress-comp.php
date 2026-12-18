@@ -1,16 +1,22 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * GeneratePress Theme Compatibility of Theme Builder
- * 
+ *
  * @package Nexter Extensions
  * @since 4.0.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Class Nexter_GeneratePress_Compat.
+ */
 class Nexter_GeneratePress_Compat {
 
 	/**
 	 * Instance
+	 *
+	 * @var mixed
 	 */
 	private static $instance;
 
@@ -21,7 +27,7 @@ class Nexter_GeneratePress_Compat {
 		if ( ! isset( self::$instance ) ) {
 			self::$instance = new Nexter_GeneratePress_Compat();
 
-			add_action( 'wp', [ self::$instance, 'hooks' ] );
+			add_action( 'wp', array( self::$instance, 'hooks' ) );
 		}
 
 		return self::$instance;
@@ -33,18 +39,18 @@ class Nexter_GeneratePress_Compat {
 	public function hooks() {
 		$section_normal_header_id = Nexter_Builder_Sections_Conditional::nexter_sections_condition_hooks( 'sections', 'header' );
 		if ( ! empty( $section_normal_header_id ) ) {
-			add_action( 'template_redirect', [ $this, 'generatepress_nxt_ext_header' ] );
+			add_action( 'template_redirect', array( $this, 'generatepress_nxt_ext_header' ) );
 			add_action( 'generate_header', 'nexter_ext_render_header' );
 		}
 
 		$section_breadcrumb_ids = Nexter_Builder_Sections_Conditional::nexter_sections_condition_hooks( 'sections', 'breadcrumb' );
 		if ( ! empty( $section_breadcrumb_ids ) ) {
-			add_action( 'generate_after_header', array( $this, 'display_breadcrumb_section' ),9 );
+			add_action( 'generate_after_header', array( $this, 'display_breadcrumb_section' ), 9 );
 		}
 
 		$sections_footer = Nexter_Builder_Sections_Conditional::nexter_sections_condition_hooks( 'sections', 'footer' );
 		if ( ! empty( $sections_footer ) ) {
-			add_action( 'template_redirect', [ $this, 'generatepress_nxt_ext_footer' ] );
+			add_action( 'template_redirect', array( $this, 'generatepress_nxt_ext_footer' ) );
 			add_action( 'generate_footer', 'nexter_ext_render_footer' );
 		}
 
@@ -59,11 +65,10 @@ class Nexter_GeneratePress_Compat {
 					return true;
 				},
 				10,
-				2 
+				2
 			);
-			add_action( 'generate_before_do_template_part', [ $this, 'nexter_ext_render_404_page' ] );
+			add_action( 'generate_before_do_template_part', array( $this, 'nexter_ext_render_404_page' ) );
 		}
-
 	}
 
 	/**
@@ -84,25 +89,28 @@ class Nexter_GeneratePress_Compat {
 	/**
 	 * Display 404 Page Template.
 	 */
-	public function nexter_ext_render_404_page(){
+	public function nexter_ext_render_404_page() {
 		$sections_hook_404 = Nexter_Builder_Sections_Conditional::nexter_sections_condition_hooks( 'pages', 'page-404' );
-		
+
 		if ( ! empty( $sections_hook_404 ) ) {
-			foreach ( $sections_hook_404 as $post_id ) {             
+			foreach ( $sections_hook_404 as $post_id ) {
 				Nexter_Builder_Sections_Conditional::get_instance()->get_action_content( $post_id );
 			}
 		}
 	}
 
-	public function display_breadcrumb_section(){
+	/**
+	 * Display breadcrumb section.
+	 */
+	public function display_breadcrumb_section() {
 		$section_breadcrumb_ids = Nexter_Builder_Sections_Conditional::nexter_sections_condition_hooks( 'sections', 'breadcrumb' );
-		
+
 		if ( ! empty( $section_breadcrumb_ids ) ) {
-		
+
 			foreach ( $section_breadcrumb_ids as $post_id ) {
-			
+
 				Nexter_Builder_Sections_Conditional::get_instance()->get_action_content( $post_id );
-				
+
 			}
 		}
 	}

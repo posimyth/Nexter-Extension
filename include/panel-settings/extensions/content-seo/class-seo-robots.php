@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – Robots meta (noindex, nofollow, noarchive) output.
  *
@@ -127,7 +127,7 @@ class Nexter_Content_SEO_Robots {
 			$public  = '1';
 		}
 		/** This filter is documented in wp-includes/functions.php */
-		$filtered = apply_filters( 'robots_txt', $output, $public );
+		$filtered = apply_filters( 'robots_txt', $output, $public ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		self::force_robots_txt_content_type();
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text, no HTML context.
 		echo $filtered;
@@ -155,7 +155,7 @@ class Nexter_Content_SEO_Robots {
 	 */
 	public static function print_robots_meta() {
 		/** This filter is documented in wp-includes/robots-template.php */
-		$robots = apply_filters( 'wp_robots', array() );
+		$robots = apply_filters( 'wp_robots', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		$robots = array_filter( (array) $robots );
 		if ( empty( $robots ) ) {
 			return;
@@ -174,6 +174,11 @@ class Nexter_Content_SEO_Robots {
 		echo "<meta name='robots' content='" . esc_attr( implode( ', ', $parts ) ) . "' />\n";
 	}
 
+	/**
+	 * Filter wp robots.
+	 *
+	 * @param mixed $robots Robots.
+	 */
 	public static function filter_wp_robots( $robots ) {
 		$directives = self::get_robots_directives();
 
@@ -235,7 +240,7 @@ class Nexter_Content_SEO_Robots {
 	 * @param string $public Public blog flag ('1' or '0').
 	 * @return string
 	 */
-	public static function filter_robots_txt( $output, $public ) {
+	public static function filter_robots_txt( $output, $public ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.publicFound -- Existing parameter name; renaming breaks named-argument callers.
 		unset( $public );
 		$options = Nexter_Content_SEO::get_options();
 		$custom  = isset( $options['robots_txt_custom'] ) ? $options['robots_txt_custom'] : '';
@@ -400,7 +405,7 @@ class Nexter_Content_SEO_Robots {
 
 		// Blog posts index. `front` when the posts page IS the front page (posts-mode home),
 		// `blog` when it's a separate posts page on a static-front-page site. (A *static* front
-		// page is a singular page and is handled by the is_singular() branch above.)
+		// page is a singular page and is handled by the is_singular() branch above.).
 		if ( is_home() ) {
 			$directives = self::apply_archive_flags( is_front_page() ? 'front' : 'blog', $directives );
 			return self::filter_directives( $directives );
@@ -531,13 +536,13 @@ class Nexter_Content_SEO_Robots {
 	 * @param WP_Post|WP_Term|null $object Post or term to test; null = current request.
 	 * @return bool
 	 */
-	public static function is_effectively_noindex( $object = null ) {
+	public static function is_effectively_noindex( $object = null ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.objectFound -- Existing parameter name; renaming breaks named-argument callers.
 		if ( ! get_option( 'blog_public' ) ) {
 			return true;
 		}
 		if ( null === $object ) {
 			/** This filter is documented in wp-includes/robots-template.php */
-			$robots = apply_filters( 'wp_robots', array() );
+			$robots = apply_filters( 'wp_robots', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 			return is_array( $robots ) && ! empty( $robots['noindex'] );
 		}
 		$noindex = false;

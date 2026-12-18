@@ -8,10 +8,8 @@
 
 /* ==========================================================================
    Nexter Design System - Tokens
-   Geometry, type, elevation and motion are matched to boardui.com exactly
-   (values read off their shipped CSS, not eyeballed). Colour is the ONLY
-   thing changed: their blue is replaced by the Nexter brand #1717cc, with
-   ramps generated in OKLCH so the steps stay perceptually even.
+   Geometry, type, elevation, motion and colour tokens.
+
    ========================================================================== */
 
 .nxt-ds {
@@ -357,7 +355,7 @@
 }
 
 /* ---- Dark theme -------------------------------------------------------
-   Values read off boardui.com with their own toggle flipped to dark.
+   Dark theme values.
    Two things worth noting, because both are counter-intuitive:
      1. The button gradients do NOT change between themes. Only `disabled`
         differs (it drops to neutral-700 -> neutral-800).
@@ -528,7 +526,6 @@
 
 /* ==========================================================================
    Nexter Design System - Components
-   Geometry, elevation and motion mirror boardui.com exactly; colour is Nexter.
    Every rule reads semantic tokens only, never a raw ramp step.
    ========================================================================== */.nxt-ds *, .nxt-ds *::before, .nxt-ds *::after { box-sizing: border-box; }.nxt-ds .nx-root {
   font-family: var(--nx-font-sans);

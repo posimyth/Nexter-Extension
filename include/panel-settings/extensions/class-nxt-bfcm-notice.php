@@ -6,11 +6,17 @@
  * @package Nexter Extension
  * @since 4.9.0
  */
+
 defined( 'ABSPATH' ) || exit;
 
 if ( ! class_exists( 'Nxt_Bfcm_Notice' ) ) {
 
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+	/**
+	 * Class Nxt_Bfcm_Notice.
+	 */
 	class Nxt_Bfcm_Notice {
+		// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 		const FREE_ID = 'nexter_cm_2026_free';
 		const PRO_ID  = 'nexter_cm_2026_pro';
@@ -23,6 +29,9 @@ if ( ! class_exists( 'Nxt_Bfcm_Notice' ) ) {
 		private $notice_id = null;
 
 
+		/**
+		 * Constructor.
+		 */
 		public function __construct() {
 			add_action( 'admin_notices', array( $this, 'render_notice' ) );
 			add_filter( 'nexter_allowed_dismiss_notice_ids', array( $this, 'allow_dismiss_ids' ) );
@@ -60,7 +69,7 @@ if ( ! class_exists( 'Nxt_Bfcm_Notice' ) ) {
 
 			// Campaign window in site time; filterable so the dates can move without a release.
 			$start = apply_filters( 'nexter_bfcm_notice_start', '2026-12-01 00:00:00' );
-			$end   = apply_filters( 'nexter_bfcm_notice_end', '2026-12-07 23:59:59' );
+			$end   = apply_filters( 'nexter_bfcm_notice_end', '2026-12-14 23:59:59' );
 			$now   = current_time( 'timestamp' ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
 			if ( $now < strtotime( $start ) || $now > strtotime( $end ) ) {
 				return '';

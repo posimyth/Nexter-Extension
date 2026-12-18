@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – Sitemap settings, XML generation, regenerate.
  * Multilingual: WPML and Polylang support via hreflang alternate links.
@@ -345,7 +345,7 @@ class Nexter_Content_SEO_Sitemap {
 			header( 'Cache-Control: max-age=86400' );
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_get_contents -- bundled stylesheet file.
-		$xsl = file_get_contents( $file );
+		$xsl = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file; WP_Filesystem not needed.
 		if ( false === $xsl ) {
 			status_header( 404 );
 			exit;
@@ -1199,7 +1199,7 @@ class Nexter_Content_SEO_Sitemap {
 			array(
 				'post_type'      => 'post',
 				'post_status'    => 'publish',
-				'posts_per_page' => 1000,
+				'posts_per_page' => 1000, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Larger batch size intended.
 				'date_query'     => array(
 					array(
 						'after'     => $cutoff,
@@ -1217,7 +1217,7 @@ class Nexter_Content_SEO_Sitemap {
 		if ( '' === $pub_name ) {
 			$pub_name = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 		}
-		$lang = substr( get_bloginfo( 'language' ), 0, 2 ) ?: 'en';
+		$lang = substr( get_bloginfo( 'language' ), 0, 2 ) ?: 'en'; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 
 		echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 		echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' . "\n";
@@ -1341,7 +1341,7 @@ class Nexter_Content_SEO_Sitemap {
 				array(
 					'post_type'      => $pt->name,
 					'post_status'    => 'publish',
-					'posts_per_page' => 500,
+					'posts_per_page' => 500, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Larger batch size intended.
 					'orderby'        => 'title',
 					'order'          => 'ASC',
 				)
@@ -1429,7 +1429,7 @@ class Nexter_Content_SEO_Sitemap {
 				array(
 					'post_type'      => $pt->name,
 					'post_status'    => 'publish',
-					'posts_per_page' => 500,
+					'posts_per_page' => 500, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Larger batch size intended.
 					'orderby'        => 'title',
 					'order'          => 'ASC',
 				)
@@ -1499,7 +1499,7 @@ class Nexter_Content_SEO_Sitemap {
 		$videos  = array();
 		$content = $post->post_content . ( $post->post_excerpt ? "\n" . $post->post_excerpt : '' );
 
-		// YouTube: youtube.com/watch?v=ID, youtu.be/ID, youtube.com/embed/ID
+		// YouTube: youtube.com/watch?v=ID, youtu.be/ID, youtube.com/embed/ID.
 		if ( preg_match_all( '#(?:youtube\.com/(?:watch\?v=|embed/)|youtu\.be/)([a-zA-Z0-9_-]{11})#', $content, $yt_matches ) ) {
 			$seen = array();
 			foreach ( $yt_matches[1] as $vid ) {
@@ -1507,18 +1507,18 @@ class Nexter_Content_SEO_Sitemap {
 					continue;
 				}
 				$seen[ $vid ] = true;
-				$desc         = wp_trim_words( wp_strip_all_tags( $post->post_excerpt ?: $post->post_content ), 50 );
+				$desc         = wp_trim_words( wp_strip_all_tags( $post->post_excerpt ?: $post->post_content ), 50 ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 				$videos[]     = array(
 					'thumbnail_loc'    => 'https://img.youtube.com/vi/' . $vid . '/hqdefault.jpg',
 					'title'            => $post->post_title,
-					'description'      => $desc ?: $post->post_title,
+					'description'      => $desc ?: $post->post_title, // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 					'player_loc'       => 'https://www.youtube.com/embed/' . $vid,
 					'publication_date' => $post->post_date_gmt ? self::gmt_to_iso( $post->post_date_gmt ) : '',
 				);
 			}
 		}
 
-		// Vimeo: vimeo.com/ID, player.vimeo.com/video/ID
+		// Vimeo: vimeo.com/ID, player.vimeo.com/video/ID.
 		if ( preg_match_all( '#(?:vimeo\.com/|player\.vimeo\.com/video/)(\d+)#', $content, $vm_matches ) ) {
 			$seen = array();
 			foreach ( $vm_matches[1] as $vid ) {
@@ -1527,11 +1527,11 @@ class Nexter_Content_SEO_Sitemap {
 				}
 				$seen[ $vid ] = true;
 				$thumb        = self::get_vimeo_thumbnail( $vid );
-				$desc         = wp_trim_words( wp_strip_all_tags( $post->post_excerpt ?: $post->post_content ), 50 );
+				$desc         = wp_trim_words( wp_strip_all_tags( $post->post_excerpt ?: $post->post_content ), 50 ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 				$videos[]     = array(
-					'thumbnail_loc'    => $thumb ?: includes_url( 'images/blank.gif' ),
+					'thumbnail_loc'    => $thumb ?: includes_url( 'images/blank.gif' ), // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 					'title'            => $post->post_title,
-					'description'      => $desc ?: $post->post_title,
+					'description'      => $desc ?: $post->post_title, // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 					'player_loc'       => 'https://player.vimeo.com/video/' . $vid,
 					'publication_date' => $post->post_date_gmt ? self::gmt_to_iso( $post->post_date_gmt ) : '',
 				);
@@ -1740,9 +1740,9 @@ class Nexter_Content_SEO_Sitemap {
 	private static function get_home_alternate_urls() {
 		$alternates = array();
 		if ( self::is_wpml_active() ) {
-			$languages = apply_filters( 'wpml_active_languages', array() );
+			$languages = apply_filters( 'wpml_active_languages', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 			foreach ( $languages as $lang => $data ) {
-				$url = apply_filters( 'wpml_home_url', home_url( '/' ), $lang );
+				$url = apply_filters( 'wpml_home_url', home_url( '/' ), $lang ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 				if ( $url ) {
 					$alternates[ $lang ] = $url;
 				}
@@ -1768,12 +1768,12 @@ class Nexter_Content_SEO_Sitemap {
 	private static function get_post_alternate_urls( $post_id ) {
 		$alternates = array();
 		if ( self::is_wpml_active() ) {
-			$type = apply_filters( 'wpml_element_type', get_post_type( $post_id ) );
-			$trid = apply_filters( 'wpml_element_trid', false, $post_id, $type );
+			$type = apply_filters( 'wpml_element_type', get_post_type( $post_id ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
+			$trid = apply_filters( 'wpml_element_trid', false, $post_id, $type ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 			if ( ! $trid ) {
 				return $alternates;
 			}
-			$translations = apply_filters( 'wpml_get_element_translations', array(), $trid, $type );
+			$translations = apply_filters( 'wpml_get_element_translations', array(), $trid, $type ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 			foreach ( $translations as $lang => $trans ) {
 				if ( ! empty( $trans->element_id ) && $trans->element_id ) {
 					$url = get_permalink( $trans->element_id );
@@ -1807,12 +1807,12 @@ class Nexter_Content_SEO_Sitemap {
 	private static function get_term_alternate_urls( $term_id, $taxonomy ) {
 		$alternates = array();
 		if ( self::is_wpml_active() ) {
-			$type = apply_filters( 'wpml_element_type', $taxonomy );
-			$trid = apply_filters( 'wpml_element_trid', false, $term_id, $type );
+			$type = apply_filters( 'wpml_element_type', $taxonomy ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
+			$trid = apply_filters( 'wpml_element_trid', false, $term_id, $type ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 			if ( ! $trid ) {
 				return $alternates;
 			}
-			$translations = apply_filters( 'wpml_get_element_translations', array(), $trid, $type );
+			$translations = apply_filters( 'wpml_get_element_translations', array(), $trid, $type ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 			foreach ( $translations as $lang => $trans ) {
 				if ( ! empty( $trans->element_id ) && $trans->element_id ) {
 					$term = get_term( $trans->element_id, $taxonomy );
@@ -2073,7 +2073,7 @@ class Nexter_Content_SEO_Sitemap {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
-	public static function rest_get_sitemap( $request ) {
+	public static function rest_get_sitemap( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		$options = Nexter_Content_SEO::get_options();
 		$sitemap = array(
 			'enable_xml_sitemap'         => ! empty( $options['enable_xml_sitemap'] ),
@@ -2097,7 +2097,7 @@ class Nexter_Content_SEO_Sitemap {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public static function rest_regenerate_sitemap( $request ) {
+	public static function rest_regenerate_sitemap( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		// Defense in depth: the route already declares a manage_options permission_callback, but this
 		// callback also persists the entire rewrite ruleset to the DB (flush_rewrite_rules() writes
 		// the rewrite_rules option), so guard it internally too — a misconfigured route (e.g.

@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * SEO Promo Notice
  * Admin notice promoting the built-in Nexter SEO module while it is disabled.
@@ -7,12 +7,21 @@
  * @package Nexter Extension
  * @since 4.6.17
  */
+
 defined( 'ABSPATH' ) || exit;
 
 if ( ! class_exists( 'Nxt_Seo_Notice' ) ) {
 
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+	/**
+	 * Class Nxt_Seo_Notice.
+	 */
 	class Nxt_Seo_Notice {
+		// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
+		/**
+		 * Constructor.
+		 */
 		public function __construct() {
 			add_action( 'admin_notices', array( $this, 'render_seo_notice' ) );
 			// Register this notice ID with the shared dismiss handler allowlist.
@@ -76,6 +85,11 @@ if ( ! class_exists( 'Nxt_Seo_Notice' ) ) {
 		 */
 		public function should_render() {
 			if ( ! current_user_can( 'manage_options' ) ) {
+				return false;
+			}
+			// Only on Nexter's own screens, never across the whole admin.
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			if ( ! $screen || ( false === strpos( $screen->id, 'nexter' ) && false === strpos( $screen->id, 'nxt_' ) ) ) {
 				return false;
 			}
 			// Per-user dismissal (this is a promo notice): one admin hiding it must not hide it for

@@ -11,10 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Import_ACF
  */
 class Nxt_Content_Types_Import_ACF extends Nxt_Content_Types_Import_Source {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * ACF field type => Nexter type. Types absent here are reported as skipped, with a reason.
@@ -280,10 +282,10 @@ class Nxt_Content_Types_Import_ACF extends Nxt_Content_Types_Import_Source {
 			);
 
 			// Advanced: visibility. Note ACF spells it show_tagcloud; Nexter uses show_tag_cloud.
-			$data['show_ui']            = ! isset( $cfg['show_ui'] ) || ! empty( $cfg['show_ui'] );
-			$data['show_admin_column']  = ! empty( $cfg['show_admin_column'] );
-			$data['show_tag_cloud']     = ! isset( $cfg['show_tagcloud'] ) || ! empty( $cfg['show_tagcloud'] );
-			$data['show_in_nav_menus']  = ! isset( $cfg['show_in_nav_menus'] ) || ! empty( $cfg['show_in_nav_menus'] );
+			$data['show_ui']           = ! isset( $cfg['show_ui'] ) || ! empty( $cfg['show_ui'] );
+			$data['show_admin_column'] = ! empty( $cfg['show_admin_column'] );
+			$data['show_tag_cloud']    = ! isset( $cfg['show_tagcloud'] ) || ! empty( $cfg['show_tagcloud'] );
+			$data['show_in_nav_menus'] = ! isset( $cfg['show_in_nav_menus'] ) || ! empty( $cfg['show_in_nav_menus'] );
 
 			// Advanced: permalinks and query var.
 			$data = array_merge( $data, $this->map_rewrite( $rewrite, $key, 'taxonomy_key', $warnings ) );
@@ -958,8 +960,9 @@ class Nxt_Content_Types_Import_ACF extends Nxt_Content_Types_Import_Source {
 	/**
 	 * Convert an ACF stored scalar into the shape Nexter's sanitizer expects.
 	 *
-	 * @param mixed  $raw     Stored value.
-	 * @param string $ne_type Target Nexter type.
+	 * @param mixed  $raw      Stored value.
+	 * @param string $ne_type  Target Nexter type.
+	 * @param bool   $multiple Multiple.
 	 * @return mixed
 	 */
 	private function normalise_scalar( $raw, $ne_type, $multiple = false ) {

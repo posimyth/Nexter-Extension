@@ -30,8 +30,12 @@
  * @package Nexter Extension
  * @since   4.6.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Class Nexter_Ext_Base.
+ */
 abstract class Nexter_Ext_Base {
 
 	/**
@@ -125,7 +129,7 @@ abstract class Nexter_Ext_Base {
 		$key   = $this->settings_key();
 
 		if ( ! class_exists( 'Nxt_Options' ) || ! method_exists( 'Nxt_Options', $group ) ) {
-			$this->settings = [];
+			$this->settings = array();
 			return;
 		}
 
@@ -140,7 +144,7 @@ abstract class Nexter_Ext_Base {
 		) {
 			$this->settings = (array) $option[ $key ]['values'];
 		} else {
-			$this->settings = [];
+			$this->settings = array();
 		}
 	}
 }

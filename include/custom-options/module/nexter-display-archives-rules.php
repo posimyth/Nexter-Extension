@@ -1,11 +1,12 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Archives Taxonomy Rules
  *
  * @package Nexter Extensions
  */
+
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly
+	exit; // Exit if accessed directly.
 }
 
 /**
@@ -15,22 +16,41 @@ class Nexter_Builders_Archives_Conditional_Rules {
 
 		/**
 		 * Instance
+		 *
+		 * @var mixed
 		 */
 	private static $instance;
 
-	public static $archive_conditions = [
-				'all-archives' => [
-					'label' => 'All',
-					'value' => [ 'all' => 'All Archives', ]
-				],
-			];
-		
-	public static $load_conditions_rule = [];
-		
-	public static $advanced_archive = [];
-		
+	/**
+	 * Archive conditions.
+	 *
+	 * @var array
+	 */
+	public static $archive_conditions = array(
+		'all-archives' => array(
+			'label' => 'All',
+			'value' => array( 'all' => 'All Archives' ),
+		),
+	);
+
+	/**
+	 * Load conditions rule.
+	 *
+	 * @var array
+	 */
+	public static $load_conditions_rule = array();
+
+	/**
+	 * Advanced archive.
+	 *
+	 * @var array
+	 */
+	public static $advanced_archive = array();
+
 		/**
 		 * Archives Options
+		 *
+		 * @var array
 		 */
 	public static $Nexter_Archives_Config = array();
 
@@ -40,28 +60,28 @@ class Nexter_Builders_Archives_Conditional_Rules {
 		 * @var bool|null
 		 */
 	private static $has_published_templates = null;
-		
+
 		/**
 		 * Initiator
 		 */
 	public static function get_instance() {
 		if ( ! isset( self::$instance ) ) {
-			self::$instance = new self;
+			self::$instance = new self();
 		}
 
 		return self::$instance;
 	}
-		
+
 		/**
 		 * Constructor
 		 */
 	public function __construct() {
 		if ( is_admin() ) {
-			add_action( 'admin_init', [ $this, 'register_post_type_conditions' ], 10 );
+			add_action( 'admin_init', array( $this, 'register_post_type_conditions' ), 10 );
 		} else {
-			add_action( 'wp', [ $this, 'register_post_type_conditions' ], 0 );
+			add_action( 'wp', array( $this, 'register_post_type_conditions' ), 0 );
 		}
-		add_action( 'wp_ajax_nxt_archive_preview_taxonomy_ajax', [ $this, 'get_terms_by_taxonomy' ] );
+		add_action( 'wp_ajax_nxt_archive_preview_taxonomy_ajax', array( $this, 'get_terms_by_taxonomy' ) );
 	}
 
 		/**
@@ -78,36 +98,39 @@ class Nexter_Builders_Archives_Conditional_Rules {
 		self::$has_published_templates = ( isset( $counts->publish ) && intval( $counts->publish ) > 0 );
 		return self::$has_published_templates;
 	}
-		
-		/*
-		 * Archives Options
-		 */
-	public static function get_archives_options(array $data) {
-			
+
+	/**
+	 * Archives Options.
+	 *
+	 * @param array $data Data.
+	 */
+	public static function get_archives_options( array $data ) {
+
 		$options = array(
-			"all" => __( "All",'nexter-extension' ),
+			'all' => __( 'All', 'nexter-extension' ),
 		);
-			
+
 		$result = Nexter_Singular_Archives_Rules::nexter_ajax_singular_archives_filters( $data );
 		if ( ! empty( $result ) && isset( $result ) ) {
-			
+
 			$json_parse = json_decode( $result, true );
 			if ( isset( $json_parse['results'] ) && ! empty( $json_parse['results'] ) ) {
-				foreach ( $json_parse['results'] as $key => $value ) {                    
+				foreach ( $json_parse['results'] as $key => $value ) {
 					$options[ $value['id'] ] = $value['text'];
 				}
 			}
 		}
 
 		$options = apply_filters( 'nexter_singluar_archives_specific_options', $options, $data );
-			
+
 		return $options;
 	}
-		
-		/*
-		 * Array Sanitize data
-		 * @since 1.0.1
-		 */
+
+	/**
+	 * Array Sanitize data.
+	 *
+	 * @param mixed $data Data.
+	 */
 	public static function sanitize_array_recursive( $data ) {
 		if ( is_array( $data ) ) {
 			foreach ( $data as $key => $value ) {
@@ -119,28 +142,31 @@ class Nexter_Builders_Archives_Conditional_Rules {
 
 		return sanitize_text_field( wp_unslash( $data ) );
 	}
-		
-		/*
-		 * Get Posts Lists Ids By Post Type
-		 * @since 1.0.1
-		 */
+
+	/**
+	 * Get Posts Lists Ids By Post Type.
+	 *
+	 * @param string $taxonomy Taxonomy.
+	 *
+	 * @throws \Exception When the query returns a WP_Error.
+	 */
 	public static function get_terms_by_taxonomy( $taxonomy = '' ) {
 		// Reachable over admin-ajax with no guard at all; internal callers are unaffected.
 		if ( wp_doing_ajax() && ! current_user_can( 'edit_posts' ) ) {
 			wp_send_json_error( array( 'content' => __( 'Insufficient permissions.', 'nexter-extension' ) ), 403 );
 		}
-		
+
 		if ( ! empty( $taxonomy ) ) {
 			$data = $taxonomy;
 		} else {
 			// Always an array before ["rules"] is assigned: a string offset on '' is a fatal TypeError on PHP 8.
-			$data          = ( ! empty( $_POST['data'] )) ? self::sanitize_array_recursive( json_decode( stripslashes_deep( $_POST['data'] ), true ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$data          = is_array( $data ) ? $data : [];
-			$data["rules"] = ( ! empty( $_POST['rules'] )) ? sanitize_text_field( wp_unslash( $_POST['rules'] ) ) : '';
+			$data          = ( ! empty( $_POST['data'] ) ) ? self::sanitize_array_recursive( json_decode( stripslashes_deep( $_POST['data'] ), true ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Read-only lookup; handler checks current_user_can( edit_posts ).
+			$data          = is_array( $data ) ? $data : array();
+			$data['rules'] = ( ! empty( $_POST['rules'] ) ) ? sanitize_text_field( wp_unslash( $_POST['rules'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only lookup; handler checks current_user_can( edit_posts ).
 		}
-			
+
 		if ( empty( $data ) ) {
-			return __( 'Empty Data','nexter-extension' );
+			return __( 'Empty Data', 'nexter-extension' );
 		}
 
 		$query_data = Nexter_Builder_Pages_Conditional::get_query_singular_archive_data( $data );
@@ -154,29 +180,29 @@ class Nexter_Builders_Archives_Conditional_Rules {
 			throw new \Exception( $query_data->get_error_code() . ':' . $query_data->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal exception message, caught by the caller and never printed raw.
 		}
 
-		$results      = [];
-		$results_data = [];
+		$results      = array();
+		$results_data = array();
 		$query_args   = $query_data['query'];
 		if ( ! empty( $query_data['object'] ) ) {
-			
+
 			if ( $query_data['object'] == 'tax' ) {
-				
+
 				$field_name = ! empty( $query_data['field_name'] ) ? $query_data['field_name'] : 'term_taxonomy_id';
 				$terms      = get_terms( $query_args );
-					
+
 				if ( ! is_wp_error( $terms ) ) {
 					global $wp_taxonomies;
 					foreach ( $terms as $term ) {
 						if ( $data['query']['taxonomy'] == $term->taxonomy ) {
 							$text      = $wp_taxonomies[ $term->taxonomy ]->labels->name . ': ' . $term->name;
-							$results[] = [
+							$results[] = array(
 								'id'   => $term->{$field_name},
 								'text' => $text,
-							];
+							);
 						}
 					}
 				}
-			} else if ( $query_data['object'] == 'author' || $query_data['object'] == 'user' ) {
+			} elseif ( $query_data['object'] == 'author' || $query_data['object'] == 'user' ) {
 
 				// Listing arbitrary users needs `list_users`, as core's own user search does. The
 				// `author` object is unaffected: it is forced to has_published_posts, which is public.
@@ -185,48 +211,50 @@ class Nexter_Builders_Archives_Conditional_Rules {
 				}
 				$user_query = new \WP_User_Query( $query_args );
 				foreach ( $user_query->get_results() as $user ) {
-					$results[] = [
+					$results[] = array(
 						'id'   => $user->ID,
 						'text' => $user->display_name,
-					];
-				}           
+					);
+				}
 			}
 		} else {
 			$results = false;
 		}
-			
+
 		if ( ! empty( $results ) ) {
 			$results_data['response'] = true;
-			$results_data['results']  = $results;                
+			$results_data['results']  = $results;
 		} else {
 			$results_data['response'] = false;
-			$results_data['results']  = $results;                
+			$results_data['results']  = $results;
 		}
-			
+
 		if ( ! empty( $taxonomy ) ) {
-			$options = [];
+			$options = array();
 			if ( ! empty( $results ) && isset( $results ) ) {
-				foreach ( $results as $key => $value ) {                  
+				foreach ( $results as $key => $value ) {
 					$options[ $value['id'] ] = $value['text'];
 				}
 			}
-				
+
 			return $options;
 		} else {
-			echo json_encode( $results_data );
+			echo wp_json_encode( $results_data );
 		}
-			
+
 		wp_die();
 	}
-		
-		/*
-		 * Get All Post Type
-		 */
-	public static function get_post_types_list( $post_args = [] ) {
-	
-		$args = [
+
+	/**
+	 * Get All Post Type.
+	 *
+	 * @param array $post_args Post args.
+	 */
+	public static function get_post_types_list( $post_args = array() ) {
+
+		$args = array(
 			'show_in_nav_menus' => true,
-		];
+		);
 
 		if ( ! empty( $post_args['post_type'] ) ) {
 			$args['name'] = $post_args['post_type'];
@@ -237,23 +265,25 @@ class Nexter_Builders_Archives_Conditional_Rules {
 
 		$get_post_types = get_post_types( $args, 'objects' );
 
-		$post_types = [];
+		$post_types = array();
 
 		foreach ( $get_post_types as $post_type => $object ) {
 			if ( $post_type == NXT_BUILD_POST ) {
-				//skip to next iteration if item value is 0
+				// skip to next iteration if item value is 0.
 				continue;
 			}
 			$post_types[ $post_type ] = $object->label;
 		}
-			
+
 		return apply_filters( 'nexter_get_archive_post_types_list', $post_types );
 	}
-		
-		/*
-		 * Register Post Type Condition
-		 */
-	public static function register_post_type_conditions( $preview ='' ) {
+
+	/**
+	 * Register Post Type Condition.
+	 *
+	 * @param string $preview Preview.
+	 */
+	public static function register_post_type_conditions( $preview = '' ) {
 		// Skip on frontend when no builder templates exist (post type is registered by now).
 		if ( ! is_admin() && $preview !== 'preview' && ! empty( self::$load_conditions_rule ) ) {
 			return;
@@ -261,11 +291,11 @@ class Nexter_Builders_Archives_Conditional_Rules {
 
 		$all_archive = new Nexter_All_Archive();
 		self::register_post_sub_condition( $all_archive );
-			
-		self::$advanced_archive = array_merge( [ 'nexter_author','nexter_date','nexter_search' ],self::$advanced_archive );
+
+		self::$advanced_archive = array_merge( array( 'nexter_author', 'nexter_date', 'nexter_search' ), self::$advanced_archive );
 
 		$advanced_archive = apply_filters( 'nexter_advanced_archives_list', self::$advanced_archive );
-			
+
 		if ( ! empty( $advanced_archive ) ) {
 			foreach ( $advanced_archive as $label ) {
 				$label = __NAMESPACE__ . '\\' . $label;
@@ -275,25 +305,25 @@ class Nexter_Builders_Archives_Conditional_Rules {
 				}
 			}
 		}
-			
+
 		$post_types = self::get_post_types_list();
-			
+
 		foreach ( $post_types as $post_type => $post_label ) {
-				
+
 			if ( ! get_post_type_archive_link( $post_type ) ) {
 				continue;
 			}
-				
+
 			$condition                               = new Nexter_Post_Type_Archive(
-				[
-				'post_type' => $post_type,
-					 ] 
+				array(
+					'post_type' => $post_type,
+				)
 			);
-			self::$archive_conditions[ $post_label ] = [ 'label' => $post_label ];
+			self::$archive_conditions[ $post_label ] = array( 'label' => $post_label );
 			self::register_post_sub_condition( $condition );
 			$condition->register_post_type_conditions();
 		}
-			
+
 		if ( $preview == 'preview' ) {
 			if ( isset( self::$archive_conditions['all-archives']['value']['nxt_date'] ) ) {
 				unset( self::$archive_conditions['all-archives']['value']['all'] );
@@ -303,25 +333,37 @@ class Nexter_Builders_Archives_Conditional_Rules {
 				unset( self::$archive_conditions['all-archives'] );
 			}
 		}
-			
-		return  apply_filters( 'Nexter_display_archives_list', self::$archive_conditions );
+
+		return apply_filters( 'Nexter_display_archives_list', self::$archive_conditions ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.NotLowercase -- Existing public hook name; renaming would break integrations.
 	}
-		
+
+	/**
+	 * Register post sub condition.
+	 *
+	 * @param mixed $condition Condition.
+	 */
 	public static function register_post_sub_condition( $condition ) {
-			
+
 		$key   = $condition->get_type_name();
 		$group = $condition->get_group_name();
 		self::$archive_conditions[ $group ]['value'][ $key ] = $condition->get_type_label();
 		self::$Nexter_Archives_Config[ $key ]                = $condition->query_control();
-		
+
 		self::register_post_condition_instance( $condition );
-		
 	}
-		
+
+	/**
+	 * Register post condition instance.
+	 *
+	 * @param mixed $instance Instance.
+	 */
 	public static function register_post_condition_instance( $instance ) {
 		self::$load_conditions_rule[ $instance->get_type_name() ] = $instance;
 	}
-		
+
+	/**
+	 * Get condition priority.
+	 */
 	public static function get_condition_priority() {
 		return 60;
 	}
@@ -330,20 +372,39 @@ class Nexter_Builders_Archives_Conditional_Rules {
 new Nexter_Builders_Archives_Conditional_Rules();
 
 if ( ! class_exists( 'Nexter_All_Archive' ) ) {
+	// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound -- Existing file layout; splitting would change load order.
+	/**
+	 * Class Nexter_All_Archive.
+	 */
 	class Nexter_All_Archive {
-		
+		// phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound
+
+		/**
+		 * Get type name.
+		 */
 		public function get_type_name() {
 			return 'all';
 		}
+		/**
+		 * Get group name.
+		 */
 		public function get_group_name() {
 			return 'all-archives';
 		}
 
+		/**
+		 * Get type label.
+		 */
 		public function get_type_label() {
 			return __( 'All Archives', 'nexter-extension' );
 		}
 
-		public static function condition_check( $args ) {
+		/**
+		 * Condition check.
+		 *
+		 * @param mixed $args Args.
+		 */
+		public static function condition_check( $args ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 			$check_archive = is_archive() || is_home() || is_search();
 
 			if ( $check_archive && class_exists( 'woocommerce' ) && is_woocommerce() ) {
@@ -352,14 +413,20 @@ if ( ! class_exists( 'Nexter_All_Archive' ) ) {
 
 			return $check_archive;
 		}
-		
+
+		/**
+		 * Query control.
+		 */
 		public function query_control() {
-			return [
+			return array(
 				'condition_type' => 'no',
-				'query'          => [],
-			];
+				'query'          => array(),
+			);
 		}
-		
+
+		/**
+		 * Get condition priority.
+		 */
 		public static function get_condition_priority() {
 			return 30;
 		}
@@ -367,43 +434,80 @@ if ( ! class_exists( 'Nexter_All_Archive' ) ) {
 }
 
 if ( ! class_exists( 'Nexter_Post_Type_Archive' ) ) {
+	// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound -- Existing file layout; splitting would change load order.
+	/**
+	 * Class Nexter_Post_Type_Archive.
+	 */
 	class Nexter_Post_Type_Archive {
+		// phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound
 
+		/**
+		 * Post type.
+		 *
+		 * @var mixed
+		 */
 		public $post_type;
+		/**
+		 * Taxonomies list.
+		 *
+		 * @var mixed
+		 */
 		private $taxonomies_list;
-		private $child_terms = [];
+		/**
+		 * Child terms.
+		 *
+		 * @var array
+		 */
+		private $child_terms = array();
 
+		/**
+		 * Constructor.
+		 *
+		 * @param mixed $data Data.
+		 */
 		public function __construct( $data ) {
 			$this->post_type       = get_post_type_object( $data['post_type'] );
 			$taxonomies            = get_object_taxonomies( $data['post_type'], 'objects' );
 			$this->taxonomies_list = wp_filter_object_list(
 				$taxonomies,
-				[
-				'public'            => true,
-				'show_in_nav_menus' => true,
-				 ] 
+				array(
+					'public'            => true,
+					'show_in_nav_menus' => true,
+				)
 			);
 		}
 
+		/**
+		 * Get type name.
+		 */
 		public function get_type_name() {
 			return $this->post_type->name . '_archive';
 		}
+		/**
+		 * Get group name.
+		 */
 		public function get_group_name() {
 			return $this->post_type->label;
 		}
+		/**
+		 * Get type label.
+		 */
 		public function get_type_label() {
 			/* translators: %s: Archive */
 			return sprintf( __( 'Default %s Archive', 'nexter-extension' ), $this->post_type->label );
 		}
 
+		/**
+		 * Register post type conditions.
+		 */
 		public function register_post_type_conditions() {
-		
+
 			foreach ( $this->taxonomies_list as $slug => $object ) {
 				$in_taxonomy = new Nexter_Taxonomy(
-					[
-					'object' => $object
-					 ],
-					$this->post_type->label 
+					array(
+						'object' => $object,
+					),
+					$this->post_type->label
 				);
 
 				Nexter_Builders_Archives_Conditional_Rules::register_post_sub_condition( $in_taxonomy );
@@ -411,13 +515,13 @@ if ( ! class_exists( 'Nexter_Post_Type_Archive' ) ) {
 				if ( ! $object->hierarchical ) {
 					continue;
 				}
-				
-				$child_term = [ 'Nexter_Archives_First_Child_Term', 'Nexter_Archives_All_Child_Term' ];
+
+				$child_term = array( 'Nexter_Archives_First_Child_Term', 'Nexter_Archives_All_Child_Term' );
 
 				foreach ( $child_term as $class_name ) {
 					$full_name = __NAMESPACE__ . '\\' . $class_name;
 					if ( class_exists( $full_name ) ) {
-						Nexter_Builders_Archives_Conditional_Rules::register_post_sub_condition( new $full_name( [ 'object' => $object ], $this->post_type->label ) );
+						Nexter_Builders_Archives_Conditional_Rules::register_post_sub_condition( new $full_name( array( 'object' => $object ), $this->post_type->label ) );
 					}
 				}
 
@@ -425,17 +529,28 @@ if ( ! class_exists( 'Nexter_Post_Type_Archive' ) ) {
 			}
 		}
 
+		/**
+		 * Condition check.
+		 *
+		 * @param mixed $args Args.
+		 */
 		public static function condition_check( $args ) {
 			return is_post_type_archive( $args['post_type'] ) || ( 'post' === $args['post_type'] && is_home() );
 		}
-		
+
+		/**
+		 * Query control.
+		 */
 		public function query_control() {
-			return [
+			return array(
 				'condition_type' => 'no',
-				'query'          => [],
-			];
+				'query'          => array(),
+			);
 		}
-		
+
+		/**
+		 * Get condition priority.
+		 */
 		public static function get_condition_priority() {
 			return 70;
 		}
@@ -443,29 +558,64 @@ if ( ! class_exists( 'Nexter_Post_Type_Archive' ) ) {
 }
 
 if ( ! class_exists( 'Nexter_Taxonomy' ) ) {
+	// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound -- Existing file layout; splitting would change load order.
+	/**
+	 * Class Nexter_Taxonomy.
+	 */
 	class Nexter_Taxonomy {
+		// phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound
 
+		/**
+		 * Taxonomy.
+		 *
+		 * @var mixed
+		 */
 		public $taxonomy;
+		/**
+		 * Post label.
+		 *
+		 * @var mixed
+		 */
 		public $post_label;
 
-		public function __construct( $data, $post_label='' ) {
-			
+		/**
+		 * Constructor.
+		 *
+		 * @param mixed  $data       Data.
+		 * @param string $post_label Post label.
+		 */
+		public function __construct( $data, $post_label = '' ) {
+
 			$this->taxonomy   = $data['object'];
 			$this->post_label = $post_label;
 		}
 
+		/**
+		 * Get type name.
+		 */
 		public function get_type_name() {
 			return $this->taxonomy->name;
 		}
-		
+
+		/**
+		 * Get group name.
+		 */
 		public function get_group_name() {
 			return $this->post_label;
 		}
 
+		/**
+		 * Get type label.
+		 */
 		public function get_type_label() {
-			return $this->post_label.' : '.$this->taxonomy->label;
+			return $this->post_label . ' : ' . $this->taxonomy->label;
 		}
 
+		/**
+		 * Condition check.
+		 *
+		 * @param mixed $args Args.
+		 */
 		public static function condition_check( $args ) {
 			$taxonomy = $args['taxonomy'];
 			$id       = (int) $args['id'];
@@ -481,49 +631,87 @@ if ( ! class_exists( 'Nexter_Taxonomy' ) ) {
 			return is_tax( $taxonomy, $id );
 		}
 
+		/**
+		 * Query control.
+		 */
 		public function query_control() {
-			return [
-				'query'          => [
+			return array(
+				'query'          => array(
 					'taxonomy' => $this->taxonomy->name,
-				],
+				),
 				'object'         => 'tax',
 				'field_name'     => 'term_id',
 				'condition_type' => 'yes',
-			];
+			);
 		}
-		
+
+		/**
+		 * Get condition priority.
+		 */
 		public static function get_condition_priority() {
 			return 70;
 		}
 	}
 }
 
-if ( ( ! defined( 'NXT_PRO_EXT_VER' ) && ! class_exists( 'Nexter_Archives_First_Child_Term' )) || (defined( 'NXT_PRO_EXT_VER' ) && version_compare( NXT_PRO_EXT_VER, '2.0.4', '>' )) ) {
+if ( ( ! defined( 'NXT_PRO_EXT_VER' ) && ! class_exists( 'Nexter_Archives_First_Child_Term' ) ) || ( defined( 'NXT_PRO_EXT_VER' ) && version_compare( NXT_PRO_EXT_VER, '2.0.4', '>' ) ) ) {
+	// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound -- Existing file layout; splitting would change load order.
+	/**
+	 * Class Nexter_Archives_First_Child_Term.
+	 */
 	class Nexter_Archives_First_Child_Term extends Nexter_Taxonomy {
+		// phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound
 
+		/**
+		 * Taxonomy.
+		 *
+		 * @var mixed
+		 */
 		public $taxonomy;
-		
+
+		/**
+		 * Constructor.
+		 *
+		 * @param mixed $data       Data.
+		 * @param mixed $post_label Post label.
+		 */
 		public function __construct( $data, $post_label ) {
 			parent::__construct( $data, $post_label );
-			
+
 			$this->taxonomy = $data['object'];
 		}
-		
+
+		/**
+		 * Get type name.
+		 */
 		public function get_type_name() {
 			return 'first_child_' . $this->taxonomy->name;
 		}
 
+		/**
+		 * Get type label.
+		 */
 		public function get_type_label() {
 			/* translators: %s: Taxonomy Label */
 			return sprintf( __( '%1$s : First Child %2$s', 'nexter-extension' ), $this->post_label, $this->taxonomy->labels->singular_name );
 		}
-		
-		public static function is_term_taxonomy($args) {
+
+		/**
+		 * Is term taxonomy.
+		 *
+		 * @param mixed $args Args.
+		 */
+		public static function is_term_taxonomy( $args ) {
 			$taxonomy       = $args['taxonomy'];
 			$queried_object = get_queried_object();
 			return ( $queried_object && isset( $queried_object->taxonomy ) && $taxonomy === $queried_object->taxonomy );
 		}
 
+		/**
+		 * Condition check.
+		 *
+		 * @param mixed $args Args.
+		 */
 		public static function condition_check( $args ) {
 			$id             = (int) $args['id'];
 			$queried_object = get_queried_object();
@@ -533,29 +721,56 @@ if ( ( ! defined( 'NXT_PRO_EXT_VER' ) && ! class_exists( 'Nexter_Archives_First_
 	}
 }
 
-if ( ( ! defined( 'NXT_PRO_EXT_VER' ) && ! class_exists( 'Nexter_Archives_All_Child_Term' )) || (defined( 'NXT_PRO_EXT_VER' ) && version_compare( NXT_PRO_EXT_VER, '2.0.4', '>' )) ) {
+if ( ( ! defined( 'NXT_PRO_EXT_VER' ) && ! class_exists( 'Nexter_Archives_All_Child_Term' ) ) || ( defined( 'NXT_PRO_EXT_VER' ) && version_compare( NXT_PRO_EXT_VER, '2.0.4', '>' ) ) ) {
+	// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound -- Existing file layout; splitting would change load order.
+	/**
+	 * Class Nexter_Archives_All_Child_Term.
+	 */
 	class Nexter_Archives_All_Child_Term extends Nexter_Archives_First_Child_Term {
+		// phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound
 
+		/**
+		 * Taxonomy.
+		 *
+		 * @var mixed
+		 */
 		public $taxonomy;
-		
+
+		/**
+		 * Constructor.
+		 *
+		 * @param mixed $data       Data.
+		 * @param mixed $post_label Post label.
+		 */
 		public function __construct( $data, $post_label ) {
 			parent::__construct( $data, $post_label );
 
 			$this->taxonomy = $data['object'];
 		}
-		
+
+		/**
+		 * Get type name.
+		 */
 		public function get_type_name() {
 			return 'all_child_' . $this->taxonomy->name;
 		}
 
+		/**
+		 * Get type label.
+		 */
 		public function get_type_label() {
 			/* translators: 1: Post type label, 2: Taxonomy singular name */
 			return sprintf( __( '%1$s : Child %2$s', 'nexter-extension' ), $this->post_label, $this->taxonomy->labels->singular_name );
 		}
-		
+
+		/**
+		 * Condition check.
+		 *
+		 * @param mixed $args Args.
+		 */
 		public static function condition_check( $args ) {
 			$id = (int) $args['id'];
-			
+
 			$queried_object = get_queried_object();
 			if ( ! self::is_term_taxonomy( $args ) || 0 === $queried_object->parent ) {
 				return false;

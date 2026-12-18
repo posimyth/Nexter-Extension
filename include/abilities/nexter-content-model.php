@@ -25,12 +25,12 @@ add_filter(
 nexter_ext_register_ability(
 	'nexter/get-content-model',
 	array(
-		'label'               => __( 'Get Content Model', 'nexter-extension' ),
-		'description'         => __(
+		'label'            => __( 'Get Content Model', 'nexter-extension' ),
+		'description'      => __(
 			'The whole Content Fields model in one call — every post type, taxonomy and field group, with counts and the rules for changing them safely. Call this first.',
 			'nexter-extension',
 		),
-		'input_schema'        => array(
+		'input_schema'     => array(
 			'type'                 => 'object',
 			'properties'           => array(
 				'briefing' => array(
@@ -41,19 +41,19 @@ nexter_ext_register_ability(
 			),
 			'additionalProperties' => false,
 		),
-		'output_schema'       => array(
+		'output_schema'    => array(
 			'type'       => 'object',
 			'properties' => array(
-				'success'       => array( 'type' => 'boolean' ),
-				'counts'        => array( 'type' => 'object' ),
-				'post_types'    => array( 'type' => 'array' ),
-				'taxonomies'    => array( 'type' => 'array' ),
-				'field_groups'  => array( 'type' => 'array' ),
-				'briefing'      => array( 'type' => 'object' ),
+				'success'      => array( 'type' => 'boolean' ),
+				'counts'       => array( 'type' => 'object' ),
+				'post_types'   => array( 'type' => 'array' ),
+				'taxonomies'   => array( 'type' => 'array' ),
+				'field_groups' => array( 'type' => 'array' ),
+				'briefing'     => array( 'type' => 'object' ),
 			),
 		),
-		'execute_callback'    => 'nexter_mcp_get_content_model',
-		'meta'                => array(
+		'execute_callback' => 'nexter_mcp_get_content_model',
+		'meta'             => array(
 			'mode'           => 'read',
 			'targets_object' => false,
 			'show_in_rest'   => true,

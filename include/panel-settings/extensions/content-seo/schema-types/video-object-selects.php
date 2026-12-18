@@ -30,6 +30,8 @@ if ( ! function_exists( 'nexter_content_seo_schema_video_interaction_type_groups
 
 if ( ! function_exists( 'nexter_content_seo_schema_video_quality_groups' ) ) {
 	/**
+	 * Nexter content seo schema video quality groups.
+	 *
 	 * @return array<string, array{label: string, options: array<string, string>}>
 	 */
 	function nexter_content_seo_schema_video_quality_groups() {
@@ -69,6 +71,8 @@ if ( ! function_exists( 'nexter_content_seo_schema_video_yes_no_groups' ) ) {
 
 if ( ! function_exists( 'nexter_content_seo_schema_video_content_rating_groups' ) ) {
 	/**
+	 * Nexter content seo schema video content rating groups.
+	 *
 	 * @return array<string, array{label: string, options: array<string, string>}>
 	 */
 	function nexter_content_seo_schema_video_content_rating_groups() {

@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * Admin Bar Handler
  *
@@ -12,9 +12,15 @@
  * @package Nexter Extension
  * @since   4.6.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Admin_Bar_Handler.
+ */
 class Nxt_Admin_Bar_Handler {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Register admin-bar hooks.
@@ -23,8 +29,8 @@ class Nxt_Admin_Bar_Handler {
 	 * `init` callback so is_user_logged_in() is available.
 	 */
 	public function register_hooks() {
-		add_action( 'admin_bar_menu', [ $this, 'add_edit_template_admin_bar' ], 300 );
-		add_action( 'wp_footer', [ $this, 'admin_bar_enqueue_scripts' ] );
+		add_action( 'admin_bar_menu', array( $this, 'add_edit_template_admin_bar' ), 300 );
+		add_action( 'wp_footer', array( $this, 'admin_bar_enqueue_scripts' ) );
 	}
 
 	// ── Admin Bar Nodes ────────────────────────────────────────────
@@ -40,30 +46,30 @@ class Nxt_Admin_Bar_Handler {
 		global $wp_admin_bar;
 
 		if ( ! is_super_admin()
-			 || ! is_object( $wp_admin_bar )
-			 || ! function_exists( 'is_admin_bar_showing' )
-			 || ! is_admin_bar_showing() ) {
+			|| ! is_object( $wp_admin_bar )
+			|| ! function_exists( 'is_admin_bar_showing' )
+			|| ! is_admin_bar_showing() ) {
 			return;
 		}
 
 		$wp_admin_bar->add_node(
-			[
-			'id'    => 'nxt_edit_template',
-			'meta'  => array(
-				'class' => 'nxt_edit_template',
-			),
-			'title' => esc_html__( 'Template List', 'nexter-extension' ),
-			 ] 
+			array(
+				'id'    => 'nxt_edit_template',
+				'meta'  => array(
+					'class' => 'nxt_edit_template',
+				),
+				'title' => esc_html__( 'Template List', 'nexter-extension' ),
+			)
 		);
 
 		$wp_admin_bar->add_node(
-			[
-			'id'    => 'nxt_edit_snippets',
-			'meta'  => array(
-				'class' => 'nxt_edit_snippets',
-			),
-			'title' => esc_html__( 'Snippets List', 'nexter-extension' ),
-			 ] 
+			array(
+				'id'    => 'nxt_edit_snippets',
+				'meta'  => array(
+					'class' => 'nxt_edit_snippets',
+				),
+				'title' => esc_html__( 'Snippets List', 'nexter-extension' ),
+			)
 		);
 	}
 
@@ -78,20 +84,20 @@ class Nxt_Admin_Bar_Handler {
 		global $wp_admin_bar;
 
 		if ( ! is_super_admin()
-			 || ! is_object( $wp_admin_bar )
-			 || ! function_exists( 'is_admin_bar_showing' )
-			 || ! is_admin_bar_showing() ) {
+			|| ! is_object( $wp_admin_bar )
+			|| ! function_exists( 'is_admin_bar_showing' )
+			|| ! is_admin_bar_showing() ) {
 			return;
 		}
 
 		$current_post_id = get_the_ID();
-		$post_ids        = $current_post_id ? [ $current_post_id ] : [];
+		$post_ids        = $current_post_id ? array( $current_post_id ) : array();
 
 		if ( has_filter( 'nexter_template_load_ids' ) ) {
 			$post_ids = apply_filters( 'nexter_template_load_ids', $post_ids );
 		}
 
-		$snippets_ids     = [];
+		$snippets_ids     = array();
 		$get_opt          = Nxt_Options::extra_ext();
 		$adminbar_enabled = false;
 
@@ -130,7 +136,8 @@ class Nxt_Admin_Bar_Handler {
 
 		if ( ! empty( $post_ids ) ) {
 			$post_ids = $this->find_reusable_block( $post_ids );
-			if ( ( $key = array_search( $current_post_id, $post_ids ) ) !== false ) {
+			$key      = array_search( $current_post_id, $post_ids ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+			if ( $key !== false ) {
 				unset( $post_ids[ $key ] );
 			}
 		}
@@ -141,13 +148,13 @@ class Nxt_Admin_Bar_Handler {
 		wp_enqueue_style(
 			'nxt-admin-bar',
 			NEXTER_EXT_URL . 'assets/css/main/nxt-admin-bar.css',
-			[ 'admin-bar' ],
+			array( 'admin-bar' ),
 			NEXTER_EXT_VER
 		);
 		wp_enqueue_script(
 			'nxt-admin-bar',
 			NEXTER_EXT_URL . 'assets/js/main/nxt-admin-bar.min.js',
-			[],
+			array(),
 			NEXTER_EXT_VER,
 			true
 		);
@@ -155,12 +162,12 @@ class Nxt_Admin_Bar_Handler {
 		wp_enqueue_script( // phpcs:ignore WordPress.WP.EnqueuedResourceParameters
 			'admin-bar',
 			null,
-			[ 'nxt-admin-bar' ],
+			array( 'nxt-admin-bar' ),
 			NEXTER_EXT_VER,
 			true
 		);
 
-		$template_list = [];
+		$template_list = array();
 		if ( ! empty( $post_ids ) ) {
 			foreach ( $post_ids as $key => $post_id ) {
 				if ( ! isset( $template_list[ $post_id ] ) ) {
@@ -205,35 +212,35 @@ class Nxt_Admin_Bar_Handler {
 		}
 
 		$snippets_lists = array(
-			'css'        => [],
-			'javascript' => [],
-			'php'        => [],
-			'htmlmixed'  => [],
+			'css'        => array(),
+			'javascript' => array(),
+			'php'        => array(),
+			'htmlmixed'  => array(),
 		);
 
 		$all_snippets_ids = $snippets_ids;
-		foreach ( [ 'css', 'javascript', 'php', 'htmlmixed' ] as $type ) {
+		foreach ( array( 'css', 'javascript', 'php', 'htmlmixed' ) as $type ) {
 			if ( ! empty( $all_snippets_ids[ $type ] ) ) {
 				foreach ( $all_snippets_ids[ $type ] as $post_id ) {
 					if ( is_numeric( $post_id ) && ! isset( $snippets_lists[ $type ][ $post_id ] ) ) {
 						$post = get_post( $post_id );
 						if ( $post ) {
-							$snippets_lists[ $type ][ $post_id ] = [
+							$snippets_lists[ $type ][ $post_id ] = array(
 								'id'       => $post_id,
 								'title'    => $post->post_title,
 								'edit_url' => admin_url( 'admin.php?page=nxt_code_snippets#/edit/' . $post_id ),
-							];
+							);
 						}
 					} elseif ( ! empty( $post_id ) && is_string( $post_id ) && ! isset( $snippets_lists[ $type ][ $post_id ] ) ) {
 						if ( class_exists( 'Nexter_Code_Snippets_File_Based' ) ) {
 							$file_based   = new Nexter_Code_Snippets_File_Based();
 							$snippet_data = $file_based->getSnippetData( $post_id );
 							if ( ! empty( $snippet_data ) ) {
-								$snippets_lists[ $type ][ $post_id ] = [
+								$snippets_lists[ $type ][ $post_id ] = array(
 									'id'       => $post_id,
 									'title'    => isset( $snippet_data['name'] ) ? $snippet_data['name'] : $post_id,
 									'edit_url' => admin_url( 'admin.php?page=nxt_code_snippets#/edit/' . $post_id ),
-								];
+								);
 							}
 						}
 					}
@@ -244,9 +251,9 @@ class Nxt_Admin_Bar_Handler {
 		$template_list1 = array_column( $template_list, 'post_type' );
 		array_multisort( $template_list1, SORT_DESC, $template_list );
 
-		$nxt_template = [
+		$nxt_template = array(
 			'nxt_edit_template' => $template_list,
-		];
+		);
 
 		// Only add snippets to admin bar if Admin Bar Info toggle is enabled.
 		if ( $adminbar_enabled ) {
@@ -273,10 +280,10 @@ class Nxt_Admin_Bar_Handler {
 			return $snippets_ids;
 		}
 
-		$filtered_snippets = [];
+		$filtered_snippets = array();
 
-		foreach ( [ 'css', 'javascript', 'php', 'htmlmixed' ] as $type ) {
-			$filtered_snippets[ $type ] = [];
+		foreach ( array( 'css', 'javascript', 'php', 'htmlmixed' ) as $type ) {
+			$filtered_snippets[ $type ] = array();
 
 			if ( ! empty( $snippets_ids[ $type ] ) ) {
 				foreach ( $snippets_ids[ $type ] as $snippet_id ) {
@@ -327,7 +334,7 @@ class Nxt_Admin_Bar_Handler {
 
 		// Check if this is a Pro location — validate with page context.
 		if ( defined( 'NXT_PRO_EXT' ) ) {
-			$pro_locations = [
+			$pro_locations = array(
 				'before_html_element',
 				'after_html_element',
 				'start_html_element',
@@ -341,9 +348,9 @@ class Nxt_Admin_Bar_Handler {
 				'insert_after_33',
 				'insert_after_66',
 				'insert_after_80',
-			];
+			);
 
-			if ( in_array( $location, $pro_locations ) ) {
+			if ( in_array( $location, $pro_locations ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 				return $this->validate_pro_location_context( $location );
 			}
 		}
@@ -373,7 +380,7 @@ class Nxt_Admin_Bar_Handler {
 	 * @return bool
 	 */
 	private function validate_pro_location_context( $location ) {
-		$content_based_locations = [
+		$content_based_locations = array(
 			'insert_after_words',
 			'insert_every_words',
 			'insert_middle_content',
@@ -382,9 +389,9 @@ class Nxt_Admin_Bar_Handler {
 			'insert_after_66',
 			'insert_after_75',
 			'insert_after_80',
-		];
+		);
 
-		if ( in_array( $location, $content_based_locations ) ) {
+		if ( in_array( $location, $content_based_locations ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 			return is_singular();
 		}
 
@@ -431,8 +438,8 @@ class Nxt_Admin_Bar_Handler {
 	private function validate_woocommerce_location_context( $location ) {
 		if ( strpos( $location, 'shop' ) !== false || strpos( $location, 'list_products' ) !== false ) {
 			return ( function_exists( 'is_shop' ) && is_shop() ) ||
-				   ( function_exists( 'is_product_category' ) && is_product_category() ) ||
-				   ( function_exists( 'is_product_tag' ) && is_product_tag() );
+					( function_exists( 'is_product_category' ) && is_product_category() ) ||
+					( function_exists( 'is_product_tag' ) && is_product_tag() );
 		}
 
 		if ( strpos( $location, 'single_product' ) !== false ) {
@@ -481,17 +488,17 @@ class Nxt_Admin_Bar_Handler {
 	private function validate_memberpress_location_context( $location ) {
 		if ( strpos( $location, 'checkout' ) !== false ) {
 			return function_exists( 'is_page' ) && function_exists( 'get_query_var' ) &&
-				   is_page() && get_query_var( 'action' ) === 'checkout';
+					is_page() && get_query_var( 'action' ) === 'checkout';
 		}
 
 		if ( strpos( $location, 'account' ) !== false ) {
 			return function_exists( 'is_page' ) && function_exists( 'get_query_var' ) &&
-				   is_page() && get_query_var( 'action' ) === 'account';
+					is_page() && get_query_var( 'action' ) === 'account';
 		}
 
 		if ( strpos( $location, 'login' ) !== false ) {
 			return function_exists( 'is_page' ) && function_exists( 'get_query_var' ) &&
-				   is_page() && get_query_var( 'action' ) === 'login';
+					is_page() && get_query_var( 'action' ) === 'login';
 		}
 
 		if ( strpos( $location, 'unauthorized' ) !== false ) {
@@ -508,31 +515,31 @@ class Nxt_Admin_Bar_Handler {
 	 * @return bool
 	 */
 	private function validate_page_specific_location_context( $location ) {
-		$archive_only_locations = [
+		$archive_only_locations = array(
 			'insert_before_excerpt',
 			'insert_after_excerpt',
 			'between_posts',
 			'before_post',
 			'after_post',
-		];
-
-		$singular_only_locations = array_merge(
-			[
-			'insert_before_content',
-			'insert_after_content',
-			'insert_before_paragraph',
-			'insert_after_paragraph',
-			'insert_before_post',
-			'insert_after_post',
-			 ],
-			Nexter_Page_Specific_Code_Handler::get_advanced_content_locations() 
 		);
 
-		if ( in_array( $location, $archive_only_locations ) ) {
+		$singular_only_locations = array_merge(
+			array(
+				'insert_before_content',
+				'insert_after_content',
+				'insert_before_paragraph',
+				'insert_after_paragraph',
+				'insert_before_post',
+				'insert_after_post',
+			),
+			Nexter_Page_Specific_Code_Handler::get_advanced_content_locations()
+		);
+
+		if ( in_array( $location, $archive_only_locations ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 			return ! is_singular();
 		}
 
-		if ( in_array( $location, $singular_only_locations ) ) {
+		if ( in_array( $location, $singular_only_locations ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 			return is_singular();
 		}
 
@@ -549,12 +556,12 @@ class Nxt_Admin_Bar_Handler {
 	 * @return array
 	 */
 	public function nxt_deep_merge_snippet_ids( $base, $append ) {
-		$merged = [];
+		$merged = array();
 		$keys   = array_unique( array_merge( array_keys( $base ), array_keys( $append ) ) );
 
 		foreach ( $keys as $key ) {
-			$base_items     = $base[ $key ] ?? [];
-			$append_items   = $append[ $key ] ?? [];
+			$base_items     = $base[ $key ] ?? array();
+			$append_items   = $append[ $key ] ?? array();
 			$merged[ $key ] = array_values( array_unique( array_merge( $base_items, $append_items ) ) );
 		}
 

@@ -1,11 +1,20 @@
 <?php
-/*
+/**
  * At-rest protection for stored SMTP credentials and OAuth tokens.
+ *
  * @since 4.7.7
+ *
+ * @package Nexter Extensions
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Secret.
+ */
 class Nxt_Secret {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Envelope marker. A stored value without it is legacy cleartext and is returned untouched,
@@ -41,11 +50,13 @@ class Nxt_Secret {
 	}
 
 	/**
+	 * Encrypt option secrets.
+	 *
 	 * @param mixed $value Incoming option value.
 	 * @param mixed $old   Previous option value.
 	 * @return mixed
 	 */
-	public static function encrypt_option_secrets( $value, $old ) {
+	public static function encrypt_option_secrets( $value, $old ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		if ( ! is_array( $value ) || ! isset( $value['smtp-email'] ) ) {
 			return $value;
 		}
@@ -70,13 +81,15 @@ class Nxt_Secret {
 			}
 		}
 
-		$node['values']       = $values;
-		$value['smtp-email']  = $node;
+		$node['values']      = $values;
+		$value['smtp-email'] = $node;
 
 		return $value;
 	}
 
 	/**
+	 * Encrypt keys.
+	 *
 	 * @param array $bag Associative array possibly holding secret keys.
 	 * @return array
 	 */
@@ -90,6 +103,8 @@ class Nxt_Secret {
 		return $bag;
 	}
 	/**
+	 * Encrypt.
+	 *
 	 * @param string $plain Cleartext secret.
 	 * @return string Envelope, or the input unchanged when encryption is unavailable.
 	 */
@@ -110,10 +125,12 @@ class Nxt_Secret {
 			return $plain;
 		}
 
-		return self::PREFIX . base64_encode( $iv . $tag . $cipher );
+		return self::PREFIX . base64_encode( $iv . $tag . $cipher ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Encodes ciphertext for storage, not obfuscation.
 	}
 
 	/**
+	 * Decrypt.
+	 *
 	 * @param string $stored Stored value, encrypted or legacy cleartext.
 	 * @return string
 	 */
@@ -126,7 +143,7 @@ class Nxt_Secret {
 			return '';
 		}
 
-		$raw = base64_decode( substr( $stored, strlen( self::PREFIX ) ), true );
+		$raw = base64_decode( substr( $stored, strlen( self::PREFIX ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Encodes ciphertext for storage, not obfuscation.
 		if ( false === $raw || strlen( $raw ) < 29 ) {
 			return '';
 		}
@@ -163,6 +180,8 @@ class Nxt_Secret {
 	}
 
 	/**
+	 * Is encrypted.
+	 *
 	 * @param string $value Candidate value.
 	 * @return bool
 	 */
@@ -171,6 +190,8 @@ class Nxt_Secret {
 	}
 
 	/**
+	 * Available.
+	 *
 	 * @return bool
 	 */
 	private static function available() {
@@ -222,6 +243,8 @@ class Nxt_Secret {
 	}
 
 	/**
+	 * Derive.
+	 *
 	 * @param string $seed Key material.
 	 * @return string
 	 */
@@ -230,6 +253,8 @@ class Nxt_Secret {
 	}
 
 	/**
+	 * Random.
+	 *
 	 * @param int $bytes Length.
 	 * @return string
 	 */

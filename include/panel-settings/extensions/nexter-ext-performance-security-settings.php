@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName,WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- Renaming the file would break require paths. nxt is the plugin's established prefix.
 /**
  * Performance & Security Settings — Orchestrator
  *
@@ -17,12 +17,18 @@
  * @package Nexter Extension
  * @since 1.1.0
  */
+
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Class Nexter_Ext_Performance_Security_Settings.
+ */
 class Nexter_Ext_Performance_Security_Settings {
 
 	/**
 	 * Module base path.
+	 *
+	 * @var mixed
 	 */
 	private $module_dir;
 
@@ -55,14 +61,14 @@ class Nexter_Ext_Performance_Security_Settings {
 		$perf_option     = $this->nxt_options_to_array( Nxt_Options::performance() );
 		$security_option = $this->nxt_options_to_array( Nxt_Options::security() );
 
-		// Resolve advance-security values
+		// Resolve advance-security values.
 		$adv_sec_opt = $security_option;
 		if ( ! empty( $adv_sec_opt['advance-security']['switch'] ) && ! empty( $adv_sec_opt['advance-security']['values'] ) ) {
 			$adv_sec_opt = $adv_sec_opt['advance-security']['values'];
 		}
 
-		// Resolve advance-performance values
-		$adv_perfor = [];
+		// Resolve advance-performance values.
+		$adv_perfor = array();
 		if ( ! empty( $perf_option['advance-performance']['switch'] ) && ! empty( $perf_option['advance-performance']['values'] ) ) {
 			$adv_perfor = $perf_option['advance-performance']['values'];
 		}
@@ -98,12 +104,12 @@ class Nexter_Ext_Performance_Security_Settings {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-post-revision-control.php';
 			}
 
-			// Heartbeat Control
+			// Heartbeat Control.
 			if ( ! empty( $perf_option['heartbeat-control']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-heartbeat-control.php';
 			}
 
-			// Image Upload Optimisation
+			// Image Upload Optimisation.
 			if ( ! empty( $perf_option['image-upload-optimize']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-image-upload-optimize.php';
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-bulk-images.php';
@@ -127,7 +133,7 @@ class Nexter_Ext_Performance_Security_Settings {
 	 * Toggle wp-includes folder visibility.
 	 * Kept here for backward compat — delegates to Security Headers module.
 	 *
-	 * @param bool $state
+	 * @param bool $state State.
 	 * @return bool
 	 */
 	public static function toggle_wp_includes_folder_visiblity( $state ) {
@@ -144,7 +150,12 @@ new Nexter_Ext_Performance_Security_Settings();
  * Must remain in global scope as it's passed to ob_start() by name.
  */
 if ( ! function_exists( 'nxt_remove_meta_tags' ) ) {
-	function nxt_remove_meta_tags( $generated_html ) {
+	/**
+	 * Nxt remove meta tags.
+	 *
+	 * @param mixed $generated_html Generated html.
+	 */
+	function nxt_remove_meta_tags( $generated_html ) { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing file layout; splitting would change load order. Existing public name; renaming would break integrations.
 		$regex          = '/<meta\s+name\s*=\s*["\']generator["\']\s+content\s*=\s*(?:"[^"]*"|\'[^\']*\')\s*\/?>/i';
 		$generated_html = preg_replace( $regex, '', $generated_html );
 		return $generated_html;
@@ -155,7 +166,12 @@ if ( ! function_exists( 'nxt_remove_meta_tags' ) ) {
  * Legacy alias — old name used prior to refactor.
  */
 if ( ! function_exists( 'remove_meta_tags' ) ) {
-	function remove_meta_tags( $generated_html ) {
+	/**
+	 * Remove meta tags.
+	 *
+	 * @param mixed $generated_html Generated html.
+	 */
+	function remove_meta_tags( $generated_html ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 		return nxt_remove_meta_tags( $generated_html );
 	}
 }

@@ -1,16 +1,22 @@
-<?php
-/*
- * Nexter Builder Import/Export
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName,WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- Renaming the file would break require paths. nxt is the plugin's established prefix.
+/**
+ * Nexter Builder Import/Export.
  *
  * @package Nexter Extensions
  * @since 1.0.0
  */
+
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Class Nexter_Builder_Import_Export.
+ */
 class Nexter_Builder_Import_Export {
-	
+
 	/**
 	 * Member Variable
+	 *
+	 * @var mixed
 	 */
 	private static $instance;
 
@@ -23,8 +29,8 @@ class Nexter_Builder_Import_Export {
 	 */
 	private $export_post_id = 0;
 
-	const ADMIN_SCREEN_ID = 'edit-'.NEXTER_EXT_CPT;
-	
+	const ADMIN_SCREEN_ID = 'edit-' . NEXTER_EXT_CPT;
+
 	/**
 	 *  Initiator
 	 */
@@ -34,14 +40,14 @@ class Nexter_Builder_Import_Export {
 		}
 		return self::$instance;
 	}
-	
-	/*
-	 * Nexter Builder Local
+
+	/**
+	 * Nexter Builder Local.
 	 */
 	public function __construct() {
 		$this->add_actions();
 	}
-	
+
 	/**
 	 * Add Nexter Builder Actions
 	 *
@@ -49,22 +55,25 @@ class Nexter_Builder_Import_Export {
 	 */
 	private function add_actions() {
 		if ( is_admin() ) {
-			add_filter( 'admin_footer', [ $this, 'nxt_import_template_form' ] );
-			add_filter( 'post_row_actions', [ $this, 'post_row_actions_builder_export_link' ], 10, 2 );
+			add_filter( 'admin_footer', array( $this, 'nxt_import_template_form' ) );
+			add_filter( 'post_row_actions', array( $this, 'post_row_actions_builder_export_link' ), 10, 2 );
 		}
-		
-		add_action( 'wp_ajax_nxt_builder_export_actions', [ $this, 'builder_import_export_actions' ] );
-		add_action( 'wp_ajax_nxt_builder_import_actions', [ $this, 'builder_import_export_actions' ] );
+
+		add_action( 'wp_ajax_nxt_builder_export_actions', array( $this, 'builder_import_export_actions' ) );
+		add_action( 'wp_ajax_nxt_builder_import_actions', array( $this, 'builder_import_export_actions' ) );
 	}
-	
-	/** Action Error Handle
+
+	/**
+	 * Action Error Handle
 	 *
 	 * @since 1.0.0
+	 *
+	 * @param mixed $message Message.
 	 */
 	private function handle_direct_action_error( $message ) {
 		_default_wp_die_handler( $message, 'Nexter Builder' );
 	}
-	
+
 	/**
 	 * Check edit Page templates current screen.
 	 *
@@ -79,9 +88,12 @@ class Nexter_Builder_Import_Export {
 
 		return $current_screen->base === 'edit' && $current_screen->post_type === NEXTER_EXT_CPT;
 	}
-	
+
 	/**
 	 * Add link export builder Post row actions
+	 *
+	 * @param mixed    $actions Actions.
+	 * @param \WP_Post $post    Post.
 	 */
 	public function post_row_actions_builder_export_link( $actions, \WP_Post $post ) {
 		if ( self::check_current_screen_templates() ) {
@@ -90,12 +102,14 @@ class Nexter_Builder_Import_Export {
 
 		return $actions;
 	}
-	
+
 	/**
-	 * check current user can edit post type.
+	 * Check current user can edit post type.
+	 *
+	 * @param mixed $post_type Post type.
 	 */
 	public function check_current_user_edit_post_type( $post_type ) {
-		
+
 		if ( ! $this->check_post_type_exits( $post_type ) ) {
 			return false;
 		}
@@ -108,20 +122,26 @@ class Nexter_Builder_Import_Export {
 
 		return true;
 	}
-	
+
+	/**
+	 * Check post type exits.
+	 *
+	 * @param mixed $post_type Post type.
+	 */
 	public function check_post_type_exits( $post_type ) {
 		if ( ! post_type_exists( $post_type ) ) {
 			return false;
 		}
 		return true;
 	}
-	
-	/** Builder Import/Export Actions
+
+	/**
+	 * Builder Import/Export Actions
 	 *
 	 * @since 1.0.0
 	 */
 	public function builder_import_export_actions() {
-	
+
 		if ( ! $this->check_current_user_edit_post_type( NEXTER_EXT_CPT ) ) {
 			return;
 		}
@@ -130,8 +150,8 @@ class Nexter_Builder_Import_Export {
 			$this->handle_direct_action_error( 'Access Denied' );
 		}
 
-		$nxt_action   = (isset( $_REQUEST['nxt_action'] )) ? sanitize_text_field( wp_unslash( $_REQUEST['nxt_action'] ) ) : '';
-		$after_import = (isset( $_REQUEST['after_import'] )) ? sanitize_text_field( wp_unslash( $_REQUEST['after_import'] ) ) : '';
+		$nxt_action   = ( isset( $_REQUEST['nxt_action'] ) ) ? sanitize_text_field( wp_unslash( $_REQUEST['nxt_action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce checked by verify_request_nonce() in the dispatcher.
+		$after_import = ( isset( $_REQUEST['after_import'] ) ) ? sanitize_text_field( wp_unslash( $_REQUEST['after_import'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce checked by verify_request_nonce() in the dispatcher.
 
 		// Only these two are dispatchable; the raw value used to reach any method on this class.
 		if ( ! in_array( $nxt_action, array( 'export_template', 'import_template' ), true ) ) {
@@ -143,10 +163,14 @@ class Nexter_Builder_Import_Export {
 			$this->handle_direct_action_error( 'Access Denied' );
 		}
 
-		$result = $this->$nxt_action( $_REQUEST );
+		$result = $this->$nxt_action( $_REQUEST ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce checked by verify_request_nonce() in the dispatcher.
 
 		if ( is_wp_error( $result ) ) {
-			/** @var \WP_Error $result */
+			/**
+			 * This.
+			 *
+			 * @var \WP_Error $result
+			 */
 			$this->handle_direct_action_error( $result->get_error_message() . '.' );
 		}
 		if ( empty( $after_import ) || $after_import != 'no' ) {
@@ -161,36 +185,43 @@ class Nexter_Builder_Import_Export {
 
 		die;
 	}
-	
+
 	/**
 	 * Get template export link
 	 *
 	 * @since 1.0.0
+	 *
+	 * @param mixed $template_id Template id.
 	 */
 	private function get_export_link( $template_id ) {
-		
+
 		return add_query_arg(
-			[
+			array(
 				'action'     => 'nxt_builder_export_actions',
 				'nxt_action' => 'export_template',
 				'source'     => 'nxt',
 				'_nonce'     => wp_create_nonce( 'nxt_ajax' ),
 				'post_id'    => $template_id,
-			],
+			),
 			admin_url( 'admin-ajax.php' )
 		);
 	}
-	
+
+	/**
+	 * Verify request nonce.
+	 */
 	public function verify_request_nonce() {
 		return ! empty( $_REQUEST['_nonce'] ) && wp_verify_nonce( sanitize_key( wp_unslash( $_REQUEST['_nonce'] ) ), self::NXT_NONCE_KEY );
 	}
-	
+
 	/**
 	 * Builder Export template call data.
+	 *
+	 * @param array $args Args.
 	 */
 	public function export_template( array $args ) {
-	
-		$validate_args = $this->check_args_specified( [ 'source', 'post_id' ], $args );
+
+		$validate_args = $this->check_args_specified( array( 'source', 'post_id' ), $args );
 
 		if ( is_wp_error( $validate_args ) ) {
 			return $validate_args;
@@ -198,11 +229,13 @@ class Nexter_Builder_Import_Export {
 
 		return $this->export_template_data( $args['post_id'] );
 	}
-	
-	
-	
+
+
+
 	/**
 	 * Export Nexter builder data.
+	 *
+	 * @param mixed $post_id Post id.
 	 */
 	public function export_template_data( $post_id ) {
 		// Only an editable template may be exported; filter_query() exports whatever id it is given.
@@ -221,23 +254,27 @@ class Nexter_Builder_Import_Export {
 
 		die;
 	}
-	
+
 	/**
 	 * Data Prepare template to export_wp
+	 *
+	 * @param mixed $template_id Template id.
 	 */
-	private function prepare_template_export( $template_id ) {
-		
+	private function prepare_template_export( $template_id ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
+
 		if ( ! function_exists( 'export_wp' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/export.php';
 		}
 		add_filter( 'query', array( $this, 'filter_query' ) );
-		export_wp( array('content' => NEXTER_EXT_CPT) );
+		export_wp( array( 'content' => NEXTER_EXT_CPT ) );
 	}
-	
+
 	/**
 	 * Filter query for exporting a single post
 	 *
 	 * @since 1.0.0
+	 *
+	 * @param mixed $query Query.
 	 */
 	public function filter_query( $query ) {
 		global $wpdb;
@@ -245,7 +282,7 @@ class Nexter_Builder_Import_Export {
 			remove_filter( 'query', array( $this, 'filter_query' ) );
 			$post_id  = $this->export_post_id; // The id export_template_data() validated, never raw request input.
 			$post_ids = array( $post_id );
-			// Now get fields           
+			// Now get fields.
 			if ( ! empty( $post_ids ) ) {
 				$post_ids = implode( ',', array_map( 'intval', $post_ids ) );
 				$query    = preg_replace( "#post_type.*=.*('|\").*?('|\")#i", "ID in ({$post_ids}) ", $query );
@@ -253,9 +290,12 @@ class Nexter_Builder_Import_Export {
 		}
 		return $query;
 	}
-	
+
 	/**
 	 * Ensure specified arguments exist.
+	 *
+	 * @param array $required_args  Required args.
+	 * @param array $specified_args Specified args.
 	 */
 	private function check_args_specified( array $required_args, array $specified_args ) {
 		$not_specified_args = array_diff( $required_args, array_keys( array_filter( $specified_args ) ) );
@@ -266,7 +306,7 @@ class Nexter_Builder_Import_Export {
 
 		return true;
 	}
-	
+
 	/**
 	 * Admin Import Template Form.
 	 */
@@ -279,8 +319,8 @@ class Nexter_Builder_Import_Export {
 		$wdk_integration = '';
 		if ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) {
 			$options         = Nxt_Options::white_label();
-			$theme_logo      = ( ! empty( $options['theme_logo'] )) ? '<img src="'.esc_url( $options['theme_logo'] ).'" alt="'.esc_html__( 'Theme Logo', 'nexter-extension' ).'" style="max-width:40px;">' : '';
-			$wdk_integration = ( ! empty( $options['nxt_wdk_integration'] )) ? $options['nxt_wdk_integration'] : '';
+			$theme_logo      = ( ! empty( $options['theme_logo'] ) ) ? '<img src="' . esc_url( $options['theme_logo'] ) . '" alt="' . esc_html__( 'Theme Logo', 'nexter-extension' ) . '" style="max-width:40px;">' : '';
+			$wdk_integration = ( ! empty( $options['nxt_wdk_integration'] ) ) ? $options['nxt_wdk_integration'] : '';
 		}
 		?>
 		<div id="nxt-hidden-area">
@@ -297,8 +337,11 @@ class Nexter_Builder_Import_Export {
 				</form>
 			</div>
 			<div class="nxt-theme-builder-left-header">
-				<h1 class="wp-heading-inline"><?php echo ! empty( $theme_logo ) ? $theme_logo : '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28"><rect width="28" height="28" fill="#1717cc" rx="5.833"></rect><path fill="#fff" d="M12.834 5.32h2.917v11.958a.875.875 0 0 1-.875.875h-2.042zM12.834 19.903h2.042c.483 0 .875.391.875.875v2.041h-2.917z"></path></svg>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted theme logo markup or static SVG.
-				?> <?php echo esc_html__( 'Theme Builder', 'nexter-extension' ); ?></h1>
+				<h1 class="wp-heading-inline">
+				<?php
+				echo ! empty( $theme_logo ) ? $theme_logo : '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28"><rect width="28" height="28" fill="#1717cc" rx="5.833"></rect><path fill="#fff" d="M12.834 5.32h2.917v11.958a.875.875 0 0 1-.875.875h-2.042zM12.834 19.903h2.042c.483 0 .875.391.875.875v2.041h-2.917z"></path></svg>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted theme logo markup or static SVG.
+				?>
+				<?php echo esc_html__( 'Theme Builder', 'nexter-extension' ); ?></h1>
 				<a id="nxt-import-template-button" class="page-title-action nxt-btn-action"><?php echo esc_html__( 'Import Templates', 'nexter-extension' ); ?></a>
 			</div>
 			<div class="nxt-theme-builder-right-header">
@@ -319,58 +362,63 @@ class Nexter_Builder_Import_Export {
 		</div>
 		<?php
 	}
-	
+
 	/**
 	 * Import template actions
+	 *
+	 * @param array $args Args.
 	 */
-	public function import_template( array $args ) {
-		$file_name = (isset( $_FILES['file']['name'] )) ? $_FILES['file']['name'] : '';   // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-		$tmp_name  = (isset( $_FILES['file']['tmp_name'] )) ? $_FILES['file']['tmp_name'] : '';    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-		return $this->import_template_data( $file_name,$tmp_name );
+	public function import_template( array $args ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
+		$file_name = ( isset( $_FILES['file']['name'] ) ) ? $_FILES['file']['name'] : '';   // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Missing -- Nonce checked by verify_request_nonce() in the dispatcher.
+		$tmp_name  = ( isset( $_FILES['file']['tmp_name'] ) ) ? $_FILES['file']['tmp_name'] : '';    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Missing -- Nonce checked by verify_request_nonce() in the dispatcher.
+		return $this->import_template_data( $file_name, $tmp_name );
 	}
-	
+
 	/**
 	 * Import Builder Data .xml
+	 *
+	 * @param mixed $name Name.
+	 * @param mixed $path Path.
 	 */
-	public function  import_template_data( $name, $path ) {
+	public function import_template_data( $name, $path ) {
 		if ( empty( $path ) ) {
 			return new \WP_Error( 'file_error', 'Please upload a file to import' );
 		}
-		
+
 		$file_extension = pathinfo( $name, PATHINFO_EXTENSION );
-		if ( $file_extension == 'xml' ) {   
-		
+		if ( $file_extension == 'xml' ) {
+
 			ob_start();
 			$wp_importer = ABSPATH . 'wp-admin/includes/class-wp-importer.php';
-			
-			if ( file_exists( $wp_importer ) ) {         
+
+			if ( file_exists( $wp_importer ) ) {
 				require $wp_importer;
 			}
-			
-			require_once NEXTER_EXT_DIR .'include/nexter-template/importer/class.wordpress-importer.php';
-			
+
+			require_once NEXTER_EXT_DIR . 'include/nexter-template/importer/class.wordpress-importer.php';
+
 			$nxt_import = new WP_Import();
-			
+
 			$nxt_import->fetch_attachments = true;
 			$nxt_import->allow_fetch_attachments();
 			$data_value = $nxt_import->import( $path );
-			
+
 			if ( is_wp_error( $data_value ) ) {
 				return $data_value;
 			}
-			
+
 			ob_get_clean();
-		
+
 		} else {
 			return new \WP_Error( 'file_error', 'Please upload a file .xml Extension' );
 		}
 	}
-	
+
 	/**
 	 * Successful template import redirect url.
 	 */
 	private function successful_import_template_redirect() {
-		wp_safe_redirect( admin_url( 'edit.php?post_type='.NEXTER_EXT_CPT ) );
+		wp_safe_redirect( admin_url( 'edit.php?post_type=' . NEXTER_EXT_CPT ) );
 	}
 }
 

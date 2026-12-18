@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$content_types_dir = __DIR__;
+$content_types_dir = __DIR__; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
 
 require_once $content_types_dir . '/class-nxt-content-types-fields.php';
 require_once $content_types_dir . '/class-nxt-content-types-field-groups-fields.php';

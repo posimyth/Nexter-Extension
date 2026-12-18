@@ -1,10 +1,11 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Builder WPML Compatibility
  *
  * @package Nexter Extensions
  * @since 2.0.3
  */
+
 defined( 'ABSPATH' ) || exit;
 
 if ( ! class_exists( 'Nexter_Builder_Wpml_Compatibility' ) ) {
@@ -15,6 +16,8 @@ if ( ! class_exists( 'Nexter_Builder_Wpml_Compatibility' ) ) {
 
 		/**
 		 * Instance
+		 *
+		 * @var mixed
 		 */
 		private static $instance = null;
 
@@ -23,7 +26,7 @@ if ( ! class_exists( 'Nexter_Builder_Wpml_Compatibility' ) ) {
 		 */
 		public static function get_instance() {
 			if ( ! isset( self::$instance ) ) {
-				self::$instance = new self;
+				self::$instance = new self();
 			}
 			return self::$instance;
 		}
@@ -37,7 +40,11 @@ if ( ! class_exists( 'Nexter_Builder_Wpml_Compatibility' ) ) {
 
 		/**
 		 * Nexter Builder Current page display templates to WPML's filter translated.
+		 *
 		 * @since  2.0.3
+		 *
+		 * @param mixed $current_posts_data Current posts data.
+		 * @param mixed $post_type          Post type.
 		 */
 		public function get_sections_posts_wpml_comp( $current_posts_data, $post_type ) {
 			if ( $post_type === 'nxt_builder' ) {
@@ -64,7 +71,7 @@ if ( ! class_exists( 'Nexter_Builder_Wpml_Compatibility' ) ) {
 			return $current_posts_data;
 		}
 	}
-	
+
 }
 
 Nexter_Builder_Wpml_Compatibility::get_instance();

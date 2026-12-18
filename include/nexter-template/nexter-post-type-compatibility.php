@@ -1,17 +1,23 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Builder Post Compatibility
  *
  * @package Nexter Extensions
  * @since 3.0.0
  */
+
 defined( 'ABSPATH' ) || exit;
 if ( ! class_exists( 'Nexter_Post_Type_Compatibility' ) ) {
 
+	/**
+	 * Class Nexter_Post_Type_Compatibility.
+	 */
 	class Nexter_Post_Type_Compatibility {
 
 		/**
 		 * Member Variable
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
 
@@ -20,7 +26,7 @@ if ( ! class_exists( 'Nexter_Post_Type_Compatibility' ) ) {
 		 */
 		public static function get_instance() {
 			if ( ! isset( self::$instance ) ) {
-				self::$instance = new self;
+				self::$instance = new self();
 			}
 			return self::$instance;
 		}
@@ -31,7 +37,7 @@ if ( ! class_exists( 'Nexter_Post_Type_Compatibility' ) ) {
 		public function __construct() {
 			// Divi Builder.
 			add_filter( 'et_builder_post_types', array( $this, 'divi_builder_compatibility' ) );
-			//Beaver Builder
+			// Beaver Builder.
 			add_filter( 'fl_builder_post_types', array( $this, 'bb_builder_compatibility' ), 10, 1 );
 		}
 
@@ -44,7 +50,7 @@ if ( ! class_exists( 'Nexter_Post_Type_Compatibility' ) ) {
 			$post_types[] = NXT_BUILD_POST;
 			return $post_types;
 		}
-		
+
 		/**
 		 * Add Beaver Builder to Conditional Hooks post type.
 		 *
@@ -54,7 +60,6 @@ if ( ! class_exists( 'Nexter_Post_Type_Compatibility' ) ) {
 			$value[] = NXT_BUILD_POST;
 			return $value;
 		}
-
 	}
 }
 

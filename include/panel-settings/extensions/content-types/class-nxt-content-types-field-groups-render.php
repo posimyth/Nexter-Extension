@@ -11,10 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Field_Groups_Render
  */
 class Nxt_Content_Types_Field_Groups_Render {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Single instance.
@@ -1127,7 +1129,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 	 * @param string $taxonomy Taxonomy slug.
 	 * @return string|WP_Error
 	 */
-	public function validate_required_on_term_insert( $term, $taxonomy ) {
+	public function validate_required_on_term_insert( $term, $taxonomy ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		if ( empty( $_POST['nxt_gf_term'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Presence check only; the per-group nonce is verified in the loop that follows.
 			return $term;
 		}
@@ -1898,7 +1900,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 		$scalar_value = is_array( $value ) ? '' : $value;
 
 		// A type rendered elsewhere (Nexter Pro) echoes its markup and returns true.
-		if ( apply_filters( 'nxt/render_field_input', false, $field, $meta_key, $input_name, $value, $value_exists, $this ) ) {
+		if ( apply_filters( 'nxt/render_field_input', false, $field, $meta_key, $input_name, $value, $value_exists, $this ) ) { // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 			return;
 		}
 
@@ -1998,7 +2000,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 				$is_today   = ! empty( $field['date_default_today'] );
 				$shown      = $this->normalize_date_value_for_display( $value, $display_fmt, $return_fmt );
 				if ( '' === $shown && $is_today ) {
-					$shown = wp_date( $display_fmt, current_time( 'timestamp' ) );
+					$shown = wp_date( $display_fmt, current_time( 'timestamp' ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- Site-local timestamp intended; changing would shift times.
 				}
 				printf(
 					'<input type="text" id="%1$s" name="%2$s" value="%3$s" class="nxt-gf-input nxt-gf-date-input" autocomplete="off" data-display-format="%4$s" data-return-format="%5$s" data-week-start="%6$d" />',
@@ -2021,7 +2023,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 				$is_today   = ! empty( $field['datetime_default_today'] );
 				$shown      = $this->normalize_datetime_value_for_display( $value, $display_fmt, $return_fmt );
 				if ( '' === $shown && $is_today ) {
-					$shown = wp_date( $display_fmt, current_time( 'timestamp' ) );
+					$shown = wp_date( $display_fmt, current_time( 'timestamp' ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- Site-local timestamp intended; changing would shift times.
 				}
 				$date_only_fmt = $this->datetime_display_date_only_format( $display_fmt );
 				$dt_ui         = $this->datetime_field_client_ui_config( $display_fmt, $date_only_fmt );
@@ -2050,7 +2052,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 				$is_now = ! empty( $field['time_default_now'] );
 				$shown  = $this->normalize_time_value_for_display( $value, $display_fmt, $return_fmt );
 				if ( '' === $shown && $is_now ) {
-					$shown = wp_date( $display_fmt, current_time( 'timestamp' ) );
+					$shown = wp_date( $display_fmt, current_time( 'timestamp' ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- Site-local timestamp intended; changing would shift times.
 				}
 				$tm_ui = $this->time_field_client_ui_config( $display_fmt );
 				echo '<span class="nxt-gf-time-wrap">';
@@ -2243,10 +2245,12 @@ class Nxt_Content_Types_Field_Groups_Render {
 			case 'repeater':
 				// Reached only without Nexter Pro, which renders these types; the stored value is left untouched.
 				$nxt_wl = nxt_ct_white_label();
-				echo '<p class="description nxt-gf-pro-locked">' . esc_html( '' !== $nxt_wl['brand']
+				echo '<p class="description nxt-gf-pro-locked">' . esc_html(
+					'' !== $nxt_wl['brand']
 					/* translators: %s: white-label brand name */
 					? sprintf( __( 'This field requires %s Pro. Its saved data is kept.', 'nexter-extension' ), $nxt_wl['brand'] )
-					: __( 'This field requires Nexter Extension Pro. Its saved data is kept.', 'nexter-extension' ) ) . '</p>';
+					: __( 'This field requires Nexter Extension Pro. Its saved data is kept.', 'nexter-extension' )
+				) . '</p>';
 				break;
 
 			case 'taxonomy':
@@ -2864,11 +2868,11 @@ class Nxt_Content_Types_Field_Groups_Render {
 	 * @return array{0: string, 1: int, 2: array}
 	 */
 	private function nxt_gf_read_ajax_search_page_filters() {
-		$search  = isset( $_REQUEST['search'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['search'] ) ) : '';
-		$page    = isset( $_REQUEST['page'] ) ? max( 1, (int) wp_unslash( $_REQUEST['page'] ) ) : 1; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cast to int and floored at 1, which is the sanitization.
+		$search  = isset( $_REQUEST['search'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['search'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Callers ajax_post_object_search()/ajax_user_search() verify the nonce.
+		$page    = isset( $_REQUEST['page'] ) ? max( 1, (int) wp_unslash( $_REQUEST['page'] ) ) : 1; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Recommended -- Cast to int and floored at 1, which is the sanitization. Callers ajax_post_object_search()/ajax_user_search() verify the nonce.
 		$filters = array();
-		if ( isset( $_REQUEST['filters'] ) ) {
-			$raw = wp_unslash( $_REQUEST['filters'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Carried raw and sanitized per key at each point of use: sanitize_key(), (int) and taxonomy_exists().
+		if ( isset( $_REQUEST['filters'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Callers ajax_post_object_search()/ajax_user_search() verify the nonce.
+			$raw = wp_unslash( $_REQUEST['filters'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Recommended -- Carried raw and sanitized per key at each point of use: sanitize_key(), (int) and taxonomy_exists(). Callers ajax_post_object_search()/ajax_user_search() verify the nonce.
 			if ( is_array( $raw ) ) {
 				$filters = $raw;
 			} elseif ( is_string( $raw ) && '' !== $raw ) {
@@ -4641,7 +4645,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 	private function sanitize_field_value_by_type( $raw, $field ) {
 		$type = isset( $field['type'] ) ? $field['type'] : 'text';
 		// A type sanitized elsewhere (Nexter Pro) returns a non-null value.
-		$pre = apply_filters( 'nxt/pre_sanitize_field_value', null, $raw, $field, $this );
+		$pre = apply_filters( 'nxt/pre_sanitize_field_value', null, $raw, $field, $this ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 		if ( null !== $pre ) {
 			return $pre;
 		}

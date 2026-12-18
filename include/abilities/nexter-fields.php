@@ -18,19 +18,19 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/list-field-types',
 		array(
-			'label'               => __( 'List Field Types', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'List Field Types', 'nexter-extension' ),
+			'description'      => __(
 				'Lists every field type Content Fields supports, grouped as the editor presents them, with the types that are no longer offered for new fields.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_list_field_types',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_list_field_types',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -56,12 +56,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/get-location-choices',
 		array(
-			'label'               => __( 'Get Location Rule Choices', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Get Location Rule Choices', 'nexter-extension' ),
+			'description'      => __(
 				'Returns the valid values for one field group location rule parameter — the post types, templates, roles, taxonomies or menus that can be selected.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'param' => array(
@@ -95,9 +95,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'param' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_get_location_choices',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_get_location_choices',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -123,19 +123,19 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/get-post-object-terms',
 		array(
-			'label'               => __( 'Get Post Object and Term Choices', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Get Post Object and Term Choices', 'nexter-extension' ),
+			'description'      => __(
 				'Returns the post types and taxonomies available for configuring post_object, page_link, relationship and taxonomy fields.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_get_post_object_terms',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_get_post_object_terms',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -159,12 +159,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/add-field-to-group',
 		array(
-			'label'               => __( 'Add Field to Group', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Add Field to Group', 'nexter-extension' ),
+			'description'      => __(
 				'Adds one field definition to an existing Content Fields group, leaving the other fields and their saved values untouched.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'group'    => array(
@@ -180,7 +180,7 @@ if ( nexter_mcp_ct_module_active() ) {
 						'description' => 'Zero-based index to insert at. Omit to append to the end.',
 						'minimum'     => 0,
 					),
-					'dry_run' => array(
+					'dry_run'  => array(
 						'type'        => 'boolean',
 						'description' => 'Run every check the group save performs and report the result, storing nothing.',
 						'default'     => false,
@@ -189,9 +189,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'group', 'field' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_add_field_to_group',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_add_field_to_group',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -219,23 +219,23 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/update-field-in-group',
 		array(
-			'label'               => __( 'Update Field in Group', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Update Field in Group', 'nexter-extension' ),
+			'description'      => __(
 				'Changes one field definition inside a Content Fields group without rewriting the rest of the field list.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'group' => array(
+					'group'   => array(
 						'type'        => array( 'string', 'integer' ),
 						'description' => 'Field group ID or group key.',
 					),
-					'field' => array(
+					'field'   => array(
 						'type'        => 'string',
 						'description' => 'Name (or key) of the field to change.',
 					),
-					'data'  => array(
+					'data'    => array(
 						'type'        => 'object',
 						'description' => 'Field properties to change. Merged over the existing definition.',
 					),
@@ -248,9 +248,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'group', 'field', 'data' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_update_field_in_group',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_update_field_in_group',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -276,19 +276,19 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/delete-field-from-group',
 		array(
-			'label'               => __( 'Delete Field from Group', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Delete Field from Group', 'nexter-extension' ),
+			'description'      => __(
 				'Removes one field definition from a Content Fields group. Values already saved for that field are left in the database as orphaned meta.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'group' => array(
+					'group'   => array(
 						'type'        => array( 'string', 'integer' ),
 						'description' => 'Field group ID or group key.',
 					),
-					'field' => array(
+					'field'   => array(
 						'type'        => 'string',
 						'description' => 'Name (or key) of the field to remove.',
 					),
@@ -301,9 +301,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'group', 'field' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_delete_field_from_group',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_delete_field_from_group',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -346,8 +346,8 @@ function nexter_mcp_list_field_types( array $input ): array {
 		'choice_types'     => nexter_mcp_ct_choice_field_types(),
 		'deprecated_types' => nexter_mcp_ct_legacy_field_types(),
 		'notes'            => array(
-			'choices'  => 'select, checkbox and radio read a newline-separated "value : Label" list from the field\'s choices property.',
-			'repeater' => 'A repeater holds its subfield definitions in a "fields" array on the field itself.',
+			'choices'    => 'select, checkbox and radio read a newline-separated "value : Label" list from the field\'s choices property.',
+			'repeater'   => 'A repeater holds its subfield definitions in a "fields" array on the field itself.',
 			// Stated because a wrong key is stored and ignored: the field then offers Posts only.
 			'relational' => 'Settings are prefixed with the field type: post_object_post_types, relationship_post_types and page_link_post_types are arrays of post type keys (default ["post"]); a taxonomy field names its taxonomy in taxonomy_name; a user field filters with user_role_filter. A value outside those limits is sanitised to empty.',
 		),
@@ -448,7 +448,7 @@ function nexter_mcp_ct_field_index( array $fields, string $selector ): ?int {
  * @return array
  */
 function nexter_mcp_add_field_to_group( array $input ): array {
-	$dry_run = ! empty( $input['dry_run'] );
+	$dry_run  = ! empty( $input['dry_run'] );
 	$resolved = nexter_mcp_ct_group_fields( isset( $input['group'] ) ? $input['group'] : '' );
 	if ( empty( $resolved['success'] ) ) {
 		return $resolved;
@@ -507,7 +507,10 @@ function nexter_mcp_add_field_to_group( array $input ): array {
 	$result = nexter_mcp_ct_rest(
 		'PUT',
 		'/field-groups/' . $resolved['definition']['id'],
-		array( 'data' => array( 'fields' => $fields ), 'dry_run' => $dry_run )
+		array(
+			'data'    => array( 'fields' => $fields ),
+			'dry_run' => $dry_run,
+		)
 	);
 	if ( empty( $result['success'] ) ) {
 		return $result;
@@ -535,7 +538,7 @@ function nexter_mcp_add_field_to_group( array $input ): array {
  * @return array
  */
 function nexter_mcp_update_field_in_group( array $input ): array {
-	$dry_run = ! empty( $input['dry_run'] );
+	$dry_run  = ! empty( $input['dry_run'] );
 	$resolved = nexter_mcp_ct_group_fields( isset( $input['group'] ) ? $input['group'] : '' );
 	if ( empty( $resolved['success'] ) ) {
 		return $resolved;
@@ -600,7 +603,10 @@ function nexter_mcp_update_field_in_group( array $input ): array {
 	$result = nexter_mcp_ct_rest(
 		'PUT',
 		'/field-groups/' . $resolved['definition']['id'],
-		array( 'data' => array( 'fields' => $fields ), 'dry_run' => $dry_run )
+		array(
+			'data'    => array( 'fields' => $fields ),
+			'dry_run' => $dry_run,
+		)
 	);
 	if ( empty( $result['success'] ) ) {
 		return $result;
@@ -627,7 +633,7 @@ function nexter_mcp_update_field_in_group( array $input ): array {
  * @return array
  */
 function nexter_mcp_delete_field_from_group( array $input ): array {
-	$dry_run = ! empty( $input['dry_run'] );
+	$dry_run  = ! empty( $input['dry_run'] );
 	$resolved = nexter_mcp_ct_group_fields( isset( $input['group'] ) ? $input['group'] : '' );
 	if ( empty( $resolved['success'] ) ) {
 		return $resolved;
@@ -658,7 +664,10 @@ function nexter_mcp_delete_field_from_group( array $input ): array {
 	$result = nexter_mcp_ct_rest(
 		'PUT',
 		'/field-groups/' . $resolved['definition']['id'],
-		array( 'data' => array( 'fields' => $fields ), 'dry_run' => $dry_run )
+		array(
+			'data'    => array( 'fields' => $fields ),
+			'dry_run' => $dry_run,
+		)
 	);
 	if ( empty( $result['success'] ) ) {
 		return $result;
@@ -689,7 +698,7 @@ function nexter_mcp_delete_field_from_group( array $input ): array {
  * @return array
  */
 function nexter_mcp_reorder_fields_in_group( array $input ): array {
-	$dry_run = ! empty( $input['dry_run'] );
+	$dry_run  = ! empty( $input['dry_run'] );
 	$resolved = nexter_mcp_ct_group_fields( isset( $input['group'] ) ? $input['group'] : '' );
 	if ( empty( $resolved['success'] ) ) {
 		return $resolved;
@@ -756,7 +765,10 @@ function nexter_mcp_reorder_fields_in_group( array $input ): array {
 	$result = nexter_mcp_ct_rest(
 		'PUT',
 		'/field-groups/' . $resolved['definition']['id'],
-		array( 'data' => array( 'fields' => $reordered ), 'dry_run' => $dry_run )
+		array(
+			'data'    => array( 'fields' => $reordered ),
+			'dry_run' => $dry_run,
+		)
 	);
 	if ( empty( $result['success'] ) ) {
 		return $result;
@@ -780,19 +792,19 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/reorder-fields-in-group',
 		array(
-			'label'               => __( 'Reorder Fields In Group', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Reorder Fields In Group', 'nexter-extension' ),
+			'description'      => __(
 				'Changes the order of the fields in a Content Fields group without touching the fields themselves or any stored value.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'group' => array(
+					'group'   => array(
 						'type'        => array( 'string', 'integer' ),
 						'description' => 'Field group ID or group key.',
 					),
-					'order' => array(
+					'order'   => array(
 						'type'        => 'array',
 						'description' => 'Every field name in the group, in the order wanted. Must list all of them.',
 						'items'       => array( 'type' => 'string' ),
@@ -806,7 +818,7 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'group', 'order' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success'  => array( 'type' => 'boolean' ),
@@ -814,8 +826,8 @@ if ( nexter_mcp_ct_module_active() ) {
 					'order'    => array( 'type' => 'array' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_reorder_fields_in_group',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_reorder_fields_in_group',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,

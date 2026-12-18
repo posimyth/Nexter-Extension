@@ -1,86 +1,88 @@
-<?php
-/*
- * Nexter Extension Extra Settings
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
+/**
+ * Nexter Extension Extra Settings.
+ *
  * @since 1.1.0
+ *
+ * @package Nexter Extensions
  */
-defined( 'ABSPATH' ) or die();
 
+defined( 'ABSPATH' ) || die();
+
+/**
+ * Class Nexter_Ext_Extra_Settings.
+ */
 class Nexter_Ext_Extra_Settings {
-	
+
 	/**
 	 * Constructor
 	 */
 	public function __construct() {
-		
+
 		$extension_option = $this->nxt_options_to_array( Nxt_Options::extra_ext() );
 		$security_option  = $this->nxt_options_to_array( Nxt_Options::security() );
 
 		if ( ! empty( $extension_option ) ) {
-			//Adobe Font
+			// Adobe Font.
 			if ( isset( $extension_option['adobe-font'] ) && ! empty( $extension_option['adobe-font']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-adobe-font.php';
 			}
-			
-			//Custom Upload Font
+
+			// Custom Upload Font.
 			if ( isset( $extension_option['custom-upload-font'] ) && ! empty( $extension_option['custom-upload-font']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-custom-upload-font.php';
 			}
 
 			// Not gated on the switch: the dashboard uploader runs before the toggle has been saved,
 			// so the callbacks limit these to admin users who can already upload.
-			add_filter( 'upload_mimes', [$this, 'nxt_allow_mime_types'] );
-			add_filter( 'wp_check_filetype_and_ext', [$this, 'nxt_check_file_ext'], 10, 4 );
-			//Disable Admin Settings
+			add_filter( 'upload_mimes', array( $this, 'nxt_allow_mime_types' ) );
+			add_filter( 'wp_check_filetype_and_ext', array( $this, 'nxt_check_file_ext' ), 10, 4 );
+			// Disable Admin Settings.
 			if ( isset( $extension_option['disable-admin-setting'] ) && ! empty( $extension_option['disable-admin-setting']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-disable-admin-settings.php';
 			}
 
-			//Content Post Order
+			// Content Post Order.
 			if ( isset( $extension_option['content-post-order'] ) && ! empty( $extension_option['content-post-order']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-content-post-order.php';
 			}
 
-			//Clean-Up Admin Bar
+			// Clean-Up Admin Bar.
 			if ( isset( $extension_option['clean-up-admin-bar'] ) && ! empty( $extension_option['clean-up-admin-bar']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-clean-up-admin-bar.php';
 			}
 
-			//Wilder Admin Menu Width
+			// Wilder Admin Menu Width.
 			if ( isset( $extension_option['wider-admin-menu'] ) && ! empty( $extension_option['wider-admin-menu']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-wider-admin-menu.php';
 			}
-			
-			//Disable Gutenberg
+
+			// Disable Gutenberg.
 			if ( isset( $extension_option['disable-gutenberg'] ) && ! empty( $extension_option['disable-gutenberg']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-disable-gutenberg.php';
 			}
 
-			//Redirect 404 Page
+			// Redirect 404 Page.
 			if ( isset( $extension_option['redirect-404-page'] ) && ! empty( $extension_option['redirect-404-page']['switch'] ) && ! defined( 'NXT_PRO_EXT' ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-redirect-404-page.php';
 			}
-			
-			//Rollback Manager
-			if ( isset( $extension_option['rollback-manager'] ) && ! empty( $extension_option['rollback-manager']['switch'] ) ) {
-				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-rollback-manager.php';
-			}
 
-			//SMTP Email
+			// SMTP Email.
 			if ( isset( $extension_option['smtp-email'] ) && ! empty( $extension_option['smtp-email']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-smtp-email.php';
 			}
 
-			//Elementor AdFree
+			// Elementor AdFree.
 			if ( isset( $extension_option['elementor-adfree'] ) && ! empty( $extension_option['elementor-adfree']['switch'] ) && class_exists( '\Elementor\Plugin' ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-elementor-adfree.php';
 			}
 
-			//WP Debug Mode
+			// WP Debug Mode.
 			if ( isset( $extension_option['wp-debug-mode'] ) && ! empty( $extension_option['wp-debug-mode']['switch'] ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-wp-debug-mode.php';
-			}       
+			}
 		}
-		
+
 		// Not gated on the toggle: the way back for an account left on a lowered role must always load.
 		require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-view-admin-role.php';
 
@@ -90,7 +92,7 @@ class Nexter_Ext_Extra_Settings {
 			new Nxt_Cookie_Consent();
 		}
 
-		//Local Google Font — load when the extension toggle is on OR when performance google-fonts settings are active
+		// Local Google Font — load when the extension toggle is on OR when performance google-fonts settings are active.
 		$perf_option       = $this->nxt_options_to_array( Nxt_Options::performance() );
 		$local_gfont_ext   = ! empty( ( $extension_option['local-google-font'] ?? array() )['switch'] );
 		$perf_gfont_active = ! empty( ( $perf_option['google-fonts'] ?? array() )['switch'] )
@@ -99,31 +101,31 @@ class Nexter_Ext_Extra_Settings {
 			require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-local-google-font.php';
 		}
 
-		//Post Duplicator (admin-only: row actions, admin scripts, AJAX)
+		// Post Duplicator (admin-only: row actions, admin scripts, AJAX).
 		if ( is_admin() && ! empty( $extension_option ) && isset( $extension_option['wp-duplicate-post'] ) && ! empty( $extension_option['wp-duplicate-post']['switch'] ) ) {
 			require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-post-duplicator.php';
 		}
 
-		//Replace URL (admin-only utility, toggle controlled)
+		// Replace URL (admin-only utility, toggle controlled).
 		if ( is_admin() && ! empty( $extension_option ) && isset( $extension_option['wp-replace-url']['switch'] ) && $extension_option['wp-replace-url']['switch'] ) {
 			require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-replace-url.php';
 		}
 		if ( ! empty( $security_option ) ) {
 			if ( isset( $security_option['captcha-security'] ) && ! empty( $security_option['captcha-security']['switch'] ) && isset( $security_option['captcha-security']['values'] ) && ! empty( $security_option['captcha-security']['values'] ) ) {
 
-				$captcha_type = (isset( $security_option['captcha-security']['values']['captcha_type'] ) && ! empty( $security_option['captcha-security']['values']['captcha_type'] )) ? $security_option['captcha-security']['values']['captcha_type'] : 'google';
+				$captcha_type = ( isset( $security_option['captcha-security']['values']['captcha_type'] ) && ! empty( $security_option['captcha-security']['values']['captcha_type'] ) ) ? $security_option['captcha-security']['values']['captcha_type'] : 'google';
 
 				$reoption = $security_option['captcha-security']['values'];
 
-				if ( ( $captcha_type == 'google' && ( isset( $reoption['siteKey'] ) && ! empty( $reoption['siteKey'] ) ) && ( isset( $reoption['secretKey'] ) && ! empty( $reoption['secretKey'] ) ) && ( ( isset( $reoption['formType'] ) && ! empty( $reoption['formType'] ) ) )) || ( $captcha_type == 'cloudflare' && ( isset( $reoption['turnSiteKey'] ) && ! empty( $reoption['turnSiteKey'] ) ) && ( isset( $reoption['turnSecretKey'] ) && ! empty( $reoption['turnSecretKey'] ) ) && ( ( isset( $reoption['formType'] ) && ! empty( $reoption['formType'] ) ) )) ) {
+				if ( ( $captcha_type == 'google' && ( isset( $reoption['siteKey'] ) && ! empty( $reoption['siteKey'] ) ) && ( isset( $reoption['secretKey'] ) && ! empty( $reoption['secretKey'] ) ) && ( ( isset( $reoption['formType'] ) && ! empty( $reoption['formType'] ) ) ) ) || ( $captcha_type == 'cloudflare' && ( isset( $reoption['turnSiteKey'] ) && ! empty( $reoption['turnSiteKey'] ) ) && ( isset( $reoption['turnSecretKey'] ) && ! empty( $reoption['turnSecretKey'] ) ) && ( ( isset( $reoption['formType'] ) && ! empty( $reoption['formType'] ) ) ) ) ) {
 					switch ( $captcha_type ) {
 						case 'google':
 							require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-google-captcha.php';
-						break;
+							break;
 
 						case 'cloudflare':
 							require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-cloudflare-captcha.php';
-						break;
+							break;
 					}
 				}
 			}
@@ -136,7 +138,7 @@ class Nexter_Ext_Extra_Settings {
 		}
 		require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-performance-security-settings.php';
 
-		//Image Sizes (custom sizes + disabled sizes) — load only when either toggle is on
+		// Image Sizes (custom sizes + disabled sizes) — load only when either toggle is on.
 		$image_sizes_active = ( ! empty( ( $perf_option['disabled-image-sizes'] ?? array() )['switch'] ) )
 			|| ( ! empty( ( $perf_option['nexter-custom-image-sizes'] ?? array() )['switch'] ) );
 
@@ -151,7 +153,7 @@ class Nexter_Ext_Extra_Settings {
 			require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-image-sizes.php';
 		}
 
-		//Disable Elementor Icons — load only when toggle is on and Elementor is active
+		// Disable Elementor Icons — load only when toggle is on and Elementor is active.
 		if ( class_exists( '\Elementor\Plugin' ) && ! empty( ( $perf_option['disable-elementor-icons'] ?? array() )['switch'] ) ) {
 			require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-disable-elementor-icons.php';
 		}
@@ -159,10 +161,16 @@ class Nexter_Ext_Extra_Settings {
 
 	/**
 	 * Nexter Check Filetype and Extension File Woff, ttf, woff2
-	 * @since 1.1.0 
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $types    Types.
+	 * @param mixed $file     File.
+	 * @param mixed $filename Filename.
+	 * @param mixed $mimes    Mimes.
 	 */
-	public function nxt_check_file_ext($types, $file, $filename, $mimes) {
-		
+	public function nxt_check_file_ext( $types, $file, $filename, $mimes ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
+
 		// Match the real extension only; strpos() also matched names like "report.ttf.pdf".
 		$ext   = strtolower( (string) pathinfo( $filename, PATHINFO_EXTENSION ) );
 		$fonts = array(
@@ -182,7 +190,10 @@ class Nexter_Ext_Extra_Settings {
 
 	/**
 	 * Nexter Upload Mime Font File Woff, ttf, woff2
-	 * @since 1.1.0 
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $mimes Mimes.
 	 */
 	public function nxt_allow_mime_types( $mimes ) {
 		// Fonts are only uploaded from wp-admin, so the frontend allowed-upload list is untouched.
@@ -194,16 +205,21 @@ class Nexter_Ext_Extra_Settings {
 		$mimes['otf']   = 'font/otf';
 		$mimes['woff']  = 'font/woff';
 		$mimes['woff2'] = 'font/woff2';
-		
+
 		return $mimes;
 	}
 
-	public function convert_object_to_array($data) {
+	/**
+	 * Convert object to array.
+	 *
+	 * @param mixed $data Data.
+	 */
+	public function convert_object_to_array( $data ) {
 		if ( is_object( $data ) ) {
 			$data = (array) $data;
 		}
 		if ( is_array( $data ) ) {
-			return array_map( [$this, 'convert_object_to_array'], $data );
+			return array_map( array( $this, 'convert_object_to_array' ), $data );
 		}
 		return $data;
 	}
@@ -225,6 +241,5 @@ class Nexter_Ext_Extra_Settings {
 		$decoded = json_decode( $json, true );
 		return is_array( $decoded ) ? $decoded : array();
 	}
-
 }
 new Nexter_Ext_Extra_Settings();

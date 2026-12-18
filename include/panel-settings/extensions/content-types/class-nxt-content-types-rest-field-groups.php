@@ -12,10 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_REST_Field_Groups
  */
 class Nxt_Content_Types_REST_Field_Groups {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	const NAMESPACE = 'content-types/v1';
 
@@ -132,7 +134,7 @@ class Nxt_Content_Types_REST_Field_Groups {
 	 * @param WP_REST_Request $request Request object.
 	 * @return bool
 	 */
-	public function check_permission( $request ) {
+	public function check_permission( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		return current_user_can( 'manage_options' );
 	}
 
@@ -423,7 +425,7 @@ class Nxt_Content_Types_REST_Field_Groups {
 			$meta['kind'] = 'group_fields';
 		}
 		/** This action is documented in class-nxt-content-types-admin-logic.php */
-		do_action( 'nxt/definition_saved', (int) $id, 'group_fields', $meta );
+		do_action( 'nxt/definition_saved', (int) $id, 'group_fields', $meta ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 	}
 
 	/**

@@ -6,14 +6,26 @@
  * @package Nexter Extension
  * @since 4.6.3
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Image_Optimize_Notice.
+ */
 class Nxt_Image_Optimize_Notice {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
+	/**
+	 * Constructor.
+	 */
 	public function __construct() {
-		add_action( 'admin_notices', [ $this, 'nexter_image_optimize_notice' ] );
+		add_action( 'admin_notices', array( $this, 'nexter_image_optimize_notice' ) );
 	}
 
+	/**
+	 * Nexter image optimize notice.
+	 */
 	public function nexter_image_optimize_notice() {
 		if ( get_option( 'nexter_image_optimize_notice_dismissed' ) ) {
 			return;
@@ -21,7 +33,7 @@ class Nxt_Image_Optimize_Notice {
 
 		global $pagenow;
 
-		// Only show on Media page (upload.php)
+		// Only show on Media page (upload.php).
 		if ( 'upload.php' !== $pagenow ) {
 			return;
 		}
@@ -29,6 +41,9 @@ class Nxt_Image_Optimize_Notice {
 		$this->render_image_optimize_notice_html();
 	}
 
+	/**
+	 * Render image optimize notice html.
+	 */
 	private function render_image_optimize_notice_html() {
 		$notice_title = esc_html__( 'Free Image Compression Is Now Available In Nexter - No Recurring Cost or APIs Required', 'nexter-extension' );
 		$notice_desc  = esc_html__( 'Enable image compression to reduce image size, convert to WebP, AVIF, save storage space, and improve website performance. without any third-party plugins, APIs, or recurring costs.', 'nexter-extension' );

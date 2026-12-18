@@ -25,11 +25,16 @@
  * @package Nexter Extension
  * @since   4.6.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
 trait Nexter_Singleton {
 
-	/** @var static|null */
+	/**
+	 * Instance.
+	 *
+	 * @var static|null
+	 */
 	private static $instance = null;
 
 	/**

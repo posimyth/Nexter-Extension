@@ -25,12 +25,12 @@ if ( ! function_exists( 'nexter_ext_doc_topics' ) ) {
 	 */
 	function nexter_ext_doc_topics(): array {
 		return array(
-			'fields-api'      => array(
+			'fields-api'  => array(
 				'file'    => 'nexter-fields-api.md',
 				'title'   => __( 'Content Fields — Developer API', 'nexter-extension' ),
 				'summary' => __( 'The template functions for reading and writing field values, including how $object_id addresses posts, terms, users and options.', 'nexter-extension' ),
 			),
-			'integration'     => array(
+			'integration' => array(
 				'file'    => 'nexter-fields-integration-manifest.md',
 				'title'   => __( 'Content Fields — Integration manifest', 'nexter-extension' ),
 				'summary' => __( 'Where Content Fields hooks into WordPress and what a third-party integration may rely on.', 'nexter-extension' ),
@@ -95,9 +95,10 @@ if ( ! function_exists( 'nexter_mcp_get_docs' ) ) {
 		if ( '' !== $section ) {
 			// Markdown headings only. Returning a byte range instead would hand back a fragment that
 			// starts mid-sentence, which is worse than returning the whole file.
-			$parts = preg_split( '/^(#{1,3} .+)$/m', $body, -1, PREG_SPLIT_DELIM_CAPTURE );
-			$parts = is_array( $parts ) ? $parts : array();
-			for ( $i = 0; $i < count( $parts ); $i++ ) {
+			$parts      = preg_split( '/^(#{1,3} .+)$/m', $body, -1, PREG_SPLIT_DELIM_CAPTURE );
+			$parts      = is_array( $parts ) ? $parts : array();
+			$part_count = count( $parts );
+			for ( $i = 0; $i < $part_count; $i++ ) {
 				if ( 0 !== strpos( (string) $parts[ $i ], '#' ) ) {
 					continue;
 				}

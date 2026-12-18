@@ -11,10 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Content_Types_Admin_Logic
  */
 class Nxt_Content_Types_Admin_Logic {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Max rows returned per post type in the location-choices lists. When a query hits this cap the
@@ -1621,7 +1623,7 @@ class Nxt_Content_Types_Admin_Logic {
 		 * @param WP_Error|null $error    Null to accept, WP_Error to refuse the save.
 		 * @param array         $supports Sanitized supports slugs.
 		 */
-		$error = apply_filters( 'nxt/validate_cpt_supports', null, (array) $supports );
+		$error = apply_filters( 'nxt/validate_cpt_supports', null, (array) $supports ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 
 		return ( $error instanceof WP_Error ) ? $error : null;
 	}
@@ -1686,7 +1688,7 @@ class Nxt_Content_Types_Admin_Logic {
 	 * @param string $class Stored class name.
 	 * @return WP_Error|string|null WP_Error when malformed, a warning string when unusable, else null.
 	 */
-	private static function check_rest_controller_class( $class ) {
+	private static function check_rest_controller_class( $class ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.classFound -- Existing parameter name; renaming breaks named-argument callers.
 		$class = trim( (string) $class );
 		if ( '' === $class ) {
 			return null;
@@ -1969,14 +1971,14 @@ class Nxt_Content_Types_Admin_Logic {
 		// earlier would report a pass the real save then refuses, which is worse than no preview.
 		if ( $dry_run ) {
 			return array(
-				'success' => true,
-				'dry_run' => true,
-				'id'      => (int) $post_id,
-				'would'   => $post_id ? 'update' : 'create',
-				'kind'    => 'cpt',
-				'key'     => isset( $meta['post_type_key'] ) ? (string) $meta['post_type_key'] : '',
+				'success'            => true,
+				'dry_run'            => true,
+				'id'                 => (int) $post_id,
+				'would'              => $post_id ? 'update' : 'create',
+				'kind'               => 'cpt',
+				'key'                => isset( $meta['post_type_key'] ) ? (string) $meta['post_type_key'] : '',
 				'dropped_taxonomies' => $dropped_taxonomies,
-				'message' => __( 'Dry run: every check passed and nothing was saved. Re-send without dry_run to apply it.', 'nexter-extension' ),
+				'message'            => __( 'Dry run: every check passed and nothing was saved. Re-send without dry_run to apply it.', 'nexter-extension' ),
 			);
 		}
 
@@ -2009,7 +2011,7 @@ class Nxt_Content_Types_Admin_Logic {
 		 * @param string $kind    'cpt' or 'taxonomy'.
 		 * @param array  $meta    Sanitized definition meta.
 		 */
-		do_action( 'nxt/definition_saved', $post_id, isset( $meta['kind'] ) ? $meta['kind'] : '', $meta );
+		do_action( 'nxt/definition_saved', $post_id, isset( $meta['kind'] ) ? $meta['kind'] : '', $meta ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 
 		$out = array(
 			'id'      => $post_id,
@@ -2067,8 +2069,8 @@ class Nxt_Content_Types_Admin_Logic {
 	 *
 	 * @param int   $post_id Post ID or 0 for new.
 	 * @param array $data    Raw meta payload.
-	 * @param bool  $confirm Caller has acknowledged a destructive change (deactivating a taxonomy
-	 *                       that still has terms).
+	 * @param bool  $confirm Caller has acknowledged a destructive change (deactivating a taxonomy that still has terms).
+	 * @param bool  $dry_run Dry run.
 	 * @return array|WP_Error Success: { id, message, warnings }.
 	 */
 	public static function save_taxonomy( $post_id, $data, $confirm = false, $dry_run = false ) {
@@ -2304,7 +2306,7 @@ class Nxt_Content_Types_Admin_Logic {
 		 * @param string $kind    'cpt' or 'taxonomy'.
 		 * @param array  $meta    Sanitized definition meta.
 		 */
-		do_action( 'nxt/definition_saved', $post_id, isset( $meta['kind'] ) ? $meta['kind'] : '', $meta );
+		do_action( 'nxt/definition_saved', $post_id, isset( $meta['kind'] ) ? $meta['kind'] : '', $meta ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 
 		return array(
 			'id'       => $post_id,
@@ -2514,7 +2516,7 @@ class Nxt_Content_Types_Admin_Logic {
 	 * @param string $new   New field name.
 	 * @return array
 	 */
-	private static function remap_conditional_logic_field( $logic, $old, $new ) {
+	private static function remap_conditional_logic_field( $logic, $old, $new ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.newFound -- Existing parameter name; renaming breaks named-argument callers.
 		if ( ! is_array( $logic ) ) {
 			return $logic;
 		}
@@ -3013,7 +3015,7 @@ class Nxt_Content_Types_Admin_Logic {
 		 * @param int    $post_id Unused; kept for signature compatibility with nxt/definition_saved.
 		 * @param string $kind    'cpt', 'taxonomy' or 'group_fields'.
 		 */
-		do_action( 'nxt/definition_changed', 0, (string) $kind );
+		do_action( 'nxt/definition_changed', 0, (string) $kind ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name; renaming would break integrations. Existing public name; renaming would break integrations.
 	}
 
 	/**
@@ -3021,6 +3023,7 @@ class Nxt_Content_Types_Admin_Logic {
 	 *
 	 * @param int  $post_id Definition id.
 	 * @param bool $confirm Whether the caller has confirmed hiding any existing content.
+	 * @param bool $dry_run Dry run.
 	 * @return array|WP_Error
 	 */
 	public static function delete_definition( $post_id, $confirm = false, $dry_run = false ) {
@@ -3080,7 +3083,8 @@ class Nxt_Content_Types_Admin_Logic {
 	/**
 	 * Restore a trashed definition.
 	 *
-	 * @param int $post_id Definition post ID.
+	 * @param int  $post_id Definition post ID.
+	 * @param bool $dry_run Dry run.
 	 * @return array|WP_Error
 	 */
 	public static function restore_definition( $post_id, $dry_run = false ) {
@@ -3153,7 +3157,8 @@ class Nxt_Content_Types_Admin_Logic {
 	/**
 	 * Permanently delete a definition.
 	 *
-	 * @param int $post_id Definition post ID.
+	 * @param int  $post_id Definition post ID.
+	 * @param bool $dry_run Dry run.
 	 * @return array|WP_Error
 	 */
 	public static function delete_definition_permanently( $post_id, $dry_run = false ) {

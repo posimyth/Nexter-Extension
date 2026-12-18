@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * Cookie Consent — core engine.
  *
@@ -13,10 +13,18 @@
  * matching the convention every other extension in this file follows.
  *
  * @since 4.9.0
+ *
+ * @package Nexter Extensions
  */
-defined( 'ABSPATH' ) or die();
 
+defined( 'ABSPATH' ) || die();
+
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Cookie_Consent.
+ */
 class Nxt_Cookie_Consent {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Category IDs — frozen forever (02-DEVELOPER-BRIEF.md PART 1.4). They are written
@@ -53,6 +61,9 @@ class Nxt_Cookie_Consent {
 	 */
 	private $settings;
 
+	/**
+	 * Constructor.
+	 */
 	public function __construct() {
 		$this->settings = self::get_settings();
 
@@ -269,7 +280,7 @@ class Nxt_Cookie_Consent {
 	/**
 	 * Stored over defaults — recursing into associative maps, taking LISTS whole.
 	 *
-	 * array_replace_recursive() merges lists by index, so a stored list shorter than the default
+	 * Array_replace_recursive() merges lists by index, so a stored list shorter than the default
 	 * one is topped up from the default's tail: delete a blocking rule and an unrelated default
 	 * comes back in its slot, and deleting the first one shifts the rest. A list is an ordered
 	 * set the admin owns outright, so the stored one wins as a whole, even when empty.
@@ -325,7 +336,7 @@ class Nxt_Cookie_Consent {
 	 * @param mixed $new New option value.
 	 * @return void
 	 */
-	public static function sync_blocks_on_update( $old, $new ) {
+	public static function sync_blocks_on_update( $old, $new ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.newFound -- Existing parameter name; renaming breaks named-argument callers.
 		$was = is_array( $old ) && ! empty( $old['cookie-consent']['switch'] );
 		$is  = is_array( $new ) && ! empty( $new['cookie-consent']['switch'] );
 		if ( $was !== $is ) {
@@ -384,11 +395,13 @@ class Nxt_Cookie_Consent {
 			if ( function_exists( 'pll_register_string' ) ) {
 				pll_register_string( $name, $value, 'Nexter Cookie Consent' );
 			}
-			do_action( 'wpml_register_single_string', 'Nexter Cookie Consent', $name, $value );
+			do_action( 'wpml_register_single_string', 'Nexter Cookie Consent', $name, $value ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		}
 	}
 
 	/**
+	 * Translatable strings.
+	 *
 	 * @return array Map of string name => stored value, for every admin-editable string.
 	 */
 	private static function translatable_strings() {
@@ -420,10 +433,12 @@ class Nxt_Cookie_Consent {
 		if ( function_exists( 'pll__' ) ) {
 			$value = pll__( $value );
 		}
-		return (string) apply_filters( 'wpml_translate_single_string', $value, 'Nexter Cookie Consent', $name );
+		return (string) apply_filters( 'wpml_translate_single_string', $value, 'Nexter Cookie Consent', $name ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 	}
 
 	/**
+	 * Get legal url.
+	 *
 	 * @param string $key privacy_policy_url|cookie_policy_url.
 	 * @return string Policy URL in the visitor's language.
 	 */
@@ -434,6 +449,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Category label.
+	 *
 	 * @param string $id Category id.
 	 * @return string Category label in the visitor's language.
 	 */
@@ -481,7 +498,7 @@ class Nxt_Cookie_Consent {
 			),
 			'records'        => array(
 				'enabled'             => true,
-				'ip_mode'             => 'truncated', // none|truncated|hashed|full
+				'ip_mode'             => 'truncated', // One of: none, truncated, hashed, full.
 				'store_ua'            => false,
 				'retention'           => 365,
 				// Default keep: consent records are the proof a controller would show a
@@ -500,8 +517,8 @@ class Nxt_Cookie_Consent {
 			// GTM already listens on the dataLayer, so there is no separate GTM-only code path.
 			'consent_mode'   => array(
 				'enabled'            => false,
-				'mode'               => 'gtag', // gtag|gtm
-				'gtag_ids'           => array(), // e.g. ['G-XXXXXXX']
+				'mode'               => 'gtag', // gtag|gtm.
+				'gtag_ids'           => array(), // e.g. ['G-XXXXXXX'].
 				'url_passthrough'    => false,
 				'ads_data_redaction' => false,
 			),
@@ -632,7 +649,7 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
-	 * script_loader_tag filter — Method A blocking.
+	 * Script_loader_tag filter — Method A blocking.
 	 *
 	 * Only rewrites properly wp_enqueue_script()'d handles; inline/hardcoded scripts and
 	 * anything injected by another plugin's raw output are NOT caught here (documented
@@ -795,7 +812,9 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
-	 * @param string $src
+	 * Matching rule.
+	 *
+	 * @param string $src Src.
 	 * @return array|null Matching rule, or null when nothing matches (never blocked).
 	 */
 	private function matching_rule( $src ) {
@@ -979,6 +998,8 @@ class Nxt_Cookie_Consent {
 	 * Registers (never enqueues) the "Scan Now" orchestrator for the future admin screen.
 	 * Hooked to admin_enqueue_scripts so wp_register_script() runs at the timing WordPress
 	 * itself expects, rather than the constructor's own (much earlier) after_setup_theme call.
+	 *
+	 * @param string $hook_suffix Hook suffix.
 	 *
 	 * @return void
 	 */
@@ -1525,10 +1546,8 @@ class Nxt_Cookie_Consent {
 	 *
 	 * @param string[] $names  Detected names, already sanitized by the caller.
 	 * @param string   $source 'passive' or 'active'.
-	 * @param string   $type   'cookie'|'localStorage'|'sessionStorage' — PART 3.1 lists all
-	 *                         three as things the scanner CAN detect; localStorage/
-	 *                         sessionStorage keys get their own declaration entries too,
-	 *                         not just document.cookie names.
+	 * @param string   $type   'cookie'|'localStorage'|'sessionStorage' — PART 3.1 lists all three as things the scanner CAN detect; localStorage/ sessionStorage keys get their own declaration entries too, not just document.cookie names.
+	 * @param bool     $prune  Prune.
 	 * @return void
 	 */
 	private static function record_scan_results( $names, $source, $type = 'cookie', $prune = false ) {
@@ -1579,6 +1598,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Sanitize scan names.
+	 *
 	 * @param string[] $raw   Raw POSTed values for one collected group.
 	 * @param int      $limit Hard cap so a single request can't grow an option unboundedly.
 	 * @return string[]
@@ -2005,6 +2026,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Visitor ip.
+	 *
 	 * @return string Raw visitor IP, used only for rate-limiting — never stored raw unless
 	 *                the admin explicitly chose the "full" IP mode (see stored_ip()).
 	 */
@@ -2035,7 +2058,9 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
-	 * @param string $ip
+	 * Truncate ip.
+	 *
+	 * @param string $ip Ip.
 	 * @return string IPv4 truncated to /24, IPv6 to /48.
 	 */
 	private function truncate_ip( $ip ) {
@@ -2437,6 +2462,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Check reject button.
+	 *
 	 * @param array $banner Result of inspect_banner_markup().
 	 * @return array
 	 */
@@ -2478,6 +2505,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Check banner accessibility.
+	 *
 	 * @param array $banner Result of inspect_banner_markup().
 	 * @return array
 	 */
@@ -2537,6 +2566,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Check unclassified cookies.
+	 *
 	 * @return array
 	 */
 	private static function check_unclassified_cookies() {
@@ -2596,6 +2627,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Gtm rule action.
+	 *
 	 * @param array $settings Merged settings.
 	 * @return string The stored action for the 'Google Tag Manager' blocking rule, or ''
 	 *                if that rule was ever removed from the table.
@@ -2766,7 +2799,9 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
-	 * @param mixed $rule
+	 * Sanitize rule.
+	 *
+	 * @param mixed $rule Rule.
 	 * @return array
 	 */
 	private static function sanitize_rule( $rule ) {
@@ -2813,12 +2848,12 @@ class Nxt_Cookie_Consent {
 
 		$atts = shortcode_atts(
 			array(
-				'source'        => 'both', // scanned|manual|both
-				'category'      => '', // comma-separated category ids, empty = all
-				'layout'        => 'table', // table|list|cards|accordion
-				'group_by'      => 'category', // category|provider|none
+				'source'        => 'both', // scanned|manual|both.
+				'category'      => '', // comma-separated category ids, empty = all.
+				'layout'        => 'table', // One of: table, list, cards, accordion.
+				'group_by'      => 'category', // category|provider|none.
 				'columns'       => 'name,provider,purpose,duration,category',
-				'sort'          => 'name', // name|provider|category
+				'sort'          => 'name', // name|provider|category.
 				'show_meta'     => 'yes',
 				'empty_text'    => '',
 				// The group title used to be a hardcoded <h4>, which broke heading order on
@@ -2875,6 +2910,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Filter declaration rows.
+	 *
 	 * @param array $atts Shortcode attributes, already merged with defaults.
 	 * @return array<string,array> Cookie name => declaration row, filtered and sorted.
 	 */
@@ -2910,6 +2947,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Group declaration rows.
+	 *
 	 * @param array  $rows    Filtered declaration rows.
 	 * @param string $group_by 'category'|'provider'|'none'.
 	 * @return array<string,array> Group label => rows. A single '' key when group_by is 'none'.
@@ -2929,7 +2968,7 @@ class Nxt_Cookie_Consent {
 
 		$groups = array();
 		foreach ( $rows as $name => $row ) {
-			$key                       = 'provider' === $group_by ? ( $row['provider'] ?: __( 'Unknown provider', 'nexter-extension' ) ) : $row['category'];
+			$key                       = 'provider' === $group_by ? ( $row['provider'] ?: __( 'Unknown provider', 'nexter-extension' ) ) : $row['category']; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 			$label                     = 'category' === $group_by ? ( $labels[ $key ] ?? $key ) : $key;
 			$groups[ $label ][ $name ] = $row;
 		}
@@ -2938,6 +2977,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Render declaration layout.
+	 *
 	 * @param array  $rows    Rows for one group.
 	 * @param array  $columns Column keys to render, in order.
 	 * @param string $layout  table|list|cards|accordion.
@@ -2958,6 +2999,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Column label.
+	 *
 	 * @param string $key Column key.
 	 * @return string Translated column header label.
 	 */
@@ -2974,6 +3017,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Column value.
+	 *
 	 * @param array  $row Declaration row.
 	 * @param string $key Column key.
 	 * @return string Escaped display value — "Unrecognised — add a description" for a
@@ -3053,8 +3098,10 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
-	 * @param array $rows
-	 * @param array $columns
+	 * Render declaration table.
+	 *
+	 * @param array $rows    Rows.
+	 * @param array $columns Columns.
 	 * @return string
 	 */
 	private function render_declaration_table( $rows, $columns ) {
@@ -3076,8 +3123,10 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
-	 * @param array $rows
-	 * @param array $columns
+	 * Render declaration cards.
+	 *
+	 * @param array $rows    Rows.
+	 * @param array $columns Columns.
 	 * @return string
 	 */
 	private function render_declaration_cards( $rows, $columns ) {
@@ -3094,8 +3143,10 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
-	 * @param array $rows
-	 * @param array $columns
+	 * Render declaration list.
+	 *
+	 * @param array $rows    Rows.
+	 * @param array $columns Columns.
 	 * @return string
 	 */
 	private function render_declaration_list( $rows, $columns ) {
@@ -3112,8 +3163,10 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
-	 * @param array $rows
-	 * @param array $columns
+	 * Render declaration accordion.
+	 *
+	 * @param array $rows    Rows.
+	 * @param array $columns Columns.
 	 * @return string
 	 */
 	private function render_declaration_accordion( $rows, $columns ) {
@@ -3133,6 +3186,8 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
+	 * Declaration meta html.
+	 *
 	 * @param array $rows Filtered rows (post-source/category filter, pre-grouping).
 	 * @return string "Last scanned" date + total count (PART 7.2 "Meta").
 	 */

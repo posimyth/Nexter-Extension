@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- nxt is the plugin's established prefix.
 /**
  * Nexter Content SEO – analysis engine (score, keyword density, readability).
  * Nexter Extension analysis engine.
@@ -12,10 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
 /**
  * Class Nxt_Seo_Analyzer
  */
 class Nxt_Seo_Analyzer {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/** Weights for total score (sum = 100). */
 	const W_TITLE_KEYWORD   = 15;
@@ -135,6 +137,11 @@ class Nxt_Seo_Analyzer {
 	 * @var array
 	 */
 	private static $missing_alt_files = array();
+	/**
+	 * Check image alt.
+	 *
+	 * @param mixed $content Content.
+	 */
 	public static function check_image_alt( $content ) {
 		self::$missing_alt_files = array();
 
@@ -210,7 +217,7 @@ class Nxt_Seo_Analyzer {
 				'score' => 0.0,
 			);
 		}
-		$home = $home ?: home_url( '/' );
+		$home = $home ?: home_url( '/' ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		preg_match_all( '/<a\s[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>/i', $content, $matches );
 		$urls     = $matches[1] ?? array();
 		$internal = 0;
@@ -265,7 +272,7 @@ class Nxt_Seo_Analyzer {
 	/**
 	 * Readability score PLUS the diagnostics needed to act on it.
 	 *
-	 * calculate_readability() returns only a bare Flesch score, which gives the UI nothing to point
+	 * Calculate_readability() returns only a bare Flesch score, which gives the UI nothing to point
 	 * at — the user sees a number and no idea what to change. This returns the same score together
 	 * with the specific offending sentences and paragraph/word statistics behind it.
 	 *
@@ -437,13 +444,18 @@ class Nxt_Seo_Analyzer {
 		return $sentence;
 	}
 
+	/**
+	 * Count syllables.
+	 *
+	 * @param mixed $text Text.
+	 */
 	private static function count_syllables( $text ) {
 		$words = preg_split( '/\s+/', strtolower( $text ), -1, PREG_SPLIT_NO_EMPTY );
 		$total = 0;
 		foreach ( $words as $word ) {
 			$word = preg_replace( '/[^a-z]/', '', $word );
 			if ( strlen( $word ) <= 3 ) {
-				$total += 1;
+				++$total;
 				continue;
 			}
 			$word   = preg_replace( '/(?:es|ed|e)$/', '', $word );
@@ -456,9 +468,9 @@ class Nxt_Seo_Analyzer {
 	/**
 	 * Normalize value to 0–1 range.
 	 *
-	 * @param float $value
-	 * @param float $min
-	 * @param float $max
+	 * @param float $value Value.
+	 * @param float $min   Min.
+	 * @param float $max   Max.
 	 * @return float
 	 */
 	private static function normalize( $value, $min, $max ) {
@@ -483,6 +495,8 @@ class Nxt_Seo_Analyzer {
 	}
 
 	/**
+	 * Content has media.
+	 *
 	 * @param string $content Post content HTML.
 	 * @return bool
 	 */
@@ -501,18 +515,18 @@ class Nxt_Seo_Analyzer {
 		// to a lazy-load data attribute, so no <img> tag exists in the markup at all. Reporting
 		// "No images or videos found" on a page that visibly has a slider is a false negative.
 		$patterns = array(
-			'/background-image\s*:\s*url\(/i',                 // inline CSS background image
-			'/\bdata-(?:lazy-)?(?:src|srcset|bg|background)\b/i', // lazy-loaded sources
-			'/\bdata-(?:thumb|poster|image)\b/i',              // slider thumbnails / video posters
-			'/\bsrcset\s*=/i',                                 // responsive source sets
-			'/\bwp-block-(?:gallery|image|video|cover|media-text)\b/i', // core media blocks
+			'/background-image\s*:\s*url\(/i',                 // inline CSS background image.
+			'/\bdata-(?:lazy-)?(?:src|srcset|bg|background)\b/i', // lazy-loaded sources.
+			'/\bdata-(?:thumb|poster|image)\b/i',              // slider thumbnails / video posters.
+			'/\bsrcset\s*=/i',                                 // responsive source sets.
+			'/\bwp-block-(?:gallery|image|video|cover|media-text)\b/i', // core media blocks.
 			'/\b(?:n2-ss-slide-background|n2-ss-slide-background-image)\b/i', // Smart Slider 3
 			// Smart Slider 3 in JS mode emits only a container plus a JSON payload — the slide images
 			// never appear in the HTML at all, so the container itself has to count.
 			'/\b(?:n2-ss-slider|n2-section-smartslider)\b|\bdata-ss-slider\s*=/i',
-			'/\b(?:rev_slider|tp-bgimg|rs-bgvideo)\b/i',       // Revolution Slider
-			'/\bswiper-slide\b/i',                             // Swiper-based sliders
-			'/\belementor-background-(?:overlay|video)\b/i',    // Elementor backgrounds
+			'/\b(?:rev_slider|tp-bgimg|rs-bgvideo)\b/i',       // Revolution Slider.
+			'/\bswiper-slide\b/i',                             // Swiper-based sliders.
+			'/\belementor-background-(?:overlay|video)\b/i',    // Elementor backgrounds.
 
 			// Last-resort recognition by NAME, for markup that never got expanded into real HTML.
 			// render_content_for_analysis() runs do_blocks()/do_shortcode(), but a dynamic block or
@@ -540,6 +554,8 @@ class Nxt_Seo_Analyzer {
 	}
 
 	/**
+	 * Content has any link.
+	 *
 	 * @param string $content Post content HTML.
 	 * @return bool
 	 */
@@ -938,7 +954,7 @@ class Nxt_Seo_Analyzer {
 						return $built;
 					}
 				}
-			} catch ( \Throwable $e ) {
+			} catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- Intentionally empty.
 				// Fall through to shortcode expansion / raw content.
 			}
 		}
@@ -955,7 +971,7 @@ class Nxt_Seo_Analyzer {
 		 * Expand blocks first, then shortcodes — the same order WordPress uses on `the_content`
 		 * (do_blocks at priority 9, do_shortcode at 11).
 		 *
-		 * do_blocks() is essential and was previously missing: a DYNAMIC block stores nothing but an
+		 * Do_blocks() is essential and was previously missing: a DYNAMIC block stores nothing but an
 		 * HTML comment in post_content (`<!-- wp:tpgb/tp-image-carousel {...} /-->`) and builds its
 		 * real markup from a render callback. Without this, every Nexter Blocks slider/carousel and
 		 * the Smart Slider 3 block looked like an empty page, so the analyzer reported "no images" on

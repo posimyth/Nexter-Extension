@@ -17,12 +17,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/list-field-groups',
 		array(
-			'label'               => __( 'List Field Groups', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'List Field Groups', 'nexter-extension' ),
+			'description'      => __(
 				'Lists Content Fields field groups with their key, status, active flag, location rules and field count.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'active_only' => array(
@@ -33,7 +33,7 @@ if ( nexter_mcp_ct_module_active() ) {
 				),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success' => array( 'type' => 'boolean' ),
@@ -41,8 +41,8 @@ if ( nexter_mcp_ct_module_active() ) {
 					'groups'  => array( 'type' => 'array' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_list_field_groups',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_list_field_groups',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -67,12 +67,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/get-field-group',
 		array(
-			'label'               => __( 'Get Field Group', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Get Field Group', 'nexter-extension' ),
+			'description'      => __(
 				'Retrieves one field group by ID or key, including every field definition and location rule.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'group' => array(
@@ -83,9 +83,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'group' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_get_field_group',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_get_field_group',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -110,12 +110,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/create-field-group',
 		array(
-			'label'               => __( 'Create Field Group', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Create Field Group', 'nexter-extension' ),
+			'description'      => __(
 				'Creates a Content Fields field group with its location rules and, optionally, its initial fields.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'data'    => array(
@@ -131,9 +131,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'data' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_create_field_group',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_create_field_group',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -161,15 +161,15 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/update-field-group',
 		array(
-			'label'               => __( 'Update Field Group', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Update Field Group', 'nexter-extension' ),
+			'description'      => __(
 				'Updates a field group: its title, location rules, display options, or its whole field list.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'id'   => array(
+					'id'      => array(
 						'type'        => 'integer',
 						'description' => 'Field group ID.',
 						'minimum'     => 1,
@@ -187,9 +187,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'id', 'data' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_update_field_group',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_update_field_group',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -215,15 +215,15 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/delete-field-group',
 		array(
-			'label'               => __( 'Delete Field Group (Trash)', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Delete Field Group (Trash)', 'nexter-extension' ),
+			'description'      => __(
 				'Moves a field group to the Trash. Saved field values stay in the database and come back if the group is restored.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'id' => array(
+					'id'      => array(
 						'type'        => 'integer',
 						'description' => 'Field group ID to trash.',
 						'minimum'     => 1,
@@ -233,9 +233,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'id' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_delete_field_group',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_delete_field_group',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -260,20 +260,20 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/toggle-field-group',
 		array(
-			'label'               => __( 'Activate or Deactivate Field Group', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Activate or Deactivate Field Group', 'nexter-extension' ),
+			'description'      => __(
 				'Switches a field group on or off, leaving its fields, location rules and saved values untouched.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'id'     => array(
+					'id'      => array(
 						'type'        => 'integer',
 						'description' => 'Field group ID.',
 						'minimum'     => 1,
 					),
-					'active' => array(
+					'active'  => array(
 						'type'        => 'boolean',
 						'description' => 'Target state. Omit to flip whatever the current state is.',
 					),
@@ -282,9 +282,9 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'id' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => 'nexter_mcp_toggle_field_group',
-			'meta'                => array(
+			'output_schema'    => array( 'type' => 'object' ),
+			'execute_callback' => 'nexter_mcp_toggle_field_group',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,
@@ -417,7 +417,14 @@ function nexter_mcp_create_field_group( array $input ): array {
 
 	$dry_run = ! empty( $input['dry_run'] );
 
-	$result = nexter_mcp_ct_rest( 'POST', '/field-groups', array( 'data' => $data, 'dry_run' => $dry_run ) );
+	$result = nexter_mcp_ct_rest(
+		'POST',
+		'/field-groups',
+		array(
+			'data'    => $data,
+			'dry_run' => $dry_run,
+		)
+	);
 	if ( empty( $result['success'] ) ) {
 		return $result;
 	}
@@ -662,7 +669,13 @@ function nexter_mcp_update_field_group( array $input ): array {
 
 	$definition = nexter_mcp_ct_definition( $id );
 	if ( ! $definition || 'group_fields' !== $definition['kind'] ) {
-		return nexter_mcp_ct_fail( sprintf( 'No field group exists with ID %d.', $id ), array( 'code' => 'nexter_not_found', 'status' => 404 ) );
+		return nexter_mcp_ct_fail(
+			sprintf( 'No field group exists with ID %d.', $id ),
+			array(
+				'code'   => 'nexter_not_found',
+				'status' => 404,
+			)
+		);
 	}
 
 	$data = isset( $input['data'] ) && is_array( $input['data'] ) ? $input['data'] : array();
@@ -687,7 +700,14 @@ function nexter_mcp_update_field_group( array $input ): array {
 
 	$dry_run = ! empty( $input['dry_run'] );
 
-	$result = nexter_mcp_ct_rest( 'PUT', '/field-groups/' . $id, array( 'data' => $data, 'dry_run' => $dry_run ) );
+	$result = nexter_mcp_ct_rest(
+		'PUT',
+		'/field-groups/' . $id,
+		array(
+			'data'    => $data,
+			'dry_run' => $dry_run,
+		)
+	);
 	if ( empty( $result['success'] ) ) {
 		return $result;
 	}
@@ -719,7 +739,13 @@ function nexter_mcp_delete_field_group( array $input ): array {
 
 	$definition = nexter_mcp_ct_definition( $id );
 	if ( ! $definition || 'group_fields' !== $definition['kind'] ) {
-		return nexter_mcp_ct_fail( sprintf( 'No field group exists with ID %d.', $id ), array( 'code' => 'nexter_not_found', 'status' => 404 ) );
+		return nexter_mcp_ct_fail(
+			sprintf( 'No field group exists with ID %d.', $id ),
+			array(
+				'code'   => 'nexter_not_found',
+				'status' => 404,
+			)
+		);
 	}
 
 	$found = Nxt_Content_Types_Model_Writer::lookup( $id );
@@ -766,7 +792,13 @@ function nexter_mcp_toggle_field_group( array $input ): array {
 
 	$definition = nexter_mcp_ct_definition( $id );
 	if ( ! $definition || 'group_fields' !== $definition['kind'] ) {
-		return nexter_mcp_ct_fail( sprintf( 'No field group exists with ID %d.', $id ), array( 'code' => 'nexter_not_found', 'status' => 404 ) );
+		return nexter_mcp_ct_fail(
+			sprintf( 'No field group exists with ID %d.', $id ),
+			array(
+				'code'   => 'nexter_not_found',
+				'status' => 404,
+			)
+		);
 	}
 
 	$was_active = nexter_mcp_ct_is_active( $definition['meta'] );
@@ -891,27 +923,27 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/duplicate-field-group',
 		array(
-			'label'               => __( 'Duplicate Field Group', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Duplicate Field Group', 'nexter-extension' ),
+			'description'      => __(
 				'Copies a Content Fields group — every field, location rule and setting — into a new inactive group.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'group'  => array(
+					'group'   => array(
 						'type'        => array( 'string', 'integer' ),
 						'description' => 'Field group ID or group key to copy.',
 					),
-					'title'  => array(
+					'title'   => array(
 						'type'        => 'string',
 						'description' => 'Title for the copy. Defaults to "<original> (Copy)".',
 					),
-					'key'    => array(
+					'key'     => array(
 						'type'        => 'string',
 						'description' => 'Group key for the copy. Defaults to "<original key>_copy".',
 					),
-					'active' => array(
+					'active'  => array(
 						'type'        => 'boolean',
 						'description' => 'Activate the copy immediately. Defaults to false, so it does not render alongside the original.',
 						'default'     => false,
@@ -921,15 +953,15 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'group' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success'         => array( 'type' => 'boolean' ),
 					'duplicated_from' => array( 'type' => 'object' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_duplicate_field_group',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_duplicate_field_group',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => true,
 				'show_in_rest'   => true,

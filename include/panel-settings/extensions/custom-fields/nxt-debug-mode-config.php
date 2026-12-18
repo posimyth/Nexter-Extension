@@ -1,4 +1,10 @@
 <?php
+/**
+ * Debug mode config.
+ *
+ * @package Nexter Extensions
+ */
+
 // Edits the WP_DEBUG constants in wp-config.php for the WP Debug Mode module.
 defined( 'ABSPATH' ) || exit;
 
@@ -8,7 +14,7 @@ if ( ! function_exists( 'nxt_debug_mode_config_path' ) ) {
 	 *
 	 * @return string Path, or '' when there is none.
 	 */
-	function nxt_debug_mode_config_path() {
+	function nxt_debug_mode_config_path() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 		if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 			return ABSPATH . 'wp-config.php';
 		}
@@ -29,7 +35,7 @@ if ( ! function_exists( 'nxt_debug_mode_update_config' ) ) {
 	 * @param bool $enable True to switch debugging on.
 	 * @throws \Exception When the file cannot be found, read, written or would become invalid PHP.
 	 */
-	function nxt_debug_mode_update_config( $enable ) {
+	function nxt_debug_mode_update_config( $enable ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		global $wp_filesystem;
 

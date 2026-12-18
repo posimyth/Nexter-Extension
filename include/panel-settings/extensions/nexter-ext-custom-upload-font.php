@@ -1,21 +1,28 @@
-<?php 
-/*
- * Local Google Font Extension
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
+/**
+ * Local Google Font Extension.
+ *
  * @since 1.1.0
+ *
+ * @package Nexter Extensions
  */
-defined( 'ABSPATH' ) or die();
 
+defined( 'ABSPATH' ) || die();
+
+/**
+ * Class Nexter_Ext_Custom_Upload_Font.
+ */
 class Nexter_Ext_Custom_Upload_Font {
 
 	/**
 	 * Constructor
 	 */
 	public function __construct() {
-		add_filter( 'nexter_custom_fonts_load' , [ $this,'nexter_ext_custom_upload_font_lists' ], 10, 1 );
+		add_filter( 'nexter_custom_fonts_load', array( $this, 'nexter_ext_custom_upload_font_lists' ), 10, 1 );
 
 		add_filter(
 			'elementor/fonts/groups',
-			function ($groups) {
+			function ( $groups ) {
 				$groups['nexter-custom-fonts'] = __( 'Custom Fonts', 'nexter-extension' );
 				return $groups;
 			}
@@ -23,7 +30,7 @@ class Nexter_Ext_Custom_Upload_Font {
 
 		add_filter(
 			'elementor/fonts/additional_fonts',
-			function ($fonts) {
+			function ( $fonts ) {
 				if ( class_exists( 'Nexter_Font_Families_Listing' ) ) {
 					$font_settings = Nexter_Font_Families_Listing::get_custom_fonts_load();
 				} else {
@@ -42,12 +49,12 @@ class Nexter_Ext_Custom_Upload_Font {
 			}
 		);
 
-		add_filter( 'fl_theme_system_fonts', [$this, 'nexter_add_custom_font_fl_builder'] );
-		add_filter( 'fl_builder_font_families_system', [$this, 'nexter_add_custom_font_fl_builder'] );
+		add_filter( 'fl_theme_system_fonts', array( $this, 'nexter_add_custom_font_fl_builder' ) );
+		add_filter( 'fl_builder_font_families_system', array( $this, 'nexter_add_custom_font_fl_builder' ) );
 
 		add_filter(
 			'tpgb-custom-fonts-list',
-			function ($font) {
+			function ( $font ) {
 				if ( class_exists( 'Nexter_Font_Families_Listing' ) ) {
 					$font_settings = Nexter_Font_Families_Listing::get_custom_fonts_load();
 				} else {
@@ -59,10 +66,10 @@ class Nexter_Ext_Custom_Upload_Font {
 				}
 				if ( ! empty( $font_settings ) ) {
 					foreach ( $font_settings as $font_name => $family ) {
-						$font[] = (object)[
-						'label' => $font_name,
-						'value' => $font_name
-						];
+						$font[] = (object) array(
+							'label' => $font_name,
+							'value' => $font_name,
+						);
 					}
 				}
 				return $font;
@@ -76,39 +83,44 @@ class Nexter_Ext_Custom_Upload_Font {
 		add_filter( 'blocksy_ext_custom_fonts:dynamic_fonts', array( $this, 'add_custom_fonts_blocksy_customizer' ) );
 
 		// add Custom Font List into kadence Customizer.
-		add_filter( 'kadence_theme_add_custom_fonts', array( $this, 'nxt_kadence_custom_fonts') );
-		
+		add_filter( 'kadence_theme_add_custom_fonts', array( $this, 'nxt_kadence_custom_fonts' ) );
+
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ), 1 );
 	}
-	
-	/* Frontend Load Custom Font */
-	public function enqueue_scripts(){
+
+	/**
+	 * Frontend Load Custom Font.
+	 */
+	public function enqueue_scripts() {
 		$fonts = $this->nexter_ext_custom_upload_font_lists();
 		if ( ! empty( $fonts ) && ! defined( 'NXT_VERSION' ) ) {
 			$custom_fonts_face = $this->get_custom_fonts_face();
 			if ( ! empty( $custom_fonts_face ) ) {
-				echo '<style>'.$custom_fonts_face.'</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- @font-face CSS built from validated font data.
+				echo '<style>' . $custom_fonts_face . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- @font-face CSS built from validated font data.
 			}
 		}
 	}
 
-	public static function get_custom_fonts_face(){
+	/**
+	 * Get custom fonts face.
+	 */
+	public static function get_custom_fonts_face() {
 		$nxt_ext = Nxt_Options::extra_ext();
 
 		$font_faces = '';
-		//custom upload font load
+		// custom upload font load.
 		if ( ! empty( $nxt_ext ) && isset( $nxt_ext['custom-upload-font'] ) && ! empty( $nxt_ext['custom-upload-font']['switch'] ) && ! empty( $nxt_ext['custom-upload-font']['values'] ) ) {
-			$font_data        = [];
+			$font_data        = array();
 			$upload_font_list = $nxt_ext['custom-upload-font']['values'];
-			
+
 			foreach ( $upload_font_list as $fonts ) {
 				foreach ( $fonts as $key => $val ) {
-					//simple font
+					// simple font.
 					if ( ! empty( $val['simplefont'] ) && ! empty( $val['simplefont']['font_name'] ) ) {
-						$simple_font_variation = [];
+						$simple_font_variation = array();
 						if ( ! empty( $val['simplefont']['lists'] ) ) {
 							foreach ( $val['simplefont']['lists'] as $key_variant => $val_variation ) {
-								
+
 								if ( ! empty( $val_variation ) && ! empty( $val_variation['id'] ) && ! empty( $val_variation['variation'] ) ) {
 									$font_name = $val['simplefont']['font_name'];
 									$font_url  = wp_get_attachment_url( $val_variation['id'] );
@@ -119,12 +131,12 @@ class Nexter_Ext_Custom_Upload_Font {
 										$font_data[ $font_name ][ $key_variant ]['font-style'] = $parsed['style'];
 										$font_data[ $font_name ][ $key_variant ]['url']        = $font_url;
 									}
-								}                           
+								}
 							}
 						}
 					}
 					if ( ! empty( $val['variablefont'] ) && ! empty( $val['variablefont']['font_name'] ) ) {
-						$simple_font_variation = [];
+						$simple_font_variation = array();
 						if ( ! empty( $val['variablefont']['lists'] ) ) {
 							foreach ( $val['variablefont']['lists'] as $key_variant => $val_variation ) {
 								if ( ! empty( $val_variation ) && ! empty( $val_variation['id'] ) ) {
@@ -133,7 +145,7 @@ class Nexter_Ext_Custom_Upload_Font {
 									if ( ! empty( $font_url ) ) {
 										$font_data[ $font_name ][ $key_variant ]['type']       = 'variable';
 										$font_data[ $font_name ][ $key_variant ]['weight']     = '100 900';
-										$font_data[ $font_name ][ $key_variant ]['font-style'] = ($key_variant === 'italic') ? 'italic' : 'normal';
+										$font_data[ $font_name ][ $key_variant ]['font-style'] = ( $key_variant === 'italic' ) ? 'italic' : 'normal';
 										$font_data[ $font_name ][ $key_variant ]['url']        = $font_url;
 									}
 								}
@@ -142,7 +154,7 @@ class Nexter_Ext_Custom_Upload_Font {
 					}
 				}
 			}
-			
+
 			if ( ! empty( $font_data ) ) {
 				foreach ( $font_data as $font_name => $font_val ) {
 					foreach ( $font_val as $font_key => $font_value ) {
@@ -190,26 +202,27 @@ class Nexter_Ext_Custom_Upload_Font {
 			$weight = (string) $w;
 		}
 
-		return [
+		return array(
 			'weight' => $weight,
 			'style'  => $style,
-		];
+		);
 	}
 
-	/*
-	 * Font Url check Format
-	 * @since 1.1.0
+	/**
+	 * Font Url check Format.
+	 *
+	 * @param mixed $url Url.
 	 */
-	private static function check_format_font_url($url) {
-		$array = [
+	private static function check_format_font_url( $url ) {
+		$array = array(
 			'woff2' => 'woff2',
 			'ttf'   => 'truetype',
 			'otf'   => 'opentype',
-			'woff'  => 'woff'
-		];
+			'woff'  => 'woff',
+		);
 
-		$d         = strrpos( $url,"." );
-		$extension = ($d === false) ? "" : substr( $url,$d + 1 );
+		$d         = strrpos( $url, '.' );
+		$extension = ( $d === false ) ? '' : substr( $url, $d + 1 );
 
 		if ( ! isset( $array[ $extension ] ) ) {
 			return $extension;
@@ -218,33 +231,34 @@ class Nexter_Ext_Custom_Upload_Font {
 		return $array[ $extension ];
 	}
 
-	/*
-	 * Nexter Custom Upload Font Lists
-	 * @since 1.1.0
+	/**
+	 * Nexter Custom Upload Font Lists.
+	 *
+	 * @param array $fonts_list Fonts list.
 	 */
-	public function nexter_ext_custom_upload_font_lists( $fonts_list=[] ){
-		$custom_fonts_list = [];
-		
+	public function nexter_ext_custom_upload_font_lists( $fonts_list = array() ) {
+		$custom_fonts_list = array();
+
 		$nxt_ext = Nxt_Options::extra_ext();
-		//custom upload font load
+		// custom upload font load.
 		if ( ! empty( $nxt_ext ) && isset( $nxt_ext['custom-upload-font'] ) && ! empty( $nxt_ext['custom-upload-font']['switch'] ) && ! empty( $nxt_ext['custom-upload-font']['values'] ) ) {
 			$upload_font_list = $nxt_ext['custom-upload-font']['values'];
 			foreach ( $upload_font_list as $fonts ) {
 				foreach ( $fonts as $key => $val ) {
-					//simple font
+					// simple font.
 					if ( ! empty( $val['simplefont'] ) && ! empty( $val['simplefont']['font_name'] ) ) {
-						$simple_font_variation = [];
+						$simple_font_variation = array();
 						if ( ! empty( $val['simplefont']['lists'] ) ) {
 							foreach ( $val['simplefont']['lists'] as $key_weight => $val_weight ) {
 								$variation = isset( $val_weight['variation'] ) ? $val_weight['variation'] : '';
 								if ( ! empty( $variation ) && preg_match(
-									"#(\d+?)(i)$#",
+									'#(\d+?)(i)$#',
 									$variation,
 									$matches
 								) ) {
-									
+
 									if ( 'i' === $matches[2] ) {
-										$variation = $matches[1].'italic';
+										$variation = $matches[1] . 'italic';
 									}
 								}
 								$simple_font_variation[] = $variation;
@@ -255,23 +269,23 @@ class Nexter_Ext_Custom_Upload_Font {
 							$custom_fonts_list[ $val['simplefont']['font_name'] ][]          = 'display';
 						}
 					}
-					//variable font
+					// variable font.
 					if ( ! empty( $val['variablefont'] ) && ! empty( $val['variablefont']['font_name'] ) ) {
-						$simple_font_variation = [];
+						$simple_font_variation = array();
 						if ( ! empty( $val['variablefont']['lists'] ) ) {
-							$variable_font = [];
+							$variable_font = array();
 							foreach ( $val['variablefont']['lists'] as $key_type => $font_type_val ) {
 								if ( ! empty( $font_type_val['id'] ) ) {
-									$variable_font[] = $key_type; 
+									$variable_font[] = $key_type;
 								}
 							}
 						}
 						if ( ! empty( $variable_font ) ) {
 							// Upright weights only when only the regular variable file is present; add italic pairs when an italic file is uploaded.
 							$has_italic  = in_array( 'italic', $variable_font, true );
-							$uprights    = [ '100', '200', '300', '400', '500', '600', '700', '800', '900' ];
+							$uprights    = array( '100', '200', '300', '400', '500', '600', '700', '800', '900' );
 							$font_weight = $has_italic
-								? [ '100', '100italic', '200', '200italic', '300', '300italic', '400', 'italic', '500', '500italic', '600', '600italic', '700', '700italic', '800', '800italic', '900', '900italic' ]
+								? array( '100', '100italic', '200', '200italic', '300', '300italic', '400', 'italic', '500', '500italic', '600', '600italic', '700', '700italic', '800', '800italic', '900', '900italic' )
 								: $uprights;
 							$custom_fonts_list[ $val['variablefont']['font_name'] ]['weights'] = $font_weight;
 							$custom_fonts_list[ $val['variablefont']['font_name'] ][]          = 'display';
@@ -291,14 +305,19 @@ class Nexter_Ext_Custom_Upload_Font {
 		}
 		return $fonts_list;
 	}
-	
-	public function add_custom_fonts_astra_customizer( $fonts_arr ){
+
+	/**
+	 * Add custom fonts astra customizer.
+	 *
+	 * @param mixed $fonts_arr Fonts arr.
+	 */
+	public function add_custom_fonts_astra_customizer( $fonts_arr ) {
 		if ( class_exists( 'Nexter_Font_Families_Listing' ) ) {
 			$font_settings = Nexter_Font_Families_Listing::get_custom_fonts_load();
 		} else {
 			$font_settings = $this->nexter_ext_custom_upload_font_lists();
 		}
-		
+
 		if ( ! empty( $font_settings ) ) {
 			$fonts_arr = $this->get_font_data( $font_settings, $fonts_arr, 'astra' );
 		}
@@ -306,27 +325,37 @@ class Nexter_Ext_Custom_Upload_Font {
 		return $fonts_arr;
 	}
 
-	public function add_custom_fonts_blocksy_customizer( $fonts ){
+	/**
+	 * Add custom fonts blocksy customizer.
+	 *
+	 * @param mixed $fonts Fonts.
+	 */
+	public function add_custom_fonts_blocksy_customizer( $fonts ) {
 		if ( class_exists( 'Nexter_Font_Families_Listing' ) ) {
 			$font_settings = Nexter_Font_Families_Listing::get_custom_fonts_load();
 		} else {
 			$font_settings = $this->nexter_ext_custom_upload_font_lists();
 		}
-		
+
 		if ( ! empty( $font_settings ) ) {
 			$fonts = $this->get_font_data( $font_settings, $fonts, 'blocksy' );
 		}
 
 		return $fonts;
 	}
-	
-	public function nxt_kadence_custom_fonts( $system_fonts ){
+
+	/**
+	 * Nxt kadence custom fonts.
+	 *
+	 * @param mixed $system_fonts System fonts.
+	 */
+	public function nxt_kadence_custom_fonts( $system_fonts ) {
 		if ( class_exists( 'Nexter_Font_Families_Listing' ) ) {
 			$font_settings = Nexter_Font_Families_Listing::get_custom_fonts_load();
 		} else {
 			$font_settings = $this->nexter_ext_custom_upload_font_lists();
 		}
-		
+
 		if ( ! empty( $font_settings ) ) {
 			$system_fonts = $this->get_font_data( $font_settings, $system_fonts, 'kadence' );
 		}
@@ -334,12 +363,13 @@ class Nexter_Ext_Custom_Upload_Font {
 		return $system_fonts;
 	}
 
-	/*
-	 * Nexter Custom Font Compatibility of Beaver Builder
-	 * @since 1.1.0
+	/**
+	 * Nexter Custom Font Compatibility of Beaver Builder.
+	 *
+	 * @param mixed $system_fonts System fonts.
 	 */
-	public function nexter_add_custom_font_fl_builder($system_fonts) {
-		$font_families = [];
+	public function nexter_add_custom_font_fl_builder( $system_fonts ) {
+		$font_families = array();
 		if ( class_exists( 'Nexter_Font_Families_Listing' ) ) {
 			$font_settings = Nexter_Font_Families_Listing::get_custom_fonts_load();
 		} else {
@@ -348,64 +378,70 @@ class Nexter_Ext_Custom_Upload_Font {
 		if ( ! isset( $font_settings ) ) {
 			return $system_fonts;
 		}
-		
+
 		if ( ! empty( $font_settings ) ) {
 			$system_fonts = $this->get_font_data( $font_settings, $system_fonts, 'fl_builder' );
 		}
 
 		return $system_fonts;
 	}
-	
-	public function get_font_data( $font_settings = [], $font_data = [], $type = ''){
+
+	/**
+	 * Get font data.
+	 *
+	 * @param array  $font_settings Font settings.
+	 * @param array  $font_data     Font data.
+	 * @param string $type          Type.
+	 */
+	public function get_font_data( $font_settings = array(), $font_data = array(), $type = '' ) {
 
 		if ( ! empty( $font_settings ) && ! empty( $type ) ) {
 			foreach ( $font_settings as $font_name => $family ) {
-				
+
 				if ( ! is_array( $family['weights'] ) || empty( $family['weights'] ) || ! isset( $family['weights'] ) ) {
 					continue;
 				}
-				
+
 				$all_weights = array_map(
-					function ($font_weight) {
-					
+					function ( $font_weight ) {
+
 						$init_variation = $font_weight;
-					
+
 						$font_weight = str_replace( 'normal', '', $font_weight );
 						$font_weight = str_replace( 'italic', '', $font_weight );
-	
+
 						if ( isset( $init_variation[3] ) && $init_variation[3] === 'i' ) {
 							$font_weight .= 'i';
-						} else if ( isset( $init_variation[0] ) && $init_variation[0] === 'i' ) {
+						} elseif ( isset( $init_variation[0] ) && $init_variation[0] === 'i' ) {
 							$font_weight .= '400i';
 						}
-	
-						return $font_weight;
 
+						return $font_weight;
 					},
 					$family['weights']
 				);
-				
+
 				if ( $type == 'fl_builder' ) {
-					$font_data[ $font_name ] = array(
-						'fallback' => 'Verdana, Arial, sans-serif',
-						'weights'  => $all_weights
-					);
-				} else if ( $type == 'astra' ) {
-					$font_data[ $font_name ] = array(
-						'fallback' => 'Verdana, Arial, sans-serif',
-						'weights'  => $all_weights
-					);
-				} else if ( $type == 'blocksy' ) {
-					$font_data[] = array(
-						'name'     => $font_name,
-						'fontType' => 'regular',
-					);
-				} else if ( $type == 'kadence' ) {
 					$font_data[ $font_name ] = array(
 						'fallback' => 'Verdana, Arial, sans-serif',
 						'weights'  => $all_weights,
 					);
-				}           
+				} elseif ( $type == 'astra' ) {
+					$font_data[ $font_name ] = array(
+						'fallback' => 'Verdana, Arial, sans-serif',
+						'weights'  => $all_weights,
+					);
+				} elseif ( $type == 'blocksy' ) {
+					$font_data[] = array(
+						'name'     => $font_name,
+						'fontType' => 'regular',
+					);
+				} elseif ( $type == 'kadence' ) {
+					$font_data[ $font_name ] = array(
+						'fallback' => 'Verdana, Arial, sans-serif',
+						'weights'  => $all_weights,
+					);
+				}
 			}
 		}
 
@@ -413,4 +449,4 @@ class Nexter_Ext_Custom_Upload_Font {
 	}
 }
 
- new Nexter_Ext_Custom_Upload_Font();
+new Nexter_Ext_Custom_Upload_Font();

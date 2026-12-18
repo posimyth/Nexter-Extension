@@ -1,10 +1,11 @@
 <?php
 /**
  * Nexter Header Template
- * 
+ *
  * @package Nexter Extensions
  * @since 1.0.0
  */
+
 defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'nxt_get_header_sections_cached' ) ) {
@@ -13,7 +14,7 @@ if ( ! function_exists( 'nxt_get_header_sections_cached' ) ) {
 	 *
 	 * @return array
 	 */
-	function nxt_get_header_sections_cached() {
+	function nxt_get_header_sections_cached() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 		static $header_sections = null;
 		if ( null === $header_sections ) {
 			$header_sections = Nexter_Builder_Sections_Conditional::nexter_sections_condition_hooks( 'sections', 'header' );
@@ -23,9 +24,14 @@ if ( ! function_exists( 'nxt_get_header_sections_cached' ) ) {
 }
 
 if ( ! function_exists( 'get_nexter_header_sections' ) ) {
-	
-	function get_nexter_header_sections( $sections ){
-		//Normal Header
+
+	/**
+	 * Get nexter header sections.
+	 *
+	 * @param mixed $sections Sections.
+	 */
+	function get_nexter_header_sections( $sections ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
+		// Normal Header.
 		$section_normal_header_id = nxt_get_header_sections_cached();
 		if ( ! empty( $section_normal_header_id ) ) {
 			$sections = array_merge( $sections, $section_normal_header_id );
@@ -37,7 +43,7 @@ if ( ! function_exists( 'get_nexter_header_sections' ) ) {
 
 /**
  * Override template header
- * 
+ *
  * @since 3.2.0
  */
 function nexter_ext_render_header() {
@@ -51,19 +57,22 @@ function nexter_ext_render_header() {
 
 /**
  * Get Normal Header Content
- * 
+ *
  * @since 1.0.6
  */
 if ( ! function_exists( 'nexter_normal_header_content_load' ) ) {
-	
-	function nexter_normal_header_content_load(){
-		
+
+	/**
+	 * Nexter normal header content load.
+	 */
+	function nexter_normal_header_content_load() {
+
 		$section_normal_header_id = nxt_get_header_sections_cached();
-		
+
 		if ( ! empty( $section_normal_header_id ) ) {
 			foreach ( $section_normal_header_id as $post_id ) {
 				$header_type = get_post_meta( $post_id, 'nxt-normal-sticky-header', true );
-				if ( empty( $header_type ) || ( ! empty( $header_type ) && $header_type != 'sticky') ) {
+				if ( empty( $header_type ) || ( ! empty( $header_type ) && $header_type != 'sticky' ) ) {
 					Nexter_Builder_Sections_Conditional::get_instance()->get_action_content( $post_id );
 				}
 			}
@@ -74,18 +83,21 @@ if ( ! function_exists( 'nexter_normal_header_content_load' ) ) {
 
 /**
  * Get Sticky Header Content
- * 
+ *
  * @since 1.0.5
  */
 if ( ! function_exists( 'nexter_sticky_header_content_load' ) ) {
-	
-	function nexter_sticky_header_content_load(){
+
+	/**
+	 * Nexter sticky header content load.
+	 */
+	function nexter_sticky_header_content_load() {
 		$sticky_header_display    = false;
 		$section_sticky_header_id = nxt_get_header_sections_cached();
-		
+
 		if ( ! empty( $section_sticky_header_id ) ) {
 			foreach ( $section_sticky_header_id as $post_id ) {
-				
+
 				$header_type = get_post_meta( $post_id, 'nxt-normal-sticky-header', true );
 				if ( ! empty( $header_type ) && $header_type == 'sticky' ) {
 					Nexter_Builder_Sections_Conditional::get_instance()->get_action_content( $post_id );
@@ -102,22 +114,27 @@ if ( ! function_exists( 'nexter_sticky_header_content_load' ) ) {
  * @since 1.0.0
  */
 if ( ! function_exists( 'nexter_header_transparent_sticky_classes' ) ) {
+	/**
+	 * Nexter header transparent sticky classes.
+	 *
+	 * @param mixed $classes Classes.
+	 */
 	function nexter_header_transparent_sticky_classes( $classes ) {
 
 		$sections = nxt_get_header_sections_cached();
-		
+
 		$transparent_display = false;
 		$sticky_display      = false;
 
 		if ( ! empty( $sections ) ) {
 			foreach ( $sections as $post_id ) {
-				// Check for Transparent Header
+				// Check for Transparent Header.
 				$transparent = get_post_meta( $post_id, 'nxt-transparent-header', true );
 				if ( ! empty( $transparent ) && $transparent == 'on' ) {
 					$transparent_display = true;
 				}
 
-				// Check for Sticky Header
+				// Check for Sticky Header.
 				$sticky = get_post_meta( $post_id, 'nxt-normal-sticky-header', true );
 				if ( ! empty( $sticky ) && ( $sticky == 'sticky' || $sticky == 'both' ) ) {
 					$sticky_display = true;
@@ -125,7 +142,7 @@ if ( ! function_exists( 'nexter_header_transparent_sticky_classes' ) ) {
 			}
 		}
 
-		// Add appropriate classes
+		// Add appropriate classes.
 		if ( $transparent_display ) {
 			$classes[] = 'nxt-trans-overlay';
 		}
@@ -143,19 +160,19 @@ if ( ! function_exists( 'nexter_header_transparent_sticky_classes' ) ) {
  */
 function nexter_header_sticky_load_scripts() {
 	$sections = nxt_get_header_sections_cached();
-	
+
 	$transparent_display = false;
 	$sticky_display      = false;
 
 	if ( ! empty( $sections ) ) {
 		foreach ( $sections as $post_id ) {
-			// Check for Transparent Header
+			// Check for Transparent Header.
 			$transparent = get_post_meta( $post_id, 'nxt-transparent-header', true );
 			if ( ! empty( $transparent ) && $transparent == 'on' ) {
 				$transparent_display = true;
 			}
-			
-			// Check for Sticky Header
+
+			// Check for Sticky Header.
 			$sticky = get_post_meta( $post_id, 'nxt-normal-sticky-header', true );
 			if ( ! empty( $sticky ) && ( $sticky == 'sticky' || $sticky == 'both' ) ) {
 				$sticky_display = true;
@@ -211,7 +228,7 @@ function nexter_header_sticky_load_scripts() {
 		wp_enqueue_script(
 			'nexter-ext-sticky',
 			NEXTER_EXT_URL . 'assets/js/main/nexter-sticky.min.js',
-			[],
+			array(),
 			NEXTER_EXT_VER,
 			true
 		);

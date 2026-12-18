@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO Rank – Nexter Extension module.
  * Registers meta, REST API, enqueues React panel; integrates with post editor.
@@ -45,8 +45,16 @@ class Nexter_Content_SeoRank {
 	/** Cron hook that recomputes the stored SEO/readability score off the save request. */
 	const SCORE_CRON_HOOK = 'nxt_seo_recalc_score';
 
+	/**
+	 * Instance.
+	 *
+	 * @var mixed
+	 */
 	private static $instance = null;
 
+	/**
+	 * Get instance.
+	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -54,6 +62,9 @@ class Nexter_Content_SeoRank {
 		return self::$instance;
 	}
 
+	/**
+	 * Constructor.
+	 */
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_meta_fields' ), 15 );
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
@@ -93,7 +104,7 @@ class Nexter_Content_SeoRank {
 	 *
 	 * @param WP_Post $post Current post object.
 	 */
-	public function render_meta_box( $post ) {
+	public function render_meta_box( $post ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		printf(
 			'<div id="nexter-content-seo-sidebar" class="%s"></div>',
 			esc_attr( 'nxt-content-seo-mount' )
@@ -117,9 +128,9 @@ class Nexter_Content_SeoRank {
 		}
 		// Not sanitize_text_field(): it deletes %XX octets, which would break SEO variables such
 		// as %category% and %date%, and it drops the line breaks multi-keyword fields rely on.
-		$value = wp_check_invalid_utf8( (string) $value );
-		$value = wp_pre_kses_less_than( $value );
-		$value = wp_strip_all_tags( $value );
+		$value     = wp_check_invalid_utf8( (string) $value );
+		$value     = wp_pre_kses_less_than( $value );
+		$value     = wp_strip_all_tags( $value );
 		$multiline = array( self::META_DESCRIPTION, self::FOCUS_KEYWORD, self::META_FB_DESC, self::META_TW_DESC );
 		if ( in_array( $meta_key, $multiline, true ) ) {
 			$value = preg_replace( '/[ \t]+/', ' ', $value );
@@ -139,10 +150,10 @@ class Nexter_Content_SeoRank {
 				$post_type,
 				self::META_TITLE,
 				array(
-					'auth_callback' => array( $this, 'auth_callback' ),
-					'show_in_rest'  => true,
-					'single'        => true,
-					'type'          => 'string',
+					'auth_callback'     => array( $this, 'auth_callback' ),
+					'show_in_rest'      => true,
+					'single'            => true,
+					'type'              => 'string',
 					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
@@ -150,10 +161,10 @@ class Nexter_Content_SeoRank {
 				$post_type,
 				self::META_DESCRIPTION,
 				array(
-					'auth_callback' => array( $this, 'auth_callback' ),
-					'show_in_rest'  => true,
-					'single'        => true,
-					'type'          => 'string',
+					'auth_callback'     => array( $this, 'auth_callback' ),
+					'show_in_rest'      => true,
+					'single'            => true,
+					'type'              => 'string',
 					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
@@ -161,10 +172,10 @@ class Nexter_Content_SeoRank {
 				$post_type,
 				self::FOCUS_KEYWORD,
 				array(
-					'auth_callback' => array( $this, 'auth_callback' ),
-					'show_in_rest'  => true,
-					'single'        => true,
-					'type'          => 'string',
+					'auth_callback'     => array( $this, 'auth_callback' ),
+					'show_in_rest'      => true,
+					'single'            => true,
+					'type'              => 'string',
 					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
@@ -193,10 +204,10 @@ class Nexter_Content_SeoRank {
 					$post_type,
 					$meta_key,
 					array(
-						'auth_callback' => array( $this, 'auth_callback' ),
-						'show_in_rest'  => true,
-						'single'        => true,
-						'type'          => 'string',
+						'auth_callback'     => array( $this, 'auth_callback' ),
+						'show_in_rest'      => true,
+						'single'            => true,
+						'type'              => 'string',
 						'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 					)
 				);
@@ -231,10 +242,10 @@ class Nexter_Content_SeoRank {
 				$taxonomy,
 				self::META_TITLE,
 				array(
-					'auth_callback' => array( $this, 'term_meta_auth' ),
-					'show_in_rest'  => true,
-					'single'        => true,
-					'type'          => 'string',
+					'auth_callback'     => array( $this, 'term_meta_auth' ),
+					'show_in_rest'      => true,
+					'single'            => true,
+					'type'              => 'string',
 					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
@@ -242,10 +253,10 @@ class Nexter_Content_SeoRank {
 				$taxonomy,
 				self::META_DESCRIPTION,
 				array(
-					'auth_callback' => array( $this, 'term_meta_auth' ),
-					'show_in_rest'  => true,
-					'single'        => true,
-					'type'          => 'string',
+					'auth_callback'     => array( $this, 'term_meta_auth' ),
+					'show_in_rest'      => true,
+					'single'            => true,
+					'type'              => 'string',
 					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
@@ -253,10 +264,10 @@ class Nexter_Content_SeoRank {
 				$taxonomy,
 				self::FOCUS_KEYWORD,
 				array(
-					'auth_callback' => array( $this, 'term_meta_auth' ),
-					'show_in_rest'  => true,
-					'single'        => true,
-					'type'          => 'string',
+					'auth_callback'     => array( $this, 'term_meta_auth' ),
+					'show_in_rest'      => true,
+					'single'            => true,
+					'type'              => 'string',
 					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
@@ -285,10 +296,10 @@ class Nexter_Content_SeoRank {
 					$taxonomy,
 					$meta_key,
 					array(
-						'auth_callback' => array( $this, 'term_meta_auth' ),
-						'show_in_rest'  => true,
-						'single'        => true,
-						'type'          => 'string',
+						'auth_callback'     => array( $this, 'term_meta_auth' ),
+						'show_in_rest'      => true,
+						'single'            => true,
+						'type'              => 'string',
 						'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 					)
 				);
@@ -410,46 +421,74 @@ class Nexter_Content_SeoRank {
 					),
 					'meta_title'       => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'meta_description' => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'focus_keyword'    => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'fb_title'         => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'fb_description'   => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'fb_image'         => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'tw_title'         => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'tw_description'   => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'tw_image'         => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'noindex'          => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'boolean' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'boolean',
+					),
 					'nofollow'         => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'boolean' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'boolean',
+					),
 					'noarchive'        => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'boolean' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'boolean',
+					),
 					'canonical_url'    => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'schema_type'      => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 				),
 			)
 		);
@@ -463,19 +502,29 @@ class Nexter_Content_SeoRank {
 				'args'                => array(
 					'post_id'          => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'integer' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'integer',
+					),
 					'content'          => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'title'            => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'meta_description' => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'focus_keyword'    => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 				),
 			)
 		);
@@ -517,46 +566,74 @@ class Nexter_Content_SeoRank {
 					'taxonomy'         => $taxonomy_arg,
 					'meta_title'       => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'meta_description' => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'focus_keyword'    => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'fb_title'         => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'fb_description'   => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'fb_image'         => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'tw_title'         => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'tw_description'   => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'tw_image'         => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'noindex'          => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'boolean' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'boolean',
+					),
 					'nofollow'         => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'boolean' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'boolean',
+					),
 					'noarchive'        => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'boolean' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'boolean',
+					),
 					'canonical_url'    => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 					'schema_type'      => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'string' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'string',
+					),
 				),
 			)
 		);
@@ -692,7 +769,7 @@ class Nexter_Content_SeoRank {
 	 * @param string $taxonomy Taxonomy slug.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function get_schema_term_rows_for_rest( $term_id, $taxonomy ) {
+	private static function get_schema_term_rows_for_rest( $term_id, $taxonomy ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Parameter required by the hook/callback signature.
 		if ( ! get_term_meta( $term_id, self::META_SCHEMA_CUSTOM, true ) ) {
 			return array();
 		}
@@ -847,8 +924,13 @@ class Nexter_Content_SeoRank {
 		return rest_ensure_response( array( 'data' => array( 'saved' => true ) ) );
 	}
 
+	/**
+	 * Rest permission.
+	 *
+	 * @param mixed $request Request.
+	 */
 	public function rest_permission( $request ) {
-		$post_id = (int) $request->get_param( 'id' ) ?: (int) $request->get_param( 'post_id' );
+		$post_id = (int) $request->get_param( 'id' ) ?: (int) $request->get_param( 'post_id' ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		if ( $post_id ) {
 			// A non-existent post ID must read as 404 (rest_post_invalid_id), not 403 — otherwise a
 			// missing resource is misreported as a permission error. Check existence before the cap.
@@ -860,6 +942,11 @@ class Nexter_Content_SeoRank {
 		return current_user_can( 'edit_posts' );
 	}
 
+	/**
+	 * Rest get seo.
+	 *
+	 * @param mixed $request Request.
+	 */
 	public function rest_get_seo( $request ) {
 		$post_id = (int) $request['id'];
 		if ( ! get_post( $post_id ) ) {
@@ -940,6 +1027,9 @@ class Nexter_Content_SeoRank {
 			: array();
 	}
 
+	/**
+	 * Get global default templates.
+	 */
 	private function get_global_default_templates() {
 		$opts       = Nexter_Content_SEO::get_options();
 		$title_t    = ! empty( $opts['meta_title_template'] ) ? $opts['meta_title_template'] : ( ! empty( $opts['search_title_template'] ) ? $opts['search_title_template'] : '%post_title% - %site_name%' );
@@ -984,6 +1074,11 @@ class Nexter_Content_SeoRank {
 		return implode( "\n", $lines );
 	}
 
+	/**
+	 * Rest save seo.
+	 *
+	 * @param mixed $request Request.
+	 */
 	public function rest_save_seo( $request ) {
 		$post_id = (int) $request['id'];
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
@@ -1181,6 +1276,11 @@ class Nexter_Content_SeoRank {
 		);
 	}
 
+	/**
+	 * Rest analyze.
+	 *
+	 * @param mixed $request Request.
+	 */
 	public function rest_analyze( $request ) {
 		$post_id   = (int) $request->get_param( 'post_id' );
 		$content   = $request->get_param( 'content' );
@@ -1239,7 +1339,7 @@ class Nexter_Content_SeoRank {
 		}
 
 		require_once __DIR__ . '/content-seo/class-nxt-seo-analyzer.php';
-		$result = Nxt_Seo_Analyzer::analyze_post_content( $post_id ?: 0, $content, $title, $meta_desc, $focus_kw );
+		$result = Nxt_Seo_Analyzer::analyze_post_content( $post_id ?: 0, $content, $title, $meta_desc, $focus_kw ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		return rest_ensure_response(
 			array(
 				'data' => array(
@@ -1259,6 +1359,9 @@ class Nexter_Content_SeoRank {
 	 * (WP All Import etc.) don't pay the cost synchronously on every item. The live editor still
 	 * shows up-to-the-moment scores via the REST analyze endpoint; this only refreshes the
 	 * stored values used by admin list columns / sorting.
+	 *
+	 * @param mixed $post_id Post id.
+	 * @param mixed $post    Post.
 	 */
 	public function on_save_post( $post_id, $post ) {
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -1331,11 +1434,11 @@ class Nexter_Content_SeoRank {
 		$focus      = get_post_meta( $post_id, self::FOCUS_KEYWORD, true );
 		$title_meta = get_post_meta( $post_id, self::META_TITLE, true );
 		$desc_meta  = get_post_meta( $post_id, self::META_DESCRIPTION, true );
-		$title      = $title_meta ?: $post->post_title;
+		$title      = $title_meta ?: $post->post_title; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		// strip_shortcodes() before wp_strip_all_tags(): the latter only removes HTML tags, not
 		// [shortcode] bracket syntax, so a slider/gallery shortcode in the first ~25 words would
 		// otherwise leak its raw markup into the auto-generated description (matches class-audit.php).
-		$desc = $desc_meta ?: wp_trim_words( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 25 );
+		$desc = $desc_meta ?: wp_trim_words( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 25 ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		require_once __DIR__ . '/content-seo/class-nxt-seo-analyzer.php';
 		$result = Nxt_Seo_Analyzer::analyze_post_content( $post_id, $post->post_content, $title, $desc, $focus );
 		update_post_meta( $post_id, self::SEO_SCORE, $result['score'] );
@@ -1852,7 +1955,7 @@ class Nexter_Content_SeoRank {
 			}
 			$out[] = array(
 				'slug'  => $slug,
-				'label' => $obj->labels->singular_name ?: $obj->label,
+				'label' => $obj->labels->singular_name ?: $obj->label, // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 			);
 		}
 		return $out;
@@ -1867,7 +1970,7 @@ class Nexter_Content_SeoRank {
 		$taxes = get_taxonomies( array( 'public' => true ), 'objects' );
 		$out   = array();
 		foreach ( $taxes as $slug => $obj ) {
-			$label = $obj->labels->singular_name ?: $obj->label;
+			$label = $obj->labels->singular_name ?: $obj->label; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 			if ( strpos( (string) $slug, 'pa_' ) === 0 || strpos( (string) $slug, 'product_' ) === 0 ) {
 				$label = ! empty( $obj->labels->name ) ? $obj->labels->name : $label;
 			}
@@ -1919,9 +2022,14 @@ class Nexter_Content_SeoRank {
 		return admin_url( 'options-reading.php' );
 	}
 
-	/*
-	 * The Content SEO bundle is code split: 17 chunk files hold about half its strings, and
+	/**
+	 * The Content SEO bundle is code split: 17 chunk files hold about half its strings, and.
+	 *
 	 * WordPress only injects translations for handles it registered, so those stayed English.
+	 *
+	 * @param mixed $build_path Build path.
+	 * @param mixed $build_url  Build url.
+	 * @param mixed $ver        Ver.
 	 */
 	private static function load_seo_chunk_translations( $build_path, $build_url, $ver ) {
 		$locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();

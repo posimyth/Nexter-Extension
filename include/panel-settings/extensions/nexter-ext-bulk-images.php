@@ -1,11 +1,14 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Bulk Image Optimisation Extension
  *
  * Adds Media → Bulk Images menu for bulk optimising images when Image Optimisation is enabled.
  *
  * @since 4.2.0
+ *
+ * @package Nexter Extensions
  */
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -13,7 +16,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class Nexter_Ext_Bulk_Images {
 
-	/** Singleton instance */
+	/**
+	 * Singleton instance.
+	 *
+	 * @var mixed
+	 */
 	private static $instance = null;
 
 	/**
@@ -131,11 +138,6 @@ class Nexter_Ext_Bulk_Images {
 					'noImages'              => __( 'No images to optimise.', 'nexter-extension' ),
 					'loadMore'              => __( 'Load More', 'nexter-extension' ),
 					'loadingMore'           => __( 'Loading...', 'nexter-extension' ),
-					'unlimited'             => __( 'Unlimited', 'nexter-extension' ),
-					'monthlyLimitReached'   => __( 'Monthly Limit Reached', 'nexter-extension' ),
-					/* translators: %d: Monthly image optimisation limit */
-					'monthlyLimitNotice'    => __( 'You have reached your monthly limit of %d images. Upgrade to Pro for unlimited optimisation or wait until next month.', 'nexter-extension' ),
-					'upgradeToPro'          => __( 'Upgrade to Pro', 'nexter-extension' ),
 					'failedLoadQueue'       => __( 'Failed to load queue.', 'nexter-extension' ),
 					'bulkRunningInOtherTab' => __( 'Optimisation in progress in another tab or window. Only one bulk optimisation can run at a time. This page will update when it finishes.', 'nexter-extension' ),
 					'bulkAlreadyRunning'    => __( 'Optimisation is already running in another tab or window. Please wait for it to complete.', 'nexter-extension' ),
@@ -150,21 +152,18 @@ class Nexter_Ext_Bulk_Images {
 	public function render_page() {
 		$settings_url = admin_url( 'admin.php?page=nexter_welcome#/performance/image-upload-optimize' );
 		$queue_data   = array(
-		'queue'             => array(),
-		'stats'             => array(
-		'total'            => 0,
-		'optimized'        => 0,
-		'unoptimized'      => 0,
-		'skipped'          => 0,
-		'storage_saved'    => 0,
-		'avg_compression'  => 0,
-		'total_savings_mb' => 0,
-		'monthly_count'    => 0,
-		'monthly_limit'    => Nexter_Ext_Image_Optimization_Limit::get_instance()->get_monthly_limit(),
-		'is_pro'           => false
-		),
-		'total_unoptimized' => 0,
-		'has_more'          => false
+			'queue'             => array(),
+			'stats'             => array(
+				'total'            => 0,
+				'optimized'        => 0,
+				'unoptimized'      => 0,
+				'skipped'          => 0,
+				'storage_saved'    => 0,
+				'avg_compression'  => 0,
+				'total_savings_mb' => 0,
+			),
+			'total_unoptimized' => 0,
+			'has_more'          => false,
 		);
 		if ( current_user_can( 'upload_files' ) ) {
 			$queue_data = $this->get_queue_data( 6, array() );
@@ -176,26 +175,7 @@ class Nexter_Ext_Bulk_Images {
 		$stat_remaining   = isset( $s['unoptimized'] ) ? (int) $s['unoptimized'] : 0;
 		$stat_skipped     = isset( $s['skipped'] ) ? (int) $s['skipped'] : 0;
 		$stat_savings     = ( ! empty( $s['total_savings_mb'] ) && $s['total_savings_mb'] > 0 ) ? $s['total_savings_mb'] . ' MB' : '-';
-		$monthly_count    = isset( $s['monthly_count'] ) ? (int) $s['monthly_count'] : 0;
-		$monthly_limit    = isset( $s['monthly_limit'] ) ? (int) $s['monthly_limit'] : Nexter_Ext_Image_Optimization_Limit::get_instance()->get_monthly_limit();
-		$is_pro           = ! empty( $s['is_pro'] );
-		$monthly_usage    = __( 'Unlimited', 'nexter-extension' );
-		$remaining        = 999999;
-		$resets_in_days   = isset( $s['resets_in_days'] ) ? (int) $s['resets_in_days'] : 0;
 
-		// Check Nexter Pro plugin status for CTA button.
-		$pro_plugin_file = 'nexter-pro-extensions/nexter-pro-extensions.php';
-		if ( ! function_exists( 'is_plugin_active' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-		$pro_installed        = file_exists( WP_PLUGIN_DIR . '/' . $pro_plugin_file );
-		$pro_active           = $pro_installed && is_plugin_active( $pro_plugin_file );
-		$show_activate_button = $pro_installed && ! $pro_active;
-
-		$limit_cta_url    = $show_activate_button ? wp_nonce_url( admin_url( 'plugins.php?action=activate&plugin=' . $pro_plugin_file ), 'activate-plugin_' . $pro_plugin_file ) : 'https://nexterwp.com/pricing/';
-		$limit_cta_target = $show_activate_button ? '_self' : '_blank';
-		$limit_cta_label  = $show_activate_button ? __( 'Activate Now', 'nexter-extension' ) : __( 'Upgrade to Pro', 'nexter-extension' );
-		
 		$queue_count      = count( $queue_data['queue'] );
 		$has_optimized    = ! empty( $s['optimized'] ) && (int) $s['optimized'] > 0;
 		$has_unoptimized  = $queue_count > 0 || ( ! empty( $s['unoptimized'] ) && (int) $s['unoptimized'] > 0 );
@@ -222,7 +202,7 @@ class Nexter_Ext_Bulk_Images {
 				<div class="nxt-bulk-center-card">
 					<div class="nxt-bulk-center-header">
 						<div class="nxt-bulk-center-icon">
-							<?php 
+							<?php
 							$theme_logo = '';
 							if ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) {
 								$options = Nxt_Options::white_label();
@@ -233,12 +213,12 @@ class Nexter_Ext_Bulk_Images {
 							if ( empty( $theme_logo ) ) {
 								echo '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 40 40"><path fill="#f5f7fe" d="M0 10C0 4.477 4.477 0 10 0h20c5.523 0 10 4.477 10 10v20c0 5.523-4.477 10-10 10H10C4.477 40 0 35.523 0 30z"/><path stroke="#1717cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 22a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 21 18h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 19 22z"/></svg>';
 							} else {
-								echo '<img src="'.esc_url( $theme_logo ).'" alt="'.esc_attr__( 'Image Optimisation Center', 'nexter-extension' ).'" style="width: 40px;height: 40px;object-fit: cover;" />';
+								echo '<img src="' . esc_url( $theme_logo ) . '" alt="' . esc_attr__( 'Image Optimisation Center', 'nexter-extension' ) . '" style="width: 40px;height: 40px;object-fit: cover;" />';
 							}
 							?>
 						</div>
 						<div class="nxt-bulk-center-text">
-							<?php 
+							<?php
 							$brand_name = __( 'Nexter', 'nexter-extension' );
 							if ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) {
 								$options = Nxt_Options::white_label();
@@ -271,26 +251,6 @@ class Nexter_Ext_Bulk_Images {
 						</div>
 						<div class="nxt-bulk-stat-icon nxt-bulk-stat-db"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 48 48"><path fill="#f5f7fe" d="M0 10C0 4.477 4.477 0 10 0h28c5.523 0 10 4.477 10 10v28c0 5.523-4.477 10-10 10H10C4.477 48 0 43.523 0 38z"/><path stroke="#1717cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M34 24H14M17.45 17.11 14 24v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 28.76 16h-9.52a2 2 0 0 0-1.79 1.11M18 28h.01M22 28h.01"/></svg></div>
 					</div>
-					<!-- <div class="nxt-bulk-stat-card">
-						<div class="nxt-bulk-stat-content">
-							<span class="nxt-bulk-stat-label"><?php //esc_html_e( 'Average Compression', 'nexter-extension' ); ?></span>
-							<span class="nxt-bulk-stat-value" id="nxt-bulk-stat-compression"><?php //echo esc_html( $stat_compression ); ?></span>
-						</div>
-						<div class="nxt-bulk-stat-icon nxt-bulk-stat-wave"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 48 48"><path fill="#f5f7fe" d="M0 10C0 4.477 4.477 0 10 0h28c5.523 0 10 4.477 10 10v28c0 5.523-4.477 10-10 10H10C4.477 48 0 43.523 0 38z"/><path stroke="#1717cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m34 29-8.5-8.5-5 5L14 19"/><path stroke="#1717cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M28 29h6v-6"/></svg></div>
-					</div> -->
-					<div class="nxt-bulk-stat-card nxt-bulk-monthly-usage-card">
-						<div class="nxt-bulk-stat-content">
-							<span class="nxt-bulk-stat-label" style="display: flex; align-items: center; gap: 5px;"><?php esc_html_e( 'Monthly Usage', 'nexter-extension' ); ?><div class='nxp-tooltip-wrap' data-position="top">
-							<span class="nxp-ftc__info-icon" tabindex="0" role="button" aria-label="About Disable Admin Settings"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="6.25" stroke="currentColor" stroke-width="1.5"></circle><path d="M7 6.5v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><circle cx="7" cy="4.25" r="0.875" fill="currentColor"></circle></svg></span>
-					<div class="nxp-tooltip"><?php esc_html_e( 'Image optimization is unlimited.', 'nexter-extension' ); ?></div>
-				  </div></span>
-							<span class="nxt-bulk-stat-value" id="nxt-bulk-stat-monthly-usage"><?php echo esc_html( $monthly_usage ); ?></span>
-							<?php /* if ( ! $is_pro && $resets_in_days > 0 ) : ?>
-								<span class="nxt-bulk-stat-reset" style="font-size: 11px; color: #666; display: block; margin-top: 4px;"><?php printf( esc_html__( 'Resets in %d days', 'nexter-extension' ), (int) $resets_in_days ); ?></span>
-							<?php endif; */ ?>
-						</div>
-						<div class="nxt-bulk-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 48 48"><path fill="#f5f7fe" d="M0 10C0 4.477 4.477 0 10 0h28c5.523 0 10 4.477 10 10v28c0 5.523-4.477 10-10 10H10C4.477 48 0 43.523 0 38z"/><path fill="#1717cc" d="M24 13.25c2.275 0 4.368.345 5.92.927.773.29 1.451.653 1.95 1.095.496.44.88 1.022.88 1.728v14c0 .706-.384 1.288-.88 1.728-.499.442-1.177.805-1.95 1.095-1.552.582-3.645.927-5.92.927s-4.368-.345-5.92-.927c-.773-.29-1.451-.653-1.95-1.095-.496-.44-.88-1.022-.88-1.728V17c0-.706.384-1.288.88-1.729.499-.441 1.177-.804 1.95-1.094 1.552-.582 3.645-.927 5.92-.927m7.25 12.934a7.6 7.6 0 0 1-1.33.64c-1.552.581-3.645.926-5.92.926a21 21 0 0 1-3.25-.249V29a.75.75 0 0 1-1.5 0v-1.81q-.626-.164-1.17-.367a7.6 7.6 0 0 1-1.33-.64V31c0 .123.064.33.376.606.312.277.806.56 1.48.813 1.344.504 3.251.831 5.394.831s4.05-.327 5.394-.831c.674-.253 1.168-.536 1.48-.813s.376-.483.376-.606zm0-7a7.6 7.6 0 0 1-1.33.64c-1.552.581-3.645.926-5.92.926a21 21 0 0 1-3.25-.249V22a.75.75 0 0 1-1.5 0v-1.81q-.626-.164-1.17-.367a7.6 7.6 0 0 1-1.33-.64V24c0 .123.064.33.376.606.312.277.806.56 1.48.813 1.344.504 3.251.831 5.394.831s4.05-.327 5.394-.831c.674-.253 1.168-.536 1.48-.813s.376-.483.376-.606zM24 14.75c-2.143 0-4.05.327-5.394.831-.674.253-1.168.536-1.48.813s-.376.483-.376.606.064.33.376.606c.312.277.806.56 1.48.813 1.344.504 3.251.831 5.394.831s4.05-.327 5.394-.831c.674-.253 1.168-.536 1.48-.813s.376-.483.376-.606-.064-.33-.376-.606c-.312-.277-.806-.56-1.48-.813-1.344-.504-3.251-.831-5.394-.831"/></svg></div>
-					</div>
 					<div class="nxt-bulk-stat-card">
 						<div class="nxt-bulk-stat-content">
 							<span class="nxt-bulk-stat-label"><?php esc_html_e( 'Total Count', 'nexter-extension' ); ?></span>
@@ -307,23 +267,6 @@ class Nexter_Ext_Bulk_Images {
 					</div>
 					
 				</div>
-
-				<?php if ( false ) : // Usage cap removed: no limit notice. ?>
-					<div class="nxt-bulk-limit-notice">
-						<div class="nxt-bulk-limit-icon"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 40 40"><path fill="#ff1400" fill-opacity=".1" d="M0 10C0 4.477 4.477 0 10 0h20c5.523 0 10 4.477 10 10v20c0 5.523-4.477 10-10 10H10C4.477 40 0 35.523 0 30z"/><path stroke="#ff1400" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 30c5.523 0 10-4.477 10-10s-4.477-10-10-10-10 4.477-10 10 4.477 10 10 10M20 16v4M20 24h.01"/></svg></div>
-						<div class="nxt-bulk-limit-text">
-							<h4><?php esc_html_e( 'Monthly Limit Reached', 'nexter-extension' ); ?></h4>
-							<?php if ( $show_activate_button ) : ?>
-								<?php /* translators: %d: Monthly image optimisation limit */ ?>
-								<p><?php printf( esc_html__( 'You have reached your monthly limit of %d images. Please activate Nexter Extension Pro to unlock unlimited access.', 'nexter-extension' ), (int) $monthly_limit ); ?></p>
-							<?php else : ?>
-								<?php /* translators: %d: Monthly image optimisation limit */ ?>
-								<p><?php printf( esc_html__( 'You have reached your monthly limit of %d images. Upgrade to Pro for unlimited optimisation or wait until next month.', 'nexter-extension' ), (int) $monthly_limit ); ?></p>
-							<?php endif; ?>
-						</div>
-						<a href="<?php echo esc_url( $limit_cta_url ); ?>" target="<?php echo esc_attr( $limit_cta_target ); ?>" class="<?php echo $show_activate_button ? esc_attr( 'nxt-bulk-btn-primary' ) : esc_attr( 'nxt-bulk-upgrade-btn' ); ?>"><?php echo esc_html( $limit_cta_label ); ?></a>
-					</div>
-				<?php endif; ?>
 
 				<div class="nxt-bulk-progress-wrapper">
 				<div class="nxt-bulk-progress-section">
@@ -420,10 +363,10 @@ class Nexter_Ext_Bulk_Images {
 		$queue = array();
 		if ( ! current_user_can( 'upload_files' ) ) {
 			return array(
-			'queue'             => $queue,
-			'stats'             => array(),
-			'total_unoptimized' => 0,
-			'has_more'          => false
+				'queue'             => $queue,
+				'stats'             => array(),
+				'total_unoptimized' => 0,
+				'has_more'          => false,
 			);
 		}
 
@@ -450,10 +393,10 @@ class Nexter_Ext_Bulk_Images {
 		$stats    = $this->compute_stats();
 		$has_more = $total_unoptimized > count( $queue );
 		return array(
-		'queue'             => $queue,
-		'stats'             => $stats,
-		'total_unoptimized' => $total_unoptimized,
-		'has_more'          => $has_more
+			'queue'             => $queue,
+			'stats'             => $stats,
+			'total_unoptimized' => $total_unoptimized,
+			'has_more'          => $has_more,
 		);
 	}
 

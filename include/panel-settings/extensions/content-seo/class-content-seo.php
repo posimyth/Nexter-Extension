@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – main bootstrap. Registers option, loads sub-modules, REST API.
  *
@@ -67,11 +67,23 @@ class Nexter_Content_SEO {
 	/** Transient key used to serialize concurrent settings writes (see rest_update_settings). */
 	const SAVE_LOCK_KEY = 'nxt_seo_settings_save_lock';
 
+	/**
+	 * Instance.
+	 *
+	 * @var mixed
+	 */
 	private static $instance = null;
 
-	/** In-memory options cache — cleared on save so every request pays one DB read. */
+	/**
+	 * In-memory options cache — cleared on save so every request pays one DB read.
+	 *
+	 * @var mixed
+	 */
 	private static $options_cache = null;
 
+	/**
+	 * Get instance.
+	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -79,6 +91,9 @@ class Nexter_Content_SEO {
 		return self::$instance;
 	}
 
+	/**
+	 * Constructor.
+	 */
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_settings' ), 5 );
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ), 15 );
@@ -200,7 +215,7 @@ class Nexter_Content_SEO {
 				\NexterSEO\Audit\Ajax::init();
 			}
 			if ( \class_exists( '\NexterSEO\Audit\Engine' ) ) {
-				\add_filter( 'cron_schedules', array( '\NexterSEO\Audit\Engine', 'filter_cron_schedules' ) );
+				\add_filter( 'cron_schedules', array( '\NexterSEO\Audit\Engine', 'filter_cron_schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.ChangeDetected -- Custom cron interval intended.
 				\add_action( \NexterSEO\Audit\Engine::CRON_HOOK, array( '\NexterSEO\Audit\Engine', 'cron_run' ) );
 				// Catch-up fallback on EVERY host, not just DISABLE_WP_CRON ones: an unreliable or
 				// blocked loopback (shared hosts, LiteSpeed, staging, password-protected sites) leaves
@@ -458,6 +473,11 @@ class Nexter_Content_SEO {
 		self::flush_options_cache();
 	}
 
+	/**
+	 * Sanitize options.
+	 *
+	 * @param mixed $value Value.
+	 */
 	public function sanitize_options( $value ) {
 		if ( ! is_array( $value ) ) {
 			return array();
@@ -497,6 +517,8 @@ class Nexter_Content_SEO {
 	/**
 	 * Get all SEO options (with defaults).
 	 *
+	 * @param string $option Option.
+	 *
 	 * @return array
 	 */
 	public static function get_options( $option = '' ) {
@@ -535,7 +557,7 @@ class Nexter_Content_SEO {
 			// Data-shape version stamp for the migration layer (see migrate_options()).
 			'_data_version'                 => self::DATA_VERSION,
 			// General. (Renamed from search_*_template in DATA_VERSION 2; the old keys are the
-			// singular-page SERP title/description templates, not the on-site search page.)
+			// singular-page SERP title/description templates, not the on-site search page.).
 			'meta_title_template'           => '%post_title% - %site_name%',
 			'meta_description_template'     => '%post_excerpt%',
 			// Social.
@@ -687,8 +709,8 @@ class Nexter_Content_SEO {
 					'settings' => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
 						'validate_callback' => 'rest_validate_request_arg',
-						'type'     => 'object',
-						'required' => false,
+						'type'              => 'object',
+						'required'          => false,
 					),
 				),
 			)
@@ -714,7 +736,9 @@ class Nexter_Content_SEO {
 				'args'                => array(
 					'schema' => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
-						'validate_callback' => 'rest_validate_request_arg', 'type' => 'object' ),
+						'validate_callback' => 'rest_validate_request_arg',
+						'type'              => 'object',
+					),
 				),
 			)
 		);
@@ -766,14 +790,14 @@ class Nexter_Content_SEO {
 						'urls'   => array(
 							'sanitize_callback' => 'rest_sanitize_request_arg',
 							'validate_callback' => 'rest_validate_request_arg',
-							'type'  => 'array',
-							'items' => array( 'type' => 'string' ),
+							'type'              => 'array',
+							'items'             => array( 'type' => 'string' ),
 						),
 						'action' => array(
 							'sanitize_callback' => 'rest_sanitize_request_arg',
 							'validate_callback' => 'rest_validate_request_arg',
-							'type' => 'string',
-							'enum' => array( 'update', 'remove' ),
+							'type'              => 'string',
+							'enum'              => array( 'update', 'remove' ),
 						),
 					),
 				),
@@ -793,31 +817,31 @@ class Nexter_Content_SEO {
 						'page'     => array(
 							'sanitize_callback' => 'rest_sanitize_request_arg',
 							'validate_callback' => 'rest_validate_request_arg',
-							'type'    => 'integer',
-							'default' => 1,
-							'minimum' => 1,
+							'type'              => 'integer',
+							'default'           => 1,
+							'minimum'           => 1,
 						),
 						'per_page' => array(
 							'sanitize_callback' => 'rest_sanitize_request_arg',
 							'validate_callback' => 'rest_validate_request_arg',
-							'type'    => 'integer',
-							'default' => 20,
-							'minimum' => 5,
-							'maximum' => 100,
+							'type'              => 'integer',
+							'default'           => 20,
+							'minimum'           => 5,
+							'maximum'           => 100,
 						),
 						'orderby'  => array(
 							'sanitize_callback' => 'rest_sanitize_request_arg',
 							'validate_callback' => 'rest_validate_request_arg',
-							'type'    => 'string',
-							'default' => 'time',
-							'enum'    => array( 'time', 'url', 'response' ),
+							'type'              => 'string',
+							'default'           => 'time',
+							'enum'              => array( 'time', 'url', 'response' ),
 						),
 						'order'    => array(
 							'sanitize_callback' => 'rest_sanitize_request_arg',
 							'validate_callback' => 'rest_validate_request_arg',
-							'type'    => 'string',
-							'default' => 'desc',
-							'enum'    => array( 'asc', 'desc' ),
+							'type'              => 'string',
+							'default'           => 'desc',
+							'enum'              => array( 'asc', 'desc' ),
 						),
 					),
 				),
@@ -841,8 +865,8 @@ class Nexter_Content_SEO {
 					'include' => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
 						'validate_callback' => 'rest_validate_request_arg',
-						'type'     => 'object',
-						'required' => false,
+						'type'              => 'object',
+						'required'          => false,
 					),
 				),
 			)
@@ -858,8 +882,8 @@ class Nexter_Content_SEO {
 					'bundle' => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
 						'validate_callback' => 'rest_validate_request_arg',
-						'type'     => 'object',
-						'required' => false,
+						'type'              => 'object',
+						'required'          => false,
 					),
 				),
 			)
@@ -895,8 +919,8 @@ class Nexter_Content_SEO {
 					'issue_id' => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
 						'validate_callback' => 'rest_validate_request_arg',
-						'type'     => 'string',
-						'required' => true,
+						'type'              => 'string',
+						'required'          => true,
 					),
 				),
 			)
@@ -928,9 +952,9 @@ class Nexter_Content_SEO {
 					'limit' => array(
 						'sanitize_callback' => 'rest_sanitize_request_arg',
 						'validate_callback' => 'rest_validate_request_arg',
-						'type'     => 'integer',
-						'required' => false,
-						'default'  => 50,
+						'type'              => 'integer',
+						'required'          => false,
+						'default'           => 50,
 					),
 				),
 			)
@@ -959,9 +983,9 @@ class Nexter_Content_SEO {
 							'page'     => array(
 								'sanitize_callback' => 'rest_sanitize_request_arg',
 								'validate_callback' => 'rest_validate_request_arg',
-								'type'    => 'integer',
-								'default' => 1,
-								'minimum' => 1,
+								'type'              => 'integer',
+								'default'           => 1,
+								'minimum'           => 1,
 							),
 							// Allow loading the full log in one request (default stays 20). The admin UI
 							// fetches everything once and filters/paginates client-side; fetch_rows still
@@ -969,30 +993,30 @@ class Nexter_Content_SEO {
 							'per_page' => array(
 								'sanitize_callback' => 'rest_sanitize_request_arg',
 								'validate_callback' => 'rest_validate_request_arg',
-								'type'    => 'integer',
-								'default' => 20,
-								'minimum' => 1,
-								'maximum' => Nexter_Content_SEO_404_Monitor::MAX_ROWS,
+								'type'              => 'integer',
+								'default'           => 20,
+								'minimum'           => 1,
+								'maximum'           => Nexter_Content_SEO_404_Monitor::MAX_ROWS,
 							),
 							'orderby'  => array(
 								'sanitize_callback' => 'rest_sanitize_request_arg',
 								'validate_callback' => 'rest_validate_request_arg',
-								'type'    => 'string',
-								'default' => 'last_seen',
-								'enum'    => array( 'last_seen', 'first_seen', 'hits', 'url' ),
+								'type'              => 'string',
+								'default'           => 'last_seen',
+								'enum'              => array( 'last_seen', 'first_seen', 'hits', 'url' ),
 							),
 							'order'    => array(
 								'sanitize_callback' => 'rest_sanitize_request_arg',
 								'validate_callback' => 'rest_validate_request_arg',
-								'type'    => 'string',
-								'default' => 'desc',
-								'enum'    => array( 'asc', 'desc' ),
+								'type'              => 'string',
+								'default'           => 'desc',
+								'enum'              => array( 'asc', 'desc' ),
 							),
 							'search'   => array(
 								'sanitize_callback' => 'rest_sanitize_request_arg',
 								'validate_callback' => 'rest_validate_request_arg',
-								'type'    => 'string',
-								'default' => '',
+								'type'              => 'string',
+								'default'           => '',
 							),
 						),
 					),
@@ -1030,8 +1054,8 @@ class Nexter_Content_SEO {
 						'id' => array(
 							'sanitize_callback' => 'rest_sanitize_request_arg',
 							'validate_callback' => 'rest_validate_request_arg',
-							'type'     => 'integer',
-							'required' => true,
+							'type'              => 'integer',
+							'required'          => true,
 						),
 					),
 				)
@@ -1111,7 +1135,7 @@ class Nexter_Content_SEO {
 	 * @param WP_REST_Request $request Request.
 	 * @return bool
 	 */
-	public function rest_permission( $request ) {
+	public function rest_permission( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		return current_user_can( 'manage_options' );
 	}
 
@@ -1121,7 +1145,7 @@ class Nexter_Content_SEO {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
-	public function rest_get_settings( $request ) {
+	public function rest_get_settings( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		$options = self::get_options();
 		$data    = array_merge(
 			$options,
@@ -1253,7 +1277,7 @@ class Nexter_Content_SEO {
 			);
 		}
 		$limit  = (int) $request->get_param( 'limit' );
-		$result = Nexter_Content_SEO_Image::bulk_fill_missing_alt( $limit ?: 50 );
+		$result = Nexter_Content_SEO_Image::bulk_fill_missing_alt( $limit ?: 50 ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		return rest_ensure_response( array( 'data' => $result ) );
 	}
 
@@ -1321,6 +1345,8 @@ class Nexter_Content_SEO {
 
 	/**
 	 * Required-resource slice for export.
+	 *
+	 * @param bool $include_secrets Include secrets.
 	 *
 	 * @return array
 	 */
@@ -1701,7 +1727,7 @@ class Nexter_Content_SEO {
 	 * Post type slugs with real, crawlable front-end URLs — the set Robots/Sitemap/Indexing
 	 * settings should offer and accept.
 	 *
-	 * get_post_types( [ 'public' => true ] ) alone misses post types a plugin registers with
+	 * Get_post_types( [ 'public' => true ] ) alone misses post types a plugin registers with
 	 * public => false (to stay out of the default admin menus/search) but
 	 * publicly_queryable => true (because the content still resolves to a live front-end URL) —
 	 * e.g. Complianz's cookie/privacy statement post type. Those are exactly the post types that
@@ -1967,7 +1993,7 @@ class Nexter_Content_SEO {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public function rest_audit_run( $request ) {
+	public function rest_audit_run( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		if ( ! class_exists( '\NexterSEO\Audit\Engine' ) ) {
 			return new \WP_Error( 'audit_missing', __( 'Audit module not loaded.', 'nexter-extension' ), array( 'status' => 500 ) );
 		}
@@ -2008,7 +2034,7 @@ class Nexter_Content_SEO {
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public function rest_audit_last( $request ) {
+	public function rest_audit_last( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		if ( ! class_exists( '\NexterSEO\Audit\Engine' ) ) {
 			return new \WP_Error( 'audit_missing', __( 'Audit module not loaded.', 'nexter-extension' ), array( 'status' => 500 ) );
 		}
@@ -2026,8 +2052,10 @@ class Nexter_Content_SEO {
 
 	/**
 	 * GET – auto-scan schedule + computed next-run timestamp.
+	 *
+	 * @param mixed $request Request.
 	 */
-	public function rest_audit_get_schedule( $request ) {
+	public function rest_audit_get_schedule( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		if ( ! class_exists( '\NexterSEO\Audit\Engine' ) ) {
 			return new \WP_Error( 'audit_missing', __( 'Audit module not loaded.', 'nexter-extension' ), array( 'status' => 500 ) );
 		}
@@ -2044,6 +2072,8 @@ class Nexter_Content_SEO {
 
 	/**
 	 * POST – save auto-scan schedule and reschedule cron.
+	 *
+	 * @param mixed $request Request.
 	 */
 	public function rest_audit_save_schedule( $request ) {
 		if ( ! class_exists( '\NexterSEO\Audit\Engine' ) ) {
@@ -2065,9 +2095,11 @@ class Nexter_Content_SEO {
 	/**
 	 * GET – aggregated Dashboard payload (audit + scan info + module statuses).
 	 *
+	 * @param mixed $request Request.
+	 *
 	 * @return WP_REST_Response
 	 */
-	public function rest_dashboard_summary( $request ) {
+	public function rest_dashboard_summary( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
 		$audit    = class_exists( '\NexterSEO\Audit\Engine' ) ? \NexterSEO\Audit\Engine::get_last_result() : null;
 		$schedule = class_exists( '\NexterSEO\Audit\Engine' ) ? \NexterSEO\Audit\Engine::get_schedule() : array();
 		$history  = class_exists( '\NexterSEO\Audit\Engine' ) ? \NexterSEO\Audit\Engine::get_history() : array();
@@ -2172,6 +2204,8 @@ class Nexter_Content_SEO {
 	}
 
 	/**
+	 * Find audit check.
+	 *
 	 * @param array  $audit Last audit payload.
 	 * @param string $id    Check id to find.
 	 * @return array|null
@@ -2254,6 +2288,9 @@ class Nexter_Content_SEO {
 		);
 	}
 
+	/**
+	 * Content seo is pro active.
+	 */
 	public static function content_seo_is_pro_active() {
 		// Accept BOTH Pro activation constants — mirrors every other Pro gate in the plugin
 		// (seo_brand_label/logo, notices, dashboard data, bulk images, import/export). Without

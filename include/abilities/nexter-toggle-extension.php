@@ -1,6 +1,8 @@
 <?php
 /**
  * Ability: Toggle a Nexter Extension module on/off.
+ *
+ * @package Nexter Extensions
  */
 
 declare(strict_types=1);
@@ -16,84 +18,89 @@ if ( ! function_exists( 'wp_register_ability' ) ) {
 
 wp_register_ability(
 	'nexter/toggle-extension',
-	[
-	'label'               => __( 'Toggle Nexter Extension', 'nexter-extension' ),
-	'description'         => __(
-		'Enables or disables a specific Nexter Extension module by key name. Use nexter/list-extensions to see available module keys.',
-		'nexter-extension',
-	),
-	'category'            => 'nexter-extension',
-	'input_schema'        => [
-		'type'                 => 'object',
-		'properties'           => [
-			'key'     => [
-				'type'        => 'string',
-				'description' => 'The extension module key (from nexter/list-extensions).',
-				'minLength'   => 1,
-			],
-			'enabled' => [
-				'type'        => 'boolean',
-				'description' => 'Set to true to enable, false to disable. Omit to toggle.',
-			],
-		],
-		'required'             => ['key'],
-		'additionalProperties' => false,
-	],
-	'output_schema'       => [
-		'type'       => 'object',
-		'properties' => [
-			'success'    => ['type' => 'boolean'],
-			'new_status' => ['type' => 'string'],
-			'message'    => ['type' => 'string'],
-		],
-	],
-	'execute_callback'    => 'nexter_mcp_toggle_extension',
-	'permission_callback' => 'nexter_mcp_permission_callback',
-	'meta'                => [
-		'mode'           => 'write',
-		'targets_object' => false,
-		'show_in_rest'   => true,
-		'mcp'            => ['public' => true],
-		'annotations'    => [
-			'instructions' => implode(
-				"\n",
-				[
-				'Toggles a Nexter Extension module on or off.',
-				'The key must match one from nexter/list-extensions.',
-				'CAUTION: Disabling some modules may affect site functionality.',
-				]
+	array(
+		'label'               => __( 'Toggle Nexter Extension', 'nexter-extension' ),
+		'description'         => __(
+			'Enables or disables a specific Nexter Extension module by key name. Use nexter/list-extensions to see available module keys.',
+			'nexter-extension',
+		),
+		'category'            => 'nexter-extension',
+		'input_schema'        => array(
+			'type'                 => 'object',
+			'properties'           => array(
+				'key'     => array(
+					'type'        => 'string',
+					'description' => 'The extension module key (from nexter/list-extensions).',
+					'minLength'   => 1,
+				),
+				'enabled' => array(
+					'type'        => 'boolean',
+					'description' => 'Set to true to enable, false to disable. Omit to toggle.',
+				),
 			),
-			'readonly'     => false,
-			'destructive'  => false,
-			'idempotent'   => true,
-		],
-	],
-	]
+			'required'             => array( 'key' ),
+			'additionalProperties' => false,
+		),
+		'output_schema'       => array(
+			'type'       => 'object',
+			'properties' => array(
+				'success'    => array( 'type' => 'boolean' ),
+				'new_status' => array( 'type' => 'string' ),
+				'message'    => array( 'type' => 'string' ),
+			),
+		),
+		'execute_callback'    => 'nexter_mcp_toggle_extension',
+		'permission_callback' => 'nexter_mcp_permission_callback',
+		'meta'                => array(
+			'mode'           => 'write',
+			'targets_object' => false,
+			'show_in_rest'   => true,
+			'mcp'            => array( 'public' => true ),
+			'annotations'    => array(
+				'instructions' => implode(
+					"\n",
+					array(
+						'Toggles a Nexter Extension module on or off.',
+						'The key must match one from nexter/list-extensions.',
+						'CAUTION: Disabling some modules may affect site functionality.',
+					)
+				),
+				'readonly'     => false,
+				'destructive'  => false,
+				'idempotent'   => true,
+			),
+		),
+	)
 );
 
-function nexter_mcp_toggle_extension(array $input): array {
+/**
+ * Nexter mcp toggle extension.
+ *
+ * @param array $input Input.
+ */
+function nexter_mcp_toggle_extension( array $input ): array {
 	$key = sanitize_text_field( $input['key'] ?? '' );
 
 	if ( empty( $key ) ) {
-		return [
-		'success' => false,
-		'error'   => 'Extension key is required.'
-		];
+		return array(
+			'success' => false,
+			'error'   => 'Extension key is required.',
+		);
 	}
 
-	$options = get_option( 'nexter_extra_ext_options', [] );
+	$options = get_option( 'nexter_extra_ext_options', array() );
 	if ( ! is_array( $options ) ) {
-		$options = [];
+		$options = array();
 	}
 
 	if ( ! array_key_exists( $key, $options ) ) {
-		return [
-		'success' => false,
-		'error'   => 'Unknown extension key: ' . $key . '. Use nexter/list-extensions to see available keys.'
-		];
+		return array(
+			'success' => false,
+			'error'   => 'Unknown extension key: ' . $key . '. Use nexter/list-extensions to see available keys.',
+		);
 	}
 
-	$current = ($options[ $key ] === '1' || $options[ $key ] === 1 || $options[ $key ] === true);
+	$current = ( $options[ $key ] === '1' || $options[ $key ] === 1 || $options[ $key ] === true );
 
 	if ( isset( $input['enabled'] ) ) {
 		$new_enabled = (bool) $input['enabled'];
@@ -106,9 +113,9 @@ function nexter_mcp_toggle_extension(array $input): array {
 
 	$status_label = $new_enabled ? 'enabled' : 'disabled';
 
-	return [
+	return array(
 		'success'    => true,
 		'new_status' => $new_enabled ? '1' : '0',
 		'message'    => 'Extension "' . $key . '" ' . $status_label . ' successfully.',
-	];
+	);
 }

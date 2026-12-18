@@ -8,9 +8,15 @@
  * @package Nexter Extension
  * @since   4.6.4
  */
+
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing public name; renaming would break integrations.
+/**
+ * Class Nxt_Image_Processor.
+ */
 class Nxt_Image_Processor {
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	/**
 	 * Parent optimizer instance for shared data access.
@@ -19,10 +25,19 @@ class Nxt_Image_Processor {
 	 */
 	private $parent;
 
-	/** @var array|null Cached Imagick format list per request. */
+	/**
+	 * Imagick formats cache.
+	 *
+	 * @var array|null Cached Imagick format list per request.
+	 */
 	private static $imagick_formats_cache = null;
 
-	public function __construct( $parent ) {
+	/**
+	 * Constructor.
+	 *
+	 * @param mixed $parent Parent.
+	 */
+	public function __construct( $parent ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.parentFound -- Existing parameter name; renaming breaks named-argument callers.
 		$this->parent = $parent;
 	}
 
@@ -38,8 +53,8 @@ class Nxt_Image_Processor {
 	public static function calculate_dimensions( $width, $height, $max_width, $max_height ) {
 		if ( $width <= $max_width && $height <= $max_height ) {
 			return array(
-			'width'  => $width,
-			'height' => $height
+				'width'  => $width,
+				'height' => $height,
 			);
 		}
 		$aspect_ratio = $width / $height;
@@ -223,6 +238,7 @@ class Nxt_Image_Processor {
 			return false;
 		}
 		try {
+
 			$imagick = new Imagick();
 			$imagick->readImage( $file_path );
 			$num_frames      = (int) $imagick->getNumberImages();
@@ -305,7 +321,7 @@ class Nxt_Image_Processor {
 			);
 		} catch ( Exception $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'Nexter Ext Image Upload Optimise (Imagick original): ' . $e->getMessage() );
+				error_log( 'Nexter Ext Image Upload Optimise (Imagick original): ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 			}
 			if ( isset( $imagick ) && $imagick instanceof Imagick ) {
 				$imagick->clear();
@@ -333,13 +349,13 @@ class Nxt_Image_Processor {
 		switch ( $extension ) {
 			case 'jpg':
 			case 'jpeg':
-				$image = function_exists( 'imagecreatefromjpeg' ) ? @imagecreatefromjpeg( $file_path ) : null;
+				$image = function_exists( 'imagecreatefromjpeg' ) ? @imagecreatefromjpeg( $file_path ) : null; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 				break;
 			case 'png':
-				$image = function_exists( 'imagecreatefrompng' ) ? @imagecreatefrompng( $file_path ) : null;
+				$image = function_exists( 'imagecreatefrompng' ) ? @imagecreatefrompng( $file_path ) : null; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 				break;
 			case 'gif':
-				$image = function_exists( 'imagecreatefromgif' ) ? @imagecreatefromgif( $file_path ) : null;
+				$image = function_exists( 'imagecreatefromgif' ) ? @imagecreatefromgif( $file_path ) : null; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 				break;
 			default:
 				return false;
@@ -370,14 +386,14 @@ class Nxt_Image_Processor {
 		switch ( $extension ) {
 			case 'jpg':
 			case 'jpeg':
-				$saved = function_exists( 'imagejpeg' ) && @imagejpeg( $image, $output_path, $settings['webp_quality'] );
+				$saved = function_exists( 'imagejpeg' ) && @imagejpeg( $image, $output_path, $settings['webp_quality'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 				break;
 			case 'png':
 				$png_quality = (int) round( ( 100 - $settings['webp_quality'] ) * 9 / 100 );
-				$saved       = function_exists( 'imagepng' ) && @imagepng( $image, $output_path, min( 9, max( 0, $png_quality ) ) );
+				$saved       = function_exists( 'imagepng' ) && @imagepng( $image, $output_path, min( 9, max( 0, $png_quality ) ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 				break;
 			case 'gif':
-				$saved = function_exists( 'imagegif' ) && @imagegif( $image, $output_path );
+				$saved = function_exists( 'imagegif' ) && @imagegif( $image, $output_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 				break;
 		}
 		imagedestroy( $image );
@@ -431,6 +447,7 @@ class Nxt_Image_Processor {
 		$is_gif    = ( 'gif' === $ext );
 
 		try {
+
 			$imagick = new Imagick();
 			$imagick->readImage( $file_path );
 			$num_frames      = (int) $imagick->getNumberImages();
@@ -533,7 +550,7 @@ class Nxt_Image_Processor {
 			}
 		} catch ( Exception $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'Nexter Ext Image Upload Optimise (Imagick): ' . $e->getMessage() );
+				error_log( 'Nexter Ext Image Upload Optimise (Imagick): ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 			}
 			if ( isset( $imagick ) && $imagick instanceof Imagick ) {
 				$imagick->clear();
@@ -561,13 +578,13 @@ class Nxt_Image_Processor {
 		switch ( $extension ) {
 			case 'jpg':
 			case 'jpeg':
-				$image = function_exists( 'imagecreatefromjpeg' ) ? @imagecreatefromjpeg( $file_path ) : null;
+				$image = function_exists( 'imagecreatefromjpeg' ) ? @imagecreatefromjpeg( $file_path ) : null; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 				break;
 			case 'png':
-				$image = function_exists( 'imagecreatefrompng' ) ? @imagecreatefrompng( $file_path ) : null;
+				$image = function_exists( 'imagecreatefrompng' ) ? @imagecreatefrompng( $file_path ) : null; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 				break;
 			case 'gif':
-				$image = function_exists( 'imagecreatefromgif' ) ? @imagecreatefromgif( $file_path ) : null;
+				$image = function_exists( 'imagecreatefromgif' ) ? @imagecreatefromgif( $file_path ) : null; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 				break;
 			default:
 				return false;
@@ -596,7 +613,7 @@ class Nxt_Image_Processor {
 
 		$output_format = $settings['output_format'];
 		$try_webp      = ( 'webp' === $output_format || 'smart' === $output_format ) && $settings['webp_enabled'] && function_exists( 'imagewebp' );
-		// GD doesn't support AVIF; when AVIF is selected, fall back to WebP
+		// GD doesn't support AVIF; when AVIF is selected, fall back to WebP.
 		if ( 'avif' === $output_format && function_exists( 'imagewebp' ) ) {
 			$try_webp = true;
 		}
@@ -606,7 +623,7 @@ class Nxt_Image_Processor {
 		$best_mime = 'image/webp';
 
 		if ( $try_webp ) {
-			$written = @imagewebp( $image, $webp_path, $settings['webp_quality'] );
+			$written = @imagewebp( $image, $webp_path, $settings['webp_quality'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 			// imagewebp() can return true yet leave a 0-byte / undecodable file. Reject it and keep
 			// the original instead of serving a broken image.
 			if ( $written && ! self::is_valid_optimized_output( $webp_path ) ) {

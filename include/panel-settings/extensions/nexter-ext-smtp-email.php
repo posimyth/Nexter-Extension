@@ -1,56 +1,73 @@
-<?php
-/*
- * SMTP Email Extension
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
+/**
+ * SMTP Email Extension.
+ *
  * @since 4.2.0
+ *
+ * @package Nexter Extensions
  */
+
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Class Nexter_Ext_SMTP_Email.
+ */
 class Nexter_Ext_SMTP_Email {
 
-	public static $smtp_opt = [];
+	/**
+	 * Smtp opt.
+	 *
+	 * @var array
+	 */
+	public static $smtp_opt = array();
 
+	/**
+	 * Constructor.
+	 */
 	public function __construct() {
 		$this->migrate_tls_setting();
-		add_action( 'admin_notices', [ $this, 'tls_notice' ] );
-		add_action( 'admin_init', [ $this, 'tls_notice_dismiss' ] );
+		add_action( 'admin_notices', array( $this, 'tls_notice' ) );
+		add_action( 'admin_init', array( $this, 'tls_notice_dismiss' ) );
 		$this->nxt_get_data_settings();
 		$smtp_type = isset( self::$smtp_opt['type'] ) ? self::$smtp_opt['type'] : '';
 		if ( 'gmail' === $smtp_type ) {
 			require_once __DIR__ . '/custom-fields/nexter-ext-smtp-gmail-auth.php';
-		} else if ( 'custom' === $smtp_type ) {
+		} elseif ( 'custom' === $smtp_type ) {
 			require_once __DIR__ . '/custom-fields/nexter-ext-smtp-custom-auth.php';
 		}
 
-		add_action( 'wp_ajax_nxt_smtp_custom_auth', [$this, 'nxt_smtp_custom_auth_data'] );
+		add_action( 'wp_ajax_nxt_smtp_custom_auth', array( $this, 'nxt_smtp_custom_auth_data' ) );
 
-		add_action( 'wp_ajax_nxt_smtp_gmail_auth', [$this, 'nxt_smtp_gmail_auth_data'] );
-		add_action( 'wp_ajax_nxt_smtp_gmail_auth_status', [$this, 'nxt_smtp_gmail_auth_status'] );
-		add_action( 'wp_ajax_handle_oauth_callback', [$this, 'handle_oauth_callback'] );
-		add_action( 'wp_ajax_nxt_smtp_send_test_email', [$this, 'nxt_smtp_send_test_email'] );
+		add_action( 'wp_ajax_nxt_smtp_gmail_auth', array( $this, 'nxt_smtp_gmail_auth_data' ) );
+		add_action( 'wp_ajax_nxt_smtp_gmail_auth_status', array( $this, 'nxt_smtp_gmail_auth_status' ) );
+		add_action( 'wp_ajax_handle_oauth_callback', array( $this, 'handle_oauth_callback' ) );
+		add_action( 'wp_ajax_nxt_smtp_send_test_email', array( $this, 'nxt_smtp_send_test_email' ) );
 
-		// Security: Sanitize input before checking
-		$get_code  = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
-		$get_state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
-		
+		// Security: Sanitize input before checking.
+		$get_code  = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth state is a gmail_oauth nonce, verified in the AJAX handler.
+		$get_state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth state is a gmail_oauth nonce, verified in the AJAX handler.
+
 		if ( ! empty( $get_code ) && ! empty( $get_state ) ) {
 			add_menu_page(
 				esc_html__( 'Gmail SMTP Settings', 'nexter-extension' ),
 				esc_html__( 'Gmail SMTP', 'nexter-extension' ),
 				'manage_options',
 				'nexter-smtp-settings',
-				[$this, 'nexter_smtp_settings_page'],
+				array( $this, 'nexter_smtp_settings_page' ),
 				'dashicons-email',
 				99
 			);
 		}
-
 	}
 
+	/**
+	 * Nexter smtp settings page.
+	 */
 	public function nexter_smtp_settings_page() {
-		// Security: Sanitize input
-		$get_code  = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
-		$get_state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
-		
+		// Security: Sanitize input.
+		$get_code  = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth state is a gmail_oauth nonce, verified in the AJAX handler.
+		$get_state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth state is a gmail_oauth nonce, verified in the AJAX handler.
+
 		if ( ! empty( $get_code ) && ! empty( $get_state ) ) {
 			echo '<style>body{display:none}</style>';
 			?>
@@ -64,7 +81,7 @@ class Nexter_Ext_SMTP_Email {
 						action: 'handle_oauth_callback',
 						code: <?php echo wp_json_encode( $get_code ); ?>,
 						state: <?php echo wp_json_encode( $get_state ); ?>,
-						oauth_nonce: '<?php echo esc_js( wp_create_nonce( "gmail_oauth_response" ) ); ?>'
+						oauth_nonce: '<?php echo esc_js( wp_create_nonce( 'gmail_oauth_response' ) ); ?>'
 					})
 				})
 				.then(res => res.json())
@@ -101,7 +118,7 @@ class Nexter_Ext_SMTP_Email {
 		if ( defined( 'NEXTER_SMTP_ALLOW_SELF_SIGNED' ) ) {
 			$allow = (bool) NEXTER_SMTP_ALLOW_SELF_SIGNED;
 		}
-		$allow = (bool) apply_filters( 'nxt_smtp_allow_self_signed', $allow, $custom );
+		$allow = (bool) apply_filters( 'nxt_smtp_allow_self_signed', $allow, $custom ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 
 		return array(
 			'ssl' => array(
@@ -159,6 +176,9 @@ class Nexter_Ext_SMTP_Email {
 		}
 	}
 
+	/**
+	 * Nxt get data settings.
+	 */
 	private function nxt_get_data_settings() {
 		if ( ! empty( self::$smtp_opt ) ) {
 			return self::$smtp_opt;
@@ -170,24 +190,30 @@ class Nexter_Ext_SMTP_Email {
 		}
 	}
 
+	/**
+	 * Get oauth url.
+	 */
 	public function get_oauth_url() {
 		$client_id    = self::$smtp_opt['gclient_id'] ?? '';
 		$redirect_uri = admin_url( 'admin.php?page=nexter-smtp-settings' );
 		$state        = wp_create_nonce( 'gmail_oauth' );
 
 		return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(
-			[
-			'client_id'     => $client_id,
-			'redirect_uri'  => $redirect_uri,
-			'response_type' => 'code',
-			'scope'         => 'https://mail.google.com/ email',
-			'access_type'   => 'offline',
-			'prompt'        => 'consent',
-			'state'         => $state,
-			]
+			array(
+				'client_id'     => $client_id,
+				'redirect_uri'  => $redirect_uri,
+				'response_type' => 'code',
+				'scope'         => 'https://mail.google.com/ email',
+				'access_type'   => 'offline',
+				'prompt'        => 'consent',
+				'state'         => $state,
+			)
 		);
 	}
 
+	/**
+	 * Nxt smtp gmail auth data.
+	 */
 	public function nxt_smtp_gmail_auth_data() {
 		check_ajax_referer( 'nexter_admin_nonce', 'smtp_nonce' );
 
@@ -201,24 +227,24 @@ class Nexter_Ext_SMTP_Email {
 		$smtp_from_name  = isset( $_POST['smtp_from_name'] ) ? sanitize_text_field( wp_unslash( $_POST['smtp_from_name'] ) ) : get_bloginfo( 'name' );
 		$smtp_from_email = isset( $_POST['smtp_from_email'] ) ? sanitize_email( wp_unslash( $_POST['smtp_from_email'] ) ) : '';
 
-		$option                         = Nxt_Options::extra_ext() ?: [];
+		$option                         = Nxt_Options::extra_ext() ?: array(); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		$option['smtp-email']['values'] = array_merge(
-			$option['smtp-email']['values'] ?? [],
-			[
+			$option['smtp-email']['values'] ?? array(),
+			array(
 				'type'         => $smtp_type,
 				'gclient_id'   => $smtp_gclient,
 				'gsecret_key'  => $smtp_gsecret,
 				'name'         => $smtp_from_name,
 				'access_token' => '',
-				'email'        => $smtp_from_email
-			]
+				'email'        => $smtp_from_email,
+			)
 		);
 
 		update_option( 'nexter_extra_ext_options', $option );
 		self::$smtp_opt = $option['smtp-email']['values'];
 
 		$site_url = wp_parse_url( get_site_url(), PHP_URL_HOST );
-		if ( in_array( $site_url, ['localhost', '127.0.0.1'] ) || str_ends_with( $site_url, '.local' ) ) {
+		if ( in_array( $site_url, array( 'localhost', '127.0.0.1' ) ) || str_ends_with( $site_url, '.local' ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 			wp_send_json_error( __( 'OAuth redirect cannot run on localhost. Please use a live or staging domain.', 'nexter-extension' ) );
 		}
 
@@ -233,67 +259,69 @@ class Nexter_Ext_SMTP_Email {
 			);
 		}
 
-		wp_send_json_success( ['oauth_url' => $this->get_oauth_url()] );
+		wp_send_json_success( array( 'oauth_url' => $this->get_oauth_url() ) );
 	}
 
+	/**
+	 * Handle oauth callback.
+	 */
 	public function handle_oauth_callback() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( ['oauth_error' => __( 'Unauthorized access', 'nexter-extension' )] );
+			wp_send_json_error( array( 'oauth_error' => __( 'Unauthorized access', 'nexter-extension' ) ) );
 		}
 
 		$state = isset( $_POST['state'] ) ? sanitize_text_field( wp_unslash( $_POST['state'] ) ) : '';
 		$nonce = isset( $_POST['oauth_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['oauth_nonce'] ) ) : '';
-		// Security: Validate OAuth code format
+		// Security: Validate OAuth code format.
 		$code = isset( $_POST['code'] ) ? sanitize_text_field( wp_unslash( $_POST['code'] ) ) : '';
-		
-		// Security: OAuth codes are typically alphanumeric with hyphens and underscores
+
+		// Security: OAuth codes are typically alphanumeric with hyphens and underscores.
 		if ( ! preg_match( '/^[a-zA-Z0-9_\-\.\/]+$/', $code ) ) {
-			wp_send_json_error( ['oauth_error' => __( 'Invalid authorization code format.', 'nexter-extension' )] );
+			wp_send_json_error( array( 'oauth_error' => __( 'Invalid authorization code format.', 'nexter-extension' ) ) );
 		}
 
-
 		if ( ! wp_verify_nonce( $state, 'gmail_oauth' ) ) {
-			wp_send_json_error( ['oauth_error' => __( 'Invalid OAuth state', 'nexter-extension' )] );
+			wp_send_json_error( array( 'oauth_error' => __( 'Invalid OAuth state', 'nexter-extension' ) ) );
 		}
 
 		if ( ! wp_verify_nonce( $nonce, 'gmail_oauth_response' ) ) {
-			wp_send_json_error( ['oauth_error' => __( 'Invalid OAuth nonce', 'nexter-extension' )] );
+			wp_send_json_error( array( 'oauth_error' => __( 'Invalid OAuth nonce', 'nexter-extension' ) ) );
 		}
 
 		if ( empty( $code ) ) {
-			wp_send_json_error( ['oauth_error' => __( 'Missing authorization code', 'nexter-extension' )] );
+			wp_send_json_error( array( 'oauth_error' => __( 'Missing authorization code', 'nexter-extension' ) ) );
 		}
 
-		$options       = Nxt_Options::extra_ext() ?: [];
-		$smtp_values   = $options['smtp-email']['values'] ?? [];
+		$options       = Nxt_Options::extra_ext() ?: array(); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
+		$smtp_values   = $options['smtp-email']['values'] ?? array();
 		$client_id     = $smtp_values['gclient_id'] ?? '';
 		$client_secret = $smtp_values['gsecret_key'] ?? '';
 
 		if ( empty( $client_id ) || empty( $client_secret ) ) {
-			wp_send_json_error( ['oauth_error' => __( 'Missing Client ID or Secret', 'nexter-extension' )] );
+			wp_send_json_error( array( 'oauth_error' => __( 'Missing Client ID or Secret', 'nexter-extension' ) ) );
 		}
 
 		$redirect_uri = admin_url( 'admin.php?page=nexter-smtp-settings' );
 		$response     = wp_remote_post(
 			'https://oauth2.googleapis.com/token',
-			[
-			'body' => [
-				'code'          => $code,
-				'client_id'     => $client_id,
-				'client_secret' => $client_secret,
-				'redirect_uri'  => $redirect_uri,
-				'grant_type'    => 'authorization_code',
-			],
-			]
+			array(
+				'body' => array(
+					'code'          => $code,
+					'client_id'     => $client_id,
+					'client_secret' => $client_secret,
+					'redirect_uri'  => $redirect_uri,
+					'grant_type'    => 'authorization_code',
+				),
+			)
 		);
 
 		if ( is_wp_error( $response ) ) {
-			wp_send_json_error( ['oauth_error' => __( 'Token request failed: ', 'nexter-extension' ) . $response->get_error_message()] );
+			wp_send_json_error( array( 'oauth_error' => __( 'Token request failed: ', 'nexter-extension' ) . $response->get_error_message() ) );
 		}
 
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( empty( $body['access_token'] ) ) {
-			wp_send_json_error( ['oauth_error' => __( 'Access token not found in response', 'nexter-extension' )] );
+			wp_send_json_error( array( 'oauth_error' => __( 'Access token not found in response', 'nexter-extension' ) ) );
 		}
 
 		$options['smtp-email']['values']['access_token'] = $body['access_token'];
@@ -301,25 +329,28 @@ class Nexter_Ext_SMTP_Email {
 			$options['smtp-email']['values']['refresh_token'] = $body['refresh_token'];
 		}
 
-		// Optional: Get the user's email
+		// Optional: Get the user's email.
 		$userinfo = wp_remote_get(
 			'https://www.googleapis.com/oauth2/v2/userinfo',
-			[
-			'headers' => ['Authorization' => 'Bearer ' . $body['access_token']],
-			]
+			array(
+				'headers' => array( 'Authorization' => 'Bearer ' . $body['access_token'] ),
+			)
 		);
 
 		if ( ! is_wp_error( $userinfo ) ) {
 			$user_data = json_decode( wp_remote_retrieve_body( $userinfo ), true );
-			if ( ! empty( $user_data['email'] ) && ( ! isset( $smtp_values['email'] ) || empty( $smtp_values['email'] )) ) {
+			if ( ! empty( $user_data['email'] ) && ( ! isset( $smtp_values['email'] ) || empty( $smtp_values['email'] ) ) ) {
 				$options['smtp-email']['values']['email'] = sanitize_email( $user_data['email'] );
 			}
 		}
 
 		update_option( 'nexter_extra_ext_options', $options );
-		wp_send_json_success( ['oauth_success' => __( 'Successfully authorized with Gmail!', 'nexter-extension' )] );
+		wp_send_json_success( array( 'oauth_success' => __( 'Successfully authorized with Gmail!', 'nexter-extension' ) ) );
 	}
 
+	/**
+	 * Nxt smtp gmail auth status.
+	 */
 	public function nxt_smtp_gmail_auth_status() {
 		check_ajax_referer( 'gmail_auth_check', 'nonce' );
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -342,87 +373,90 @@ class Nexter_Ext_SMTP_Email {
 
 		if ( ! empty( $access_token ) ) {
 			wp_send_json_success(
-				[
-				'access_token' => $access_token,
-				'email_id'     => $email,
-				'message'      => __( 'Successfully authorized with Gmail!', 'nexter-extension' )
-				 ] 
+				array(
+					'access_token' => $access_token,
+					'email_id'     => $email,
+					'message'      => __( 'Successfully authorized with Gmail!', 'nexter-extension' ),
+				)
 			);
 		} else {
 			wp_send_json_error( __( 'Authorization failed: Unable to verify token.', 'nexter-extension' ) );
 		}
 	}
 
+	/**
+	 * Nxt smtp send test email.
+	 */
 	public function nxt_smtp_send_test_email() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( __( 'Unauthorized access', 'nexter-extension' ) );
 		}
-		
+
 		$to = isset( $_POST['send_to'] ) && ! empty( $_POST['send_to'] ) ? sanitize_email( wp_unslash( $_POST['send_to'] ) ) : '';
 		if ( empty( $to ) ) {
 			wp_send_json_error( __( 'Please Enter a valid Email ID to send the test mail.', 'nexter-extension' ) );
 		}
 
-		// Check SMTP configuration
-		$options = Nxt_Options::extra_ext() ?: [];
-		
-		// Check if SMTP is enabled
+		// Check SMTP configuration.
+		$options = Nxt_Options::extra_ext() ?: array(); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
+
+		// Check if SMTP is enabled.
 		if ( empty( $options['smtp-email']['switch'] ) ) {
 			wp_send_json_error( __( 'SMTP is not enabled. Please enable SMTP first.', 'nexter-extension' ) );
 		}
-		
-		$smtp = $options['smtp-email']['values'] ?? [];
-		
+
+		$smtp = $options['smtp-email']['values'] ?? array();
+
 		if ( empty( $smtp['type'] ) ) {
 			wp_send_json_error( __( 'SMTP is not configured. Please configure SMTP settings first.', 'nexter-extension' ) );
 		}
 
-		// For custom SMTP, verify connection was successful
+		// For custom SMTP, verify connection was successful.
 		if ( $smtp['type'] === 'custom' ) {
-			$smtp_custom = $smtp['custom'] ?? [];
+			$smtp_custom = $smtp['custom'] ?? array();
 			if ( empty( $smtp_custom['connect'] ) || $smtp_custom['connect'] !== true ) {
 				wp_send_json_error( __( 'SMTP connection not verified. Please test the connection first.', 'nexter-extension' ) );
 			}
 		}
 
-		$subject = $smtp['type'] === 'custom' 
+		$subject = $smtp['type'] === 'custom'
 			? __( 'Custom SMTP Test Email', 'nexter-extension' )
 			: __( 'Gmail SMTP Test Email', 'nexter-extension' );
 		$body    = '<b>This is a test email sent via using SMTP.</b>';
-		$headers = ['Content-Type: text/html; charset=UTF-8'];
-		
-		// Capture error message - use closure to capture by reference
+		$headers = array( 'Content-Type: text/html; charset=UTF-8' );
+
+		// Capture error message - use closure to capture by reference.
 		$error_message = '';
-		$error_capture = function($wp_error) use (&$error_message) {
+		$error_capture = function ( $wp_error ) use ( &$error_message ) {
 			$error_message = $wp_error->get_error_message();
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'SMTP Test Email Error (wp_mail_failed): ' . $error_message ); }
+				error_log( 'SMTP Test Email Error (wp_mail_failed): ' . $error_message ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 		};
-		
-		// Enable error capture before sending
+
+		// Enable error capture before sending.
 		add_action( 'wp_mail_failed', $error_capture, 10, 1 );
 
 		// Let WordPress create PHPMailer instance and apply phpmailer_init hook
-		// Don't interfere with the global $phpmailer instance
+		// Don't interfere with the global $phpmailer instance.
 		$result = wp_mail( $to, $subject, $body, $headers );
-		
-		// Get PHPMailer error after wp_mail execution
+
+		// Get PHPMailer error after wp_mail execution.
 		global $phpmailer;
 		if ( empty( $error_message ) && is_object( $phpmailer ) && ! empty( $phpmailer->ErrorInfo ) ) {
 			$error_message = $phpmailer->ErrorInfo;
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'SMTP Test Email Error (PHPMailer): ' . $error_message ); }
+				error_log( 'SMTP Test Email Error (PHPMailer): ' . $error_message ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional diagnostic logging.
 		}
-		
-		// Remove the error capture hook
+
+		// Remove the error capture hook.
 		remove_action( 'wp_mail_failed', $error_capture );
-		
+
 		if ( $result === true ) {
 			wp_send_json_success( __( 'Test email sent successfully!', 'nexter-extension' ) );
 		} else {
-			// Provide detailed error message
+			// Provide detailed error message.
 			if ( empty( $error_message ) ) {
 				$error_message = __( 'Unknown error occurred while sending email. Please check your SMTP settings and server logs.', 'nexter-extension' );
 			}
@@ -430,7 +464,10 @@ class Nexter_Ext_SMTP_Email {
 		}
 	}
 
-	public function nxt_smtp_custom_auth_data(){
+	/**
+	 * Nxt smtp custom auth data.
+	 */
+	public function nxt_smtp_custom_auth_data() {
 		check_ajax_referer( 'nexter_admin_nonce', 'smtp_nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -438,37 +475,37 @@ class Nexter_Ext_SMTP_Email {
 		}
 
 		$smtp_type = isset( $_POST['smtp_type'] ) ? sanitize_text_field( wp_unslash( $_POST['smtp_type'] ) ) : '';
-		// Security: Sanitize JSON input before decoding
+		// Security: Sanitize JSON input before decoding.
 		$smtp_custom_json = isset( $_POST['smtp_custom'] ) ? wp_unslash( $_POST['smtp_custom'] ) : '';
 		$smtp_custom      = json_decode( $smtp_custom_json, true );
-		
-		// Security: Validate JSON was decoded successfully
+
+		// Security: Validate JSON was decoded successfully.
 		if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $smtp_custom ) ) {
 			wp_send_json_error( __( 'Invalid JSON data.', 'nexter-extension' ) );
 		}
 
-		$option                                   = Nxt_Options::extra_ext() ?: [];
+		$option                                   = Nxt_Options::extra_ext() ?: array(); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		$option['smtp-email']['values']           = array_merge(
-			$option['smtp-email']['values'] ?? [],
-			[
+			$option['smtp-email']['values'] ?? array(),
+			array(
 				'type' => $smtp_type,
-			],
+			),
 		);
 		$option['smtp-email']['values']['custom'] = array_merge(
-			$option['smtp-email']['values']['custom'] ?? [],
-			[
+			$option['smtp-email']['values']['custom'] ?? array(),
+			array(
 				'host'       => isset( $smtp_custom['host'] ) ? sanitize_text_field( $smtp_custom['host'] ) : '',
 				'port'       => ! empty( $smtp_custom['port'] ) ? absint( $smtp_custom['port'] ) : 587,
 				'encryption' => isset( $smtp_custom['encryption'] ) ? sanitize_text_field( $smtp_custom['encryption'] ) : 'tls',
-				'autoTLS'    => (isset( $smtp_custom['autoTLS'] ) && $smtp_custom['autoTLS'] == true) ? true : false,
-				'auth'       => (isset( $smtp_custom['auth'] ) && $smtp_custom['auth'] == true) ? true : false,
+				'autoTLS'    => ( isset( $smtp_custom['autoTLS'] ) && $smtp_custom['autoTLS'] == true ) ? true : false,
+				'auth'       => ( isset( $smtp_custom['auth'] ) && $smtp_custom['auth'] == true ) ? true : false,
 				'username'   => isset( $smtp_custom['username'] ) ? sanitize_text_field( $smtp_custom['username'] ) : '',
 				// Stored encrypted since 4.7.7; legacy cleartext values pass through unchanged.
 				'password'   => Nxt_Secret::smtp( $smtp_custom, 'password' ),
 				'connect'    => false,
 				'from_email' => sanitize_email( $smtp_custom['from_email'] ),
 				'from_name'  => sanitize_text_field( $smtp_custom['from_name'] ),
-			],
+			),
 		);
 		if ( isset( $smtp_custom['allow_self_signed'] ) ) {
 			$option['smtp-email']['values']['custom']['allow_self_signed'] = ! empty( $smtp_custom['allow_self_signed'] );
@@ -477,7 +514,7 @@ class Nexter_Ext_SMTP_Email {
 		update_option( 'nexter_extra_ext_options', $option );
 		self::$smtp_opt = $option['smtp-email']['values'];
 
-		// Load PHPMailer if not already loaded
+		// Load PHPMailer if not already loaded.
 		if ( ! class_exists( 'PHPMailer\PHPMailer\PHPMailer' ) ) {
 			require_once ABSPATH . WPINC . '/PHPMailer/PHPMailer.php';
 			require_once ABSPATH . WPINC . '/PHPMailer/SMTP.php';
@@ -497,7 +534,7 @@ class Nexter_Ext_SMTP_Email {
 
 			if ( $from_email && ! is_email( $from_email ) ) {
 				wp_send_json_error( __( 'Invalid From Email address.', 'nexter-extension' ) );
-				
+
 			}
 
 			$mail->isSMTP();
@@ -509,12 +546,12 @@ class Nexter_Ext_SMTP_Email {
 			$mail->Username  = $settings['username'];
 			$mail->Password  = $settings['password'];
 
-			// Resolve encryption
+			// Resolve encryption.
 			$encryption = ( ! empty( $settings['encryption'] ) && $settings['encryption'] !== 'none' )
 				? $settings['encryption']
 				: '';
 			// Port 465 = SMTPS — always force SSL regardless of user-selected encryption
-			// Port 587 = STARTTLS — tls is correct there
+			// Port 587 = STARTTLS — tls is correct there.
 			if ( $mail->Port === 465 ) {
 				$encryption = 'ssl';
 			}
@@ -524,15 +561,15 @@ class Nexter_Ext_SMTP_Email {
 			// Verify the server certificate unless the site owner opted out (see tls_options()).
 			$mail->SMTPOptions = self::tls_options( $settings );
 
-			// Apply From values only if provided
+			// Apply From values only if provided.
 			if ( $from_email ) {
 				$mail->setFrom( $from_email, $from_name );
 			}
 
 			// smtpConnect() handles the full handshake:
-			//   - TCP connection
-			//   - SSL/TLS negotiation
-			//   - EHLO and, when SMTPAuth=true, credential authentication
+			// - TCP connection
+			// - SSL/TLS negotiation
+			// - EHLO and, when SMTPAuth=true, credential authentication
 			// A false return means TCP, TLS *or* auth failed — ErrorInfo contains the specific reason.
 			if ( ! $mail->smtpConnect() ) {
 				$smtp_error = ! empty( $mail->ErrorInfo ) ? $mail->ErrorInfo : __( 'Could not connect to host.', 'nexter-extension' );
@@ -542,19 +579,19 @@ class Nexter_Ext_SMTP_Email {
 			$mail->smtpClose();
 
 			$option['smtp-email']['values']['custom'] = array_merge(
-				$option['smtp-email']['values']['custom'] ?? [],
-				[
+				$option['smtp-email']['values']['custom'] ?? array(),
+				array(
 					'connect' => true,
-				],
+				),
 			);
 			update_option( 'nexter_extra_ext_options', $option );
 			self::$smtp_opt = $option['smtp-email']['values'];
-			
+
 			wp_send_json_success(
-				[
-				'connect' => true,
-				'message' => __( 'SMTP Connection successful.', 'nexter-extension' )
-				 ] 
+				array(
+					'connect' => true,
+					'message' => __( 'SMTP Connection successful.', 'nexter-extension' ),
+				)
 			);
 		} catch ( Exception $e ) {
 			wp_send_json_error( __( 'SMTP Connection failed.', 'nexter-extension' ) . ' ' . esc_html( $e->getMessage() ) );

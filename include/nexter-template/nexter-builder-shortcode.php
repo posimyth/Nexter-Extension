@@ -1,33 +1,38 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter Builder Shortcode
  *
  * @package Nexter Extensions
  * @since 3.0.0
  */
+
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly
+	exit; // Exit if accessed directly.
 }
 
 if ( ! class_exists( 'Nexter_Builder_Shortcode' ) ) {
 
-	class Nexter_Builder_Shortcode
-	{
+	/**
+	 * Class Nexter_Builder_Shortcode.
+	 */
+	class Nexter_Builder_Shortcode {
+
 
 		const NXT_SHORTCODE = 'nexter-builder';
-		
+
 		/**
 		 * Member Variable
+		 *
+		 * @var mixed
 		 */
 		private static $instance;
 
 		/**
 		 *  Initiator
 		 */
-		public static function get_instance()
-		{
+		public static function get_instance() {
 			if ( ! isset( self::$instance ) ) {
-				self::$instance = new self;
+				self::$instance = new self();
 			}
 			return self::$instance;
 		}
@@ -35,33 +40,42 @@ if ( ! class_exists( 'Nexter_Builder_Shortcode' ) ) {
 		/**
 		 *  Constructor
 		 */
-		public function __construct()
-		{
+		public function __construct() {
 			$this->add_actions_shortcode();
 		}
 
-		private function add_actions_shortcode()
-		{
+		/**
+		 * Add actions shortcode.
+		 */
+		private function add_actions_shortcode() {
 			if ( is_admin() ) {
-				add_action( 'manage_' . NXT_BUILD_POST . '_posts_columns', [$this, 'admin_columns_shortcode'], 15 );
-				add_action( 'manage_' . NXT_BUILD_POST . '_posts_custom_column', [$this, 'admin_columns_shortcode_content'], 15, 2 );
+				add_action( 'manage_' . NXT_BUILD_POST . '_posts_columns', array( $this, 'admin_columns_shortcode' ), 15 );
+				add_action( 'manage_' . NXT_BUILD_POST . '_posts_custom_column', array( $this, 'admin_columns_shortcode_content' ), 15, 2 );
 			}
 
-			add_shortcode( self::NXT_SHORTCODE, [$this, 'create_shortcode'] );
-			
+			add_shortcode( self::NXT_SHORTCODE, array( $this, 'create_shortcode' ) );
 		}
 
-		public function admin_columns_shortcode($columns)
-		{
+		/**
+		 * Admin columns shortcode.
+		 *
+		 * @param mixed $columns Columns.
+		 */
+		public function admin_columns_shortcode( $columns ) {
 			$columns['nxt_shortcode'] = __( 'Shortcode', 'nexter-extension' );
 
 			return $columns;
 		}
 
-		public function admin_columns_shortcode_content($column, $post_id)
-		{
+		/**
+		 * Admin columns shortcode content.
+		 *
+		 * @param mixed $column  Column.
+		 * @param mixed $post_id Post id.
+		 */
+		public function admin_columns_shortcode_content( $column, $post_id ) {
 			if ( 'nxt_shortcode' === $column ) {
-				//translator %s = shortcode, %d = post_id
+				// translator %s = shortcode, %d = post_id.
 				$shortcode = esc_attr( sprintf( '[%s id="%d"]', self::NXT_SHORTCODE, $post_id ) );
 				printf(
 					'<div class="nxt-shortcode-wrap">
@@ -80,22 +94,43 @@ if ( ! class_exists( 'Nexter_Builder_Shortcode' ) ) {
 			}
 		}
 
-		public function create_shortcode($option = [])
-		{
+		/**
+		 * Whether the current visitor may see the target of the shortcode: published and not password
+		 * protected, or readable by this user.
+		 *
+		 * @param int|string $id Post ID from the shortcode.
+		 * @return bool
+		 */
+		private function can_render_template( $id ) {
+			$post = get_post( absint( $id ) );
+			if ( ! $post || wp_is_post_revision( $post ) || in_array( $post->post_status, array( 'trash', 'auto-draft' ), true ) ) {
+				return false;
+			}
+			// A password protects the content from everyone who cannot edit the template.
+			if ( '' !== (string) $post->post_password ) {
+				return current_user_can( 'edit_post', $post->ID );
+			}
+			return 'publish' === get_post_status( $post ) || current_user_can( 'read_post', $post->ID );
+		}
+
+		/**
+		 * Create shortcode.
+		 *
+		 * @param array $option Option.
+		 */
+		public function create_shortcode( $option = array() ) {
 			if ( empty( $option['id'] ) ) {
 				return '';
 			}
+			if ( ! $this->can_render_template( $option['id'] ) ) {
+				return '';
+			}
+
 			if ( class_exists( 'Nexter_Gutenberg_Editor' ) ) {
 				$load_css = new Nexter_Gutenberg_Editor();
 				$load_css->enqueue_scripts( $option['id'] );
 			}
 
-			if ( get_post_status( $option['id'] ) === 'private' ) {
-				if ( ! current_user_can( 'manage_options' ) ) {
-					return;
-				}
-			}
-			
 			ob_start();
 			Nexter_Builder_Sections_Conditional::get_instance()->get_action_content( $option['id'] );
 			return ob_get_clean();

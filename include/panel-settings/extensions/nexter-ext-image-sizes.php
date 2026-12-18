@@ -1,10 +1,17 @@
-<?php
-/*
- * Manage Image Extension
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
+/**
+ * Manage Image Extension.
+ *
  * @since
+ *
+ * @package Nexter Extensions
  */
-defined( 'ABSPATH' ) or die();
 
+defined( 'ABSPATH' ) || die();
+
+/**
+ * Class Nexter_Ext_Image_Size.
+ */
 class Nexter_Ext_Image_Size {
 
 	/**
@@ -26,21 +33,24 @@ class Nexter_Ext_Image_Size {
 	 */
 	const REGENERATE_BATCH_LIMIT = 25;
 
+	/**
+	 * Constructor.
+	 */
 	public function __construct() {
 		if ( is_admin() ) {
-			add_action( 'wp_ajax_nexter_ext_delete_image_size', [ $this, 'nexter_ext_delete_image_size_ajax'] );
-			//regenerate_thumbnails
+			add_action( 'wp_ajax_nexter_ext_delete_image_size', array( $this, 'nexter_ext_delete_image_size_ajax' ) );
+			// regenerate_thumbnails.
 
-			add_action( 'wp_ajax_nexter_regenerate_image_thumbnails', [ $this, 'nexter_ext_regenerate_image_thumbnails'] );
-			add_action( 'wp_ajax_nexter_regenerate_image_thumbnail_by_id', [ $this, 'nexter_ext_regenerate_image_thumbnail_by_id'] );
+			add_action( 'wp_ajax_nexter_regenerate_image_thumbnails', array( $this, 'nexter_ext_regenerate_image_thumbnails' ) );
+			add_action( 'wp_ajax_nexter_regenerate_image_thumbnail_by_id', array( $this, 'nexter_ext_regenerate_image_thumbnail_by_id' ) );
 		}
-		add_action( 'init', [ $this, 'nexter_register_custom_image_sizes'] );
+		add_action( 'init', array( $this, 'nexter_register_custom_image_sizes' ) );
 		// Fix: was add_filter() — 'init' is an action, not a filter.
-		add_action( 'init', [ $this, 'nexter_manage_image_sizes'] );
+		add_action( 'init', array( $this, 'nexter_manage_image_sizes' ) );
 		// remove_image_size() cannot touch thumbnail/medium/large, so the generation list is
 		// filtered too - that is what actually stops the files being written.
-		add_filter( 'intermediate_image_sizes_advanced', [ $this, 'nexter_filter_disabled_image_sizes' ], 99 );
-		add_filter( 'intermediate_image_sizes', [ $this, 'nexter_filter_disabled_size_names' ], 99 );
+		add_filter( 'intermediate_image_sizes_advanced', array( $this, 'nexter_filter_disabled_image_sizes' ), 99 );
+		add_filter( 'intermediate_image_sizes', array( $this, 'nexter_filter_disabled_size_names' ), 99 );
 	}
 
 	/**
@@ -111,14 +121,17 @@ class Nexter_Ext_Image_Size {
 		return true;
 	}
 
-	public function nexter_ext_regenerate_image_thumbnail_by_id(){
+	/**
+	 * Nexter ext regenerate image thumbnail by id.
+	 */
+	public function nexter_ext_regenerate_image_thumbnail_by_id() {
 		$this->guard_regenerate_request();
 
 		// A batch keeps the round trips down; a single id is still accepted for compatibility.
-		$raw_ids = isset( $_POST['thumbnail_ids'] ) ? sanitize_text_field( wp_unslash( $_POST['thumbnail_ids'] ) ) : '';
+		$raw_ids = isset( $_POST['thumbnail_ids'] ) ? sanitize_text_field( wp_unslash( $_POST['thumbnail_ids'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in guard_regenerate_request().
 		$ids     = ! empty( $raw_ids ) ? array_map( 'absint', explode( ',', $raw_ids ) ) : array();
 		if ( empty( $ids ) ) {
-			$ids = array( isset( $_POST['thumbnail_id'] ) ? absint( wp_unslash( $_POST['thumbnail_id'] ) ) : 0 );
+			$ids = array( isset( $_POST['thumbnail_id'] ) ? absint( wp_unslash( $_POST['thumbnail_id'] ) ) : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in guard_regenerate_request().
 		}
 		$ids = array_slice( array_values( array_unique( array_filter( $ids ) ) ), 0, self::REGENERATE_BATCH_LIMIT );
 
@@ -126,7 +139,7 @@ class Nexter_Ext_Image_Size {
 			wp_send_json_error( array( 'content' => __( 'Invalid attachment ID.', 'nexter-extension' ) ) );
 		}
 
-		$image_sizes_raw = isset( $_POST['image_sizes_to_be_generated'] ) ? sanitize_text_field( wp_unslash( $_POST['image_sizes_to_be_generated'] ) ) : '';
+		$image_sizes_raw = isset( $_POST['image_sizes_to_be_generated'] ) ? sanitize_text_field( wp_unslash( $_POST['image_sizes_to_be_generated'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in guard_regenerate_request().
 		$requested_sizes = ! empty( $image_sizes_raw ) ? array_map( 'sanitize_key', array_filter( explode( ',', $image_sizes_raw ) ) ) : array();
 
 		// Only ever act on sizes WordPress currently has registered.
@@ -156,7 +169,10 @@ class Nexter_Ext_Image_Size {
 		);
 	}
 
-	public function nexter_ext_regenerate_image_thumbnails(){
+	/**
+	 * Nexter ext regenerate image thumbnails.
+	 */
+	public function nexter_ext_regenerate_image_thumbnails() {
 		$this->guard_regenerate_request();
 
 		// fields=ids with the cache and count flags off keeps this cheap on large media libraries.
@@ -188,6 +204,9 @@ class Nexter_Ext_Image_Size {
 	}
 
 
+	/**
+	 * Nexter ext delete image size ajax.
+	 */
 	public function nexter_ext_delete_image_size_ajax() {
 		check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
@@ -195,7 +214,7 @@ class Nexter_Ext_Image_Size {
 		}
 		$image_size_name = ( isset( $_POST['image_size_name'] ) ) ? sanitize_text_field( wp_unslash( $_POST['image_size_name'] ) ) : '';
 
-		$custom_sizes = get_option( 'nexter_custom_image_sizes',array() );
+		$custom_sizes = get_option( 'nexter_custom_image_sizes', array() );
 		foreach ( $custom_sizes as $cs ) {
 			$normalized_cs_name = preg_replace( '/\s+/', ' ', trim( $cs['name'] ) );
 			if ( $normalized_cs_name === $image_size_name ) {
@@ -210,7 +229,10 @@ class Nexter_Ext_Image_Size {
 		}
 	}
 
-	public function nexter_register_custom_image_sizes(){
+	/**
+	 * Nexter register custom image sizes.
+	 */
+	public function nexter_register_custom_image_sizes() {
 		$get_performance    = Nxt_Options::performance();
 		$enable_custom_size = true;
 		if ( ! empty( $get_performance ) && isset( $get_performance['nexter-custom-image-sizes'] ) && isset( $get_performance['nexter-custom-image-sizes']['switch'] ) ) {
@@ -222,14 +244,14 @@ class Nexter_Ext_Image_Size {
 				if ( $cs['crop'] == 0 ) {
 					// Fix: was == (comparison, result discarded); must be = (assignment).
 					$cs['crop'] = false;
-				} else if ( $cs['crop'] == 1 ) {
+				} elseif ( $cs['crop'] == 1 ) {
 					// Fix: was == (comparison, result discarded); must be = (assignment).
 					$cs['crop'] = true;
 				} else {
 					$crop_name = $this->get_image_crop_name( $cs['crop'] );{
 					if ( isset( $crop_name['x'] ) && isset( $crop_name['y'] ) ) {
 						$cs['crop'] = array();
-						array_push( $cs['crop'],$crop_name['x'],$crop_name['y'] );
+						array_push( $cs['crop'], $crop_name['x'], $crop_name['y'] );
 					}
 					}
 				}
@@ -239,7 +261,7 @@ class Nexter_Ext_Image_Size {
 				if ( ! isset( $cs['height'] ) ) {
 					$cs['height'] = 0;
 				}
-				add_image_size( $cs['name'],$cs['width'],$cs['height'],$cs['crop'] );
+				add_image_size( $cs['name'], $cs['width'], $cs['height'], $cs['crop'] );
 			}
 		}
 	}
@@ -271,8 +293,10 @@ class Nexter_Ext_Image_Size {
 		return $this->cached_disabled_sizes;
 	}
 
-	// Fix: removed unused $sizes parameter — this is an action callback, not a filter.
-	public function nexter_manage_image_sizes(){
+	/**
+	 * Fix: removed unused $sizes parameter — this is an action callback, not a filter.
+	 */
+	public function nexter_manage_image_sizes() {
 		// Only clears sizes added with add_image_size(); the core sizes are handled by the filters
 		// below, which is where the generated files are actually decided.
 		foreach ( $this->get_disabled_image_sizes() as $size ) {
@@ -318,7 +342,7 @@ class Nexter_Ext_Image_Size {
 	 * @param array  $image_sizes_to_be_generated  Size names to regenerate; empty = regenerate all.
 	 * @return array Attachment metadata array.
 	 */
-	function custom_metadata( $thumbnail_id, $thumbnail, $image_sizes_to_be_generated = array() ) {
+	public function custom_metadata( $thumbnail_id, $thumbnail, $image_sizes_to_be_generated = array() ) {
 		$attachment         = get_post( $thumbnail_id );
 		$thumbnail_metadata = array();
 		if ( preg_match( '!^image/!', get_post_mime_type( $attachment ) ) && file_is_displayable_image( $thumbnail ) ) {
@@ -339,7 +363,7 @@ class Nexter_Ext_Image_Size {
 			foreach ( $sizes as $size => $size_data ) {
 				// Fix: was isset($image_sizes_to_be_generated) which is ALWAYS true (even for array()).
 				// Use !empty() instead: when list is empty → regenerate all; when non-empty → skip sizes not listed.
-				if ( ! empty( $image_sizes_to_be_generated ) && ! in_array( $size, $image_sizes_to_be_generated ) ) {
+				if ( ! empty( $image_sizes_to_be_generated ) && ! in_array( $size, $image_sizes_to_be_generated ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 					// Not in the requested list — existing metadata already loaded above; nothing to do.
 					continue;
 				}
@@ -357,7 +381,7 @@ class Nexter_Ext_Image_Size {
 		// upload and 'update' when regenerating (wp-admin/includes/image.php). Omitting it threw
 		// ArgumentCountError in every correctly-written three-argument callback, which took the
 		// whole regeneration batch down with it. 'update' is what a regeneration is.
-		return apply_filters( 'wp_generate_attachment_metadata', $thumbnail_metadata, $thumbnail_id, 'update' );
+		return apply_filters( 'wp_generate_attachment_metadata', $thumbnail_metadata, $thumbnail_id, 'update' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 	}
 
 	/**
@@ -368,7 +392,7 @@ class Nexter_Ext_Image_Size {
 	 *
 	 * @return array Keyed by size name: { name, width, height, crop }.
 	 */
-	function image_sizes() {
+	public function image_sizes() {
 		// Return cached result to avoid repeated DB queries.
 		if ( null !== $this->cached_image_sizes ) {
 			return $this->cached_image_sizes;
@@ -387,7 +411,7 @@ class Nexter_Ext_Image_Size {
 					'crop'   => isset( $size_data['crop'] ) ? $size_data['crop'] : false,
 				);
 			}
-			$sizes                    = apply_filters( 'intermediate_image_sizes_advanced', $sizes );
+			$sizes                    = apply_filters( 'intermediate_image_sizes_advanced', $sizes ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 			$this->cached_image_sizes = $sizes;
 			return $sizes;
 		}
@@ -424,12 +448,17 @@ class Nexter_Ext_Image_Size {
 				$sizes[ $size ]['crop'] = get_option( "{$size}_crop" );
 			}
 		}
-		$sizes                    = apply_filters( 'intermediate_image_sizes_advanced', $sizes );
+		$sizes                    = apply_filters( 'intermediate_image_sizes_advanced', $sizes ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public name; renaming would break integrations.
 		$this->cached_image_sizes = $sizes;
 		return $sizes;
 	}
 
-	private function get_image_crop_name($crop){
+	/**
+	 * Get image crop name.
+	 *
+	 * @param mixed $crop Crop.
+	 */
+	private function get_image_crop_name( $crop ) {
 		$name = array();
 		switch ( $crop ) {
 			case 2:
@@ -471,7 +500,6 @@ class Nexter_Ext_Image_Size {
 		}
 		return $name;
 	}
-
 }
 
 new Nexter_Ext_Image_Size();

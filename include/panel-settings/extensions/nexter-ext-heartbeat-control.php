@@ -1,14 +1,31 @@
-<?php 
-/*
- * HeartBeat Control Extension
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName,WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- Renaming the file would break require paths. nxt is the plugin's established prefix.
+/**
+ * HeartBeat Control Extension.
+ *
  * @since 4.2.0
+ *
+ * @package Nexter Extensions
  */
-defined( 'ABSPATH' ) or die();
 
+defined( 'ABSPATH' ) || die();
+
+/**
+ * Class Nexter_Ext_HeartBeat_Control.
+ */
 class Nexter_Ext_HeartBeat_Control {
-	
-	public static $heartbeat_opt = [];
 
+	/**
+	 * Heartbeat opt.
+	 *
+	 * @var array
+	 */
+	public static $heartbeat_opt = array();
+
+	/**
+	 * Current url path.
+	 *
+	 * @var mixed
+	 */
 	private $current_url_path;
 
 	/**
@@ -16,23 +33,25 @@ class Nexter_Ext_HeartBeat_Control {
 	 */
 	public function __construct() {
 		$this->nxt_get_heartbeat_settings();
-		add_filter( 'heartbeat_settings', [$this, 'change_heartbeat_interval'], 99, 2 );
-		add_action( 'admin_enqueue_scripts', [$this, 'disable_heartbeat_enqueue'], 99 );
-		add_action( 'wp_enqueue_scripts', [$this, 'disable_heartbeat_enqueue'], 99 );
+		add_filter( 'heartbeat_settings', array( $this, 'change_heartbeat_interval' ), 99, 2 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'disable_heartbeat_enqueue' ), 99 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'disable_heartbeat_enqueue' ), 99 );
 	}
 
-	private function nxt_get_heartbeat_settings(){
-		
+	/**
+	 * Nxt get heartbeat settings.
+	 */
+	private function nxt_get_heartbeat_settings() {
+
 		if ( isset( self::$heartbeat_opt ) && ! empty( self::$heartbeat_opt ) ) {
 			return self::$heartbeat_opt;
 		}
 
 		$option = Nxt_Options::performance();
-		
+
 		if ( ! empty( $option ) && isset( $option['heartbeat-control'] ) && ! empty( $option['heartbeat-control']['switch'] ) && ! empty( $option['heartbeat-control']['values'] ) ) {
 			self::$heartbeat_opt = (array) $option['heartbeat-control']['values'];
 		}
-		
 	}
 
 	/**
@@ -41,30 +60,32 @@ class Nexter_Ext_HeartBeat_Control {
 	public function get_url_path() {
 		global $pagenow;
 
-		// Security: Sanitize server variables
+		// Security: Sanitize server variables.
 		$http_host   = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
 		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		
+
 		$url = ! empty( $http_host )
-			? (is_ssl() ? 'https://' : 'http://') . $http_host . $request_uri
+			? ( is_ssl() ? 'https://' : 'http://' ) . $http_host . $request_uri
 			: get_admin_url() . $pagenow;
 
 		$path = wp_parse_url( $url, PHP_URL_PATH );
 
-		// Only keep the part after "/wp-admin"
+		// Only keep the part after "/wp-admin".
 		if ( strpos( $path, '/wp-admin/' ) !== false ) {
 			$wp_admin_path = strstr( $path, '/wp-admin' );
 		} else {
 			$wp_admin_path = '';
 		}
-		
+
 		$this->current_url_path = $wp_admin_path;
 	}
 
 	/**
 	 * Modify heartbeat tick interval based on context.
+	 *
+	 * @param mixed $settings Settings.
 	 */
-	public function change_heartbeat_interval($settings) {
+	public function change_heartbeat_interval( $settings ) {
 		if ( wp_doing_cron() ) {
 			return $settings;
 		}
@@ -73,8 +94,8 @@ class Nexter_Ext_HeartBeat_Control {
 		$settings['autostart'] = false;
 
 		if ( is_admin() ) {
-			
-			if ( in_array( $this->current_url_path, ['/wp-admin/post.php', '/wp-admin/post-new.php'], true ) ) {
+
+			if ( in_array( $this->current_url_path, array( '/wp-admin/post.php', '/wp-admin/post-new.php' ), true ) ) {
 				if ( isset( self::$heartbeat_opt['interval-post-edit'] ) && self::$heartbeat_opt['interval-post-edit'] != 'disable' ) {
 					$settings['minimalInterval'] = absint( self::$heartbeat_opt['interval-post-edit'] );
 				}
@@ -84,7 +105,7 @@ class Nexter_Ext_HeartBeat_Control {
 		} elseif ( isset( self::$heartbeat_opt['interval-frontend'] ) && self::$heartbeat_opt['interval-frontend'] != 'disable' ) {
 			$settings['minimalInterval'] = absint( self::$heartbeat_opt['interval-frontend'] );
 		}
-		
+
 		return $settings;
 	}
 
@@ -95,7 +116,7 @@ class Nexter_Ext_HeartBeat_Control {
 		global $pagenow;
 
 		if ( is_admin() ) {
-			if ( in_array( $pagenow, ['post.php', 'post-new.php'], true ) ) {
+			if ( in_array( $pagenow, array( 'post.php', 'post-new.php' ), true ) ) {
 				if ( isset( self::$heartbeat_opt['interval-post-edit'] ) && self::$heartbeat_opt['interval-post-edit'] === 'disable' ) {
 					wp_deregister_script( 'heartbeat' );
 				}
@@ -106,7 +127,6 @@ class Nexter_Ext_HeartBeat_Control {
 			wp_deregister_script( 'heartbeat' );
 		}
 	}
-
 }
 
- new Nexter_Ext_HeartBeat_Control();
+new Nexter_Ext_HeartBeat_Control();

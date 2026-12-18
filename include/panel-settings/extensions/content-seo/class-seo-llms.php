@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – /llms.txt dynamic file.
  *
@@ -350,7 +350,7 @@ class Nexter_Content_SEO_LLMs {
 			if ( empty( $entries ) ) {
 				continue;
 			}
-			$label   = $pt_obj->labels->name ?: $pt_obj->label;
+			$label   = $pt_obj->labels->name ?: $pt_obj->label; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 			$lines[] = '## ' . self::clean_inline( (string) $label );
 			$lines[] = '';
 			foreach ( $entries as $line ) {
@@ -400,7 +400,7 @@ class Nexter_Content_SEO_LLMs {
 			if ( empty( $entries ) ) {
 				continue;
 			}
-			$label   = $tax_obj->labels->name ?: $tax_obj->label;
+			$label   = $tax_obj->labels->name ?: $tax_obj->label; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 			$lines[] = '## ' . self::clean_inline( (string) $label );
 			$lines[] = '';
 			foreach ( $entries as $line ) {

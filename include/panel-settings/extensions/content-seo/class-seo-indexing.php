@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Content SEO – Instant Indexing (IndexNow), bulk submit, and logs.
  *
@@ -31,6 +31,9 @@ class Nexter_Content_SEO_Indexing {
 	/** Cron hook used to offload the auto-ping so post saves never block on the IndexNow HTTP call. */
 	const AUTO_PING_HOOK = 'nxt_seo_indexnow_auto_ping';
 
+	/**
+	 * Init.
+	 */
 	public static function init() {
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_serve_key_file' ), 0 );
 		add_action( 'wp_after_insert_post', array( __CLASS__, 'maybe_ping_indexnow_on_save' ), 99, 3 );
@@ -138,6 +141,8 @@ class Nexter_Content_SEO_Indexing {
 	}
 
 	/**
+	 * Sanitize log message.
+	 *
 	 * @param string $message Raw message.
 	 * @return string
 	 */
@@ -583,7 +588,7 @@ class Nexter_Content_SEO_Indexing {
 		$bucket = get_transient( $key );
 		// Start a fresh fixed window on first use, or once the current window has elapsed.
 		// (Previously the TTL was reset to the full window on every call, so a steady client
-		// pushed the expiry forward indefinitely and stayed locked out far longer than $window.)
+		// pushed the expiry forward indefinitely and stayed locked out far longer than $window.).
 		if ( ! is_array( $bucket ) || empty( $bucket['start'] ) || ( $now - (int) $bucket['start'] ) >= $window ) {
 			$bucket = array(
 				'start'    => $now,
@@ -668,7 +673,7 @@ class Nexter_Content_SEO_Indexing {
 	 */
 	public static function rest_bulk_index( $request ) {
 		$urls   = $request->get_param( 'urls' );
-		$action = $request->get_param( 'action' ) ?: 'update';
+		$action = $request->get_param( 'action' ) ?: 'update'; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Short ternary intended: falls back on any falsy value.
 		unset( $action );
 		if ( ! is_array( $urls ) || empty( $urls ) ) {
 			return new WP_Error( 'invalid_data', __( 'URLs required.', 'nexter-extension' ), array( 'status' => 400 ) );

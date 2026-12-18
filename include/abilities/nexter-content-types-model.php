@@ -201,25 +201,25 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/get-model-status',
 		array(
-			'label'               => __( 'Get Model Status', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Get Model Status', 'nexter-extension' ),
+			'description'      => __(
 				'Reports whether the Content Fields file store is writable and in sync, including the last mirror-write error if there was one.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success' => array( 'type' => 'boolean' ),
 					'healthy' => array( 'type' => 'boolean' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_get_model_status',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_get_model_status',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -244,17 +244,17 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/list-import-sources',
 		array(
-			'label'               => __( 'List Import Sources', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'List Import Sources', 'nexter-extension' ),
+			'description'      => __(
 				'Lists the third-party field plugins Content Fields can migrate from (ACF / Secure Custom Fields, Meta Box, Pods, JetEngine) and whether each has anything to migrate on this site.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success' => array( 'type' => 'boolean' ),
@@ -262,8 +262,8 @@ if ( nexter_mcp_ct_module_active() ) {
 					'sources' => array( 'type' => 'array' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_list_import_sources',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_list_import_sources',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -288,12 +288,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/get-import-scan',
 		array(
-			'label'               => __( 'Get Import Scan', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Get Import Scan', 'nexter-extension' ),
+			'description'      => __(
 				'Reports exactly what a migration from one source would create — post types, taxonomies, field groups and how many values — without changing anything.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'source' => array(
@@ -304,14 +304,14 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'source' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success' => array( 'type' => 'boolean' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_get_import_scan',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_get_import_scan',
+			'meta'             => array(
 				'mode'           => 'read',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -336,12 +336,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/repair-model',
 		array(
-			'label'               => __( 'Repair Model Files', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Repair Model Files', 'nexter-extension' ),
+			'description'      => __(
 				'Repairs Content Fields definition files whose filename has drifted from the key stored inside them. Defaults to a dry run.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'dry_run' => array(
@@ -352,15 +352,15 @@ if ( nexter_mcp_ct_module_active() ) {
 				),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success' => array( 'type' => 'boolean' ),
 					'dry_run' => array( 'type' => 'boolean' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_repair_model',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_repair_model',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => false,
 				'show_in_rest'   => true,
@@ -385,12 +385,12 @@ if ( nexter_mcp_ct_module_active() ) {
 	nexter_ext_register_ability(
 		'nexter/import-from-source',
 		array(
-			'label'               => __( 'Import From Source', 'nexter-extension' ),
-			'description'         => __(
+			'label'            => __( 'Import From Source', 'nexter-extension' ),
+			'description'      => __(
 				'Migrates one third-party source (ACF / Secure Custom Fields, Meta Box, Pods or JetEngine) into Content Fields, copying its post types, taxonomies, field groups and stored values.',
 				'nexter-extension'
 			),
-			'input_schema'        => array(
+			'input_schema'     => array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'source'         => array(
@@ -416,14 +416,14 @@ if ( nexter_mcp_ct_module_active() ) {
 				'required'             => array( 'source' ),
 				'additionalProperties' => false,
 			),
-			'output_schema'       => array(
+			'output_schema'    => array(
 				'type'       => 'object',
 				'properties' => array(
 					'success' => array( 'type' => 'boolean' ),
 				),
 			),
-			'execute_callback'    => 'nexter_mcp_import_from_source',
-			'meta'                => array(
+			'execute_callback' => 'nexter_mcp_import_from_source',
+			'meta'             => array(
 				'mode'           => 'write',
 				'targets_object' => false,
 				'show_in_rest'   => true,

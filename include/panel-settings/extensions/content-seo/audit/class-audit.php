@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Renaming the file would break require paths.
 /**
  * Nexter SEO – Site audit engine (real HTTP & options checks).
  *
@@ -28,13 +28,25 @@ class Engine {
 	const CRON_HOOK     = 'nexter_seo_audit_cron';
 	const HISTORY_LIMIT = 50;
 
-	/** @var string|null */
+	/**
+	 * Home html cache.
+	 *
+	 * @var string|null
+	 */
 	private $home_html_cache;
 
-	/** @var array|null Cached published-content sample for this run. */
+	/**
+	 * Content sample.
+	 *
+	 * @var array|null Cached published-content sample for this run.
+	 */
 	private $content_sample;
 
-	/** @var array|null Cached link-probe results for this run (shared by broken-link + redirect checks). */
+	/**
+	 * Link probe results.
+	 *
+	 * @var array|null Cached link-probe results for this run (shared by broken-link + redirect checks).
+	 */
 	private $link_probe_results;
 
 	/** Default minimum word count below which content is considered "thin". */
@@ -238,7 +250,8 @@ class Engine {
 	/**
 	 * Run all checks and persist snapshot.
 	 *
-	 * @param bool $persist Whether to update OPTION_LAST.
+	 * @param bool   $persist  Whether to update OPTION_LAST.
+	 * @param string $run_type Run type.
 	 * @return array{ run_at: int, checks: array<int, array<string, mixed>>, score: int }
 	 */
 	public function run( $persist = true, $run_type = 'manual' ) {
@@ -307,6 +320,8 @@ class Engine {
 	}
 
 	/**
+	 * Get history.
+	 *
 	 * @return array History records.
 	 */
 	public static function get_history() {
@@ -331,6 +346,8 @@ class Engine {
 	}
 
 	/**
+	 * Get schedule.
+	 *
 	 * @return array Stored schedule merged over defaults.
 	 */
 	public static function get_schedule() {
@@ -420,6 +437,8 @@ class Engine {
 	}
 
 	/**
+	 * Compute first run.
+	 *
 	 * @param array $schedule Schedule array.
 	 * @return int Unix ts of next firing.
 	 */
@@ -474,6 +493,8 @@ class Engine {
 	}
 
 	/**
+	 * Recurrence for frequency.
+	 *
 	 * @param string $freq Frequency.
 	 * @return string WP cron recurrence slug.
 	 */
@@ -516,6 +537,8 @@ class Engine {
 	}
 
 	/**
+	 * Get last result.
+	 *
 	 * @return array|null
 	 */
 	public static function get_last_result() {
@@ -524,6 +547,8 @@ class Engine {
 	}
 
 	/**
+	 * Compute score.
+	 *
 	 * @param array<int, array<string, mixed>> $checks Checks.
 	 * @return int 0–100
 	 */
@@ -579,6 +604,8 @@ class Engine {
 	}
 
 	/**
+	 * Item.
+	 *
 	 * @param string     $id             Issue id.
 	 * @param string     $status         critical|warning|suggestion|passed.
 	 * @param string     $title          Title.
@@ -667,6 +694,8 @@ class Engine {
 	}
 
 	/**
+	 * Is local site.
+	 *
 	 * @return bool
 	 */
 	private function is_local_site() {
@@ -699,6 +728,8 @@ class Engine {
 	}
 
 	/**
+	 * Check www redirect.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_www_redirect() {
@@ -780,6 +811,8 @@ class Engine {
 	}
 
 	/**
+	 * Check https.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_https() {
@@ -799,6 +832,8 @@ class Engine {
 	}
 
 	/**
+	 * Check robots txt.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_robots_txt() {
@@ -845,6 +880,8 @@ class Engine {
 	}
 
 	/**
+	 * Check xml sitemap.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_xml_sitemap() {
@@ -910,6 +947,8 @@ class Engine {
 	}
 
 	/**
+	 * Fetch homepage html.
+	 *
 	 * @return string|\WP_Error
 	 */
 	private function fetch_homepage_html() {
@@ -937,6 +976,8 @@ class Engine {
 	}
 
 	/**
+	 * Check canonical.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_canonical() {
@@ -970,6 +1011,8 @@ class Engine {
 	}
 
 	/**
+	 * Check title length.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_title_length() {
@@ -1038,6 +1081,8 @@ class Engine {
 	}
 
 	/**
+	 * Check meta description.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_meta_description() {
@@ -1112,6 +1157,8 @@ class Engine {
 	}
 
 	/**
+	 * Check h1 count.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_h1_count() {
@@ -1145,6 +1192,8 @@ class Engine {
 	}
 
 	/**
+	 * Describe image tag.
+	 *
 	 * @return array<string, mixed>
 	 */
 	/**
@@ -1173,6 +1222,9 @@ class Engine {
 
 		return \__( 'an image with no src attribute', 'nexter-extension' );
 	}
+	/**
+	 * Check image alt.
+	 */
 	private function check_image_alt() {
 		if ( $this->is_local_site() ) {
 			return $this->local_skip_item( 'image_alt', \__( 'Image ALT attributes (homepage as rendered)', 'nexter-extension' ) );
@@ -1223,7 +1275,7 @@ class Engine {
 			// A PRESENT alt attribute is intentional authoring — INCLUDING alt="" on a decorative
 			// image, which is valid per WCAG and must NOT be reported as a problem. Only a
 			// completely ABSENT alt attribute counts as missing. (The old code flagged intentional
-			// empty alt="" as "missing usable ALT", a false positive.)
+			// empty alt="" as "missing usable ALT", a false positive.).
 			if ( ! \preg_match( '/\balt\s*=/i', $tag ) ) {
 				++$missing;
 				// Record WHICH image, so the report is actionable instead of a bare count the user
@@ -1263,6 +1315,8 @@ class Engine {
 	}
 
 	/**
+	 * Check tagline.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_tagline() {
@@ -1282,6 +1336,8 @@ class Engine {
 	}
 
 	/**
+	 * Check search visibility.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_search_visibility() {
@@ -1497,6 +1553,8 @@ class Engine {
 	}
 
 	/**
+	 * Check duplicate titles.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_duplicate_titles() {
@@ -1571,6 +1629,8 @@ class Engine {
 	}
 
 	/**
+	 * Check duplicate descriptions.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_duplicate_descriptions() {
@@ -1626,6 +1686,8 @@ class Engine {
 	}
 
 	/**
+	 * Check thin content.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_thin_content() {
@@ -1673,6 +1735,8 @@ class Engine {
 	}
 
 	/**
+	 * Check noindex content.
+	 *
 	 * @return array<string, mixed>
 	 */
 	private function check_noindex_content() {
@@ -2063,6 +2127,9 @@ class Engine {
 		return $cache;
 	}
 
+	/**
+	 * Check orphan pages.
+	 */
 	private function check_orphan_pages() {
 		$sample = $this->get_content_sample();
 		$posts  = $sample['posts'];
