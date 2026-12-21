@@ -310,7 +310,7 @@ Nexter Extension may connect to external services below only when the related fe
 
 == Source code ==
 
-Human-readable sources of all compiled/minified files (the React dashboard and the Content SEO app) are in the `dashboard/src` and `content-seo/src` folders of this plugin. Build each with `npm install` followed by `npm run build` inside its own folder (`dashboard` and `content-seo`). Bundled third-party libraries keep their original licence headers; the only minified third-party file is an unmodified upstream build of SortableJS.
+Human-readable sources of all compiled/minified files (the React dashboard and the Content SEO app) are publicly available in the plugin's GitHub repository: https://github.com/posimyth/Nexter-Extension (folders `dashboard/src` and `content-seo/src`; they are not included in the plugin zip). Clone the repository, then run `npm install` followed by `npm run build` inside each folder (`dashboard` and `content-seo`) to rebuild the compiled files. Bundled third-party libraries keep their original licence headers; the only minified third-party file is an unmodified upstream build of SortableJS.
 
 Third-party libraries bundled unmodified (minified builds from the upstream projects): Sortable (SortableJS, MIT, https://github.com/SortableJS/Sortable, 1.15.7) in `assets/js/extra/sortable.min.js`. The Code Snippets editor uses the code editor (CodeMirror) that ships with WordPress core, via `wp_enqueue_code_editor()`; no copy is bundled. Their original sources are available at the upstream links above.
 

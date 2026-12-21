@@ -37,3 +37,10 @@ tests
 *.rej
 *.log
 *~
+.babelrc*
+.eslintrc*
+.prettierrc*
+.nvmrc
+.wp-env.json
+reports
+*.zip
