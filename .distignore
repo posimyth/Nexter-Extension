@@ -1,4 +1,4 @@
-# Used by `wp dist-archive`. WordPress itself never reads this file.
+# Used by `wp dist-archive` and the 10up deploy action. WordPress itself never reads this file.
 # vendor/ (committed dependencies, incl. vendor/**/src), */build/, assets/, include/, languages/, readme.txt ship.
 .git
 .github
@@ -37,10 +37,3 @@ tests
 *.rej
 *.log
 *~
-.babelrc*
-.eslintrc*
-.prettierrc*
-.nvmrc
-.wp-env.json
-reports
-*.zip
