@@ -1,0 +1,107 @@
+/* Floating support widget — positioning + link hover animation only */
+.nxt-dashsu-content {
+    bottom: 90px;
+    max-width: 350px;
+    opacity: 0;
+    position: fixed;
+    right: 25px;
+    text-align: center;
+    transition: opacity .3s ease,visibility .3s ease;
+    visibility: hidden;
+    width: 100%;
+    z-index: 11
+}
+
+.nxt-dashsu-content.active {
+    opacity: 1;
+    visibility: visible
+}
+
+.nxp-support-overlay {
+    background: rgba(77, 77, 77, 0.502);
+    border: 0;
+    cursor: default;
+    height: 100%;
+    left: 0;
+    padding: 0;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 10;
+}
+
+.nxt-dashsu-content .nxtblo-sup-top {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: var(--nxp-radius-xs) var(--nxp-radius-xs) 0 0;
+}
+
+.nxt-dashsu-content .nxtblo-sup-top .nxtblo-sup-label {
+    background: hsla(0,0%,100%,.059);
+}
+
+.nxt-dashsu-content .nxtblo-sup-inner {
+    background: var(--nxp-bg);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 0 0 var(--nxp-radius-xs) var(--nxp-radius-xs);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+}
+
+.nxp-support-fab {
+    bottom: 30px;
+    right: 25px;
+    z-index: 111;
+}
+
+.nxp-support-back-top {
+    position: fixed;
+    bottom: 30px;
+    right: 90px;
+    z-index: 1001;
+    border-radius: var(--nxp-radius-full, 9999px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+
+    &.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+.nxp-support-link-chevron {
+    flex-shrink: 0;
+    color: var(--nxp-text-muted, #727272);
+}
+
+.nxp-support-link:hover .nxp-support-link-chevron path.arrow-one,
+.nxp-support-link:hover .nxp-support-link-chevron path.arrow-two {
+    transition: transform 0.4s ease;
+}
+
+.nxp-support-link:hover .nxp-support-link-chevron path.arrow-one {
+    transform: translateX(30%);
+    animation: nxp-support-arrow 1s infinite 0.4s;
+}
+
+.nxp-support-link:hover .nxp-support-link-chevron path.arrow-two {
+    transform: translateX(60%);
+    animation: nxp-support-arrow 1s infinite 0.6s;
+}
+
+.nxp-support-link:hover .nxp-support-link-chevron path.arrow-three {
+    animation: nxp-support-arrow 1s infinite 0.2s;
+}
+
+@keyframes nxp-support-arrow {
+    0% {
+        stroke: var(--nxp-brand, #1717cc);
+    }
+    50% {
+        stroke: var(--nxp-color-info, #6d68fe);
+    }
+    100% {
+        stroke: var(--nxp-brand, #1717cc);
+    }
+}

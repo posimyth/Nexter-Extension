@@ -1,0 +1,124 @@
+/* Utilities - screen-specific pieces only; panel layout comes from the
+   design system's .nx-pgroup/.nx-prow. */
+
+/* Regenerate Thumbnails progress: a group card of its own, so the run reads
+   as part of the panel rather than a box dropped into it. */
+.nxt-regen-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-3);
+    padding: var(--nx-space-3);
+    border-radius: var(--nx-radius-2xl);
+    background: var(--nx-pgroup-bg);
+
+    &__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--nx-space-3);
+    }
+
+    &__status {
+        color: var(--nx-text);
+        font-size: var(--nx-body-2-size);
+        line-height: var(--nx-body-2-lh);
+        font-weight: var(--nx-weight-medium);
+    }
+
+    &__pct {
+        flex: none;
+        font-size: var(--nx-headline-size);
+        line-height: var(--nx-headline-lh);
+        font-weight: var(--nx-weight-semibold);
+        font-variant-numeric: tabular-nums;
+        color: var(--nx-info-text);
+
+        &--success { color: var(--nx-success-text); }
+        &--warning { color: var(--nx-warning-text); }
+        &--error   { color: var(--nx-danger-text); }
+    }
+
+    .nx-progress {
+        position: relative;
+        background: var(--nx-pgroup-field-bg);
+    }
+
+    /* An empty bar at 0% reads as stalled, so the track sweeps while work is
+       in flight. */
+    &--running .nx-progress::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent 0%, var(--nx-info-subtle) 50%, transparent 100%);
+        animation: nxt-regen-sweep 1.4s linear infinite;
+    }
+}
+
+@keyframes nxt-regen-sweep {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nxt-regen-panel--running .nx-progress::after {
+        animation: none;
+    }
+}
+
+.nxt-regen-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nx-space-1) var(--nx-space-4);
+}
+
+.nxt-regen-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+    /* Full-strength text: the counts are the point of the panel. */
+    color: var(--nx-text);
+    font-size: var(--nx-caption-1-size);
+    line-height: var(--nx-caption-1-lh);
+    font-variant-numeric: tabular-nums;
+
+    .nxt-regen-dot {
+        width: 8px;
+        height: 8px;
+        flex: none;
+        border-radius: var(--nx-radius-full);
+        background: var(--nx-text-tertiary);
+    }
+
+    &--ok .nxt-regen-dot   { background: var(--nx-success); }
+    &--fail .nxt-regen-dot { background: var(--nx-danger); }
+    &--rest .nxt-regen-dot { background: var(--nx-border-hover); }
+}
+
+.nxt-regen-note {
+    padding-top: var(--nx-space-3);
+    border-top: 1px solid var(--nx-border);
+    color: var(--nx-text-secondary);
+    font-size: var(--nx-caption-1-size);
+    line-height: var(--nx-caption-1-lh);
+}
+
+.nxt-regen-failures {
+    summary {
+        cursor: pointer;
+        color: var(--nx-text-link);
+        font-size: var(--nx-caption-1-size);
+        font-weight: var(--nx-weight-medium);
+    }
+
+    ul {
+        margin: var(--nx-space-2) 0 0;
+        padding-left: var(--nx-space-4);
+        max-height: 140px;
+        overflow-y: auto;
+    }
+
+    li {
+        color: var(--nx-text-secondary);
+        font-size: var(--nx-caption-1-size);
+    }
+}

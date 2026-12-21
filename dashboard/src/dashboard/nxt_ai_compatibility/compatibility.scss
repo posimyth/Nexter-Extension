@@ -1,0 +1,24 @@
+/* AI Integration — layout helpers (Nexter UI modal + fields) */
+.nxp-ai-api-row {
+    align-items: stretch;
+
+    .nxp-input {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .nxp-btn {
+        flex: 0 0 auto;
+        min-width: 120px;
+    }
+}
+
+@media (max-width: 768px) {
+    .nxp-ai-api-row {
+        flex-direction: column;
+
+        .nxp-btn {
+            width: 100%;
+        }
+    }
+}

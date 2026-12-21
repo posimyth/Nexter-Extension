@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexter Design System — Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  /* Page chrome for the showcase itself - NOT part of the design system. */
+  body { margin: 0; background: var(--nx-bg-subtle); }
+  .pg { max-width: 1240px; margin: 0 auto; padding: 0 24px 96px; }
+
+  .pg-top {
+    position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--nx-bg) 82%, transparent);
+    border-bottom: 1px solid var(--nx-border);
+  }
+  .pg-top__in { max-width: 1240px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 14px; }
+  .pg-logo { display: flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: -0.02em; }
+  .pg-logo__mark {
+    width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+    background: linear-gradient(140deg, var(--nx-brand-500), var(--nx-brand-700));
+    color: #fff; font-size: 13px; font-weight: 700;
+  }
+  .pg-search { flex: 1; max-width: 300px; margin-left: auto; }
+
+  .pg-hero { padding: 56px 0 36px; }
+  .pg-hero h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.05; letter-spacing: -0.035em; margin: 0 0 12px; font-weight: 600; }
+  .pg-hero p { max-width: 62ch; color: var(--nx-text-secondary); font-size: 15px; line-height: 1.6; margin: 0; }
+  .pg-hero__meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+  .pg-sec { scroll-margin-top: 70px; padding-top: 44px; }
+  .pg-sec__head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  .pg-sec__head h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+  .pg-sec__desc { color: var(--nx-text-muted); font-size: 13px; margin: 0 0 18px; }
+
+  .pg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .pg-grid--wide { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); }
+
+  .pg-card {
+    background: var(--nx-surface); border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-card); overflow: hidden; display: flex; flex-direction: column;
+    transition: box-shadow .25s var(--nx-ease-out), border-color .25s var(--nx-ease-out);
+  }
+  .pg-card:hover { box-shadow: var(--nx-shadow-md); border-color: var(--nx-border-strong); }
+  .pg-card__stage {
+    flex: 1; min-height: 132px; padding: 22px; display: flex; flex-direction: column;
+    gap: 14px; justify-content: center;
+    background:
+      radial-gradient(circle at 1px 1px, var(--nx-border) 1px, transparent 0) 0 0 / 16px 16px,
+      var(--nx-bg-subtle);
+  }
+  .pg-card__foot { padding: 13px 18px 15px; border-top: 1px solid var(--nx-border); background: var(--nx-surface); }
+  .pg-card__name { font-size: 14px; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 2px; display: flex; align-items: center; gap: 7px; }
+  .pg-card__desc { font-size: 12.5px; color: var(--nx-text-muted); margin: 0; line-height: 1.45; }
+
+  .pg-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .pg-col { display: flex; flex-direction: column; gap: 9px; }
+  .pg-state { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .pg-state__k {
+    font-size: 9.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--nx-text-muted); font-family: var(--nx-font-mono);
+  }
+  .pg-states { display: flex; flex-wrap: wrap; gap: 14px 16px; }
+
+  .pg-swatches { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
+  .pg-sw { height: 46px; border-radius: 7px; position: relative; border: 1px solid rgb(0 0 0 / .06); }
+  .pg-sw span {
+    position: absolute; inset: auto 0 -17px; text-align: center; font-size: 8.5px;
+    color: var(--nx-text-muted); font-family: var(--nx-font-mono);
+  }
+  .pg-ramp { margin-bottom: 26px; }
+  .pg-ramp__t { font-size: 12px; font-weight: 600; margin: 0 0 7px; display: flex; gap: 8px; align-items: center; }
+
+
+  /* Showcase-only: statically render states that normally need a pointer.
+     These belong to the demo page, never to the design system itself. */
+  .sim-hover.nx-btn--primary   { background: var(--nx-primary-hover); }
+  .sim-active.nx-btn--primary  { background: var(--nx-primary-active); transform: translateY(.5px); }
+  .sim-hover.nx-btn--secondary { background: var(--nx-surface-hover); border-color: var(--nx-border-strong); }
+  .sim-active.nx-btn--secondary{ background: var(--nx-surface-active); }
+  .sim-hover.nx-btn--ghost     { background: var(--nx-surface-hover); color: var(--nx-text); }
+  .sim-hover.nx-btn--danger    { background: var(--nx-danger-700); }
+  .sim-hover.nx-btn--soft      { background: var(--nx-primary-subtle-hover); }
+  .sim-focus                   { box-shadow: var(--nx-focus-ring) !important; border-color: var(--nx-border-focus) !important; }
+  .sim-focus.nx-btn--danger    { box-shadow: var(--nx-focus-ring-danger) !important; }
+  .sim-hover.nx-input          { border-color: var(--nx-border-strong); }
+  .sim-hover.nx-iconbtn        { background: var(--nx-surface-hover); color: var(--nx-text); }
+  .sim-hover.nx-menu__item     { background: var(--nx-surface-hover); }
+  .mo { animation: mo-run 2.4s var(--nx-ease) infinite; }
+  .mo--s { animation-timing-function: var(--nx-ease-spring); }
+  @keyframes mo-run { 0%,8% { transform: translateX(-100%); } 55%,100% { transform: translateX(178%); } }
+  .pg-hidden { display: none !important; }
+  .pg-empty-msg { padding: 40px; text-align: center; color: var(--nx-text-muted); font-size: 14px; }
+  @media (max-width: 640px) {
+    .pg, .pg-top__in { padding-inline: 16px; }
+    .pg-grid, .pg-grid--wide { grid-template-columns: 1fr; }
+    .pg-swatches { grid-template-columns: repeat(6, 1fr); }
+    .pg-search { display: none; }
+  }
+</style>
+</head>
+<body class="nx-root">
+
+<header class="pg-top">
+  <div class="pg-top__in">
+    <a class="pg-logo" href="index.html" style="text-decoration:none;color:inherit"><span class="pg-logo__mark">N</span> Nexter Design System</a>
+    <span class="nx-badge nx-badge--primary nx-badge--sm">v1.0</span>
+    <div class="pg-search">
+      <div class="nx-inputwrap">
+        <span class="nx-inputwrap__icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        </span>
+        <input id="q" class="nx-input nx-input--sm" type="search" placeholder="Filter components…" autocomplete="off">
+      </div>
+    </div>
+    <button id="theme" class="nx-iconbtn nx-iconbtn--bordered nx-iconbtn--sm" aria-label="Toggle dark mode" title="Toggle theme">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="pg">
+  <section class="pg-hero">
+    <h1>Nexter Design System</h1>
+    <p>A complete token and component foundation for the Nexter dashboard, built on the <strong>#1717cc</strong> brand. Colour ramps are generated in OKLCH for perceptually even steps, geometry follows the BoardUI reference, and the type is Inter throughout. Every component below is shown in all of its states.</p>
+    <div class="pg-hero__meta">
+      <span class="nx-badge nx-badge--outline"><span class="nx-dot nx-dot--primary"></span> Brand #1717cc</span>
+      <span class="nx-badge nx-badge--outline">Inter</span>
+      <span class="nx-badge nx-badge--outline">66 colour steps</span>
+      <span class="nx-badge nx-badge--outline">Light + dark</span>
+      <span class="nx-badge nx-badge--outline">WCAG AA verified</span>
+    </div>
+  </section>
+  <section class="pg-sec" id="foundations">
+    <div class="pg-sec__head"><h2>Foundations</h2><span class="nx-badge nx-badge--sm">6</span></div>
+    <p class="pg-sec__desc">The tokens everything else is built on.</p>
+    <div class="pg-grid pg-grid--wide">
+      <article class="pg-card" data-name="color palette ramps swatches">
+        <div class="pg-card__stage" style="background:var(--nx-surface);padding:22px 22px 8px">
+          <div class="pg-ramp"><p class="pg-ramp__t">Brand <span class="nx-caption" style="font-weight:400">Primary actions, links, selected state. #1717cc sits at 600.</span></p><div class="pg-swatches">
+            <div class="pg-sw" style="background:var(--nx-brand-50)"><span>50</span></div>
+            <div class="pg-sw" style="background:var(--nx-brand-100)"><span>100</span></div>
+            <div class="pg-sw" style="background:var(--nx-brand-200)"><span>200</span></div>
+            <div class="pg-sw" style="background:var(--nx-brand-300)"><span>300</span></div>
+            <div class="pg-sw" style="background:var(--nx-brand-400)"><span>400</span></div>
+            <div class="pg-sw" style="background:var(--nx-brand-500)"><span>500</span></div>
+            <div class="pg-sw" style="background:var(--nx-brand-600)"><span>600</span></div>
+            <div class="pg-sw" style="background:var(--nx-brand-700)"><span>700</span></div>
+            <div class="pg-sw" style="background:var(--nx-brand-800)"><span>800</span></div>
+            <div class="pg-sw" style="background:var(--nx-brand-900)"><span>900</span></div>
+            <div class="pg-sw" style="background:var(--nx-brand-950)"><span>950</span></div>
+          </div></div>
+          <div class="pg-ramp"><p class="pg-ramp__t">Neutral <span class="nx-caption" style="font-weight:400">Text, borders, surfaces and disabled state.</span></p><div class="pg-swatches">
+            <div class="pg-sw" style="background:var(--nx-neutral-50)"><span>50</span></div>
+            <div class="pg-sw" style="background:var(--nx-neutral-100)"><span>100</span></div>
+            <div class="pg-sw" style="background:var(--nx-neutral-200)"><span>200</span></div>
+            <div class="pg-sw" style="background:var(--nx-neutral-300)"><span>300</span></div>
+            <div class="pg-sw" style="background:var(--nx-neutral-400)"><span>400</span></div>
+            <div class="pg-sw" style="background:var(--nx-neutral-500)"><span>500</span></div>
+            <div class="pg-sw" style="background:var(--nx-neutral-600)"><span>600</span></div>
+            <div class="pg-sw" style="background:var(--nx-neutral-700)"><span>700</span></div>
+            <div class="pg-sw" style="background:var(--nx-neutral-800)"><span>800</span></div>
+            <div class="pg-sw" style="background:var(--nx-neutral-900)"><span>900</span></div>
+            <div class="pg-sw" style="background:var(--nx-neutral-950)"><span>950</span></div>
+          </div></div>
+          <div class="pg-ramp"><p class="pg-ramp__t">Success <span class="nx-caption" style="font-weight:400">Confirmations and healthy status.</span></p><div class="pg-swatches">
+            <div class="pg-sw" style="background:var(--nx-success-50)"><span>50</span></div>
+            <div class="pg-sw" style="background:var(--nx-success-100)"><span>100</span></div>
+            <div class="pg-sw" style="background:var(--nx-success-200)"><span>200</span></div>
+            <div class="pg-sw" style="background:var(--nx-success-300)"><span>300</span></div>
+            <div class="pg-sw" style="background:var(--nx-success-400)"><span>400</span></div>
+            <div class="pg-sw" style="background:var(--nx-success-500)"><span>500</span></div>
+            <div class="pg-sw" style="background:var(--nx-success-600)"><span>600</span></div>
+            <div class="pg-sw" style="background:var(--nx-success-700)"><span>700</span></div>
+            <div class="pg-sw" style="background:var(--nx-success-800)"><span>800</span></div>
+            <div class="pg-sw" style="background:var(--nx-success-900)"><span>900</span></div>
+            <div class="pg-sw" style="background:var(--nx-success-950)"><span>950</span></div>
+          </div></div>
+          <div class="pg-ramp"><p class="pg-ramp__t">Warning <span class="nx-caption" style="font-weight:400">Caution, quota and pending state.</span></p><div class="pg-swatches">
+            <div class="pg-sw" style="background:var(--nx-warning-50)"><span>50</span></div>
+            <div class="pg-sw" style="background:var(--nx-warning-100)"><span>100</span></div>
+            <div class="pg-sw" style="background:var(--nx-warning-200)"><span>200</span></div>
+            <div class="pg-sw" style="background:var(--nx-warning-300)"><span>300</span></div>
+            <div class="pg-sw" style="background:var(--nx-warning-400)"><span>400</span></div>
+            <div class="pg-sw" style="background:var(--nx-warning-500)"><span>500</span></div>
+            <div class="pg-sw" style="background:var(--nx-warning-600)"><span>600</span></div>
+            <div class="pg-sw" style="background:var(--nx-warning-700)"><span>700</span></div>
+            <div class="pg-sw" style="background:var(--nx-warning-800)"><span>800</span></div>
+            <div class="pg-sw" style="background:var(--nx-warning-900)"><span>900</span></div>
+            <div class="pg-sw" style="background:var(--nx-warning-950)"><span>950</span></div>
+          </div></div>
+          <div class="pg-ramp"><p class="pg-ramp__t">Danger <span class="nx-caption" style="font-weight:400">Destructive actions and errors.</span></p><div class="pg-swatches">
+            <div class="pg-sw" style="background:var(--nx-danger-50)"><span>50</span></div>
+            <div class="pg-sw" style="background:var(--nx-danger-100)"><span>100</span></div>
+            <div class="pg-sw" style="background:var(--nx-danger-200)"><span>200</span></div>
+            <div class="pg-sw" style="background:var(--nx-danger-300)"><span>300</span></div>
+            <div class="pg-sw" style="background:var(--nx-danger-400)"><span>400</span></div>
+            <div class="pg-sw" style="background:var(--nx-danger-500)"><span>500</span></div>
+            <div class="pg-sw" style="background:var(--nx-danger-600)"><span>600</span></div>
+            <div class="pg-sw" style="background:var(--nx-danger-700)"><span>700</span></div>
+            <div class="pg-sw" style="background:var(--nx-danger-800)"><span>800</span></div>
+            <div class="pg-sw" style="background:var(--nx-danger-900)"><span>900</span></div>
+            <div class="pg-sw" style="background:var(--nx-danger-950)"><span>950</span></div>
+          </div></div>
+          <div class="pg-ramp"><p class="pg-ramp__t">Accent <span class="nx-caption" style="font-weight:400">Secondary brand red, used sparingly for emphasis.</span></p><div class="pg-swatches">
+            <div class="pg-sw" style="background:var(--nx-accent-50)"><span>50</span></div>
+            <div class="pg-sw" style="background:var(--nx-accent-100)"><span>100</span></div>
+            <div class="pg-sw" style="background:var(--nx-accent-200)"><span>200</span></div>
+            <div class="pg-sw" style="background:var(--nx-accent-300)"><span>300</span></div>
+            <div class="pg-sw" style="background:var(--nx-accent-400)"><span>400</span></div>
+            <div class="pg-sw" style="background:var(--nx-accent-500)"><span>500</span></div>
+            <div class="pg-sw" style="background:var(--nx-accent-600)"><span>600</span></div>
+            <div class="pg-sw" style="background:var(--nx-accent-700)"><span>700</span></div>
+            <div class="pg-sw" style="background:var(--nx-accent-800)"><span>800</span></div>
+            <div class="pg-sw" style="background:var(--nx-accent-900)"><span>900</span></div>
+            <div class="pg-sw" style="background:var(--nx-accent-950)"><span>950</span></div>
+          </div></div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Color</p>
+        <p class="pg-card__desc">Six OKLCH-generated ramps, 11 steps each. Semantic roles map onto these; components never reference a ramp directly.</p></div>
+      </article>
+      <article class="pg-card" data-name="typography type scale inter font weights">
+        <div class="pg-card__stage" style="background:var(--nx-surface);align-items:flex-start">
+          <p class="nx-display" style="font-size:36px">Display 36</p>
+          <p class="nx-title">Title 24</p>
+          <p class="nx-heading">Heading 18</p>
+          <p class="nx-subheading">Subheading 16</p>
+          <p class="nx-body">Body 14 — the default reading size across the dashboard.</p>
+          <p class="nx-caption">Caption 12 — hints, metadata and helper text.</p>
+          <p class="nx-mono">Mono 12 — code, tokens, identifiers</p>
+          <div class="pg-row" style="margin-top:4px">
+            <span class="nx-badge nx-badge--sm" style="font-weight:400">400</span>
+            <span class="nx-badge nx-badge--sm" style="font-weight:500">500</span>
+            <span class="nx-badge nx-badge--sm" style="font-weight:600">600</span>
+            <span class="nx-badge nx-badge--sm" style="font-weight:700">700</span>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Typography</p>
+        <p class="pg-card__desc">Inter, 11–36px scale with tightened tracking on larger sizes. Tabular numerals on by default.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="spacing scale layout rhythm">
+        <div class="pg-card__stage" style="background:var(--nx-surface);align-items:flex-start">
+          <div class="pg-col" style="width:100%">
+            <div class="pg-row" style="align-items:flex-end;gap:7px">
+              <div style="width:4px;height:20px;background:var(--nx-brand-200);border-radius:2px"></div>
+              <div style="width:8px;height:28px;background:var(--nx-brand-300);border-radius:2px"></div>
+              <div style="width:12px;height:36px;background:var(--nx-brand-400);border-radius:3px"></div>
+              <div style="width:16px;height:44px;background:var(--nx-brand-500);border-radius:3px"></div>
+              <div style="width:24px;height:52px;background:var(--nx-brand-600);border-radius:4px"></div>
+              <div style="width:32px;height:60px;background:var(--nx-brand-700);border-radius:4px"></div>
+              <div style="width:48px;height:68px;background:var(--nx-brand-800);border-radius:5px"></div>
+            </div>
+            <p class="nx-mono nx-muted" style="font-size:11px">4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 80</p>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Spacing</p>
+        <p class="pg-card__desc">A 4px base scale. Every gap, pad and inset resolves to one of these steps.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="radius corners rounding">
+        <div class="pg-card__stage" style="background:var(--nx-surface)">
+          <div class="pg-row" style="gap:12px;align-items:flex-end">
+            <div class="pg-state"><div style="width:52px;height:52px;background:var(--nx-brand-100);border:1px solid var(--nx-brand-200);border-radius:4px"></div><span class="pg-state__k">xs 4</span></div>
+            <div class="pg-state"><div style="width:52px;height:52px;background:var(--nx-brand-100);border:1px solid var(--nx-brand-200);border-radius:8px"></div><span class="pg-state__k">md 8</span></div>
+            <div class="pg-state"><div style="width:52px;height:52px;background:var(--nx-brand-100);border:1px solid var(--nx-brand-200);border-radius:10px"></div><span class="pg-state__k">ctrl 10</span></div>
+            <div class="pg-state"><div style="width:52px;height:52px;background:var(--nx-brand-100);border:1px solid var(--nx-brand-200);border-radius:16px"></div><span class="pg-state__k">xl 16</span></div>
+            <div class="pg-state"><div style="width:52px;height:52px;background:var(--nx-brand-100);border:1px solid var(--nx-brand-200);border-radius:28px"></div><span class="pg-state__k">card 28</span></div>
+            <div class="pg-state"><div style="width:52px;height:52px;background:var(--nx-brand-100);border:1px solid var(--nx-brand-200);border-radius:9999px"></div><span class="pg-state__k">full</span></div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Radius</p>
+        <p class="pg-card__desc">Controls use 10px, cards 16–28px. Matching the BoardUI geometry keeps the UI soft without looking round.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="shadow elevation depth">
+        <div class="pg-card__stage" style="background:var(--nx-surface)">
+          <div class="pg-row" style="gap:16px">
+            <div class="pg-state"><div style="width:58px;height:44px;background:var(--nx-surface);border:1px solid var(--nx-border);border-radius:10px;box-shadow:var(--nx-shadow-xs)"></div><span class="pg-state__k">xs</span></div>
+            <div class="pg-state"><div style="width:58px;height:44px;background:var(--nx-surface);border:1px solid var(--nx-border);border-radius:10px;box-shadow:var(--nx-shadow-sm)"></div><span class="pg-state__k">sm</span></div>
+            <div class="pg-state"><div style="width:58px;height:44px;background:var(--nx-surface);border:1px solid var(--nx-border);border-radius:10px;box-shadow:var(--nx-shadow-md)"></div><span class="pg-state__k">md</span></div>
+            <div class="pg-state"><div style="width:58px;height:44px;background:var(--nx-surface);border:1px solid var(--nx-border);border-radius:10px;box-shadow:var(--nx-shadow-lg)"></div><span class="pg-state__k">lg</span></div>
+            <div class="pg-state"><div style="width:58px;height:44px;background:var(--nx-surface);border:1px solid var(--nx-border);border-radius:10px;box-shadow:var(--nx-shadow-xl)"></div><span class="pg-state__k">xl</span></div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Elevation</p>
+        <p class="pg-card__desc">Five steps, deliberately restrained. xs for resting controls, lg and xl reserved for overlays.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="motion easing duration animation">
+        <div class="pg-card__stage" style="background:var(--nx-surface);align-items:flex-start">
+          <div class="pg-col" style="width:100%;gap:11px">
+            <div><p class="pg-state__k" style="margin-bottom:5px">ease · cubic-bezier(.16,1,.3,1)</p><div style="height:5px;background:var(--nx-bg-emphasis);border-radius:3px;overflow:hidden"><div class="mo" style="height:100%;width:36%;background:var(--nx-primary);border-radius:3px"></div></div></div>
+            <div><p class="pg-state__k" style="margin-bottom:5px">ease-spring · overshoot</p><div style="height:5px;background:var(--nx-bg-emphasis);border-radius:3px;overflow:hidden"><div class="mo mo--s" style="height:100%;width:36%;background:var(--nx-success);border-radius:3px"></div></div></div>
+            <p class="nx-mono nx-muted" style="font-size:11px">80 · 120 · 160 · 220 · 380 ms</p>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Motion</p>
+        <p class="pg-card__desc">Five durations and four easings. Everything collapses to 0ms under prefers-reduced-motion.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pg-sec" id="actions">
+    <div class="pg-sec__head"><h2>Actions</h2><span class="nx-badge nx-badge--sm">4</span></div>
+    <p class="pg-sec__desc">Everything the user can press.</p>
+    <div class="pg-grid pg-grid--wide">
+
+      <article class="pg-card" data-name="button primary secondary ghost danger soft link">
+        <div class="pg-card__stage" style="align-items:flex-start">
+          <div class="pg-states">
+            <div class="pg-state"><span class="pg-state__k">default</span><button class="nx-btn nx-btn--primary">Primary</button></div>
+            <div class="pg-state"><span class="pg-state__k">hover</span><button class="nx-btn nx-btn--primary sim-hover">Primary</button></div>
+            <div class="pg-state"><span class="pg-state__k">active</span><button class="nx-btn nx-btn--primary sim-active">Primary</button></div>
+            <div class="pg-state"><span class="pg-state__k">focus</span><button class="nx-btn nx-btn--primary sim-focus">Primary</button></div>
+            <div class="pg-state"><span class="pg-state__k">loading</span><button class="nx-btn nx-btn--primary nx-btn--loading">Primary</button></div>
+            <div class="pg-state"><span class="pg-state__k">disabled</span><button class="nx-btn nx-btn--primary" disabled>Primary</button></div>
+          </div>
+          <hr class="nx-divider">
+          <div class="pg-states">
+            <div class="pg-state"><span class="pg-state__k">secondary</span><button class="nx-btn nx-btn--secondary">Secondary</button></div>
+            <div class="pg-state"><span class="pg-state__k">hover</span><button class="nx-btn nx-btn--secondary sim-hover">Secondary</button></div>
+            <div class="pg-state"><span class="pg-state__k">disabled</span><button class="nx-btn nx-btn--secondary" disabled>Secondary</button></div>
+            <div class="pg-state"><span class="pg-state__k">ghost</span><button class="nx-btn nx-btn--ghost">Ghost</button></div>
+            <div class="pg-state"><span class="pg-state__k">soft</span><button class="nx-btn nx-btn--soft">Soft</button></div>
+            <div class="pg-state"><span class="pg-state__k">danger</span><button class="nx-btn nx-btn--danger">Delete</button></div>
+            <div class="pg-state"><span class="pg-state__k">link</span><button class="nx-btn nx-btn--link">Learn more</button></div>
+          </div>
+          <hr class="nx-divider">
+          <div class="pg-states" style="align-items:flex-end">
+            <div class="pg-state"><span class="pg-state__k">sm 32</span><button class="nx-btn nx-btn--primary nx-btn--sm">Small</button></div>
+            <div class="pg-state"><span class="pg-state__k">md 36</span><button class="nx-btn nx-btn--primary">Medium</button></div>
+            <div class="pg-state"><span class="pg-state__k">lg 40</span><button class="nx-btn nx-btn--primary nx-btn--lg">Large</button></div>
+            <div class="pg-state"><span class="pg-state__k">with icon</span><button class="nx-btn nx-btn--secondary"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add block</button></div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Button</p>
+        <p class="pg-card__desc">Seven variants, three sizes, six states. Disabled drops the shadow rather than lowering opacity, so labels stay legible.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="icon button square action">
+        <div class="pg-card__stage">
+          <div class="pg-states">
+            <div class="pg-state"><span class="pg-state__k">ghost</span><button class="nx-iconbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="12" r="1.6"/></svg></button></div>
+            <div class="pg-state"><span class="pg-state__k">hover</span><button class="nx-iconbtn sim-hover"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="12" r="1.6"/></svg></button></div>
+            <div class="pg-state"><span class="pg-state__k">bordered</span><button class="nx-iconbtn nx-iconbtn--bordered"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
+            <div class="pg-state"><span class="pg-state__k">focus</span><button class="nx-iconbtn nx-iconbtn--bordered sim-focus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
+            <div class="pg-state"><span class="pg-state__k">disabled</span><button class="nx-iconbtn nx-iconbtn--bordered" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div>
+            <div class="pg-state"><span class="pg-state__k">sizes</span><div class="pg-row" style="gap:5px"><button class="nx-iconbtn nx-iconbtn--bordered nx-iconbtn--sm"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button><button class="nx-iconbtn nx-iconbtn--bordered"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button><button class="nx-iconbtn nx-iconbtn--bordered nx-iconbtn--lg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Icon Button</p>
+        <p class="pg-card__desc">Square action, icon only. Always needs an aria-label — every example here has one.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="button group segmented fused row toggle">
+        <div class="pg-card__stage">
+          <div class="pg-state"><span class="pg-state__k">button group</span>
+            <div class="nx-btngroup">
+              <button class="nx-btn nx-btn--secondary" aria-pressed="true">Day</button>
+              <button class="nx-btn nx-btn--secondary">Week</button>
+              <button class="nx-btn nx-btn--secondary">Month</button>
+            </div>
+          </div>
+          <div class="pg-state"><span class="pg-state__k">segmented</span>
+            <div class="nx-segmented" role="tablist">
+              <button class="nx-segmented__item" aria-selected="true">Weekly</button>
+              <button class="nx-segmented__item">Monthly</button>
+              <button class="nx-segmented__item">Yearly</button>
+            </div>
+          </div>
+          <div class="pg-state"><span class="pg-state__k">disabled item</span>
+            <div class="nx-segmented">
+              <button class="nx-segmented__item" aria-selected="true">Grid</button>
+              <button class="nx-segmented__item">List</button>
+              <button class="nx-segmented__item" disabled>Kanban</button>
+            </div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Button Group &amp; Segmented</p>
+        <p class="pg-card__desc">Fused row for actions, sliding pill for exclusive choice. Selection is carried by aria-selected, not a class.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="link button social sign in provider">
+        <div class="pg-card__stage">
+          <div class="pg-col" style="width:100%;max-width:260px">
+            <button class="nx-btn nx-btn--secondary nx-btn--block"><svg width="15" height="15" viewBox="0 0 24 24"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v4h5.6a4.8 4.8 0 0 1-2 3.1v2.6h3.2c1.9-1.7 3.2-4.3 3.2-7.7Z"/><path fill="#34A853" d="M12 23c2.7 0 5-.9 6.7-2.4l-3.2-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.2H2.9v2.7A10 10 0 0 0 12 23Z"/><path fill="#FBBC05" d="M6.2 14.8a6 6 0 0 1 0-3.8V8.3H2.9a10 10 0 0 0 0 9l3.3-2.5Z"/><path fill="#EA4335" d="M12 5.8c1.5 0 2.9.5 3.9 1.5l2.9-2.9A10 10 0 0 0 2.9 8.3l3.3 2.6C7 8.5 9.3 5.8 12 5.8Z"/></svg>Continue with Google</button>
+            <button class="nx-btn nx-btn--secondary nx-btn--block"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .3.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg>Continue with GitHub</button>
+            <div class="nx-divider--label">or</div>
+            <button class="nx-btn nx-btn--primary nx-btn--block">Sign in</button>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Social &amp; Block Button</p>
+        <p class="pg-card__desc">Provider buttons keep brand marks in full colour on the neutral secondary surface.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pg-sec" id="forms">
+    <div class="pg-sec__head"><h2>Forms</h2><span class="nx-badge nx-badge--sm">8</span></div>
+    <p class="pg-sec__desc">Inputs and the states they move through.</p>
+    <div class="pg-grid pg-grid--wide">
+
+      <article class="pg-card" data-name="input text field validation error focus disabled readonly">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="pg-col">
+            <div class="nx-field"><label class="nx-label">Default</label><input class="nx-input" placeholder="you@posimyth.com"></div>
+            <div class="nx-field"><label class="nx-label">Hover</label><input class="nx-input sim-hover" placeholder="you@posimyth.com"></div>
+            <div class="nx-field"><label class="nx-label">Focus</label><input class="nx-input sim-focus" value="kishan@posimyth.com"></div>
+            <div class="nx-field"><label class="nx-label">Error <span class="nx-label__req">*</span></label><input class="nx-input nx-input--error" value="not-an-email"><span class="nx-error"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/></svg>Enter a valid email address</span></div>
+            <div class="nx-field"><label class="nx-label">Disabled</label><input class="nx-input" value="Locked value" disabled></div>
+            <div class="nx-field"><label class="nx-label">Read only</label><input class="nx-input" value="wp-content/plugins" readonly></div>
+            <div class="nx-field"><label class="nx-label">With icon</label>
+              <div class="nx-inputwrap"><span class="nx-inputwrap__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg></span><input class="nx-input" placeholder="Search blocks…"></div>
+            </div>
+            <div class="nx-field"><label class="nx-label">With addon</label>
+              <div class="nx-inputgroup"><span class="nx-inputgroup__addon">https://</span><input class="nx-input" value="nexterwp.com"></div>
+            </div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Input</p>
+        <p class="pg-card__desc">Placeholder uses neutral-500, not 400 — 400 measures 2.52:1 on white and fails AA.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="textarea multiline character count select dropdown">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="pg-col">
+            <div class="nx-field"><label class="nx-label">Description</label>
+              <textarea class="nx-input nx-textarea" placeholder="Describe what this block does…"></textarea>
+              <span class="nx-textarea-count">0 / 120</span>
+            </div>
+            <div class="nx-field"><label class="nx-label">Select</label>
+              <select class="nx-select"><option>Gutenberg</option><option>Elementor</option><option>Both</option></select>
+            </div>
+            <div class="nx-field"><label class="nx-label">Select — focus</label>
+              <select class="nx-select sim-focus"><option>Gutenberg</option></select>
+            </div>
+            <div class="nx-field"><label class="nx-label">Select — disabled</label>
+              <select class="nx-select" disabled><option>Unavailable</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Textarea &amp; Select</p>
+        <p class="pg-card__desc">Textarea grows vertically only. Select carries its own chevron as an inline SVG so it needs no wrapper.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="checkbox radio indeterminate card variant">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="pg-states">
+            <div class="pg-state"><span class="pg-state__k">unchecked</span><label class="nx-check"><input type="checkbox"><span class="nx-check__box"></span>Enable</label></div>
+            <div class="pg-state"><span class="pg-state__k">checked</span><label class="nx-check"><input type="checkbox" checked><span class="nx-check__box"></span>Enable</label></div>
+            <div class="pg-state"><span class="pg-state__k">indeterminate</span><label class="nx-check"><input type="checkbox" class="ind"><span class="nx-check__box"></span>Some</label></div>
+            <div class="pg-state"><span class="pg-state__k">disabled</span><label class="nx-check"><input type="checkbox" disabled><span class="nx-check__box"></span>Locked</label></div>
+            <div class="pg-state"><span class="pg-state__k">disabled + on</span><label class="nx-check"><input type="checkbox" checked disabled><span class="nx-check__box"></span>Locked</label></div>
+          </div>
+          <hr class="nx-divider">
+          <div class="pg-states">
+            <div class="pg-state"><span class="pg-state__k">radio off</span><label class="nx-check nx-check--radio"><input type="radio" name="d1"><span class="nx-check__box"></span>Weekly</label></div>
+            <div class="pg-state"><span class="pg-state__k">radio on</span><label class="nx-check nx-check--radio"><input type="radio" name="d1" checked><span class="nx-check__box"></span>Monthly</label></div>
+            <div class="pg-state"><span class="pg-state__k">disabled</span><label class="nx-check nx-check--radio"><input type="radio" name="d2" disabled><span class="nx-check__box"></span>Yearly</label></div>
+          </div>
+          <hr class="nx-divider">
+          <div class="pg-col">
+            <span class="pg-state__k">card variant</span>
+            <label class="nx-check-card"><input type="checkbox" checked hidden><span class="nx-check__box" style="margin-top:2px"></span><span><strong style="font-size:13px">Performance mode</strong><br><span class="nx-caption">Defer unused block CSS until it is needed.</span></span></label>
+            <label class="nx-check-card"><input type="checkbox" hidden><span class="nx-check__box" style="margin-top:2px"></span><span><strong style="font-size:13px">Debug logging</strong><br><span class="nx-caption">Write verbose output to debug.log.</span></span></label>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Checkbox &amp; Radio</p>
+        <p class="pg-card__desc">Tick is a clip-path, so it scales and inherits colour. Card variant lights its border when selected.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="switch toggle slider range">
+        <div class="pg-card__stage">
+          <div class="pg-states">
+            <div class="pg-state"><span class="pg-state__k">off</span><label class="nx-switch"><input type="checkbox"><span class="nx-switch__track"></span></label></div>
+            <div class="pg-state"><span class="pg-state__k">on</span><label class="nx-switch"><input type="checkbox" checked><span class="nx-switch__track"></span></label></div>
+            <div class="pg-state"><span class="pg-state__k">disabled</span><label class="nx-switch"><input type="checkbox" disabled><span class="nx-switch__track"></span></label></div>
+            <div class="pg-state"><span class="pg-state__k">disabled on</span><label class="nx-switch"><input type="checkbox" checked disabled><span class="nx-switch__track"></span></label></div>
+            <div class="pg-state"><span class="pg-state__k">small</span><label class="nx-switch nx-switch--sm"><input type="checkbox" checked><span class="nx-switch__track"></span></label></div>
+            <div class="pg-state"><span class="pg-state__k">with label</span><label class="nx-switch"><input type="checkbox" checked><span class="nx-switch__track"></span><span style="font-size:13px">Lazy load</span></label></div>
+          </div>
+          <hr class="nx-divider">
+          <div class="pg-col" style="width:100%">
+            <div class="pg-state" style="width:100%"><span class="pg-state__k">slider — 62</span><input class="nx-slider" type="range" value="62"></div>
+            <div class="pg-state" style="width:100%"><span class="pg-state__k">disabled</span><input class="nx-slider" type="range" value="30" disabled></div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Switch &amp; Slider</p>
+        <p class="pg-card__desc">Switch thumb travels on a spring curve; the whole thing flattens under reduced-motion.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="otp one time code verification">
+        <div class="pg-card__stage">
+          <div class="pg-col">
+            <div class="pg-state"><span class="pg-state__k">empty</span>
+              <div class="nx-otp"><input class="nx-otp__cell" maxlength="1"><input class="nx-otp__cell" maxlength="1"><input class="nx-otp__cell" maxlength="1"><input class="nx-otp__cell" maxlength="1"></div>
+            </div>
+            <div class="pg-state"><span class="pg-state__k">focus on first</span>
+              <div class="nx-otp"><input class="nx-otp__cell sim-focus" maxlength="1" value="4"><input class="nx-otp__cell" maxlength="1"><input class="nx-otp__cell" maxlength="1"><input class="nx-otp__cell" maxlength="1"></div>
+            </div>
+            <div class="pg-state"><span class="pg-state__k">verified</span>
+              <div class="nx-otp nx-otp--filled"><input class="nx-otp__cell" maxlength="1" value="4"><input class="nx-otp__cell" maxlength="1" value="8"><input class="nx-otp__cell" maxlength="1" value="2"><input class="nx-otp__cell" maxlength="1" value="6"></div>
+              <span class="nx-error" style="color:var(--nx-success-text)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m20 6-11 11-5-5"/></svg>Code verified</span>
+            </div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Input OTP</p>
+        <p class="pg-card__desc">Tabular numerals keep the digits from shifting as they are typed.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="file upload drag drop progress">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="pg-col">
+            <label class="nx-upload">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <strong style="font-size:13px;color:var(--nx-text)">Drag and drop to upload</strong>
+              <span class="nx-caption">PDF, JPG, PNG, XLSX — max 8 MB</span>
+            </label>
+            <div class="nx-upload__file">
+              <span class="nx-avatar nx-avatar--sm nx-avatar--square nx-avatar--brand" aria-hidden="true">PDF</span>
+              <span style="flex:1;min-width:0">
+                <strong style="font-size:12.5px;display:block">nexter-spec.pdf</strong>
+                <span class="nx-progress" style="margin-top:5px"><span class="nx-progress__bar" style="width:68%"></span></span>
+              </span>
+              <span class="nx-caption">68%</span>
+            </div>
+            <div class="nx-upload__file" style="border-color:var(--nx-danger-border);background:var(--nx-danger-subtle)">
+              <span class="nx-dot nx-dot--danger"></span>
+              <span style="flex:1"><strong style="font-size:12.5px">huge-export.zip</strong><br><span class="nx-caption" style="color:var(--nx-danger-text)">Exceeds the 8 MB limit</span></span>
+              <button class="nx-iconbtn nx-iconbtn--sm" aria-label="Remove file"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">File Upload</p>
+        <p class="pg-card__desc">Idle, uploading and rejected. The dropzone lights up on hover and on dragover alike.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pg-sec" id="display">
+    <div class="pg-sec__head"><h2>Data display</h2><span class="nx-badge nx-badge--sm">5</span></div>
+    <p class="pg-sec__desc">Showing state and content at rest.</p>
+    <div class="pg-grid pg-grid--wide">
+
+      <article class="pg-card" data-name="badge tag chip status label pill">
+        <div class="pg-card__stage" style="align-items:flex-start">
+          <div class="pg-state" style="width:100%"><span class="pg-state__k">semantic</span>
+            <div class="pg-row"><span class="nx-badge">Neutral</span><span class="nx-badge nx-badge--primary">Primary</span><span class="nx-badge nx-badge--success">Active</span><span class="nx-badge nx-badge--warning">Pending</span><span class="nx-badge nx-badge--danger">Failed</span><span class="nx-badge nx-badge--info">Info</span></div>
+          </div>
+          <div class="pg-state" style="width:100%"><span class="pg-state__k">style + size</span>
+            <div class="pg-row"><span class="nx-badge nx-badge--solid">Solid</span><span class="nx-badge nx-badge--outline">Outline</span><span class="nx-badge nx-badge--square">Square</span><span class="nx-badge nx-badge--sm">sm</span><span class="nx-badge">md</span><span class="nx-badge nx-badge--lg">lg</span></div>
+          </div>
+          <div class="pg-state" style="width:100%"><span class="pg-state__k">with status dot</span>
+            <div class="pg-row"><span class="nx-badge nx-badge--success"><span class="nx-dot nx-dot--success"></span>Live</span><span class="nx-badge nx-badge--warning"><span class="nx-dot nx-dot--warning"></span>Draft</span><span class="nx-badge"><span class="nx-dot"></span>Archived</span><span class="nx-badge nx-badge--primary"><span class="nx-dot nx-dot--primary nx-dot--pulse"></span>Syncing</span></div>
+          </div>
+          <div class="pg-state" style="width:100%"><span class="pg-state__k">chip — removable</span>
+            <div class="pg-row"><span class="nx-chip">Gutenberg<button class="nx-chip__x" aria-label="Remove">×</button></span><span class="nx-chip nx-chip--selected">Elementor<button class="nx-chip__x" aria-label="Remove">×</button></span><span class="nx-chip">WooCommerce<button class="nx-chip__x" aria-label="Remove">×</button></span></div>
+          </div>
+          <div class="pg-state" style="width:100%"><span class="pg-state__k">keyboard</span>
+            <div class="pg-row"><kbd class="nx-kbd">⌘</kbd><kbd class="nx-kbd">K</kbd><span class="nx-caption">then</span><kbd class="nx-kbd">Esc</kbd></div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Badge, Chip &amp; Kbd</p>
+        <p class="pg-card__desc">Subtle fills throughout — solid is reserved for the one thing that must win attention.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="avatar user photo initials fallback group status">
+        <div class="pg-card__stage">
+          <div class="pg-states" style="align-items:flex-end">
+            <div class="pg-state"><span class="pg-state__k">xs</span><span class="nx-avatar nx-avatar--xs nx-avatar--brand">K</span></div>
+            <div class="pg-state"><span class="pg-state__k">sm</span><span class="nx-avatar nx-avatar--sm nx-avatar--brand">KP</span></div>
+            <div class="pg-state"><span class="pg-state__k">md</span><span class="nx-avatar nx-avatar--brand">KP</span></div>
+            <div class="pg-state"><span class="pg-state__k">lg</span><span class="nx-avatar nx-avatar--lg nx-avatar--brand">KP</span></div>
+            <div class="pg-state"><span class="pg-state__k">xl</span><span class="nx-avatar nx-avatar--xl nx-avatar--brand">KP</span></div>
+            <div class="pg-state"><span class="pg-state__k">square</span><span class="nx-avatar nx-avatar--lg nx-avatar--square">NX</span></div>
+          </div>
+          <hr class="nx-divider">
+          <div class="pg-states" style="align-items:flex-end">
+            <div class="pg-state"><span class="pg-state__k">online</span><span class="nx-avatar nx-avatar--brand">KP<span class="nx-avatar__status"></span></span></div>
+            <div class="pg-state"><span class="pg-state__k">away</span><span class="nx-avatar">SR<span class="nx-avatar__status" style="background:var(--nx-warning)"></span></span></div>
+            <div class="pg-state"><span class="pg-state__k">offline</span><span class="nx-avatar">LP<span class="nx-avatar__status" style="background:var(--nx-neutral-400)"></span></span></div>
+            <div class="pg-state"><span class="pg-state__k">group</span>
+              <span class="nx-avatar-group"><span class="nx-avatar nx-avatar--sm nx-avatar--brand">KP</span><span class="nx-avatar nx-avatar--sm">SR</span><span class="nx-avatar nx-avatar--sm">LP</span><span class="nx-avatar nx-avatar--sm">+6</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Avatar</p>
+        <p class="pg-card__desc">Five sizes, initials fallback, presence dot, and an overlapping group with an overflow count.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="stat card metric kpi number delta">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="nx-card"><div class="nx-card__body nx-stat">
+              <span class="nx-stat__label">Total blocks</span><span class="nx-stat__value">90</span>
+              <span class="nx-stat__delta nx-stat__delta--up"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>+14.8%</span>
+            </div></div>
+            <div class="nx-card"><div class="nx-card__body nx-stat">
+              <span class="nx-stat__label">Load time</span><span class="nx-stat__value">1.2<span style="font-size:15px;color:var(--nx-text-muted)">s</span></span>
+              <span class="nx-stat__delta nx-stat__delta--down"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>-3.2%</span>
+            </div></div>
+          </div>
+          <div class="nx-card"><div class="nx-card__header"><strong style="font-size:13px">Card with header</strong><span class="nx-badge nx-badge--success nx-badge--sm">Active</span></div>
+            <div class="nx-card__body"><p class="nx-caption" style="margin:0">Body content sits on the raised surface with a 16px inset.</p></div>
+            <div class="nx-card__footer"><span class="nx-caption">Footer sits on the subtle wash.</span></div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Card &amp; Stat</p>
+        <p class="pg-card__desc">Header / body / footer slots. Delta colour comes from the semantic success and danger text tokens.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="table data grid sortable rows header">
+        <div class="pg-card__stage" style="align-items:stretch;padding:14px">
+          <div class="nx-card" style="border-radius:var(--nx-radius-lg)">
+            <table class="nx-table">
+              <thead><tr><th><span class="nx-table__sort">Name <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6-6 6 6M6 15l6 6 6-6"/></svg></span></th><th>Role</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><span class="pg-row" style="gap:8px"><span class="nx-avatar nx-avatar--sm nx-avatar--brand">OR</span>Olivia Rhye</span></td><td class="nx-muted">Product Designer</td><td><span class="nx-badge nx-badge--success nx-badge--sm">Active</span></td></tr>
+                <tr><td><span class="pg-row" style="gap:8px"><span class="nx-avatar nx-avatar--sm">PB</span>Phoenix Baker</span></td><td class="nx-muted">Engineer</td><td><span class="nx-badge nx-badge--success nx-badge--sm">Active</span></td></tr>
+                <tr><td><span class="pg-row" style="gap:8px"><span class="nx-avatar nx-avatar--sm">LS</span>Lana Steiner</span></td><td class="nx-muted">Design Lead</td><td><span class="nx-badge nx-badge--warning nx-badge--sm">Invited</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Table</p>
+        <p class="pg-card__desc">Sortable header on the subtle wash, hairline row rules, and a row hover that does not fight the badges.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="skeleton loading placeholder shimmer">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="pg-row" style="gap:10px;align-items:center">
+            <div class="nx-skeleton nx-skeleton--circle" style="width:36px;height:36px"></div>
+            <div style="flex:1"><div class="nx-skeleton nx-skeleton--text" style="width:45%"></div><div class="nx-skeleton nx-skeleton--text" style="width:70%;margin-top:7px"></div></div>
+          </div>
+          <div class="nx-skeleton" style="height:70px;border-radius:var(--nx-radius-lg)"></div>
+          <div class="pg-row" style="gap:7px"><div class="nx-skeleton" style="width:64px;height:28px;border-radius:var(--nx-radius-ctrl)"></div><div class="nx-skeleton" style="width:64px;height:28px;border-radius:var(--nx-radius-ctrl)"></div></div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Skeleton</p>
+        <p class="pg-card__desc">Shimmer runs on a 1.4s loop and stops entirely under prefers-reduced-motion.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pg-sec" id="navigation">
+    <div class="pg-sec__head"><h2>Navigation</h2><span class="nx-badge nx-badge--sm">4</span></div>
+    <p class="pg-sec__desc">Moving between places and steps.</p>
+    <div class="pg-grid pg-grid--wide">
+
+      <article class="pg-card" data-name="tabs underline pill navigation">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="pg-state" style="width:100%"><span class="pg-state__k">underline</span>
+            <div class="nx-tabs" style="width:100%" role="tablist">
+              <button class="nx-tabs__item" aria-selected="true">Components <span class="nx-badge nx-badge--sm">48</span></button>
+              <button class="nx-tabs__item">Blocks <span class="nx-badge nx-badge--sm">6</span></button>
+              <button class="nx-tabs__item">Charts</button>
+              <button class="nx-tabs__item" disabled>Pro</button>
+            </div>
+          </div>
+          <div class="pg-state" style="width:100%"><span class="pg-state__k">pill</span>
+            <div class="nx-tabs nx-tabs--pill" role="tablist">
+              <button class="nx-tabs__item" aria-selected="true">All</button>
+              <button class="nx-tabs__item">Essential</button>
+              <button class="nx-tabs__item">Creative</button>
+            </div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Tabs</p>
+        <p class="pg-card__desc">Underline for page-level sections, pill for filtering within a view.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="breadcrumb pagination path trail pages">
+        <div class="pg-card__stage" style="align-items:flex-start">
+          <div class="pg-state" style="width:100%"><span class="pg-state__k">breadcrumb</span>
+            <nav class="nx-crumbs"><a class="nx-crumbs__item" href="#">Dashboard</a><span class="nx-crumbs__sep">/</span><a class="nx-crumbs__item" href="#">Blocks</a><span class="nx-crumbs__sep">/</span><span class="nx-crumbs__item" aria-current="page">Accordion</span></nav>
+          </div>
+          <hr class="nx-divider" style="width:100%">
+          <div class="pg-state" style="width:100%"><span class="pg-state__k">pagination</span>
+            <nav class="nx-pagination">
+              <button class="nx-pagination__item" disabled>←</button>
+              <button class="nx-pagination__item" aria-current="page">1</button>
+              <button class="nx-pagination__item">2</button>
+              <button class="nx-pagination__item">3</button>
+              <span class="nx-pagination__gap">…</span>
+              <button class="nx-pagination__item">10</button>
+              <button class="nx-pagination__item">→</button>
+            </nav>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Breadcrumb &amp; Pagination</p>
+        <p class="pg-card__desc">Current page is marked with aria-current, so assistive tech and the styling agree.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="stepper progress steps wizard">
+        <div class="pg-card__stage">
+          <div class="nx-stepper">
+            <span class="nx-stepper__step nx-stepper__step--done"><span class="nx-stepper__dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m20 6-11 11-5-5"/></svg></span></span>
+            <span class="nx-stepper__bar nx-stepper__bar--done"></span>
+            <span class="nx-stepper__step nx-stepper__step--done"><span class="nx-stepper__dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m20 6-11 11-5-5"/></svg></span></span>
+            <span class="nx-stepper__bar"></span>
+            <span class="nx-stepper__step nx-stepper__step--active"><span class="nx-stepper__dot">3</span></span>
+            <span class="nx-stepper__bar"></span>
+            <span class="nx-stepper__step"><span class="nx-stepper__dot">4</span></span>
+          </div>
+          <p class="nx-caption" style="text-align:center">Step 3 of 4 — Configure blocks</p>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Stepper</p>
+        <p class="pg-card__desc">Done, active and upcoming. The active dot carries the focus ring so it reads as the live step.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="accordion collapsible expand disclosure">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="nx-accordion">
+            <div class="nx-accordion__item">
+              <button class="nx-accordion__trigger" aria-expanded="true">How does licensing work?<svg class="nx-accordion__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="nx-accordion__panel">One licence key activates both Nexter Blocks Pro and Nexter Extensions Pro on the same site.</div>
+            </div>
+            <div class="nx-accordion__item">
+              <button class="nx-accordion__trigger" aria-expanded="false">Can I use it with Elementor?<svg class="nx-accordion__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            </div>
+            <div class="nx-accordion__item">
+              <button class="nx-accordion__trigger" aria-expanded="false">Where is the changelog?<svg class="nx-accordion__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Accordion</p>
+        <p class="pg-card__desc">Chevron rotation is driven off aria-expanded, so the only state lives in the attribute.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pg-sec" id="feedback">
+    <div class="pg-sec__head"><h2>Feedback</h2><span class="nx-badge nx-badge--sm">4</span></div>
+    <p class="pg-sec__desc">Telling the user what happened.</p>
+    <div class="pg-grid pg-grid--wide">
+
+      <article class="pg-card" data-name="alert notice info success warning error inline">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="nx-alert nx-alert--info"><svg class="nx-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01" stroke-linecap="round"/></svg><div><p class="nx-alert__title">Two new blocks</p><p class="nx-alert__body">Carousel and Input OTP are installable today.</p></div></div>
+          <div class="nx-alert nx-alert--success"><svg class="nx-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m20 6-11 11-5-5"/></svg><div><p class="nx-alert__title">Settings saved</p><p class="nx-alert__body">Your block defaults were updated.</p></div></div>
+          <div class="nx-alert nx-alert--warning"><svg class="nx-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17v.01"/></svg><div><p class="nx-alert__title">Rebuild required</p><p class="nx-alert__body">Changes in src/ are not in build/ yet.</p></div></div>
+          <div class="nx-alert nx-alert--danger"><svg class="nx-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg><div><p class="nx-alert__title">Activation failed</p><p class="nx-alert__body">Nexter Extension must be active first.</p></div></div>
+          <hr class="nx-divider">
+          <div class="nx-banner nx-banner--gradient"><span class="nx-dot" style="background:#fff"></span><span style="flex:1">Nexter Blocks 10.0 is available.</span><button class="nx-btn nx-btn--sm" style="background:rgb(255 255 255 / .18);color:#fff">Update</button></div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Alert &amp; Banner</p>
+        <p class="pg-card__desc">Four semantic tones plus a gradient banner for product news. Icon colour tracks the tone.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="toast notification snackbar message">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="nx-toast">
+            <span class="nx-avatar nx-avatar--sm" style="background:var(--nx-success-subtle);color:var(--nx-success-text)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m20 6-11 11-5-5"/></svg></span>
+            <div style="flex:1;min-width:0"><p class="nx-toast__title">Deployment finished</p><p class="nx-caption" style="margin-top:2px">nexterwp.com is live on production.</p></div>
+            <span class="nx-toast__time">2m</span>
+          </div>
+          <div class="nx-toast">
+            <span class="nx-avatar nx-avatar--sm nx-avatar--brand">KP</span>
+            <div style="flex:1;min-width:0"><p class="nx-toast__title">Kishan commented</p><p class="nx-caption" style="margin-top:2px">“Can we ship the token layer first?”</p>
+              <div class="pg-row" style="margin-top:9px;gap:6px"><button class="nx-btn nx-btn--sm nx-btn--primary">Reply</button><button class="nx-btn nx-btn--sm nx-btn--ghost">Dismiss</button></div>
+            </div>
+          </div>
+          <div class="nx-toast" style="border-color:var(--nx-danger-border)">
+            <span class="nx-avatar nx-avatar--sm" style="background:var(--nx-danger-subtle);color:var(--nx-danger-text)">!</span>
+            <div style="flex:1"><p class="nx-toast__title">Build failed</p><p class="nx-caption" style="margin-top:2px">webpack exited with code 1.</p></div>
+            <button class="nx-iconbtn nx-iconbtn--sm" aria-label="Dismiss"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Toast</p>
+        <p class="pg-card__desc">Plain, actionable and destructive. Width is fixed at 360px so stacked toasts align.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="progress bar spinner loading ring percent">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="pg-col">
+            <div class="pg-state" style="width:100%"><span class="pg-state__k">determinate 68%</span><div class="nx-progress"><div class="nx-progress__bar" style="width:68%"></div></div></div>
+            <div class="pg-state" style="width:100%"><span class="pg-state__k">success</span><div class="nx-progress nx-progress--success"><div class="nx-progress__bar" style="width:100%"></div></div></div>
+            <div class="pg-state" style="width:100%"><span class="pg-state__k">danger — over quota</span><div class="nx-progress nx-progress--danger"><div class="nx-progress__bar" style="width:92%"></div></div></div>
+            <div class="pg-state" style="width:100%"><span class="pg-state__k">indeterminate</span><div class="nx-progress nx-progress--indeterminate"><div class="nx-progress__bar"></div></div></div>
+          </div>
+          <hr class="nx-divider">
+          <div class="pg-states" style="align-items:center">
+            <div class="pg-state"><span class="pg-state__k">sm</span><span class="nx-spinner nx-spinner--sm"></span></div>
+            <div class="pg-state"><span class="pg-state__k">md</span><span class="nx-spinner"></span></div>
+            <div class="pg-state"><span class="pg-state__k">lg</span><span class="nx-spinner nx-spinner--lg"></span></div>
+            <div class="pg-state"><span class="pg-state__k">ring 72%</span>
+              <svg class="nx-ring" width="42" height="42" viewBox="0 0 42 42"><circle class="nx-ring__track" cx="21" cy="21" r="17" fill="none" stroke-width="4"/><circle class="nx-ring__bar" cx="21" cy="21" r="17" fill="none" stroke-width="4" stroke-dasharray="106.8" stroke-dashoffset="29.9"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Progress &amp; Spinner</p>
+        <p class="pg-card__desc">Bar, ring and spinner. Indeterminate slides rather than filling, so it never implies a percentage.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="empty state no results placeholder">
+        <div class="pg-card__stage" style="align-items:stretch">
+          <div class="nx-card"><div class="nx-empty">
+            <span class="nx-empty__art"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg></span>
+            <strong style="font-size:14px">No blocks match “carousel”</strong>
+            <p class="nx-caption" style="max-width:34ch">Try a different search term, or clear the filter to see all 90 blocks.</p>
+            <div class="pg-row" style="margin-top:9px"><button class="nx-btn nx-btn--secondary nx-btn--sm">Clear filter</button><button class="nx-btn nx-btn--primary nx-btn--sm">Browse all</button></div>
+          </div></div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Empty State</p>
+        <p class="pg-card__desc">Always names the cause and offers the way out — never a bare “no results”.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pg-sec" id="overlays">
+    <div class="pg-sec__head"><h2>Overlays</h2><span class="nx-badge nx-badge--sm">4</span></div>
+    <p class="pg-sec__desc">Layers that sit above the page. Shown inline here rather than triggered.</p>
+    <div class="pg-grid pg-grid--wide">
+
+      <article class="pg-card" data-name="tooltip hint hover positioned">
+        <div class="pg-card__stage">
+          <div class="pg-states" style="gap:22px 26px;padding:6px 0">
+            <div class="pg-state"><span class="pg-state__k">top</span><span class="nx-tooltip nx-tooltip--top">Duplicate block</span></div>
+            <div class="pg-state"><span class="pg-state__k">bottom</span><span class="nx-tooltip nx-tooltip--bottom">Copy to clipboard</span></div>
+            <div class="pg-state"><span class="pg-state__k">left</span><span class="nx-tooltip nx-tooltip--left">Remove</span></div>
+            <div class="pg-state"><span class="pg-state__k">with kbd</span><span class="nx-tooltip nx-tooltip--top">Search <kbd class="nx-kbd" style="background:rgb(255 255 255 / .2);border-color:rgb(255 255 255 / .3);color:#fff;height:16px;min-width:16px;font-size:9px">⌘K</kbd></span></div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Tooltip</p>
+        <p class="pg-card__desc">Four placements with a rotated-square arrow that inherits the surface colour.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="dropdown menu actions list context">
+        <div class="pg-card__stage">
+          <div class="nx-menu" style="width:100%;max-width:230px">
+            <p class="nx-menu__label">Block actions</p>
+            <button class="nx-menu__item sim-hover"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Duplicate<kbd class="nx-kbd" style="margin-left:auto">⌘D</kbd></button>
+            <button class="nx-menu__item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Rename</button>
+            <button class="nx-menu__item" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Export (Pro)</button>
+            <hr class="nx-menu__sep">
+            <button class="nx-menu__item nx-menu__item--danger"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Delete block</button>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Dropdown Menu</p>
+        <p class="pg-card__desc">Group label, icons, shortcut hints, disabled and destructive items.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="modal dialog confirm overlay scrim">
+        <div class="pg-card__stage" style="position:relative;padding:20px">
+          <div class="nx-scrim" style="border-radius:0"></div>
+          <div class="nx-modal" style="position:relative;width:100%;max-width:330px;margin:0 auto">
+            <div class="nx-modal__header">
+              <span class="nx-avatar nx-avatar--square" style="background:var(--nx-danger-subtle);color:var(--nx-danger-text);margin-bottom:9px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span>
+              <p class="nx-heading" style="font-size:16px">Delete this block?</p>
+            </div>
+            <div class="nx-modal__body">This removes the block from 3 pages. Saved content using it will fall back to a placeholder.</div>
+            <div class="nx-modal__footer"><button class="nx-btn nx-btn--secondary nx-btn--sm">Cancel</button><button class="nx-btn nx-btn--danger nx-btn--sm">Delete</button></div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Modal</p>
+        <p class="pg-card__desc">Destructive confirm. The scrim is shown inline here; in use it covers the viewport.</p></div>
+      </article>
+
+      <article class="pg-card" data-name="popover drawer sheet panel side">
+        <div class="pg-card__stage" style="padding:0;overflow:hidden">
+          <div style="display:flex;height:220px;width:100%">
+            <div style="flex:1;padding:18px;display:flex;align-items:center;justify-content:center">
+              <div class="nx-popover" style="width:100%">
+                <p class="nx-heading" style="font-size:14px;margin-bottom:5px">Filter blocks</p>
+                <p class="nx-caption" style="margin-bottom:11px">Narrow the library by category.</p>
+                <label class="nx-check" style="margin-bottom:7px"><input type="checkbox" checked><span class="nx-check__box"></span>Essential</label>
+                <label class="nx-check"><input type="checkbox"><span class="nx-check__box"></span>Creative</label>
+              </div>
+            </div>
+            <div class="nx-drawer" style="width:180px">
+              <div style="padding:14px;border-bottom:1px solid var(--nx-border);display:flex;align-items:center;justify-content:space-between">
+                <strong style="font-size:13px">Settings</strong>
+                <button class="nx-iconbtn nx-iconbtn--sm" aria-label="Close panel"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+              </div>
+              <div style="padding:14px;display:flex;flex-direction:column;gap:11px">
+                <label class="nx-switch"><input type="checkbox" checked><span class="nx-switch__track"></span><span style="font-size:12.5px">Lazy load</span></label>
+                <label class="nx-switch"><input type="checkbox"><span class="nx-switch__track"></span><span style="font-size:12.5px">Minify CSS</span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pg-card__foot"><p class="pg-card__name">Popover &amp; Drawer</p>
+        <p class="pg-card__desc">Popover for a small focused task, drawer for a persistent side panel.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <div class="pg-empty-msg pg-hidden" id="noresult">No component matches that filter.</div>
+</main>
+
+<footer class="pg" style="padding-top:0">
+  <hr class="nx-divider" style="margin-bottom:18px">
+  <p class="nx-caption">Nexter Design System · tokens.css + components.css · brand #1717cc · Inter · geometry after BoardUI. Toggle dark mode from the header; filter with the search box.</p>
+</footer>
+
+<script>
+  // Theme toggle, persisted per viewer.
+  var root = document.documentElement, btn = document.getElementById('theme');
+  try { var saved = localStorage.getItem('nx-theme'); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('nx-theme', next); } catch (e) {}
+  });
+
+  // Indeterminate checkboxes cannot be set from markup.
+  document.querySelectorAll('input.ind').forEach(function (i) { i.indeterminate = true; });
+
+  // Filter the gallery by component name / keywords.
+  var q = document.getElementById('q'), none = document.getElementById('noresult');
+  q.addEventListener('input', function () {
+    var t = q.value.trim().toLowerCase(), hits = 0;
+    document.querySelectorAll('.pg-card').forEach(function (c) {
+      var hay = (c.dataset.name || '') + ' ' + c.querySelector('.pg-card__name').textContent.toLowerCase();
+      var ok = !t || hay.toLowerCase().indexOf(t) > -1;
+      c.classList.toggle('pg-hidden', !ok); if (ok) hits++;
+    });
+    document.querySelectorAll('.pg-sec').forEach(function (s) {
+      s.classList.toggle('pg-hidden', !s.querySelector('.pg-card:not(.pg-hidden)'));
+    });
+    none.classList.toggle('pg-hidden', hits > 0);
+  });
+</script>
+</body>
+</html>

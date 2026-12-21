@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexter Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="showroom.css">
+<style>
+  body { margin: 0; }
+  /* Showcase-only: statically render states that normally need a pointer.
+     These mirror the real rules in components.css, including the gradients. */
+  .sim-hover.nx-btn--primary::before, .sim-hover.nx-btn--danger::before { opacity: 1; }
+  .sim-active.nx-btn--primary  { background-image: var(--nx-grad-primary-active); transform: scale(.98); }
+  .sim-active.nx-btn--danger   { background-image: var(--nx-grad-danger-active); transform: scale(.98); }
+  .sim-hover.nx-btn--secondary { background-color: var(--nx-btn-sec-bg-hover); border-color: var(--nx-btn-sec-border-hover); }
+  .sim-active.nx-btn--secondary{ background-color: var(--nx-btn-sec-bg-active); border-color: var(--nx-btn-sec-border-active); transform: scale(.98); }
+  .sim-hover.nx-btn--ghost     { background-color: var(--nx-ghost-hover); }
+  .sim-active.nx-btn--ghost    { background-color: var(--nx-ghost-active); transform: scale(.98); }
+  .sim-focus.nx-btn            { --nx-btn-ring-offset-shadow: 0 0 0 2px var(--nx-btn-ring-offset); --nx-btn-ring-shadow: 0 0 0 4px var(--nx-btn-focus-ring);
+                                 box-shadow: 0 0 #0000, 0 0 #0000, var(--nx-btn-ring-offset-shadow), var(--nx-btn-ring-shadow), var(--nx-btn-shadow) !important; }
+  .sim-hover.nx-btn--plain,
+  .sim-hover.nx-btn--soft      { background: var(--nx-surface-hover); color: var(--nx-text); }
+  .sim-focus                   { box-shadow: 0 0 0 2px var(--nx-bg), 0 0 0 4px var(--nx-input-ring) !important; }
+  .sim-focus.nx-input, .sim-focus.nx-select,
+  .sim-focus.nx-otp__cell      { box-shadow: inset 0 0 0 2px var(--nx-input-ring) !important; }
+  .sim-hover.nx-input          { background: var(--nx-input-bg-hover); }
+  .sim-hover.nx-iconbtn        { background: var(--nx-surface-hover); color: var(--nx-text); }
+  .sim-hover.nx-menu__item     { background: var(--nx-surface-hover); }
+  @keyframes mo-run { 0%,8% { transform: translateX(-100%); } 55%,100% { transform: translateX(178%); } }
+
+  /* Overview grid */
+  .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap: 12px; }
+  .ov-card {
+    display: flex; flex-direction: column; gap: 3px; padding: 15px 16px; text-align: left;
+    background: var(--nx-surface); border: 1px solid var(--nx-border); border-radius: 16px;
+    cursor: pointer; font-family: inherit; text-decoration: none; color: inherit;
+    transition: box-shadow .2s var(--nx-ease-out), border-color .2s var(--nx-ease-out), transform .2s var(--nx-ease-out);
+  }
+  .ov-card:hover { box-shadow: var(--nx-shadow-md); border-color: var(--nx-border-strong); transform: translateY(-2px); }
+  .ov-card__n { font-size: 13.5px; font-weight: 600; letter-spacing: -.015em; }
+  .ov-card__d { font-size: 12px; color: var(--nx-text-muted); line-height: 1.45; }
+  .ov-card__g { font-size: 9.5px; font-family: var(--nx-font-mono); color: var(--nx-text-muted);
+                text-transform: uppercase; letter-spacing: .07em; margin-top: 5px; }
+</style>
+</head>
+<body class="nx-root">
+<div class="sr-shell">
+  <aside class="sr-side">
+    <a class="sr-brand" href="#overview">
+      <span class="sr-brand__mark">N</span>
+      <span><span class="sr-brand__name">Nexter Design System</span><span class="sr-brand__tag">v1.0 · #1717cc · Inter</span></span>
+    </a>
+    <div class="sr-side__search">
+      <div class="nx-inputwrap">
+        <span class="nx-inputwrap__icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg></span>
+        <input id="q" class="nx-input nx-input--sm" type="search" placeholder="Filter…" autocomplete="off">
+      </div>
+    </div>
+    <nav class="sr-group">
+      <a class="sr-item" href="#overview" data-id="overview">Overview</a>
+      <a class="sr-item" href="gallery.html">Gallery <span class="sr-item__n">↗</span></a>
+    </nav>
+    <div id="nav"></div>
+  </aside>
+
+  <main class="sr-main">
+    <header class="sr-head">
+      <div style="min-width:0">
+        <h1 class="sr-head__t" id="h-title">Overview</h1>
+        <p class="sr-head__d" id="h-desc"></p>
+      </div>
+      <span class="sr-head__meta" id="h-meta"></span>
+      <button id="surf" class="nx-btn nx-btn--secondary nx-btn--sm" aria-pressed="false" style="flex:none;margin-top:4px" title="Show each stage on both surfaces">Surfaces</button>
+      <button id="theme" class="nx-iconbtn nx-iconbtn--bordered nx-iconbtn--sm" aria-label="Toggle dark mode" style="flex:none;margin-top:4px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+    </header>
+    <div class="sr-body" id="body"></div>
+  </main>
+</div>
+
+<script src="specs.js"></script>
+<script>
+(function () {
+  var byId = {}; SPECS.forEach(function (s) { byId[s.id] = s; });
+  var nav = document.getElementById('nav'), body = document.getElementById('body');
+
+  /* ---- sidebar ---- */
+  GROUPS.forEach(function (g) {
+    var items = SPECS.filter(function (s) { return s.group === g; });
+    if (!items.length) return;
+    var el = document.createElement('nav');
+    el.className = 'sr-group'; el.dataset.group = g;
+    el.innerHTML = '<span class="sr-group__label">' + g + ' <span class="sr-item__n">' + items.length + '</span></span>' +
+      items.map(function (s) { return '<a class="sr-item" href="#' + s.id + '" data-id="' + s.id + '">' + s.label + '</a>'; }).join('');
+    nav.appendChild(el);
+  });
+
+  /* ---- render one component page ---- */
+  var surfaces = false, currentGroup = '';
+
+  function block(b) {
+    var cls = 'sr-stage' + (b.col ? ' sr-stage--col' : '') + (b.dark ? ' sr-stage--dark' : '');
+    // Surface mode renders the same markup inside two theme scopes so the
+    // semantic tokens can be compared directly. Foundation blocks that already
+    // theme themselves (and explicit dark stages) opt out.
+    var pair = surfaces && !b.dark && !b.noSurfaces && currentGroup !== 'Foundations';
+    var stageHtml = pair
+      ? '<div class="sr-surfaces">' + [['light', 'Light'], ['dark', 'Dark']].map(function (t) {
+          return '<div class="sr-surf' + (b.col ? ' sr-surf--col' : '') + '" data-theme="' + t[0] + '">' +
+                 '<span class="sr-surf__l"><span class="sr-surf__d"></span>' + t[1] + '</span>' +
+                 '<div class="sr-stage' + (b.col ? ' sr-stage--col' : '') + '">' + b.stage + '</div></div>';
+        }).join('') + '</div>'
+      : '<div class="' + cls + '">' + b.stage + '</div>';
+    return '<section class="sr-block">' +
+      '<span class="sr-block__t">' + b.t + '</span>' +
+      stageHtml +
+      (b.measure ? '<div class="sr-measure">' + b.measure.map(function (m) {
+        return '<span class="sr-chip"><span class="sr-chip__k">' + m[0] + '</span><span class="sr-chip__v">' + m[1] + '</span></span>';
+      }).join('') + '</div>' : '') +
+      '</section>';
+  }
+
+  function overview() {
+    document.getElementById('h-title').textContent = 'Overview';
+    document.getElementById('h-desc').innerHTML =
+      'A fresh token and component foundation for the Nexter dashboard, built on the shipped <strong>#1717cc</strong> brand. ' +
+      'Colour ramps are generated in OKLCH for perceptually even steps, geometry follows the BoardUI reference, and the type is Inter throughout. ' +
+      'Pick a component from the sidebar to open its spec page — each one shows every state with its measured values.';
+    document.getElementById('h-meta').textContent = SPECS.length + ' entries';
+    var html = '';
+    GROUPS.forEach(function (g) {
+      var items = SPECS.filter(function (s) { return s.group === g; });
+      if (!items.length) return;
+      html += '<section class="sr-block"><span class="sr-block__t">' + g + '</span><div class="ov-grid">' +
+        items.map(function (s) {
+          return '<a class="ov-card" href="#' + s.id + '"><span class="ov-card__n">' + s.title + '</span>' +
+            '<span class="ov-card__d">' + s.desc.split('. ')[0] + '.</span>' +
+            '<span class="ov-card__g">' + s.blocks.length + ' block' + (s.blocks.length > 1 ? 's' : '') + '</span></a>';
+        }).join('') + '</div></section>';
+    });
+    body.innerHTML = html;
+  }
+
+  function show(id) {
+    var s = byId[id];
+    document.querySelectorAll('.sr-item').forEach(function (a) {
+      if (a.dataset.id === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (!s) { overview(); window.scrollTo(0, 0); return; }
+    document.getElementById('h-title').textContent = s.title;
+    document.getElementById('h-desc').textContent = s.desc;
+    document.getElementById('h-meta').textContent = s.meta;
+    currentGroup = s.group;
+    body.innerHTML = s.blocks.map(block).join('');
+    document.querySelectorAll('input.ind').forEach(function (i) { i.indeterminate = true; });
+    requestAnimationFrame(syncIndicators);
+    document.querySelectorAll('.nx-slider').forEach(function (i) {
+      function update() { i.style.setProperty('--nx-slider-value', ((i.value - i.min || 0) / ((i.max || 100) - (i.min || 0)) * 100) + '%'); }
+      update(); i.addEventListener('input', update);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function route() { show((location.hash || '#overview').slice(1)); }
+  window.addEventListener('hashchange', route);
+  route();
+
+  /* ---- file upload ----
+     Delegated from the document: spec pages re-render on every route change,
+     so anything bound to the dropzone itself would be lost.
+     The ring path starts at top centre and runs clockwise, with pathLength=100
+     so stroke-dasharray is literally "<percent> 200" - exactly as BoardUI does it. */
+  function ringPath(w, h, r) {
+    var cx = w / 2;
+    return 'M ' + cx + ' 1 H ' + (w - 1 - r) +
+           ' A ' + r + ' ' + r + ' 0 0 1 ' + (w - 1) + ' ' + (1 + r) +
+           ' V ' + (h - 1 - r) +
+           ' A ' + r + ' ' + r + ' 0 0 1 ' + (w - 1 - r) + ' ' + (h - 1) +
+           ' H ' + (1 + r) +
+           ' A ' + r + ' ' + r + ' 0 0 1 1 ' + (h - 1 - r) +
+           ' V ' + (1 + r) +
+           ' A ' + r + ' ' + r + ' 0 0 1 ' + (1 + r) + ' 1 Z';
+  }
+  function buildRing(zone) {
+    var svg = zone.querySelector('[data-ring]');
+    if (!svg) return null;
+    var w = Math.round(zone.clientWidth), h = Math.round(zone.clientHeight), r = 15;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.innerHTML =
+      '<rect class="nx-upload__ring-track" x="1" y="1" width="' + (w - 2) + '" height="' + (h - 2) + '" rx="' + r + '"/>' +
+      '<path class="nx-upload__ring-bar" d="' + ringPath(w, h, r) + '" pathLength="100" stroke-dasharray="0 200"/>';
+    return svg.querySelector('.nx-upload__ring-bar');
+  }
+  function fmtSize(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return Math.round(b / 1024) + ' KB';
+    return (b / 1048576).toFixed(1) + ' MB';
+  }
+  function runUpload(zone, file) {
+    var bar = buildRing(zone);
+    var pct = zone.querySelector('[data-pct]');
+    var name = zone.querySelector('[data-name]');
+    var status = zone.querySelector('[data-status]');
+    var busy = zone.querySelector('[data-busy]');
+    if (name) name.textContent = file.name;
+    if (status) status.textContent = 'Uploading ' + fmtSize(file.size) + '...';
+    zone.classList.remove('is-done');
+    zone.classList.add('is-uploading');
+    // let the layer mount before revealing, so the stagger actually plays
+    requestAnimationFrame(function () { if (busy) busy.classList.add('is-shown'); });
+    var p = 0;
+    clearInterval(zone._t);
+    zone._t = setInterval(function () {
+      p = Math.min(100, p + Math.random() * 11 + 4);
+      var v = Math.round(p);
+      if (pct) pct.textContent = v + '%';
+      if (bar) bar.setAttribute('stroke-dasharray', v + ' 200');
+      if (p >= 100) {
+        clearInterval(zone._t);
+        zone.classList.remove('is-uploading');
+        zone.classList.add('is-done');
+        if (status) status.textContent = 'Uploaded successfully!';
+      }
+    }, 200);
+  }
+  document.addEventListener('change', function (e) {
+    var inp = e.target.closest && e.target.closest('[data-upload] input[type=file]');
+    if (!inp || !inp.files.length) return;
+    runUpload(inp.closest('[data-upload]'), inp.files[0]);
+  });
+  ['dragenter', 'dragover'].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      var z = e.target.closest && e.target.closest('[data-upload]');
+      if (!z) return;
+      e.preventDefault(); z.classList.add('nx-upload--active');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      var z = e.target.closest && e.target.closest('[data-upload]');
+      if (!z) return;
+      e.preventDefault(); z.classList.remove('nx-upload--active');
+      if (t === 'drop' && e.dataTransfer && e.dataTransfer.files.length) {
+        runUpload(z, e.dataTransfer.files[0]);
+      }
+    });
+  });
+
+  /* ---- tabs + segmented ----
+     Switching was dead: aria-selected was hardcoded with no handler. Both
+     variants now move a sliding indicator, measured from the active item so
+     it tracks real widths rather than assumed ones. */
+  function placeTabBar(root) {
+    var bar = root.querySelector('[data-tab-bar]');
+    var active = root.querySelector('.nx-tabs__tab[aria-selected="true"]');
+    if (!bar || !active) return;
+    bar.style.width = active.offsetWidth + 'px';
+    /* The pill sits behind the tab rather than under the row, so it takes the
+       whole box; the underline bar only needs the width. */
+    if (root.classList.contains('nx-tabs--pill')) {
+      bar.style.height = active.offsetHeight + 'px';
+      bar.style.transform = 'translate(' + active.offsetLeft + 'px, ' + active.offsetTop + 'px)';
+      return;
+    }
+    bar.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  }
+  function placeSegThumb(root) {
+    var thumb = root.querySelector('[data-seg-thumb]');
+    var active = root.querySelector('.nx-segmented__item[aria-selected="true"]');
+    if (!thumb || !active) return;
+    thumb.style.width = active.offsetWidth + 'px';
+    thumb.style.height = active.offsetHeight + 'px';
+    thumb.style.transform = 'translate(' + active.offsetLeft + 'px, ' + active.offsetTop + 'px)';
+  }
+  function syncIndicators() {
+    document.querySelectorAll('[data-tabs]').forEach(placeTabBar);
+    document.querySelectorAll('[data-segmented]').forEach(placeSegThumb);
+  }
+  /* Radios in the reference page are live: the browser handles selection
+     within a name group, so nothing here has to. */
+
+  document.addEventListener('click', function (e) {
+    var tab = e.target.closest && e.target.closest('.nx-tabs__tab, .nx-segmented__item');
+    if (!tab || tab.disabled) return;
+    var isSeg = tab.classList.contains('nx-segmented__item');
+    var root = tab.closest(isSeg ? '[data-segmented]' : '[data-tabs]');
+    if (!root) return;
+    root.querySelectorAll(isSeg ? '.nx-segmented__item' : '.nx-tabs__tab')
+        .forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
+    (isSeg ? placeSegThumb : placeTabBar)(root);
+  });
+  window.addEventListener('resize', syncIndicators);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncIndicators);
+
+  /* ---- accordion ----
+     Was inert: aria-expanded was hardcoded and no handler existed. Toggling
+     the attribute is enough - the panel's open height is pure CSS. */
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest && e.target.closest('.nx-accordion__trigger');
+    if (!trigger || trigger.disabled) return;
+    trigger.setAttribute('aria-expanded', trigger.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+  });
+
+  /* ---- notifications ----
+     Live toasts: stack bottom-right, run a scaleX countdown, dismiss
+     themselves, and animate in and out on opacity + blur + lift. */
+  var toaster;
+  function getToaster() {
+    if (!toaster || !document.body.contains(toaster)) {
+      toaster = document.createElement('div');
+      toaster.className = 'nx-toaster';
+      document.body.appendChild(toaster);
+    }
+    return toaster;
+  }
+  var TOASTS = {
+    info:    { tone: '', title: 'New version available', body: 'Refresh to start using the latest dashboard updates.', time: 'just now',
+               icon: '<circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.01"/>' },
+    error:   { tone: 'nx-toast--error', title: 'Upload failed', body: 'The file could not be uploaded. Check the size limit and try again.',
+               icon: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>' },
+    success: { tone: 'nx-toast--success', title: "You're in!", body: "You're on the list. We'll be in touch.",
+               icon: '<path d="m20 6-11 11-5-5"/>' },
+    avatar:  { tone: '', title: 'Kishan commented', body: '"Can we ship the token layer first?"', time: 'just now', avatar: 'KP' },
+    buttons: { tone: '', title: 'Rebuild required', body: 'Changes in src/ are not in build/ yet.',
+               icon: '<circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.01"/>',
+               actions: '<div class="nx-toast__actions"><button class="nx-btn nx-btn--primary nx-btn--sm"><span class="nx-btn__label">Rebuild</span></button><button class="nx-btn nx-btn--plain nx-btn--sm"><span class="nx-btn__label">Later</span></button></div>' }
+  };
+  var DURATION = 5000;
+  function dismissToast(el) {
+    if (el.dataset.leaving) return;
+    el.dataset.leaving = '1';
+    el.classList.add('is-leaving');
+    setTimeout(function () { el.remove(); }, 300);
+  }
+  function showToast(kind) {
+    var t = TOASTS[kind] || TOASTS.info;
+    var el = document.createElement('div');
+    el.className = 'nx-toast is-entering ' + t.tone;
+    el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    var badge = t.avatar
+      ? '<span class="nx-toast__badge nx-toast__badge--avatar">' + t.avatar + '</span>'
+      : '<span class="nx-toast__badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t.icon + '</svg></span>';
+    el.innerHTML = badge +
+      '<div class="nx-toast__content"><div class="nx-toast__head">' +
+        '<p class="nx-toast__title">' + t.title + '</p>' +
+        (t.time ? '<span class="nx-toast__time">' + t.time + '</span>' : '') +
+      '</div><p class="nx-toast__body">' + t.body + '</p>' + (t.actions || '') + '</div>' +
+      '<button class="nx-toast__close" aria-label="Dismiss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
+      '<span class="nx-toast__progress"></span>';
+    getToaster().appendChild(el);
+    var bar = el.querySelector('.nx-toast__progress');
+    // The bar must have its FULL value committed before the transition is
+    // attached, otherwise the browser only ever sees scaleX(0) and snaps.
+    bar.style.transform = 'scaleX(1)';
+    void el.offsetWidth;
+    requestAnimationFrame(function () {
+      el.classList.remove('is-entering');
+      bar.style.transition = 'transform ' + DURATION + 'ms linear';
+      bar.style.transform = 'scaleX(0)';
+    });
+    var timer = setTimeout(function () { dismissToast(el); }, DURATION);
+    el.querySelector('.nx-toast__close').addEventListener('click', function () {
+      clearTimeout(timer); dismissToast(el);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest && e.target.closest('[data-toast]');
+    if (trigger) { showToast(trigger.dataset.toast); return; }
+    var close = e.target.closest && e.target.closest('.nx-toast__close');
+    if (close && close.closest('.nx-toaster')) return; // handled by its own listener
+    if (close) dismissToast(close.closest('.nx-toast'));
+  });
+
+  /* ---- sidebar filter ---- */
+  document.getElementById('q').addEventListener('input', function (e) {
+    var t = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('#nav .sr-group').forEach(function (g) {
+      var any = false;
+      g.querySelectorAll('.sr-item').forEach(function (a) {
+        var s = byId[a.dataset.id];
+        var hay = (a.textContent + ' ' + (s ? s.title + ' ' + s.desc : '')).toLowerCase();
+        var ok = !t || hay.indexOf(t) > -1;
+        a.classList.toggle('sr-hide', !ok); if (ok) any = true;
+      });
+      g.classList.toggle('sr-hide', !any);
+    });
+  });
+
+  /* ---- surface comparison ---- */
+  document.getElementById('surf').addEventListener('click', function () {
+    surfaces = !surfaces;
+    this.setAttribute('aria-pressed', String(surfaces));
+    this.classList.toggle('nx-btn--primary', surfaces);
+    this.classList.toggle('nx-btn--secondary', !surfaces);
+    route();
+  });
+
+  /* ---- theme ---- */
+  var root = document.documentElement;
+  try { var sv = localStorage.getItem('nx-theme'); if (sv) root.setAttribute('data-theme', sv); } catch (e) {}
+  document.getElementById('theme').addEventListener('click', function () {
+    var n = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', n);
+    try { localStorage.setItem('nx-theme', n); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

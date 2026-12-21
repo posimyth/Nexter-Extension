@@ -1,0 +1,69 @@
+.custom_css_editor{
+    background: #141414;
+    padding-top: 10px;
+    border-radius: 5px;
+    position: relative;
+
+    .ace_editor {
+        border: none !important;
+    }
+
+    .ace_print-margin{
+        visibility: hidden !important;
+    }
+    .ace_gutter {
+        background: none;
+        color: #727272;
+    } 
+
+    .ace_content {
+        left: 5px !important;
+        color: #FFFFFF;
+    }
+
+    .ace_scrollbar {
+        &::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: #1a1a2e;
+            border-radius: 4px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: #4a4a6a;
+            border-radius: 4px;
+
+            &:hover {
+                background: #6a6a8a;
+            }
+        }
+
+        &::-webkit-scrollbar-button {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+    }
+
+    .ace_scroller,
+    .ace_content {
+        border-bottom-right-radius: 5px;
+    }
+
+    &.ace_editor .ace_scrollbar-v {
+        right: 0;
+    }
+}
+
+.ace_editor {
+    .ace_sb-v,
+    .ace_sb-h {
+        &::-webkit-scrollbar-corner {
+            background: #1a1a2e;
+            border-radius: 0 0 5px 0;
+        }
+    }
+}
