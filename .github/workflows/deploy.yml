@@ -11,46 +11,15 @@ permissions:
 
 jobs:
     deploy:
-        name: Build and deploy plugin to WP.org SVN
+        name: Deploy plugin to WP.org SVN
         runs-on: ubuntu-latest
 
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
 
-            - name: Set up Node
-              uses: actions/setup-node@v4
-              with:
-                  node-version-file: .nvmrc
-                  cache: npm
-                  cache-dependency-path: |
-                      dashboard/package-lock.json
-                      content-seo/package-lock.json
-
-            - name: Build dashboard
-              working-directory: dashboard
-              run: |
-                  npm ci
-                  npm run build
-
-            - name: Build content-seo
-              working-directory: content-seo
-              run: |
-                  npm ci
-                  npm run build
-
-            - name: Set up PHP and WP-CLI
-              uses: shivammathur/setup-php@v2
-              with:
-                  php-version: "8.2"
-                  tools: wp-cli
-
-            - name: Generate POT
-              run: >
-                  wp i18n make-pot . languages/nexter-extension.pot
-                  --slug=nexter-extension --domain=nexter-extension
-                  --exclude=node_modules,vendor,tests,dashboard/src,content-seo/src,dashboard/build,content-seo/build,content-fields/build,theme-builder/build
-
+            # No build / POT steps: compiled build/ folders and
+            # languages/*.pot are committed, so we deploy them as-is.
             - name: WordPress Plugin Deploy
               uses: 10up/action-wordpress-plugin-deploy@stable
               env:
