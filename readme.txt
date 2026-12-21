@@ -301,7 +301,7 @@ Nexter Extension may connect to external services below only when the related fe
 
 * **challenges.cloudflare.com** — Turnstile CAPTCHA, using your own site key. [Terms](https://www.cloudflare.com/website-terms/) · [Privacy](https://www.cloudflare.com/privacypolicy/)
 
-* **nexterwp.com** — "What's New" news feed in the dashboard. Off by default; it only runs after an administrator opts in (option `nxt_ext_whats_new_optin` set to `yes`). No site data is sent. [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
+* **nexterwp.com** — "What's New" news feed in the dashboard. Off by default; it only runs after an administrator clicks "Load updates" in the What's New panel, and can be turned off from the same panel. No site data is sent. [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
 
 * **vimeo.com (oEmbed)** — when Content SEO builds the video sitemap, the video ID found in your own post content is sent to Vimeo to fetch its thumbnail. [Terms](https://vimeo.com/terms) · [Privacy](https://vimeo.com/privacy)
 
@@ -318,8 +318,7 @@ Third-party libraries bundled unmodified (minified builds from the upstream proj
 
 ### View Complete Changelog at [changelog.nexterwp.com](https://roadmap.nexterwp.com/en/changelogs)
 
-= V4.9.6 = 18 December 2026
-- Removed : Rollback Manager (plugin/theme version rollback) and its dashboard tab.
+= V4.9.6 = 21 December 2026
 - Improved : Code Editor now uses WordPress core's code editor instead of a bundled CodeMirror.
 - Improved : Bundled PHPMailer reduced to the OAuth classes only; WordPress core PHPMailer is used for sending.
 - Improved : Gmail SMTP OAuth token handling moved to dedicated classes.

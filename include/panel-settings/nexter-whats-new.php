@@ -52,6 +52,7 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 			add_action( 'admin_init', array( $this, 'nxtext_cache_whats_new_feed' ), 10 );
 			add_action( 'admin_init', array( $this, 'check_and_store_latest_item' ), 15 );
 			add_action( 'wp_ajax_nxtext_fetch_whats_new', array( $this, 'nxtext_fetch_whats_new_data' ) );
+			add_action( 'wp_ajax_nxtext_whats_new_optin', array( $this, 'nxtext_whats_new_optin' ) );
 		}
 
 		/**
@@ -162,13 +163,42 @@ if ( ! class_exists( 'Nxt_Ext_Whats_New' ) ) {
 				wp_send_json_error();
 			}
 
-			$cached = get_transient( self::TRANSIENT_FEED );
-			if ( ! $cached || ! is_array( $cached ) ) {
-				wp_send_json_error( 'No cached feed data found.' );
+			// Nothing is fetched until the administrator agrees; the panel asks first.
+			if ( ! self::is_opted_in() ) {
+				wp_send_json_error( array( 'code' => 'optin_required' ) );
+			}
+
+			// The page-load cache only runs on the welcome screen, so fetch here if it is missing.
+			$cached = $this->get_or_fetch_feed_items();
+			if ( empty( $cached ) || ! is_array( $cached ) ) {
+				wp_send_json_error( array( 'code' => 'no_items' ) );
 			}
 
 			// Also clean what an older version may already have cached.
 			wp_send_json_success( $this->sanitize_feed_items( $cached ) );
+		}
+
+		/**
+		 * AJAX: Turn the What's New feed on or off, from the consent prompt in the dashboard panel.
+		 * Turning it off also drops what was cached, so nothing from nexterwp.com is shown or kept.
+		 */
+		public function nxtext_whats_new_optin() {
+			check_ajax_referer( 'nexter_admin_nonce', 'nexter_nonce' );
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error();
+			}
+
+			$enable = isset( $_POST['enable'] ) && 'yes' === sanitize_text_field( wp_unslash( $_POST['enable'] ) );
+			update_option( 'nxt_ext_whats_new_optin', $enable ? 'yes' : 'no', false );
+
+			if ( ! $enable ) {
+				delete_transient( self::TRANSIENT_FEED );
+				delete_transient( self::TRANSIENT_ITEM );
+				wp_send_json_success( array() );
+			}
+
+			wp_send_json_success( $this->get_or_fetch_feed_items() );
 		}
 
 		/**
