@@ -389,15 +389,13 @@ class Nexter_Builder_Import_Export {
 		if ( $file_extension == 'xml' ) {
 
 			ob_start();
-			$wp_importer = ABSPATH . 'wp-admin/includes/class-wp-importer.php';
-
-			if ( file_exists( $wp_importer ) ) {
-				require $wp_importer;
+			if ( ! class_exists( 'WP_Importer' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/class-wp-importer.php';
 			}
 
 			require_once NEXTER_EXT_DIR . 'include/nexter-template/importer/class.wordpress-importer.php';
 
-			$nxt_import = new WP_Import();
+			$nxt_import = new Nexter_Ext_WP_Import();
 
 			$nxt_import->fetch_attachments = true;
 			$nxt_import->allow_fetch_attachments();

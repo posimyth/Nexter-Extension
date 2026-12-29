@@ -41,7 +41,8 @@ if ( ! class_exists( 'Nexter_Gutenberg_Editor' ) ) {
 				 * (e.g. the search term printed by core/query-title), so it must never
 				 * be passed through do_shortcode(); otherwise `?s=[shortcode]` would run.
 				 */
-				$content = do_shortcode( $current_post->post_content );
+				$shortcodes = array();
+				$content    = $this->prepare_shortcodes( $current_post->post_content, $shortcodes );
 
 				if ( has_blocks( $content ) ) {
 					$blocks = parse_blocks( $content );
@@ -51,6 +52,8 @@ if ( ! class_exists( 'Nexter_Gutenberg_Editor' ) ) {
 				} else {
 					$output = $content;
 				}
+
+				$output = $this->restore_shortcodes( $output, $shortcodes );
 			}
 
 			echo $output;    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

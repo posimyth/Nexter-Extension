@@ -2,14 +2,11 @@
 /**
  * Runs when Nexter Extension is DELETED (not merely deactivated).
  *
- * Its job is to make sure nothing about the analytics arrangement outlives the plugin. Previously
- * there was no uninstall handling at all, so the sharing consent, the notice's answer and the
- * heartbeat schedule all stayed in wp_options — which meant reinstalling picked straight back up
- * where it left off and never asked again. Removing the plugin is a withdrawal, so a reinstall has
- * to begin from an unanswered state.
+ * Clears what earlier versions stored for usage analytics (since removed from the plugin): the sharing
+ * choice, the notice's answer, the counters and the weekly event.
  *
- * Deliberately narrow: this clears analytics/consent state, the cron it created, and the
- * migration's own run bookkeeping. The plugin's feature settings (extensions, performance,
+ * Deliberately narrow: beyond that it only clears the migration's own run bookkeeping and the
+ * per-feature housekeeping below. The plugin's feature settings (extensions, performance,
  * security, SEO, snippets) are left alone, as are the per-object import markers and the values
  * the import wrote, so deleting and reinstalling does not wipe someone's configuration or data.
  *
@@ -46,43 +43,29 @@ function nxt_ext_suite_sibling_present() { // phpcs:ignore WordPress.NamingConve
 	return false;
 }
 
-$nxt_ext_sdk_base = __DIR__ . '/include/posimyth-sdk/class-posimyth-tracker-base.php'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
-$nxt_ext_tracker  = __DIR__ . '/include/posimyth-sdk/class-posimyth-tracker-ne.php'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
+// Left behind by versions that had usage analytics.
+wp_clear_scheduled_hook( 'posimyth_heartbeat_ne' );
 
-if ( file_exists( $nxt_ext_sdk_base ) && file_exists( $nxt_ext_tracker ) ) {
-	require_once $nxt_ext_sdk_base;
-	require_once $nxt_ext_tracker;
-}
+delete_option( 'posimyth_ne_install_time' );
+delete_option( 'posimyth_ne_usage' );
+delete_option( 'posimyth_ne_first_use_at' );
+delete_option( 'posimyth_ne_activate_reported' );
+delete_option( 'nexter_ext_share_analytics' );
+delete_option( 'nexter_ext_analytics_removed' );
+delete_transient( 'posimyth_ne_deact_reported' );
 
-// method_exists too, not only class_exists: active siblings load before uninstall.php runs, so an
-// OLDER sibling may already have defined Posimyth_Tracker_Base without purge_state() — our subclass
-// then extends that copy, and calling the missing method would fatal mid-uninstall.
-if ( class_exists( 'Posimyth_Tracker_NE' ) && method_exists( 'Posimyth_Tracker_NE', 'purge_state' ) ) {
-	Posimyth_Tracker_NE::purge_state( ! nxt_ext_suite_sibling_present(), 'nexter_suite' );
-} else {
-	// Fall back to clearing by name, so a broken or partial install still cleans up after itself.
-	wp_clear_scheduled_hook( 'posimyth_heartbeat_ne' );
-
-	delete_option( 'posimyth_ne_install_time' );
-	delete_option( 'posimyth_ne_usage' );
-	delete_option( 'posimyth_ne_first_use_at' );
-
-	if ( ! nxt_ext_suite_sibling_present() ) {
-		// Site options first (that is how they are written), then the legacy per-blog shape.
-		delete_site_option( 'posimyth_nexter_share_analytics' );
-		delete_site_option( 'posi_consent_dismissed_nexter_suite' );
-		delete_site_option( 'posi_consent_snoozed_until_nexter_suite' );
-		// Start of the notice's post-install quiet period — see the same delete in
-		// Posimyth_Tracker_Base::purge_state(). Left behind, a reinstall inherits an expired window and
-		// is asked immediately instead of getting the quiet days a fresh install should get.
-		delete_site_option( 'posi_consent_grace_start_nexter_suite' );
-		delete_site_option( 'posimyth_ne_legacy_consent_migrated' );
-		delete_option( 'posimyth_nexter_share_analytics' );
-		delete_option( 'posi_consent_dismissed_nexter_suite' );
-		delete_option( 'posi_consent_snoozed_until_nexter_suite' );
-		delete_option( 'posi_consent_grace_start_nexter_suite' );
-		delete_option( 'nxt_onboarding_done' );
-	}
+if ( ! nxt_ext_suite_sibling_present() ) {
+	// Site options first (that is how they were written), then the legacy per-blog shape.
+	delete_site_option( 'posimyth_nexter_share_analytics' );
+	delete_site_option( 'posi_consent_dismissed_nexter_suite' );
+	delete_site_option( 'posi_consent_snoozed_until_nexter_suite' );
+	delete_site_option( 'posi_consent_grace_start_nexter_suite' );
+	delete_site_option( 'posimyth_ne_legacy_consent_migrated' );
+	delete_option( 'posimyth_nexter_share_analytics' );
+	delete_option( 'posi_consent_dismissed_nexter_suite' );
+	delete_option( 'posi_consent_snoozed_until_nexter_suite' );
+	delete_option( 'posi_consent_grace_start_nexter_suite' );
+	delete_option( 'nxt_onboarding_done' );
 }
 
 // The migration's own bookkeeping. A run state and a per-source lock describe a run that no

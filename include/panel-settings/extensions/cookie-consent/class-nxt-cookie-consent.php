@@ -1883,7 +1883,7 @@ class Nxt_Cookie_Consent {
 	 * @return bool
 	 */
 	private function is_same_origin_request() {
-		$source = isset( $_SERVER['HTTP_ORIGIN'] ) ? wp_unslash( $_SERVER['HTTP_ORIGIN'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$source = isset( $_SERVER['HTTP_ORIGIN'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ORIGIN'] ) ) : '';
 		if ( '' === $source || 'null' === $source ) {
 			$source = wp_get_raw_referer();
 		}

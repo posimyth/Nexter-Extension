@@ -18,8 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Nxt_Content_Types_Model_Paths {
 	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
-	/** Directory under wp-content/. Never inside the plugin — plugin writes are wiped on update. */
-	const DIR_NAME = 'nexter-model';
+	/** Directory inside the plugin's uploads folder. Never inside the plugin — plugin writes are wiped on update. */
+	const DIR_NAME = 'model';
+
+	/** Directory under wp-content/ that versions up to 4.9.6 used. Its files are copied over once and left in place. */
+	const LEGACY_DIR_NAME = 'nexter-model';
+
+	/** Set for a while after a failed copy, so it is not attempted again on every request. */
+	const COPY_FAILED_TRANSIENT = 'nxt_model_copy_failed';
 
 	/** Bumped when the on-disk shape changes in a way older readers cannot parse. */
 	const SCHEMA_VERSION = 1;
@@ -122,7 +128,7 @@ class Nxt_Content_Types_Model_Paths {
 	 * @return string
 	 */
 	public static function model_dir() {
-		$dir = WP_CONTENT_DIR . '/' . self::DIR_NAME;
+		$dir = self::default_model_dir();
 
 		/**
 		 * Filter the model root directory.
@@ -132,6 +138,102 @@ class Nxt_Content_Types_Model_Paths {
 		$dir = (string) apply_filters( 'nexter_content_types_model_dir', $dir );
 
 		return untrailingslashit( wp_normalize_path( $dir ) );
+	}
+
+	/**
+	 * The model root when nothing filters it.
+	 *
+	 * A site that updates from a version that kept its definitions directly under wp-content gets them copied
+	 * here on the first call. If that is not possible the old directory stays in use, so no definition is lost.
+	 *
+	 * @return string
+	 */
+	private static function default_model_dir() {
+		static $resolved = null;
+		if ( null !== $resolved ) {
+			return $resolved;
+		}
+
+		$dir    = Nxt_Ext_Storage::network_dir( self::DIR_NAME );
+		$legacy = Nxt_Ext_Storage::legacy_dir( self::LEGACY_DIR_NAME );
+
+		if ( is_dir( $dir ) || ! is_dir( $legacy ) ) {
+			$resolved = $dir;
+		} elseif ( get_site_transient( self::COPY_FAILED_TRANSIENT ) ) {
+			$resolved = $legacy;
+		} elseif ( self::copy_legacy_model( $legacy, $dir ) ) {
+			$resolved = $dir;
+		} else {
+			set_site_transient( self::COPY_FAILED_TRANSIENT, 1, HOUR_IN_SECONDS );
+			$resolved = $legacy;
+		}
+
+		return $resolved;
+	}
+
+	/**
+	 * Copy the old model directory to its new place, all or nothing.
+	 *
+	 * The files go to a staging directory first and are compared with the originals. Only a complete copy is
+	 * moved into place, so the new directory never exists half-filled. The originals are not touched.
+	 *
+	 * @param string $legacy Old model directory.
+	 * @param string $dir    New model directory. Must not exist yet.
+	 * @return bool
+	 */
+	private static function copy_legacy_model( $legacy, $dir ) {
+		$staging = $dir . '-' . wp_generate_password( 12, false );
+		if ( ! wp_mkdir_p( $staging ) ) {
+			return false;
+		}
+
+		$copied = true;
+		try {
+			$items = new RecursiveIteratorIterator(
+				new RecursiveDirectoryIterator( $legacy, FilesystemIterator::SKIP_DOTS ),
+				RecursiveIteratorIterator::SELF_FIRST
+			);
+			foreach ( $items as $item ) {
+				$target = $staging . '/' . $items->getSubPathname();
+				if ( $item->isLink() || '.tmp' === substr( $item->getFilename(), -4 ) ) {
+					continue;
+				}
+				if ( $item->isDir() ) {
+					$copied = wp_mkdir_p( $target );
+				} else {
+					$source = $item->getPathname();
+					$copied = @copy( $source, $target ) && md5_file( $source ) === md5_file( $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- the result is checked, and the old directory stays in use on failure.
+				}
+				if ( ! $copied ) {
+					break;
+				}
+			}
+		} catch ( Exception $e ) {
+			$copied = false;
+		}
+
+		if ( $copied && ! is_dir( $dir ) && @rename( $staging, $dir ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- both paths are in the plugin's uploads folder; a rename is what makes the switch atomic.
+			return true;
+		}
+
+		self::remove_staging( $staging );
+
+		// Another request may have finished the same copy in the meantime.
+		clearstatcache();
+		return is_dir( $dir );
+	}
+
+	/**
+	 * Remove a staging directory left by a copy that did not complete.
+	 *
+	 * @param string $staging Directory created by copy_legacy_model().
+	 */
+	private static function remove_staging( $staging ) {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+
+		$filesystem = new WP_Filesystem_Direct( null );
+		$filesystem->delete( $staging, true );
 	}
 
 	/**

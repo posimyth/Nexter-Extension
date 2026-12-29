@@ -211,26 +211,15 @@ class Nexter_Ext_Local_Google_Font {
 		}
 		WP_Filesystem();
 
-		// Security: Validate directory path.
-		$directory = WP_CONTENT_DIR . '/nxt_assets/localfonts/';
-		// Create the local fonts directory FIRST. realpath() returns false for a path that does
-		// not exist yet, so running it on dirname($directory) before the folder was created made
-		// this method bail out here — Self-Host Google Fonts then silently did nothing on any
-		// site where wp-content/nxt_assets had not already been created (i.e. fresh installs).
+		// Create the local fonts directory first: realpath() returns false for a path that does not exist yet.
+		$directory = Nxt_Ext_Storage::dir( 'localfonts' ) . '/';
 		if ( ! $wp_filesystem->is_dir( $directory ) ) {
 			wp_mkdir_p( $directory );
 		}
-		$real_directory   = realpath( $directory );
-		$real_content_dir = realpath( WP_CONTENT_DIR );
 
-		// Security: Ensure directory is within WP_CONTENT_DIR.
-		if ( ! $real_directory || strpos( $real_directory, $real_content_dir ) !== 0 ) {
+		// Security: Ensure the directory is within the plugin's uploads folder.
+		if ( ! Nxt_Ext_Storage::is_inside( $directory, Nxt_Ext_Storage::dir() ) ) {
 			return $html;
-		}
-
-		// Create fonts nxt_assets directory if it doesn't exist.
-		if ( ! $wp_filesystem->is_dir( $directory ) ) {
-			wp_mkdir_p( $directory );
 		}
 
 		// Match Google Fonts links in the HTML. The host must be fonts.googleapis.com itself, not a URL that merely contains it.
@@ -243,7 +232,16 @@ class Nexter_Ext_Local_Google_Font {
 				$font_href = html_entity_decode( $google_font[2] );
 				$file_name = substr( md5( $font_href ), 0, 12 ) . '.google-fonts.min.css';
 				$file_path = $directory . $file_name;
-				$file_url  = content_url( 'nxt_assets/localfonts/' . $file_name );
+				$file_url  = Nxt_Ext_Storage::url( 'localfonts/' . $file_name );
+
+				// Fonts saved by an earlier version keep being served from the old folder until the cache is cleared.
+				if ( ! $wp_filesystem->exists( $file_path ) ) {
+					$legacy_path = Nxt_Ext_Storage::legacy_dir( 'nxt_assets/localfonts/' . $file_name );
+					if ( $wp_filesystem->exists( $legacy_path ) ) {
+						$file_path = $legacy_path;
+						$file_url  = content_url( 'nxt_assets/localfonts/' . $file_name );
+					}
+				}
 
 				// Download Google Fonts CSS file if not already cached. After a failure wait before retrying,
 				// so an unreachable Google does not add a blocking request to every page view.
@@ -316,11 +314,12 @@ class Nexter_Ext_Local_Google_Font {
 				}
 
 				// Define the local file path to save the font file.
-				$font_file_path = WP_CONTENT_DIR . '/nxt_assets/localfonts/' . $font_file_name;
+				$fonts_dir      = Nxt_Ext_Storage::dir( 'localfonts' );
+				$font_file_path = $fonts_dir . '/' . $font_file_name;
 
 				// Security: Verify path is within allowed directory.
 				$real_font_path = realpath( dirname( $font_file_path ) );
-				$real_fonts_dir = realpath( WP_CONTENT_DIR . '/nxt_assets/localfonts/' );
+				$real_fonts_dir = realpath( $fonts_dir );
 
 				if ( $real_font_path !== $real_fonts_dir ) {
 					continue; // Skip if path is outside allowed directory.
@@ -330,7 +329,7 @@ class Nexter_Ext_Local_Google_Font {
 				$this->nxt_download_font_file( $font_url, $font_file_path );
 
 				// Replace the font URL in the CSS with the local path.
-				$local_url   = content_url( 'nxt_assets/localfonts/' . $font_file_name );
+				$local_url   = Nxt_Ext_Storage::url( 'localfonts/' . $font_file_name );
 				$css_content = str_replace( $font_url, $local_url, $css_content );
 			}
 		}
@@ -396,27 +395,30 @@ class Nexter_Ext_Local_Google_Font {
 	 * Unlink local files.
 	 */
 	public static function nxt_clear_local_fonts() {
-		// Security: Validate directory path to prevent directory traversal.
-		$fonts_dir        = WP_CONTENT_DIR . '/nxt_assets/localfonts/';
-		$real_fonts_dir   = realpath( $fonts_dir );
-		$real_content_dir = realpath( WP_CONTENT_DIR );
+		// The current folder, and the one versions up to 4.9.6 used.
+		$folders = array(
+			Nxt_Ext_Storage::dir( 'localfonts' ),
+			Nxt_Ext_Storage::legacy_dir( 'nxt_assets/localfonts' ),
+		);
+		$found   = false;
 
-		// Security: Ensure we're only deleting files within the intended directory.
-		if ( ! $real_fonts_dir || strpos( $real_fonts_dir, $real_content_dir ) !== 0 ) {
-			return false;
-		}
-
-		$files = glob( $fonts_dir . '*' );
-		if ( ! is_array( $files ) ) {
-			return false;
-		}
-
-		foreach ( $files as $file ) {
-			// Security: Double-check file is within allowed directory.
-			$real_file = realpath( $file );
-			if ( $real_file && strpos( $real_file, $real_fonts_dir ) === 0 && is_file( $real_file ) ) {
-				wp_delete_file( $real_file );
+		foreach ( $folders as $fonts_dir ) {
+			$files = is_dir( $fonts_dir ) ? glob( $fonts_dir . '/*' ) : false;
+			if ( ! is_array( $files ) ) {
+				continue;
 			}
+			$found = true;
+
+			foreach ( $files as $file ) {
+				// Security: Only delete files that really are in the fonts folder.
+				if ( is_file( $file ) && Nxt_Ext_Storage::is_inside( $file, $fonts_dir ) ) {
+					wp_delete_file( $file );
+				}
+			}
+		}
+
+		if ( ! $found ) {
+			return false;
 		}
 
 		return true;

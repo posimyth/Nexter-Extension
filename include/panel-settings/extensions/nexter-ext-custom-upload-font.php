@@ -96,7 +96,7 @@ class Nexter_Ext_Custom_Upload_Font {
 		if ( ! empty( $fonts ) && ! defined( 'NXT_VERSION' ) ) {
 			$custom_fonts_face = $this->get_custom_fonts_face();
 			if ( ! empty( $custom_fonts_face ) ) {
-				echo '<style>' . $custom_fonts_face . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- @font-face CSS built from validated font data.
+				echo '<style>' . wp_strip_all_tags( $custom_fonts_face ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- @font-face CSS built from validated font data.
 			}
 		}
 	}
@@ -164,7 +164,7 @@ class Nexter_Ext_Custom_Upload_Font {
 								$format = 'opentype';
 							}
 							$font_faces .= '@font-face {';
-							$font_faces .= 'font-family: "' . wp_strip_all_tags( $font_name ) . '";';
+							$font_faces .= 'font-family: "' . self::sanitize_font_family( $font_name ) . '";';
 							$font_faces .= 'font-style: ' . sanitize_text_field( $font_value['font-style'] ) . ';';
 							$font_faces .= 'font-weight: ' . esc_attr( $font_value['weight'] ) . ';';
 							$font_faces .= 'font-display: swap;';
@@ -206,6 +206,21 @@ class Nexter_Ext_Custom_Upload_Font {
 			'weight' => $weight,
 			'style'  => $style,
 		);
+	}
+
+	/**
+	 * Make a font name safe inside a quoted CSS string.
+	 *
+	 * Only characters that could end the string, the rule or the style tag are
+	 * removed, so ordinary names keep matching the fonts already chosen.
+	 *
+	 * @param mixed $font_name Font family name.
+	 * @return string
+	 */
+	private static function sanitize_font_family( $font_name ) {
+		$font_name = is_scalar( $font_name ) ? wp_strip_all_tags( (string) $font_name ) : '';
+
+		return trim( preg_replace( '/["\\\\<>{};\\x00-\\x1F\\x7F]/', '', $font_name ) );
 	}
 
 	/**

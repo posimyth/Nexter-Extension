@@ -13,7 +13,6 @@ import NxPage, { NxFeatureGrid } from '../../components/nx-page';
 import NxFeatureCard from '../../components/nx-feature-card';
 import { iconFor } from '../../components/nx-icons';
 
-let proAct = (nxtext_ajax_object?.dashData?.activePlan) ? true : false;
 let extensionInstall = (nxtext_ajax_object?.dashData?.extensioninstall) ? true : false;
 const plugin_url = nxtext_ajax_object?.nxtex_url || '';
 
@@ -506,35 +505,30 @@ const Settings = () => {
     };
     
     const handleFontUpload = () => {
-        let total = (enabledSettings['custom-upload-font']?.values?.length ?? 0) || 0;
-        if(proAct || (!proAct && total < 5)){
-            setSimpleFont(true);
-            if(!defaultSimple && !simpleUniId){
-                const uniId = generateUniqueId();
-                setSimpleUniId(uniId)
-                const defaultSimF = { 
-                    [uniId] : { 
-                        "simplefont": {
-                            "font_name": "Simple Font",
-                            "lists": {
-                                [generateUniqueId()]: {
-                                    "id": '',
-                                    "filename": "",
-                                    "variation": "400"
-                                },
-                            }
-                        },
-                        "variablefont": ""
-                    }
-                };
-                setDefaultSimple(defaultSimF);
-                let list = defaultSimF[uniId].simplefont?.lists;
-                setSimpleDefList(list)
-            }
-            setIsContentDisabled(false);
-        }else{
-            alert(__('Upgrade to Pro for more than 5 Custom Fonts!', 'nexter-extension'));
+        setSimpleFont(true);
+        if(!defaultSimple && !simpleUniId){
+            const uniId = generateUniqueId();
+            setSimpleUniId(uniId)
+            const defaultSimF = { 
+                [uniId] : { 
+                    "simplefont": {
+                        "font_name": "Simple Font",
+                        "lists": {
+                            [generateUniqueId()]: {
+                                "id": '',
+                                "filename": "",
+                                "variation": "400"
+                            },
+                        }
+                    },
+                    "variablefont": ""
+                }
+            };
+            setDefaultSimple(defaultSimF);
+            let list = defaultSimF[uniId].simplefont?.lists;
+            setSimpleDefList(list)
         }
+        setIsContentDisabled(false);
 
     };
     const handleSFontEdit = (id) => {
@@ -567,37 +561,32 @@ const Settings = () => {
     }
 
     const handleVarFontUpload = () => {
-        let total = (enabledSettings['custom-upload-font']?.values?.length ?? 0) || 0;
-        if(proAct || (!proAct && total < 5)){
-            setVariableFont(true);
-            if(!defaultVariable && !VariableUniId){
-                const uniId = generateUniqueId();
-                setVariableUniId(uniId)
-                const defaultVarF = { 
-                    [uniId] : { 
-                        "simplefont": "",
-                        "variablefont": {
-                            "font_name": "Variable Font",
-                            "lists": {
-                                "regular": {
-                                    "id": "",
-                                    "filename": ""
-                                },
-                                "italic": {
-                                    "id": "",
-                                    "filename": ""
-                                }
+        setVariableFont(true);
+        if(!defaultVariable && !VariableUniId){
+            const uniId = generateUniqueId();
+            setVariableUniId(uniId)
+            const defaultVarF = { 
+                [uniId] : { 
+                    "simplefont": "",
+                    "variablefont": {
+                        "font_name": "Variable Font",
+                        "lists": {
+                            "regular": {
+                                "id": "",
+                                "filename": ""
+                            },
+                            "italic": {
+                                "id": "",
+                                "filename": ""
                             }
-                        },
-                    }
-                };
+                        }
+                    },
+                }
+            };
 
-                setDefaultVariable(defaultVarF);
-            }
-            setIsContentDisabled(false);
-        }else{
-            alert(__('Upgrade to Pro for more than 5 Custom Fonts!', 'nexter-extension'));
+            setDefaultVariable(defaultVarF);
         }
+        setIsContentDisabled(false);
     };
 
     const handleBack = () => {

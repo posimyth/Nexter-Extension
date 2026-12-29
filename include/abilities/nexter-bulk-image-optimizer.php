@@ -373,20 +373,7 @@ function nexter_mcp_optimize_single_attachment( int $attachment_id ): array {
 	$original_relative  = ltrim( str_replace( $basedir . '/', '', wp_normalize_path( str_replace( '\\', '/', $original_path ) ) ), '/' );
 	$optimized_relative = Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $optimized_path );
 
-	$backup_dir    = WP_CONTENT_DIR . '/nexter-optimizer/backups';
-	$backup_path   = wp_normalize_path( $backup_dir . '/' . $original_relative );
-	$backup_parent = dirname( $backup_path );
-	if ( ! is_dir( $backup_parent ) ) {
-		wp_mkdir_p( $backup_parent );
-	}
-	if ( ! file_exists( $backup_path ) && file_exists( $original_path ) ) {
-		// Native copy mirrors how Nexter Extension persists its backup files.
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_copy
-		@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
-	}
-	$backup_relative = file_exists( $backup_path )
-		? Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $backup_path )
-		: '';
+	$backup_relative = Nexter_Ext_Image_Upload_Optimization::store_backup( $original_path, $original_relative );
 
 	$metadata = wp_get_attachment_metadata( $attachment_id );
 	if ( ! is_array( $metadata ) ) {
@@ -435,18 +422,7 @@ function nexter_mcp_optimize_single_attachment( int $attachment_id ): array {
 			}
 
 			$size_relative      = ltrim( str_replace( $basedir . '/', '', wp_normalize_path( str_replace( '\\', '/', $size_file_path ) ) ), '/' );
-			$size_backup_path   = wp_normalize_path( $backup_dir . '/' . $size_relative );
-			$size_backup_parent = dirname( $size_backup_path );
-			if ( ! is_dir( $size_backup_parent ) ) {
-				wp_mkdir_p( $size_backup_parent );
-			}
-			if ( ! file_exists( $size_backup_path ) ) {
-				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_copy
-				@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
-			}
-			$size_backup_rel = file_exists( $size_backup_path )
-				? Nexter_Ext_Image_Upload_Optimization::absolute_to_relative_content( $size_backup_path )
-				: '';
+			$size_backup_rel    = Nexter_Ext_Image_Upload_Optimization::store_backup( $size_file_path, $size_relative );
 
 			$size_result = $optimizer->process_image( $size_file_path, $settings );
 			if ( $size_result && ! empty( $size_result['success'] ) && ! empty( $size_result['file'] ) ) {

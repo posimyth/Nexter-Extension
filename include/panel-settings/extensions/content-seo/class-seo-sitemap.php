@@ -201,7 +201,7 @@ class Nexter_Content_SEO_Sitemap {
 		if ( ! self::defer_sitemap_to_other_seo() ) {
 			$sitemap_options = Nexter_Content_SEO::get_options();
 			if ( ! empty( $sitemap_options['enable_xml_sitemap'] ) ) {
-				$req_uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path compared after wp_parse_url().
+				$req_uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 				$req_path = (string) wp_parse_url( $req_uri, PHP_URL_PATH );
 				if ( '' !== $req_path && preg_match( '#^/wp-sitemap[^/]*\.(?:xml|xsl)$#', $req_path ) ) {
 					global $wp_query;
@@ -1588,7 +1588,7 @@ class Nexter_Content_SEO_Sitemap {
 			return;
 		}
 		$body  = json_decode( wp_remote_retrieve_body( $response ), true );
-		$thumb = isset( $body['thumbnail_url'] ) ? $body['thumbnail_url'] : '';
+		$thumb = isset( $body['thumbnail_url'] ) && is_string( $body['thumbnail_url'] ) ? esc_url_raw( $body['thumbnail_url'], array( 'https', 'http' ) ) : '';
 		set_transient( $cache_key, $thumb, DAY_IN_SECONDS );
 	}
 

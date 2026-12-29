@@ -167,18 +167,17 @@ class Nexter_Content_SEO_404_Monitor {
 			return;
 		}
 
-		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared to two literals, never stored.
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
 		if ( 'GET' !== $method && 'HEAD' !== $method ) {
 			return;
 		}
 
-		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only matched against the bot list.
+		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 		if ( self::looks_like_bot( $ua ) ) {
 			return;
 		}
 
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized on the next line.
-		$uri = (string) sanitize_text_field( $uri );
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		if ( '' === $uri ) {
 			return;
 		}
@@ -190,11 +189,11 @@ class Nexter_Content_SEO_404_Monitor {
 			return;
 		}
 
-		$referrer_raw = isset( $_SERVER['HTTP_REFERER'] ) ? (string) wp_unslash( $_SERVER['HTTP_REFERER'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to scheme + host below.
+		$referrer_raw = isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
 		// Store only the referring origin (scheme + host), never the full path/query — a referer
 		// URL can carry personal data (e.g. an email or token in the query string). Domain-only is
 		// enough to see where 404s come from without logging PII.
-		$referrer = self::referer_origin( (string) esc_url_raw( $referrer_raw ) );
+		$referrer = self::referer_origin( $referrer_raw );
 
 		self::record_hit( $uri, $referrer );
 	}

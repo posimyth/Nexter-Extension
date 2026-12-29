@@ -1,0 +1,254 @@
+// ——— App shell
+.nxt-temp-app {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--nxt-temp-white);
+  min-height: 100vh;
+  * {
+    box-sizing: inherit;
+  }
+}
+
+// ——— Top bar
+.nxt-temp-top {
+  border-bottom: 1px solid var(--nxt-temp-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--nxt-temp-white)
+}
+
+.nxt-temp-go-dashboard {
+  font-size: 20px;
+  text-decoration: blink;
+  color: var(--nxt-temp-black);
+}
+
+.nxt-temp-go-dashboard:hover,
+.nxt-temp-go-dashboard:focus {
+  color: var(--nxt-temp-blue);
+  box-shadow: none;
+  outline: none;
+}
+
+.nxt-temp-logo {
+  display: flex;
+  width: 260px;
+  height: 100%;
+  padding: 15px;
+  border-right: 1px solid var(--nxt-temp-border);
+
+  .nxt-temp-ttl {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-transform: uppercase;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--nxt-temp-black);
+    text-decoration: blink;
+    img {
+      max-width: 35px;
+    }
+  }
+}
+.nxt-temp-logo .nxt-temp-ttl:focus {
+    outline: none;
+    box-shadow: none;
+}
+.nxt-temp-ttl svg.nxt-hover-theme-back {
+    position: absolute;
+    opacity: 0;
+    transition: all .2s linear;
+    visibility: hidden;
+}
+
+.nxt-temp-ttl:hover svg.nxt-hover-theme-back {
+    opacity: 1;
+    visibility: visible;
+}
+
+.nxt-temp-ttl svg.nxt-normal-theme-logo {
+    opacity: 1;
+    visibility: visible;
+    transition: all .2s linear;
+}
+
+.nxt-temp-ttl:hover svg.nxt-normal-theme-logo {
+    opacity: 0;
+    visibility: hidden;
+}
+.nxt-temp-top-btns {
+  display: flex;
+  width: fit-content;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  padding-right: 15px;
+
+  .nxt-temp-sw-nm {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--nxt-temp-black);
+    cursor: pointer;
+  }
+}
+
+.nxt-temp-tbl-switch {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+// ——— Body layout
+.nxt-temp-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+// ——— Left panel
+.nxt-temp-left {
+  width: 260px;
+  background: var(--nxt-temp-white);
+  border-right: 1px solid var(--nxt-temp-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.nxt-temp-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+
+}
+
+.nxt-temp-nav-btm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--nxt-temp-border);
+  margin: 8px;
+
+  .nxt-temp-sb-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    margin-top: 10px;
+    border-radius: 8px;
+    transition: .2s linear;
+    cursor: pointer;
+    text-decoration: blink;
+    color: var(--nxt-temp-gray);
+
+    &:hover {
+      color: var(--nxt-temp-blue);
+      background-color: var(--nxt-temp-blue-light);
+    }
+  }
+
+  .nxt-temp-divider {
+    border-left: 1px solid var(--nxt-temp-border);
+    height: 15px;
+  }
+}
+
+.nxt-temp-btm-sminfo {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-start;
+  align-items: center;
+
+  .nxt-temp-sm-inf {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--nxt-temp-gray);
+    padding: 8px 10px;
+    text-decoration: blink;
+  }
+}
+
+.nxt-temp-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--nxt-temp-gray);
+  transition: .2s linear;
+
+  svg {
+    path {
+      stroke: var(--nxt-temp-gray);
+    }
+  }
+
+  &:hover {
+    background: var(--nxt-temp-blue-light);
+    color: var(--nxt-temp-blue);
+
+    svg {
+      path {
+        stroke: var(--nxt-temp-blue);
+      }
+    }
+
+  }
+
+  &.nxt-temp-active {
+    background: var(--nxt-temp-blue-light);
+    color: var(--nxt-temp-blue);
+
+    svg {
+      path {
+        stroke: var(--nxt-temp-blue);
+      }
+    }
+  }
+}
+
+.nxt-temp-ico {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nxt-temp-txt {
+  font-size: 14px;
+}
+
+// ——— Right content
+.nxt-temp-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+  padding: 24px;
+  background: var(--nxt-temp-sec-bg);
+}
+
+.nxt-temp-panein {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.nxt-temp-pane {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+
+
+  &.nxt-temp-active {
+    display: flex;
+  }
+}

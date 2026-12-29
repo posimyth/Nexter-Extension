@@ -40,7 +40,7 @@ class Nexter_Ext_SMTP_Email {
 
 		add_action( 'wp_ajax_nxt_smtp_gmail_auth', array( $this, 'nxt_smtp_gmail_auth_data' ) );
 		add_action( 'wp_ajax_nxt_smtp_gmail_auth_status', array( $this, 'nxt_smtp_gmail_auth_status' ) );
-		add_action( 'wp_ajax_handle_oauth_callback', array( $this, 'handle_oauth_callback' ) );
+		add_action( 'wp_ajax_nxt_smtp_oauth_callback', array( $this, 'handle_oauth_callback' ) );
 		add_action( 'wp_ajax_nxt_smtp_send_test_email', array( $this, 'nxt_smtp_send_test_email' ) );
 
 		// Security: Sanitize input before checking.
@@ -78,7 +78,7 @@ class Nexter_Ext_SMTP_Email {
 					method: 'POST',
 					headers: {'Content-Type': 'application/x-www-form-urlencoded'},
 					body: new URLSearchParams({
-						action: 'handle_oauth_callback',
+						action: 'nxt_smtp_oauth_callback',
 						code: <?php echo wp_json_encode( $get_code ); ?>,
 						state: <?php echo wp_json_encode( $get_state ); ?>,
 						oauth_nonce: '<?php echo esc_js( wp_create_nonce( 'gmail_oauth_response' ) ); ?>'
@@ -475,8 +475,9 @@ class Nexter_Ext_SMTP_Email {
 		}
 
 		$smtp_type = isset( $_POST['smtp_type'] ) ? sanitize_text_field( wp_unslash( $_POST['smtp_type'] ) ) : '';
-		// Security: Sanitize JSON input before decoding.
-		$smtp_custom_json = isset( $_POST['smtp_custom'] ) ? wp_unslash( $_POST['smtp_custom'] ) : '';
+		// The JSON string holds the SMTP password, which must reach the server exactly as typed, so
+		// it is decoded first and every other field is sanitized by its own type below.
+		$smtp_custom_json = isset( $_POST['smtp_custom'] ) && is_string( $_POST['smtp_custom'] ) ? wp_check_invalid_utf8( wp_unslash( $_POST['smtp_custom'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each decoded field is sanitized below.
 		$smtp_custom      = json_decode( $smtp_custom_json, true );
 
 		// Security: Validate JSON was decoded successfully.
@@ -503,8 +504,8 @@ class Nexter_Ext_SMTP_Email {
 				// Stored encrypted since 4.7.7; legacy cleartext values pass through unchanged.
 				'password'   => Nxt_Secret::smtp( $smtp_custom, 'password' ),
 				'connect'    => false,
-				'from_email' => sanitize_email( $smtp_custom['from_email'] ),
-				'from_name'  => sanitize_text_field( $smtp_custom['from_name'] ),
+				'from_email' => isset( $smtp_custom['from_email'] ) ? sanitize_email( $smtp_custom['from_email'] ) : '',
+				'from_name'  => isset( $smtp_custom['from_name'] ) ? sanitize_text_field( $smtp_custom['from_name'] ) : '',
 			),
 		);
 		if ( isset( $smtp_custom['allow_self_signed'] ) ) {

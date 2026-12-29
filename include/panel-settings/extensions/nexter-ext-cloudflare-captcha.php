@@ -864,8 +864,8 @@ class Nexter_Ext_Cloudflare_Captcha {
 		}
 
 		// Prepare request to Cloudflare API.
-		// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- server-side siteverify call to the documented Cloudflare Turnstile service (see readme External services).
 		$response = wp_remote_post(
+			// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- server-side siteverify call to the documented Cloudflare Turnstile service (see readme External services).
 			'https://challenges.cloudflare.com/turnstile/v0/siteverify',
 			array(
 				'body'    => array(

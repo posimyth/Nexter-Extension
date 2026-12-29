@@ -60,6 +60,72 @@ class Nxt_Panel_Ajax_Router {
 	}
 
 	/**
+	 * Decode a JSON settings payload and sanitize everything in it.
+	 *
+	 * @param mixed $json  Unslashed JSON string from the request.
+	 * @param bool  $assoc Whether objects become associative arrays.
+	 * @return mixed Sanitized value, or null when the payload is not valid JSON.
+	 */
+	private function decode_settings( $json, $assoc = false ) {
+		return self::sanitize_settings( $this->parent->safe_json_decode( $json, $assoc ) );
+	}
+
+	/**
+	 * Sanitize a decoded settings value without changing its type.
+	 *
+	 * Arrays stay arrays, objects stay objects, and booleans and numbers are returned as they are,
+	 * because the settings already stored on a site are compared against these types.
+	 *
+	 * @param mixed $value Decoded value.
+	 * @return mixed
+	 */
+	public static function sanitize_settings( $value ) {
+		if ( is_string( $value ) ) {
+			return self::sanitize_settings_string( $value );
+		}
+
+		if ( is_array( $value ) ) {
+			$clean = array();
+			foreach ( $value as $key => $item ) {
+				$clean[ is_int( $key ) ? $key : sanitize_text_field( $key ) ] = self::sanitize_settings( $item );
+			}
+			return $clean;
+		}
+
+		if ( is_object( $value ) ) {
+			$clean = new stdClass();
+			foreach ( get_object_vars( $value ) as $key => $item ) {
+				$clean->{ sanitize_text_field( (string) $key ) } = self::sanitize_settings( $item );
+			}
+			return $clean;
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Sanitize one settings string with the function that fits its content.
+	 *
+	 * @param string $value Raw string.
+	 * @return string
+	 */
+	private static function sanitize_settings_string( $value ) {
+		// Full links.
+		if ( preg_match( '#^https?://\S+$#i', $value ) ) {
+			return esc_url_raw( $value );
+		}
+
+		// Messages and descriptions may hold the markup allowed in posts.
+		if ( preg_match( '#<[a-z/!?]#i', $value ) ) {
+			return wp_kses_post( $value );
+		}
+
+		// Plain text. sanitize_text_field() is not used here: it removes percent-encoded characters and
+		// outer spaces, which would break secret keys, "50%20" style messages and suffixes like " - Copy ".
+		return wp_kses_no_null( wp_check_invalid_utf8( $value ) );
+	}
+
+	/**
 	 * Save Nexter Extension Data
 	 *
 	 * @since 1.1.0
@@ -102,17 +168,23 @@ class Nxt_Panel_Ajax_Router {
 		$wpWLSet                 = ( isset( $_POST['wpWLSet'] ) ) ? wp_unslash( $_POST['wpWLSet'] ) : '';
 		$securData               = ( isset( $_POST['securData'] ) ) ? wp_unslash( $_POST['securData'] ) : '';
 		$nxtctmLogin             = ( isset( $_POST['nxtctmLogin'] ) ) ? wp_unslash( $_POST['nxtctmLogin'] ) : '';
-		$image_size              = ( isset( $_POST['image_size'] ) ) ? wp_unslash( $_POST['image_size'] ) : '';
+		$image_size              = ( isset( $_POST['image_size'] ) ) ? sanitize_text_field( wp_unslash( $_POST['image_size'] ) ) : '';
 		$new_custom_image_size   = ( isset( $_POST['new_custom_size'] ) ) ? wp_unslash( $_POST['new_custom_size'] ) : '';
 		// Security: Validate JSON before decoding.
-		$new_custom_image_size = $this->parent->safe_json_decode( $new_custom_image_size, true );
+		$new_custom_image_size = $this->decode_settings( $new_custom_image_size, true );
 		if ( ! is_array( $new_custom_image_size ) ) {
 			$new_custom_image_size = array();
 		}
-		$ele_icons = ( isset( $_POST['ele_icons'] ) ) ? wp_unslash( $_POST['ele_icons'] ) : '';
+		if ( isset( $new_custom_image_size['name'] ) && ! is_scalar( $new_custom_image_size['name'] ) ) {
+			unset( $new_custom_image_size['name'] );
+		}
+		$ele_icons = ( isset( $_POST['ele_icons'] ) ) ? sanitize_text_field( wp_unslash( $_POST['ele_icons'] ) ) : '';
 
 		$editoropt = ( isset( $_POST['editoropt'] ) ) ? sanitize_text_field( wp_unslash( $_POST['editoropt'] ) ) : '';
 		if ( ! empty( $ext ) && $ext === 'nexter-custom-image-sizes' ) {
+			if ( ! isset( $new_custom_image_size['name'] ) || '' === $new_custom_image_size['name'] ) {
+				wp_send_json_error();
+			}
 			$all_custom_image_sized = get_option( 'nexter_custom_image_sizes', array() );
 			if ( isset( $all_custom_image_sized[ $new_custom_image_size['name'] ] ) ) {
 				wp_send_json_error();
@@ -143,7 +215,7 @@ class Nxt_Panel_Ajax_Router {
 		if ( ! empty( $ext ) && $ext === 'custom-upload-font' && ! empty( $fonts ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode with validation.
-				$decoded_fonts = $this->parent->safe_json_decode( $fonts, true );
+				$decoded_fonts = $this->decode_settings( $fonts, true );
 				if ( is_array( $decoded_fonts ) ) {
 					$get_option[ $ext ]['values'] = $decoded_fonts;
 					update_option( $option_page, $get_option );
@@ -153,7 +225,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'disable-admin-setting' && ! empty( $adminHide ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode with validation.
-				$decoded_adminHide = $this->parent->safe_json_decode( $adminHide, false );
+				$decoded_adminHide = $this->decode_settings( $adminHide, false );
 				if ( is_array( $decoded_adminHide ) ) {
 					$get_option[ $ext ]['values'] = $decoded_adminHide;
 					update_option( $option_page, $get_option );
@@ -163,7 +235,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'clean-up-admin-bar' && ! empty( $adminbarClean ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode with validation.
-				$decoded_adminbarClean = $this->parent->safe_json_decode( $adminbarClean, false );
+				$decoded_adminbarClean = $this->decode_settings( $adminbarClean, false );
 				if ( is_array( $decoded_adminbarClean ) ) {
 					$get_option[ $ext ]['values'] = $decoded_adminbarClean;
 					update_option( $option_page, $get_option );
@@ -174,7 +246,7 @@ class Nxt_Panel_Ajax_Router {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Menu width is a single number, not an array; the is_array() guard rejected every
 				// save. Clamp to the slider's own 140-500px range before it reaches the CSS.
-				$decoded_adminMenuWidth = $this->parent->safe_json_decode( $adminMenuWidth, false );
+				$decoded_adminMenuWidth = $this->decode_settings( $adminMenuWidth, false );
 				if ( is_numeric( $decoded_adminMenuWidth ) ) {
 					$get_option[ $ext ]['values'] = min( 500, max( 140, absint( $decoded_adminMenuWidth ) ) );
 					update_option( $option_page, $get_option );
@@ -184,7 +256,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'clean-user-profile' && ! empty( $cleanUserProfile ) && defined( 'NXT_PRO_EXT' ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode with validation.
-				$decoded_cleanUserProfile = $this->parent->safe_json_decode( $cleanUserProfile, false );
+				$decoded_cleanUserProfile = $this->decode_settings( $cleanUserProfile, false );
 				if ( $decoded_cleanUserProfile !== null ) {
 					$get_option[ $ext ]['values'] = $decoded_cleanUserProfile;
 					update_option( $option_page, $get_option );
@@ -194,7 +266,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'elementor-adfree' && ! empty( $elementorAdFree ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode with validation.
-				$decoded_elementorAdFree = $this->parent->safe_json_decode( $elementorAdFree, false );
+				$decoded_elementorAdFree = $this->decode_settings( $elementorAdFree, false );
 				if ( $decoded_elementorAdFree !== null ) {
 					$get_option[ $ext ]['values'] = $decoded_elementorAdFree;
 					update_option( $option_page, $get_option );
@@ -204,7 +276,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'google-recaptcha' && ! empty( $recapData ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode with validation.
-				$decoded_recapData = $this->parent->safe_json_decode( $recapData, true );
+				$decoded_recapData = $this->decode_settings( $recapData, true );
 				if ( is_array( $decoded_recapData ) ) {
 					$get_option[ $ext ]['values'] = $decoded_recapData;
 					update_option( $option_page, $get_option );
@@ -214,7 +286,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'wp-login-white-label' && ! empty( $wpLoginWL ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode with validation.
-				$wpLoginDE = $this->parent->safe_json_decode( $wpLoginWL, true );
+				$wpLoginDE = $this->decode_settings( $wpLoginWL, true );
 				if ( ! is_array( $wpLoginDE ) ) {
 					$wpLoginDE = array();
 				}
@@ -227,11 +299,11 @@ class Nxt_Panel_Ajax_Router {
 			wp_send_json_success();
 		} elseif ( ( ! empty( $ext ) && ( $ext === 'advance-performance' && ! empty( $performance ) ) ) || ( $ext === 'disable-comments' && ! empty( $commdata ) ) || ( $ext === 'google-fonts' && ! empty( $googlefonts ) ) || ( $ext === 'post-revision-control' && ! empty( $revisionControl ) ) || ( $ext === 'heartbeat-control' && ! empty( $heartbeatOpt ) ) || ( $ext === 'image-upload-optimize' && ! empty( $imageUploadOpt ) ) || ( $ext === 'disabled-image-sizes' ) || ( $ext === 'disable-elementor-icons' ) ) {
 			// Security: Safe JSON decode with validation.
-			$advanceData     = $this->parent->safe_json_decode( $performance, false );
-			$disableComm_raw = $this->parent->safe_json_decode( $commdata, false );
+			$advanceData     = $this->decode_settings( $performance, false );
+			$disableComm_raw = $this->decode_settings( $commdata, false );
 			$disableComm     = is_array( $disableComm_raw ) ? $disableComm_raw : (array) $disableComm_raw;
 
-			$googlefonts = $this->parent->safe_json_decode( $googlefonts, true );
+			$googlefonts = $this->decode_settings( $googlefonts, true );
 			if ( ! is_array( $googlefonts ) ) {
 				$googlefonts = array();
 			}
@@ -291,7 +363,7 @@ class Nxt_Panel_Ajax_Router {
 					} elseif ( $ext === 'heartbeat-control' && ! empty( $heartbeatOpt ) ) {
 						if ( isset( $get_option[ $ext ] ) ) {
 							// Security: Safe JSON decode.
-							$decoded_heartbeatOpt = $this->parent->safe_json_decode( $heartbeatOpt, false );
+							$decoded_heartbeatOpt = $this->decode_settings( $heartbeatOpt, false );
 							if ( $decoded_heartbeatOpt !== null ) {
 								$get_option[ $ext ]['values'] = $decoded_heartbeatOpt;
 								$new                          = $get_option;
@@ -300,7 +372,7 @@ class Nxt_Panel_Ajax_Router {
 					} elseif ( $ext === 'post-revision-control' && ! empty( $revisionControl ) ) {
 						if ( isset( $get_option[ $ext ] ) ) {
 							// Security: Safe JSON decode.
-							$decoded_revisionControl = $this->parent->safe_json_decode( $revisionControl, false );
+							$decoded_revisionControl = $this->decode_settings( $revisionControl, false );
 							if ( $decoded_revisionControl !== null ) {
 								$get_option[ $ext ]['values'] = $decoded_revisionControl;
 								$new                          = $get_option;
@@ -309,7 +381,7 @@ class Nxt_Panel_Ajax_Router {
 					} elseif ( $ext === 'image-upload-optimize' && ! empty( $imageUploadOpt ) ) {
 						if ( isset( $get_option[ $ext ] ) ) {
 							// Security: Safe JSON decode — all fields saved in extension option only.
-							$decoded_imageUploadOpt = $this->parent->safe_json_decode( $imageUploadOpt, false );
+							$decoded_imageUploadOpt = $this->decode_settings( $imageUploadOpt, false );
 							if ( $decoded_imageUploadOpt !== null ) {
 								$get_option[ $ext ]['values'] = $decoded_imageUploadOpt;
 								$new                          = $get_option;
@@ -347,25 +419,25 @@ class Nxt_Panel_Ajax_Router {
 			wp_send_json_success();
 		} elseif ( ( ! empty( $ext ) && ( $ext === 'advance-security' && ! empty( $securData ) ) ) || ( $ext === 'custom-login' && ! empty( $nxtctmLogin ) ) || ( $ext === 'wp-right-click-disable' && ! empty( $wpDisableSet ) ) || ( $ext === 'email-login-notification' && ! empty( $wpEmailNotiSet ) ) || ( $ext === '2-fac-authentication' ) || ( $ext === 'captcha-security' && ! empty( $captchaSetting ) ) || ( $ext === 'svg-upload' && ! empty( $svgUploadRoles ) ) || ( $ext === 'limit-login-attempt' && ! empty( $limitLogin ) ) ) {
 			// Security: Safe JSON decode with validation.
-			$securData_decoded = $this->parent->safe_json_decode( $securData, true );
+			$securData_decoded = $this->decode_settings( $securData, true );
 			$securData         = is_array( $securData_decoded ) ? $securData_decoded : array();
 
-			$nxtctmLogin_decoded = $this->parent->safe_json_decode( $nxtctmLogin, true );
+			$nxtctmLogin_decoded = $this->decode_settings( $nxtctmLogin, true );
 			$nxtctmLogin         = is_array( $nxtctmLogin_decoded ) ? $nxtctmLogin_decoded : array();
 
-			$disrightclick_decoded = $this->parent->safe_json_decode( $wpDisableSet, true );
+			$disrightclick_decoded = $this->decode_settings( $wpDisableSet, true );
 			$disrightclick         = is_array( $disrightclick_decoded ) ? $disrightclick_decoded : array();
 
-			$svg_upload_roles_decoded = $this->parent->safe_json_decode( $svgUploadRoles, true );
+			$svg_upload_roles_decoded = $this->decode_settings( $svgUploadRoles, true );
 			$svg_upload_roles         = is_array( $svg_upload_roles_decoded ) ? $svg_upload_roles_decoded : array();
 
-			$limit_login_attempt_decoded = $this->parent->safe_json_decode( $limitLogin, true );
+			$limit_login_attempt_decoded = $this->decode_settings( $limitLogin, true );
 			$limit_login_attempt         = is_array( $limit_login_attempt_decoded ) ? $limit_login_attempt_decoded : array();
 
-			$emailNotiSet_decoded = $this->parent->safe_json_decode( $wpEmailNotiSet, true );
+			$emailNotiSet_decoded = $this->decode_settings( $wpEmailNotiSet, true );
 			$emailNotiSet         = is_array( $emailNotiSet_decoded ) ? $emailNotiSet_decoded : array();
 
-			$captchaSetting_decoded = $this->parent->safe_json_decode( $captchaSetting, true );
+			$captchaSetting_decoded = $this->decode_settings( $captchaSetting, true );
 			$captchaSetting         = is_array( $captchaSetting_decoded ) ? $captchaSetting_decoded : array();
 
 			if ( false === $getSecopt || empty( $getSecopt ) ) {
@@ -539,7 +611,7 @@ class Nxt_Panel_Ajax_Router {
 					} elseif ( $ext === '2-fac-authentication' ) {
 						$allowed_2fa_roles_raw = ( isset( $_POST['allowed_2fa_roles'] ) ) ? wp_unslash( $_POST['allowed_2fa_roles'] ) : '';
 						// Security: Safe JSON decode.
-						$allowed_2fa_roles_decoded                            = $this->parent->safe_json_decode( $allowed_2fa_roles_raw, true );
+						$allowed_2fa_roles_decoded                            = $this->decode_settings( $allowed_2fa_roles_raw, true );
 						$allowed_2fa_roles                                    = is_array( $allowed_2fa_roles_decoded ) ? map_deep( $allowed_2fa_roles_decoded, 'sanitize_text_field' ) : array();
 						$email_customisation                                  = array();
 						$email_customisation['subject']                       = ( isset( $_POST['customEmailSubject'] ) ) ? wp_kses_post( wp_unslash( $_POST['customEmailSubject'] ) ) : '';
@@ -564,7 +636,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'wp-duplicate-post' && ! empty( $wpDupPostSet ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode.
-				$decoded_wpDupPostSet         = $this->parent->safe_json_decode( $wpDupPostSet, true );
+				$decoded_wpDupPostSet         = $this->decode_settings( $wpDupPostSet, true );
 				$get_option[ $ext ]['values'] = is_array( $decoded_wpDupPostSet ) ? $decoded_wpDupPostSet : array();
 				update_option( $option_page, $get_option );
 			}
@@ -572,7 +644,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'content-post-order' && ! empty( $post_types ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode.
-				$decoded_post_types           = $this->parent->safe_json_decode( $post_types, true );
+				$decoded_post_types           = $this->decode_settings( $post_types, true );
 				$get_option[ $ext ]['values'] = is_array( $decoded_post_types ) ? $decoded_post_types : array();
 				update_option( $option_page, $get_option );
 			}
@@ -580,7 +652,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'disable-gutenberg' && ! empty( $disable_gutenberg_posts ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode.
-				$decoded_disable_gutenberg_posts = $this->parent->safe_json_decode( $disable_gutenberg_posts, false );
+				$decoded_disable_gutenberg_posts = $this->decode_settings( $disable_gutenberg_posts, false );
 				if ( $decoded_disable_gutenberg_posts !== null ) {
 					$get_option[ $ext ]['values'] = $decoded_disable_gutenberg_posts;
 					update_option( $option_page, $get_option );
@@ -590,7 +662,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'public-preview-drafts' && ! empty( $preview_drafts ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode.
-				$decoded_preview_drafts = $this->parent->safe_json_decode( $preview_drafts, false );
+				$decoded_preview_drafts = $this->decode_settings( $preview_drafts, false );
 				if ( $decoded_preview_drafts !== null ) {
 					$get_option[ $ext ]['values'] = $decoded_preview_drafts;
 					update_option( $option_page, $get_option );
@@ -600,7 +672,7 @@ class Nxt_Panel_Ajax_Router {
 		} elseif ( ! empty( $ext ) && $ext === 'taxonomy-order' && ! empty( $taxonomy_order ) ) {
 			if ( ! empty( $get_option ) && isset( $get_option[ $ext ] ) ) {
 				// Security: Safe JSON decode.
-				$decoded_taxonomy_order = $this->parent->safe_json_decode( $taxonomy_order, false );
+				$decoded_taxonomy_order = $this->decode_settings( $taxonomy_order, false );
 				if ( $decoded_taxonomy_order !== null ) {
 					$get_option[ $ext ]['values'] = $decoded_taxonomy_order;
 					update_option( $option_page, $get_option );
@@ -615,7 +687,7 @@ class Nxt_Panel_Ajax_Router {
 			wp_send_json_success();
 		} elseif ( ! empty( $ext ) && $ext === 'white-label' && ! empty( $wpWLSet ) ) {
 			// Security: Safe JSON decode.
-			$whiteLabelData_decoded = $this->parent->safe_json_decode( $wpWLSet, true );
+			$whiteLabelData_decoded = $this->decode_settings( $wpWLSet, true );
 			$whiteLabelData         = is_array( $whiteLabelData_decoded ) ? $whiteLabelData_decoded : array();
 			if ( ! empty( $whiteLabelData ) && isset( $whiteLabelData['theme_screenshot_id'] ) && ! empty( $whiteLabelData['theme_screenshot_id'] ) && isset( $whiteLabelData['theme_screenshot'] ) ) {
 				$fileName     = basename( get_attached_file( $whiteLabelData['theme_screenshot_id'] ) );
@@ -1653,8 +1725,8 @@ class Nxt_Panel_Ajax_Router {
 		}
 		update_option( NEXTER_MCP_PRESET_OPTION, $preset );
 
-		$opened = isset( $_POST['open'] ) ? json_decode( wp_unslash( $_POST['open'] ), true ) : array();
-		$opened = is_array( $opened ) ? array_map( 'sanitize_text_field', $opened ) : array();
+		$opened = isset( $_POST['open'] ) ? json_decode( sanitize_textarea_field( wp_unslash( $_POST['open'] ) ), true ) : array();
+		$opened = is_array( $opened ) ? array_map( 'sanitize_text_field', array_filter( $opened, 'is_string' ) ) : array();
 
 		// Resolved against every registered ability, not against a list the browser sent: a posted
 		// name that is not a real ability must not be able to write itself into the overrides.

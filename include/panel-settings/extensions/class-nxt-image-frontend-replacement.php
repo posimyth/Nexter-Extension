@@ -115,10 +115,14 @@ class Nxt_Image_Frontend_Replacement {
 		if ( strpos( $url, $base_url ) === false ) {
 			return false;
 		}
+		// The optimiser's own folder is inside uploads too, and is already optimised.
+		if ( false !== strpos( $url, '/nexter-optimizer/uploads/' ) ) {
+			return false;
+		}
 
 		// Check browser support for optimised formats (avif/webp); original format works in all browsers.
 		if ( null === self::$browser_support ) {
-			$accept                = isset( $_SERVER['HTTP_ACCEPT'] ) ? (string) $_SERVER['HTTP_ACCEPT'] : '';
+			$accept                = isset( $_SERVER['HTTP_ACCEPT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT'] ) ) : '';
 			self::$browser_support = array(
 				'avif' => ( strpos( $accept, 'image/avif' ) !== false ),
 				'webp' => ( strpos( $accept, 'image/webp' ) !== false ),
@@ -154,7 +158,8 @@ class Nxt_Image_Frontend_Replacement {
 
 		// Check cache, but verify file still exists before returning cached URL
 		// This handles cases where optimised files were deleted after restore.
-		$opt_base = $this->parent->get_output_path( $abs );
+		$located  = Nexter_Ext_Image_Upload_Optimization::locate_optimized( $rel );
+		$opt_base = $located['path'];
 		if ( isset( self::$direct_replacement_cache[ $url ] ) ) {
 			$cached_url = self::$direct_replacement_cache[ $url ];
 			if ( false !== $cached_url ) {
@@ -181,9 +186,9 @@ class Nxt_Image_Frontend_Replacement {
 		// Smart mode keeps BOTH .avif and .webp on disk — we always prefer AVIF when the browser supports it,
 		// regardless of which format was stored as the "primary" in attachment metadata.
 		if ( self::$browser_support['avif'] && file_exists( $opt_base . '.avif' ) ) {
-			$new_url = $this->parent->get_output_url( $abs ) . '.avif';
+			$new_url = $this->parent->get_output_url( $abs, '.avif' ) . '.avif';
 		} elseif ( self::$browser_support['webp'] && file_exists( $opt_base . '.webp' ) ) {
-			$new_url = $this->parent->get_output_url( $abs ) . '.webp';
+			$new_url = $this->parent->get_output_url( $abs, '.webp' ) . '.webp';
 		} elseif ( file_exists( $opt_base ) ) {
 			$new_url = $this->parent->get_output_url( $abs );
 		}
@@ -397,10 +402,14 @@ class Nxt_Image_Frontend_Replacement {
 		$upload_dir = Nexter_Ext_Image_Upload_Optimization::get_upload_dir();
 		$plain      = preg_replace( '#^(https?:)?//#i', '//', $clean );
 		$uploads    = rtrim( preg_replace( '#^(https?:)?//#i', '//', $upload_dir['baseurl'] ), '/' ) . '/';
-		$optimizer  = preg_replace( '#^(https?:)?//#i', '//', content_url( '/nexter-optimizer/uploads/' ) );
+		$optimizer  = preg_replace( '#^(https?:)?//#i', '//', Nxt_Ext_Storage::url( 'nexter-optimizer' ) . '/uploads/' );
+		$legacy     = preg_replace( '#^(https?:)?//#i', '//', content_url( '/nexter-optimizer/uploads/' ) );
 
+		// The optimiser's folder is inside uploads, so it has to be tested before uploads.
 		if ( 0 === strpos( $plain, $optimizer ) ) {
 			$rel = preg_replace( '/\.(webp|avif)$/i', '', substr( $plain, strlen( $optimizer ) ) );
+		} elseif ( 0 === strpos( $plain, $legacy ) ) {
+			$rel = preg_replace( '/\.(webp|avif)$/i', '', substr( $plain, strlen( $legacy ) ) );
 		} elseif ( 0 === strpos( $plain, $uploads ) ) {
 			$rel = substr( $plain, strlen( $uploads ) );
 		} else {
@@ -412,8 +421,9 @@ class Nxt_Image_Frontend_Replacement {
 			return false;
 		}
 
-		$opt_base = wp_normalize_path( WP_CONTENT_DIR . '/nexter-optimizer/uploads/' . $rel_fs );
-		$opt_url  = content_url( '/nexter-optimizer/uploads/' . ltrim( $rel, '/' ) );
+		$located  = Nexter_Ext_Image_Upload_Optimization::locate_optimized( $rel_fs );
+		$opt_base = $located['path'];
+		$opt_url  = $located['url'];
 		$orig_url = rtrim( $upload_dir['baseurl'], '/' ) . '/' . ltrim( $rel, '/' );
 		$has      = static function ( $path ) {
 			return is_file( $path ) && filesize( $path ) > 0;
@@ -536,6 +546,21 @@ class Nxt_Image_Frontend_Replacement {
 	}
 
 	/**
+	 * File an optimised URL points to, in the current folder or in the one older versions used.
+	 *
+	 * @param string $url      Optimised URL.
+	 * @param string $rel_path Path after nexter-optimizer/uploads/.
+	 * @return string Absolute path; the file may not exist.
+	 */
+	private function optimized_url_to_path( $url, $rel_path ) {
+		$is_current = false !== strpos( $url, '/' . Nxt_Ext_Storage::DIR_NAME . '/nexter-optimizer/uploads/' );
+		$root       = $is_current
+			? Nexter_Ext_Image_Upload_Optimization::optimizer_root()
+			: Nexter_Ext_Image_Upload_Optimization::legacy_optimizer_root();
+		return wp_normalize_path( $root . '/uploads/' . $rel_path );
+	}
+
+	/**
 	 * Callback to revert optimised URLs back to original if optimised files don't exist.
 	 *
 	 * @param array $matches Regex matches.
@@ -547,12 +572,9 @@ class Nxt_Image_Frontend_Replacement {
 		$format        = strtolower( $matches[3] );
 
 		$upload_dir  = Nexter_Ext_Image_Upload_Optimization::get_upload_dir();
-		$content_url = content_url();
 
 		$rel_path = '';
-		if ( strpos( $optimized_url, $content_url . '/nexter-optimizer/uploads/' ) !== false ) {
-			$rel_path = str_replace( $content_url . '/nexter-optimizer/uploads/', '', $optimized_url );
-		} elseif ( strpos( $optimized_url, '/nexter-optimizer/uploads/' ) !== false ) {
+		if ( strpos( $optimized_url, '/nexter-optimizer/uploads/' ) !== false ) {
 			$rel_path = preg_replace( '/^.*\/nexter-optimizer\/uploads\//', '', $optimized_url );
 		} else {
 			return $tag;
@@ -561,7 +583,7 @@ class Nxt_Image_Frontend_Replacement {
 		$rel_path          = preg_replace( '/\?.*$/', '', $rel_path );
 		$original_rel_path = preg_replace( '/\.(webp|avif)$/i', '', $rel_path );
 
-		$opt_abs_path = wp_normalize_path( WP_CONTENT_DIR . '/nexter-optimizer/uploads/' . $rel_path );
+		$opt_abs_path = $this->optimized_url_to_path( $optimized_url, $rel_path );
 
 		if ( ! file_exists( $opt_abs_path ) ) {
 			// Optimised file gone: revert src to original upload URL.
@@ -579,7 +601,7 @@ class Nxt_Image_Frontend_Replacement {
 		// Initialise browser support detection if not done yet (Admin pages skip this normally, but the
 		// output buffer can fire on any request).
 		if ( null === self::$browser_support ) {
-			$accept                = isset( $_SERVER['HTTP_ACCEPT'] ) ? (string) $_SERVER['HTTP_ACCEPT'] : '';
+			$accept                = isset( $_SERVER['HTTP_ACCEPT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT'] ) ) : '';
 			self::$browser_support = array(
 				'avif' => ( strpos( $accept, 'image/avif' ) !== false ),
 				'webp' => ( strpos( $accept, 'image/webp' ) !== false ),
@@ -620,7 +642,6 @@ class Nxt_Image_Frontend_Replacement {
 		$parts       = explode( ',', $srcset );
 		$new_parts   = array();
 		$upload_dir  = Nexter_Ext_Image_Upload_Optimization::get_upload_dir();
-		$content_url = content_url();
 
 		foreach ( $parts as $part ) {
 			$part = trim( $part );
@@ -632,15 +653,13 @@ class Nxt_Image_Frontend_Replacement {
 			$descriptor = isset( $bits[1] ) ? ' ' . trim( $bits[1] ) : '';
 
 			$rel_path = '';
-			if ( strpos( $url, $content_url . '/nexter-optimizer/uploads/' ) !== false ) {
-				$rel_path = str_replace( $content_url . '/nexter-optimizer/uploads/', '', $url );
-			} elseif ( strpos( $url, '/nexter-optimizer/uploads/' ) !== false ) {
+			if ( strpos( $url, '/nexter-optimizer/uploads/' ) !== false ) {
 				$rel_path = preg_replace( '/^.*\/nexter-optimizer\/uploads\//', '', $url );
 			}
 
 			if ( ! empty( $rel_path ) ) {
 				$rel_path     = preg_replace( '/\?.*$/', '', $rel_path );
-				$opt_abs_path = wp_normalize_path( WP_CONTENT_DIR . '/nexter-optimizer/uploads/' . $rel_path );
+				$opt_abs_path = $this->optimized_url_to_path( $url, $rel_path );
 				if ( ! file_exists( $opt_abs_path ) ) {
 					$original_rel_path = preg_replace( '/\.(webp|avif)$/i', '', $rel_path );
 					$url               = esc_url( $upload_dir['baseurl'] . '/' . $original_rel_path );

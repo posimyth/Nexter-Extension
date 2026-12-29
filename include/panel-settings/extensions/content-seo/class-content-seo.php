@@ -20,14 +20,14 @@ class Nexter_Content_SEO {
 	const REST_NAMESPACE = 'nexter/v1';
 
 	/**
-	 * White-label-aware product label for the SEO module. Returns the Pro white-label brand name
-	 * when one is set (white label applies on Pro only), otherwise "Nexter SEO". Used for both
+	 * White-label-aware product label for the SEO module. Returns the saved white-label brand name
+	 * when one is set, on every install, otherwise "Nexter SEO". Used for both
 	 * dashboard branding and any frontend attribution so a rebranded site never leaks "Nexter".
 	 *
 	 * @return string
 	 */
 	public static function seo_brand_label() {
-		if ( ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) && class_exists( 'Nxt_Options' ) ) {
+		if ( class_exists( 'Nxt_Options' ) ) {
 			$wl = Nxt_Options::white_label();
 			if ( is_array( $wl ) && ! empty( $wl['brand_name'] ) ) {
 				$brand = trim( (string) $wl['brand_name'] );
@@ -43,12 +43,12 @@ class Nexter_Content_SEO {
 	}
 
 	/**
-	 * White-label brand logo URL for the SEO dashboard (Pro), or '' to use the default Nexter logo.
+	 * White-label brand logo URL for the SEO dashboard when one is saved, or '' to use the default Nexter logo.
 	 *
 	 * @return string
 	 */
 	public static function seo_brand_logo() {
-		if ( ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) && class_exists( 'Nxt_Options' ) ) {
+		if ( class_exists( 'Nxt_Options' ) ) {
 			$wl = Nxt_Options::white_label();
 			if ( is_array( $wl ) && ! empty( $wl['theme_logo'] ) ) {
 				return (string) $wl['theme_logo'];
@@ -511,6 +511,23 @@ class Nexter_Content_SEO {
 		$value = self::sanitize_image_seo_settings( $value );
 		$value = self::sanitize_indexing_settings( $value );
 		$value = self::sanitize_llms_settings( $value );
+		$value = self::sanitize_analytics_settings( $value );
+		return $value;
+	}
+
+	/**
+	 * Sanitize the Google Analytics measurement ID. Only a well-formed tag ID is kept, because the
+	 * value ends up in a script URL and an inline script.
+	 *
+	 * @param array $value Raw options.
+	 * @return array
+	 */
+	private static function sanitize_analytics_settings( $value ) {
+		if ( array_key_exists( 'ga_measurement_id', $value ) ) {
+			$id = is_scalar( $value['ga_measurement_id'] ) ? trim( sanitize_text_field( (string) $value['ga_measurement_id'] ) ) : '';
+
+			$value['ga_measurement_id'] = preg_match( '/^(G|GT|UA|AW|DC)-[A-Z0-9\-]+$/i', $id ) ? $id : '';
+		}
 		return $value;
 	}
 
@@ -2293,7 +2310,7 @@ class Nexter_Content_SEO {
 	 */
 	public static function content_seo_is_pro_active() {
 		// Accept BOTH Pro activation constants — mirrors every other Pro gate in the plugin
-		// (seo_brand_label/logo, notices, dashboard data, bulk images, import/export). Without
+		// (notices, dashboard data, bulk images, import/export). Without
 		// TPGBP_VERSION, a site on the legacy white-label Pro path reported is_pro:false only in
 		// Content SEO and hid Pro-only SEO features while being branded Pro everywhere else.
 		return defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' );

@@ -39,8 +39,7 @@ class Nxt_Performance_Head_Tweaks {
 			'wp_resource_hints',
 			function ( $urls, $relation_type ) {
 				if ( 'dns-prefetch' === $relation_type ) {
-					// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- core's own emoji URL, used only to remove it from resource hints; nothing is loaded from it.
-					$emoji_svg_url = apply_filters( 'emoji_svg_url', 'https://s.w.org/images/core/emoji/2/svg/' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress hook.
+					$emoji_svg_url = apply_filters( 'emoji_svg_url', 'https://s.w.org/images/core/emoji/2/svg/' ); // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own hook and emoji URL, used only to remove it from resource hints; nothing is loaded from it.
 					$urls          = array_diff( $urls, array( $emoji_svg_url ) );
 				}
 				return $urls;

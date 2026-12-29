@@ -166,7 +166,9 @@ export function buildNavMenuItems({
             key: 'whitelabel',
             label: __('White Label', 'nexter-extension'),
             to: '/whitelabel',
+            /* Pro feature: no menu row unless a Pro plugin is active. */
             visible:
+                isPro &&
                 !!(tpgbinstall || extensioninstall) &&
                 (whiteLabel === false ||
                     whiteLabel?.nxt_hidden_label !== 'on' ||
@@ -278,7 +280,9 @@ export function buildNavMenuItems({
             label: __('White Label', 'nexter-extension'),
             to: '/whitelabel',
             icon: NavIcon.whitelabel,
+            /* Pro feature: no menu row unless a Pro plugin is active. */
             visible:
+                isPro &&
                 !!(tpgbinstall || extensioninstall) &&
                 (whiteLabel === false ||
                     whiteLabel?.nxt_hidden_label !== 'on' ||

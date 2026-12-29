@@ -31,18 +31,38 @@ if ( ! function_exists( 'nexter_mcp_permission_callback' ) ) {
 	}
 }
 
+if ( ! function_exists( 'nexter_mcp_snippet_permission_callback' ) ) {
+	/**
+	 * Permission callback for abilities that read code snippets.
+	 *
+	 * Snippets run PHP, so on multisite only a Super Admin may manage them. This is the same rule
+	 * as check_permission_user() on the snippet screen.
+	 *
+	 * @param mixed $input Ability input arguments (unused).
+	 * @return bool
+	 */
+	function nexter_mcp_snippet_permission_callback( $input = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return false;
+		}
+		return ! is_multisite() || is_super_admin();
+	}
+}
+
 if ( ! function_exists( 'nexter_mcp_code_permission_callback' ) ) {
 	/**
 	 * Permission callback for abilities that create, change or run PHP / JS / CSS / HTML code.
 	 *
 	 * Code that runs on the site needs more than manage_options: unfiltered_html is not granted
 	 * to administrators on multisite (super admins only) or when DISALLOW_UNFILTERED_HTML is set.
+	 * The Super Admin check is made separately too, because a plugin can grant unfiltered_html to
+	 * subsite administrators.
 	 *
 	 * @param mixed $input Ability input arguments (unused).
 	 * @return bool
 	 */
 	function nexter_mcp_code_permission_callback( $input = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
-		return current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
+		return nexter_mcp_snippet_permission_callback( $input ) && current_user_can( 'unfiltered_html' );
 	}
 }
 

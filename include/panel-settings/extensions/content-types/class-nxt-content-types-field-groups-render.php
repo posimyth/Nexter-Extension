@@ -937,11 +937,18 @@ class Nxt_Content_Types_Field_Groups_Render {
 		}
 
 		foreach ( $_POST['nxt_gf'] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified two lines below; values are sanitized by sanitize_value_for_field().
-			$nonce_name      = 'nxt_gf_nonce_' . $group_key;
-			$submitted_nonce = empty( $_POST[ $nonce_name ] ) ? '' : wp_unslash( $_POST[ $nonce_name ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- A nonce is compared by wp_verify_nonce(), which is the validation.
-			if ( '' === $submitted_nonce
-				|| ! wp_verify_nonce( $submitted_nonce, $this->group_nonce_action( 'post', $group_key, $post_id ) )
-			) {
+			$group_key = sanitize_text_field( (string) $group_key );
+			if ( '' === $group_key ) {
+				continue;
+			}
+
+			$nonce_name = 'nxt_gf_nonce_' . $group_key;
+			if ( empty( $_POST[ $nonce_name ] ) ) {
+				continue;
+			}
+
+			$submitted_nonce = sanitize_text_field( wp_unslash( $_POST[ $nonce_name ] ) );
+			if ( ! wp_verify_nonce( $submitted_nonce, $this->group_nonce_action( 'post', $group_key, $post_id ) ) ) {
 				continue;
 			}
 
@@ -1093,9 +1100,19 @@ class Nxt_Content_Types_Field_Groups_Render {
 		}
 
 		foreach ( $_POST[ $post_root ] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified three lines below; values are sanitized by sanitize_value_for_field().
+			$group_key = sanitize_text_field( (string) $group_key );
+			if ( '' === $group_key ) {
+				continue;
+			}
+
 			$nonce_name = $nonce_stub . $group_key;
 			$action     = $object_id ? $nonce_act . $group_key . '_post_' . (int) $object_id : $nonce_act . $group_key;
-			if ( empty( $_POST[ $nonce_name ] ) || ! wp_verify_nonce( wp_unslash( $_POST[ $nonce_name ] ), $action ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- A nonce is compared by wp_verify_nonce(), which is the validation.
+			if ( empty( $_POST[ $nonce_name ] ) ) {
+				continue;
+			}
+
+			$submitted_nonce = sanitize_text_field( wp_unslash( $_POST[ $nonce_name ] ) );
+			if ( ! wp_verify_nonce( $submitted_nonce, $action ) ) {
 				continue;
 			}
 			if ( ! is_array( $fields ) ) {
@@ -1526,8 +1543,18 @@ class Nxt_Content_Types_Field_Groups_Render {
 		}
 
 		foreach ( $_POST['nxt_gf_term'] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified two lines below; values are sanitized by sanitize_value_for_field().
+			$group_key = sanitize_text_field( (string) $group_key );
+			if ( '' === $group_key ) {
+				continue;
+			}
+
 			$nonce_name = 'nxt_gf_term_nonce_' . $group_key;
-			if ( empty( $_POST[ $nonce_name ] ) || ! wp_verify_nonce( wp_unslash( $_POST[ $nonce_name ] ), 'nxt_gf_term_save_' . $group_key ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- A nonce is compared by wp_verify_nonce(), which is the validation.
+			if ( empty( $_POST[ $nonce_name ] ) ) {
+				continue;
+			}
+
+			$submitted_nonce = sanitize_text_field( wp_unslash( $_POST[ $nonce_name ] ) );
+			if ( ! wp_verify_nonce( $submitted_nonce, 'nxt_gf_term_save_' . $group_key ) ) {
 				continue;
 			}
 
@@ -1569,8 +1596,18 @@ class Nxt_Content_Types_Field_Groups_Render {
 		}
 
 		foreach ( $_POST['nxt_gf_comment'] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified two lines below; values are sanitized by sanitize_value_for_field().
+			$group_key = sanitize_text_field( (string) $group_key );
+			if ( '' === $group_key ) {
+				continue;
+			}
+
 			$nonce_name = 'nxt_gf_comment_nonce_' . $group_key;
-			if ( empty( $_POST[ $nonce_name ] ) || ! wp_verify_nonce( wp_unslash( $_POST[ $nonce_name ] ), 'nxt_gf_comment_save_' . $group_key ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- A nonce is compared by wp_verify_nonce(), which is the validation.
+			if ( empty( $_POST[ $nonce_name ] ) ) {
+				continue;
+			}
+
+			$submitted_nonce = sanitize_text_field( wp_unslash( $_POST[ $nonce_name ] ) );
+			if ( ! wp_verify_nonce( $submitted_nonce, 'nxt_gf_comment_save_' . $group_key ) ) {
 				continue;
 			}
 			if ( ! is_array( $fields ) ) {
@@ -1843,13 +1880,21 @@ class Nxt_Content_Types_Field_Groups_Render {
 			}
 		}
 
-		foreach ( $_POST['nxt_gf_user'] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified six lines below; values are sanitized by sanitize_value_for_field().
+		foreach ( $_POST['nxt_gf_user'] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified below; values are sanitized by sanitize_value_for_field().
+			$group_key = sanitize_text_field( (string) $group_key );
+			if ( '' === $group_key ) {
+				continue;
+			}
 			if ( null !== $allowed_group_keys && ! isset( $allowed_group_keys[ $group_key ] ) ) {
 				continue;
 			}
 
 			$nonce_name = 'nxt_gf_user_nonce_' . $group_key;
-			if ( empty( $_POST[ $nonce_name ] ) || ! wp_verify_nonce( wp_unslash( $_POST[ $nonce_name ] ), 'nxt_gf_user_save_' . $group_key ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- A nonce is compared by wp_verify_nonce(), which is the validation.
+			if ( empty( $_POST[ $nonce_name ] ) ) {
+				continue;
+			}
+			$submitted_nonce = sanitize_text_field( wp_unslash( $_POST[ $nonce_name ] ) );
+			if ( ! wp_verify_nonce( $submitted_nonce, 'nxt_gf_user_save_' . $group_key ) ) {
 				continue;
 			}
 
@@ -2991,7 +3036,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 
 		$runtime_tax = array();
 		if ( isset( $_REQUEST['runtime_tax_terms'] ) ) {
-			$raw_rt = wp_unslash( $_REQUEST['runtime_tax_terms'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- json_decode()d, then every element passed through sanitize_text_field() below.
+			$raw_rt = is_string( $_REQUEST['runtime_tax_terms'] ) ? sanitize_textarea_field( wp_unslash( $_REQUEST['runtime_tax_terms'] ) ) : '';
 			if ( is_string( $raw_rt ) && '' !== $raw_rt ) {
 				$decoded = json_decode( $raw_rt, true );
 				if ( is_array( $decoded ) ) {

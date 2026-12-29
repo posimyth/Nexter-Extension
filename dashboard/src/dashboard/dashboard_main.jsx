@@ -22,7 +22,6 @@ import Tpgb_Performance from './tpgb_performance/performance';
 import Custom_CSS_JS from './custom_css_and_js/custom_css_js';
 import Onboarding from './onboarding/onboarding.jsx';
 import Tpgb_Settings from './settings/settings';
-import VideoPopup from './video-popup/video-popup';
 import { Container } from "nexter-ui-component";
 
 /* The heavy screens load when first opened, so the dashboard shell stays small. */
@@ -148,7 +147,8 @@ const DashboardRoutes = ({ isPopupVisible, setIsPopupVisible, isWDKPopupVisible,
                 {(nxtext_ajax_object?.dashData?.tpgbinstall || nxtext_ajax_object?.dashData?.extensioninstall) &&
                     <>
                         <Route path="/rollback_plugin" element={<RollBack />} />
-                        <Route path="/whitelabel" element={<Whitelabel />} />
+                        {/* Pro feature: without Pro an old link to it opens Home. */}
+                        <Route path="/whitelabel" element={(nxtext_ajax_object.pro || nxtext_ajax_object.tpgb_pro) ? <Whitelabel /> : <DashboardInnerMain />} />
                         <Route path="/activate_pro" element={<Activate_PRO />} />
                         <Route path="/blocks-settings" element={nxtext_ajax_object?.dashData?.tpgbinstall ? <Tpgb_Settings CustomSuccessToast={CustomSuccessToast} /> : blocksScreen} />
                     </>
@@ -190,39 +190,6 @@ const Dashboard = () => {
     const [isInitialized, setIsInitialized] = useState(false);
     const [skipOnboarding, setSkipOnboarding] = useState(false);
 
-    const [isVideoPopupVisible, setIsVideoPopupVisible] = useState(true);
-
-    useEffect(() => {
-        // Remove old key if it exists
-        if (localStorage.getItem('nexterWelcomeVideo2') !== null) {
-            localStorage.removeItem('nexterWelcomeVideo2');
-        }
-
-        // Read new key only
-        const storedValue = localStorage.getItem('nexterWelcomeVideo3');
-        if (storedValue !== null) {
-            setIsVideoPopupVisible(storedValue === "true");
-        }
-
-        const handleEscClose = (event) => {
-            if (event.key === "Escape") {
-                setIsVideoPopupVisible(false);
-                localStorage.setItem('nexterWelcomeVideo3', "false");
-            }
-        };
-
-        document.addEventListener("keydown", handleEscClose);
-
-        return () => {
-            document.removeEventListener("keydown", handleEscClose);
-        };
-    }, []);
-
-    const handleClosePopup = () => {
-        setIsVideoPopupVisible(false);
-        localStorage.setItem('nexterWelcomeVideo3', "false");
-    };
-    
     // track bypass flag
     const [bypassOnboarding, setBypassOnboarding] = useState(false);
 
@@ -328,8 +295,6 @@ const Dashboard = () => {
                         screen fills it, and it takes no space when empty. */}
                     <div id="nxt-shell-panel" className="nxt_shell_panel" />
                 </Container>
-
-                { isVideoPopupVisible && !((nxtext_ajax_object.pro || nxtext_ajax_object.tpgb_pro) && nxtext_ajax_object?.dashData?.whiteLabel?.nxt_plugin_news == 'on')  && <VideoPopup  isVideoPopupVisible={isVideoPopupVisible} setIsVideoPopupVisible={handleClosePopup} />}
 
                 {/* Temporarily out: the floating button sits over the settings
                     panel's Save. Put it back once the panel work is finished,

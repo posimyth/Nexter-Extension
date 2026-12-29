@@ -73,7 +73,7 @@ class Nxt_Content_Types_Model_Store {
 	private static function write_guards( $root ) {
 		$index = $root . '/index.php';
 		if ( ! file_exists( $index ) ) {
-			file_put_contents( $index, "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- WP_Filesystem is not initialised this early and this is a fixed local path inside wp-content.
+			file_put_contents( $index, "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- WP_Filesystem is not initialised this early and this is a fixed local path inside the uploads folder.
 		}
 
 		$htaccess = $root . '/.htaccess';
@@ -82,7 +82,7 @@ class Nxt_Content_Types_Model_Store {
 				. "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n"
 				. "<IfModule !mod_authz_core.c>\n\tOrder allow,deny\n\tDeny from all\n</IfModule>\n"
 				. "\n# nginx has no equivalent of this file. Add to the server block:\n"
-				. "#   location ~* /wp-content/nexter-model/ { deny all; }\n";
+				. "#   location ~* /uploads/nexter-extension/model/ { deny all; }\n";
 			file_put_contents( $htaccess, $rules ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- as above.
 		}
 	}
@@ -103,7 +103,12 @@ class Nxt_Content_Types_Model_Store {
 		if ( is_dir( $parent ) ) {
 			return wp_is_writable( $parent );
 		}
-		return wp_is_writable( WP_CONTENT_DIR );
+
+		// Walk up to the nearest folder that exists: that is where the missing ones would be created.
+		while ( ! is_dir( $parent ) && dirname( $parent ) !== $parent ) {
+			$parent = dirname( $parent );
+		}
+		return wp_is_writable( $parent );
 	}
 
 	/**

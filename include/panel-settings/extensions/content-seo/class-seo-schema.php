@@ -1872,7 +1872,7 @@ class Nexter_Content_SEO_Schema {
 		// pages that call this repeatedly. Cache the first result for the rest of the request.
 		$r['%current.title%'] = self::get_current_document_title();
 		$current_host         = wp_parse_url( home_url(), PHP_URL_HOST );
-		$current_uri          = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- escaped where it is output.
+		$current_uri          = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		$r['%current.url%']   = $current_host
 			? esc_url_raw( ( is_ssl() ? 'https://' : 'http://' ) . $current_host . $current_uri )
 			: '';
@@ -5422,8 +5422,8 @@ class Nexter_Content_SEO_Schema {
 		// < and > (so a stray "</script>" in any value becomes "</script>" and cannot
 		// break out), JSON_HEX_AMP covers &, and JSON_HEX_QUOT | JSON_HEX_APOS encode " and ' for
 		// defense in depth. We intentionally do NOT use JSON_UNESCAPED_SLASHES, so "/" is escaped
-		// too. Unicode stays unescaped for readable, valid JSON-LD.
-		$json = wp_json_encode( $schema_data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS );
+		// too. Non-ASCII text is \uXXXX escaped, which every JSON-LD parser decodes to the same value.
+		$json = wp_json_encode( $schema_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS );
 
 		$html = '<script type="application/ld+json" id="nexter-content-seo-schema">' . $json . '</script>' . "\n";
 		if ( ! empty( $cache_key ) ) {

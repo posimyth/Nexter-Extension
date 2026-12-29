@@ -43,11 +43,11 @@ function nxt_recaptcha_init() { // phpcs:ignore WordPress.NamingConventions.Pref
 		return;
 	}
 
-	// Set global for backward compatibility.
-	global $reoption;
-	$reoption = $reoption_local; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
+	// Shared with nxt_get_reoption().
+	global $nexter_ext_captcha_options;
+	$nexter_ext_captcha_options = $reoption_local;
 
-	$form_types = $reoption['formType'];
+	$form_types = $reoption_local['formType'];
 
 	// Register hooks based on enabled form types.
 	nxt_recaptcha_register_hooks( $form_types );
@@ -144,8 +144,8 @@ function nxt_recaptcha_register_woocommerce_hooks( $form_types ) { // phpcs:igno
 function nxt_get_reoption() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
 	static $cached = null;
 	if ( null === $cached ) {
-		global $reoption;
-		$cached = isset( $reoption ) ? $reoption : false;
+		global $nexter_ext_captcha_options;
+		$cached = isset( $nexter_ext_captcha_options ) ? $nexter_ext_captcha_options : false;
 	}
 	return $cached;
 }

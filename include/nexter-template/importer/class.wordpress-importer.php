@@ -7,7 +7,7 @@ if ( ! defined( 'WP_LOAD_IMPORTERS' ) )
 	return;
 
 /** Display verbose errors */
-define( 'IMPORT_DEBUG', false );
+define( 'NEXTER_EXT_IMPORT_DEBUG', false );
 
 // Load Importer API
 if ( ! function_exists( 'wp_import_cleanup' ) ) {
@@ -21,7 +21,7 @@ if ( ! class_exists( 'WP_Importer' ) ) {
 }
 
 // include WXR file parsers
-if ( ! class_exists( 'WXR_Parser' ) ) {
+if ( ! class_exists( 'Nexter_Ext_WXR_Parser' ) ) {
 	require_once dirname( __FILE__ ) . '/parsers.php';
 }
 
@@ -32,7 +32,7 @@ if ( ! class_exists( 'WXR_Parser' ) ) {
  * @subpackage Importer
  */
 
-class WP_Import extends WP_Importer {
+class Nexter_Ext_WP_Import extends WP_Importer {
 	var $max_wxr_version = 1.2; // max. supported WXR version
 
 	var $id; // WXR attachment ID
@@ -84,7 +84,7 @@ class WP_Import extends WP_Importer {
 				$this->fetch_attachments = ( ! empty( $_POST['fetch_attachments'] ) && $this->allow_fetch_attachments() );
 				$this->id                = (int) $_POST['import_id'];
 				$file                    = get_attached_file( $this->id );
-				$this->import( $file, array( 'rewrite_urls' => '1' === $_POST['rewrite_urls'] ) );
+				$this->import( $file, array( 'rewrite_urls' => isset( $_POST['rewrite_urls'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['rewrite_urls'] ) ) ) );
 				break;
 		}
 
@@ -233,7 +233,7 @@ class WP_Import extends WP_Importer {
 		} else if ( ! file_exists( $file['file'] ) ) {
 			echo '<p><strong>' . esc_html__( 'Sorry, there has been an error.', 'nexter-extension' ) . '</strong><br />';
 			/* translators: %s: export file */
-			printf( __( 'The export file could not be found at <code>%s</code>. It is likely that this was caused by a permissions problem.', 'nexter-extension' ), esc_html( $file['file'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo wp_kses( sprintf( __( 'The export file could not be found at <code>%s</code>. It is likely that this was caused by a permissions problem.', 'nexter-extension' ), esc_html( $file['file'] ) ), array( 'code' => array() ) );
 			echo '</p>';
 			return false;
 		}
@@ -250,7 +250,7 @@ class WP_Import extends WP_Importer {
 		if ( $this->version > $this->max_wxr_version ) {
 			echo '<div class="error"><p><strong>';
 			/* translators: %s: version */
-			printf( __( 'This WXR file (version %s) may not be supported by this version of the importer. Please consider updating.', 'nexter-extension' ), esc_html( $import_data['version'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			printf( esc_html__( 'This WXR file (version %s) may not be supported by this version of the importer. Please consider updating.', 'nexter-extension' ), esc_html( $import_data['version'] ) );
 			echo '</strong></p></div>';
 		}
 
@@ -276,7 +276,7 @@ class WP_Import extends WP_Importer {
 				$login = sanitize_user( $post['post_author'], true );
 				if ( empty( $login ) ) {
 					/* translators: %s: post author */
-					printf( __( 'Failed to import author %s. Their posts will be attributed to the current user.', 'nexter-extension' ), esc_html( $post['post_author'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					printf( esc_html__( 'Failed to import author %s. Their posts will be attributed to the current user.', 'nexter-extension' ), esc_html( $post['post_author'] ) );
 					echo '<br />';
 					continue;
 				}
@@ -307,7 +307,7 @@ class WP_Import extends WP_Importer {
 	<p><?php echo esc_html__( 'To make it easier for you to edit and save the imported content, you may want to reassign the author of the imported item to an existing user of this site. For example, you may want to import all the entries as <code>admin</code>s entries.', 'nexter-extension' ); ?></p>
 			<?php if ( $this->allow_create_users() ) : ?>
 	<p><?php /* translators: %s: user role */
-		printf( __( 'If a new user is created by WordPress, a new password will be randomly generated and the new user&#8217;s role will be set as %s. Manually changing the new user&#8217;s details will be necessary.', 'nexter-extension' ), esc_html( get_option( 'default_role' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
+		printf( esc_html__( 'If a new user is created by WordPress, a new password will be randomly generated and the new user&#8217;s role will be set as %s. Manually changing the new user&#8217;s details will be necessary.', 'nexter-extension' ), esc_html( get_option( 'default_role' ) ) ); ?></p>
 			<?php endif; ?>
 	<ol id="authors">
 			<?php foreach ( $this->authors as $author ) : ?>
@@ -393,7 +393,8 @@ class WP_Import extends WP_Importer {
 
 		$create_users = $this->allow_create_users();
 
-		foreach ( (array) $_POST['imported_authors'] as $i => $old_login ) {
+		foreach ( (array) wp_unslash( $_POST['imported_authors'] ) as $i => $old_login ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each login is sanitized on the next line.
+			$old_login = sanitize_text_field( $old_login );
 			// Multisite adds strtolower to sanitize_user. Need to sanitize here to stop breakage in process_posts.
 			$santized_old_login = sanitize_user( $old_login, true );
 			$old_id             = isset( $this->authors[ $old_login ]['author_id'] ) ? intval( $this->authors[ $old_login ]['author_id'] ) : false;
@@ -407,7 +408,7 @@ class WP_Import extends WP_Importer {
 				}
 			} else if ( $create_users ) {
 				if ( ! empty( $_POST['user_new'][ $i ] ) ) {
-					$user_id = wp_create_user( $_POST['user_new'][ $i ], wp_generate_password() );
+					$user_id = wp_create_user( sanitize_user( wp_unslash( $_POST['user_new'][ $i ] ), true ), wp_generate_password() );
 				} else if ( $this->version != '1.0' ) {
 					$user_data = array(
 						'user_login'   => $old_login,
@@ -426,8 +427,8 @@ class WP_Import extends WP_Importer {
 					$this->author_mapping[ $santized_old_login ] = $user_id;
 				} else {
 					/* translators: %s: author name */
-					printf( __( 'Failed to create new user for %s. Their posts will be attributed to the current user.', 'nexter-extension' ), esc_html( $this->authors[ $old_login ]['author_display_name'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					if ( defined( 'IMPORT_DEBUG' ) && IMPORT_DEBUG )
+					printf( esc_html__( 'Failed to create new user for %s. Their posts will be attributed to the current user.', 'nexter-extension' ), esc_html( $this->authors[ $old_login ]['author_display_name'] ) );
+					if ( defined( 'NEXTER_EXT_IMPORT_DEBUG' ) && NEXTER_EXT_IMPORT_DEBUG )
 						echo ' ' . wp_kses_post( $user_id->get_error_message() );
 					echo '<br />';
 				}
@@ -479,8 +480,8 @@ class WP_Import extends WP_Importer {
 					$this->processed_terms[ intval( $cat['term_id'] ) ] = $id;
 			} else {
 				/* translators: %s: category name */
-				printf( __( 'Failed to import category %s', 'nexter-extension' ), esc_html( $cat['category_nicename'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				if ( defined( 'IMPORT_DEBUG' ) && IMPORT_DEBUG )
+				printf( esc_html__( 'Failed to import category %s', 'nexter-extension' ), esc_html( $cat['category_nicename'] ) );
+				if ( defined( 'NEXTER_EXT_IMPORT_DEBUG' ) && NEXTER_EXT_IMPORT_DEBUG )
 					echo ': ' . wp_kses_post( $id->get_error_message() );
 				echo '<br />';
 				continue;
@@ -525,8 +526,8 @@ class WP_Import extends WP_Importer {
 					$this->processed_terms[ intval( $tag['term_id'] ) ] = $id['term_id'];
 			} else {
 				/* translators: %s: tag name */
-				printf( __( 'Failed to import post tag %s', 'nexter-extension' ), esc_html( $tag['tag_name'] ) );  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				if ( defined( 'IMPORT_DEBUG' ) && IMPORT_DEBUG )
+				printf( esc_html__( 'Failed to import post tag %s', 'nexter-extension' ), esc_html( $tag['tag_name'] ) );
+				if ( defined( 'NEXTER_EXT_IMPORT_DEBUG' ) && NEXTER_EXT_IMPORT_DEBUG )
 					echo ': ' . wp_kses_post( $id->get_error_message() );
 				echo '<br />';
 				continue;
@@ -581,8 +582,8 @@ class WP_Import extends WP_Importer {
 					$this->processed_terms[ intval( $term['term_id'] ) ] = $id['term_id'];
 			} else {
 				/* translators: 1: Taxonomy name, 2: Term name */
-				printf( __( 'Failed to import %1$s %2$s', 'nexter-extension' ), esc_html( $term['term_taxonomy'] ), esc_html( $term['term_name'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				if ( defined( 'IMPORT_DEBUG' ) && IMPORT_DEBUG )
+				printf( esc_html__( 'Failed to import %1$s %2$s', 'nexter-extension' ), esc_html( $term['term_taxonomy'] ), esc_html( $term['term_name'] ) );
+				if ( defined( 'NEXTER_EXT_IMPORT_DEBUG' ) && NEXTER_EXT_IMPORT_DEBUG )
 					echo ': ' . wp_kses_post( $id->get_error_message() );
 				echo '<br />';
 				continue;
@@ -715,7 +716,7 @@ class WP_Import extends WP_Importer {
 			/*$post_exists = apply_filters( 'wp_import_existing_post', $post_exists, $post );
 
 			if ( $post_exists && get_post_type( $post_exists ) == $post['post_type'] ) {
-				printf( __('%s &#8220;%s&#8221; already exists.', 'nexter-extension'), $post_type_object->labels->singular_name, esc_html($post['post_title']) );
+				printf( esc_html__( '%s &#8220;%s&#8221; already exists.', 'nexter-extension'), esc_html( $post_type_object->labels->singular_name ), esc_html($post['post_title']) );
 				
 				echo '<br />';
 				$comment_post_ID = $post_id = $post_exists;
@@ -787,8 +788,8 @@ class WP_Import extends WP_Importer {
 
 				if ( is_wp_error( $post_id ) ) {
 					/* translators: %s: post title */
-					printf( __( 'Failed to import %1$s &#8220;%2$s&#8221;', 'nexter-extension' ), $post_type_object->labels->singular_name, esc_html( $post['post_title'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					if ( defined( 'IMPORT_DEBUG' ) && IMPORT_DEBUG )
+					printf( esc_html__( 'Failed to import %1$s &#8220;%2$s&#8221;', 'nexter-extension' ), esc_html( $post_type_object->labels->singular_name ), esc_html( $post['post_title'] ) );
+					if ( defined( 'NEXTER_EXT_IMPORT_DEBUG' ) && NEXTER_EXT_IMPORT_DEBUG )
 						echo ': ' . wp_kses_post( $post_id->get_error_message() );
 					echo '<br />';
 					continue;
@@ -821,8 +822,8 @@ class WP_Import extends WP_Importer {
 								do_action( 'wp_import_insert_term', $t, $term, $post_id, $post );
 							} else {
 								/* translators: 1: Taxonomy name, 2: Term name */
-								printf( __( 'Failed to import %1$s %2$s', 'nexter-extension' ), esc_html( $taxonomy ), esc_html( $term['name'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-								if ( defined( 'IMPORT_DEBUG' ) && IMPORT_DEBUG )
+								printf( esc_html__( 'Failed to import %1$s %2$s', 'nexter-extension' ), esc_html( $taxonomy ), esc_html( $term['name'] ) );
+								if ( defined( 'NEXTER_EXT_IMPORT_DEBUG' ) && NEXTER_EXT_IMPORT_DEBUG )
 								echo ': ' . wp_kses_post( $t->get_error_message() );
 								echo '<br />';
 								do_action( 'wp_import_insert_term_failed', $t, $term, $post_id, $post );
@@ -984,7 +985,7 @@ class WP_Import extends WP_Importer {
 		$menu_id = term_exists( $menu_slug, 'nav_menu' );
 		if ( ! $menu_id ) {
 			/* translators: %s: menu slug */
-			printf( __( 'Menu item skipped due to invalid menu slug: %s', 'nexter-extension' ), esc_html( $menu_slug ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			printf( esc_html__( 'Menu item skipped due to invalid menu slug: %s', 'nexter-extension' ), esc_html( $menu_slug ) );
 			echo '<br />';
 			return;
 		} else {
@@ -1244,10 +1245,10 @@ class WP_Import extends WP_Importer {
 	 * @return array Information gathered from the WXR file
 	 */
 	function parse( $file ) {
-		if ( ! class_exists( 'WXR_Parser' ) ) {
+		if ( ! class_exists( 'Nexter_Ext_WXR_Parser' ) ) {
 			require_once dirname( __FILE__ ) . '/parsers.php';
 		}
-		$parser = new WXR_Parser();
+		$parser = new Nexter_Ext_WXR_Parser();
 		return $parser->parse( $file );
 	}
 
@@ -1262,7 +1263,7 @@ class WP_Import extends WP_Importer {
 			$update = $updates[ $basename ];
 			echo '<div class="error"><p><strong>';
 			/* translators: %s: new version */
-			printf( __( 'A new version of this importer is available. Please update to version %s to ensure compatibility with newer export files.', 'nexter-extension' ), $update->update->new_version ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			printf( esc_html__( 'A new version of this importer is available. Please update to version %s to ensure compatibility with newer export files.', 'nexter-extension' ), esc_html( $update->update->new_version ) );
 			echo '</strong></p></div>';
 		}
 	}

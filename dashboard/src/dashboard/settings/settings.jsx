@@ -23,35 +23,6 @@ const Tpgb_Settings = ({ CustomSuccessToast = () => { } }) => {
     const [isPopupVisible, setIsPopupVisible] = useState(false);
     const [popupData, setPopupData] = useState(null);
     const [popupInputValue, setPopupInputValue] = useState({});
-    // Shared "Share Non-Sensitive Details" consent (opt-in, default OFF). Same option the
-    // onboarding checkbox and the inline notice use; fully reversible from here.
-    const [shareAnalytics, setShareAnalytics] = useState(!!(nxtext_ajax_object?.dashData?.shareAnalytics));
-
-    const handleShareAnalyticsChange = async (e) => {
-        const next = !shareAnalytics;
-        setShareAnalytics(next);
-        try {
-            const form = new FormData();
-            form.append('action', 'nxt_set_share_analytics');
-            form.append('security', nxtext_ajax_object.ajax_nonce);
-            form.append('enabled', next ? '1' : '0');
-            await fetch(nxtext_ajax_object.ajax_url, { method: 'POST', body: form });
-        } catch (err) {
-            console.error('Consent save failed:', err);
-        }
-        toast(<CustomSuccessToast />, {
-            position: "top-right",
-            autoClose: 800,
-            limit: 1,
-            closeOnClick: true,
-            closeButton: false,
-            pauseOnHover: false,
-            hideProgressBar: true,
-            transition: Slide,
-            className: 'nxt-blocks-success-toast',
-        });
-    };
-
 
     const saveBlockStates = async (e, updatedStates) => {
 
@@ -152,17 +123,6 @@ const Tpgb_Settings = ({ CustomSuccessToast = () => { } }) => {
     return (
         <NxPage narrow title={__('Settings', 'nexter-extension')}>
             <NxFeatureGrid>
-                <NxFeatureCard
-                    icon={SETTINGS_ICONS.share_analytics}
-                    title={__('Share Non-Sensitive Details', 'nexter-extension')}
-                    description={__('Help make Nexter faster and more stable. Share basic, non-sensitive info so we can catch conflicts and ship fixes quicker — no personal data, ever.', 'nexter-extension')}
-                    isEnabled={shareAnalytics}
-                    onChange={handleShareAnalyticsChange}
-                    hideConfigure
-                    docsHref={!helpOff ? (nxtext_ajax_object?.dashData?.shareAnalyticsDocs || 'https://nexterwp.com/docs/data-sharing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=datasharingsettings') : ''}
-                    docsLabel={__("See what's shared", 'nexter-extension')}
-                />
-
                 {SettingData.map((setting) => {
                     /* Each card carries one action across the full footer. A
                        setting that opens a form gets Configure, since that is

@@ -7,6 +7,33 @@
 
 defined( 'ABSPATH' ) || exit;
 
+if ( ! function_exists( 'nexter_ext_sanitize_replace_term' ) ) {
+	/**
+	 * Sanitize a search or replacement term.
+	 *
+	 * The term is matched against, and written into, raw database values, so percent-encoded
+	 * characters and backslashes have to survive. sanitize_text_field() would remove them and the
+	 * replacement would silently write something other than what was typed.
+	 *
+	 * @param mixed $term Unslashed term.
+	 * @return string
+	 */
+	function nexter_ext_sanitize_replace_term( $term ) {
+		if ( ! is_string( $term ) ) {
+			return '';
+		}
+
+		$term = wp_kses_no_null( wp_check_invalid_utf8( $term ), array( 'slash_zero' => 'keep' ) );
+
+		// Same rule as post content: only users who may save any HTML can write any HTML.
+		if ( false !== strpos( $term, '<' ) && ! current_user_can( 'unfiltered_html' ) ) {
+			$term = wp_kses_post( $term );
+		}
+
+		return trim( $term );
+	}
+}
+
 if ( ! function_exists( 'nxt_replace_url' ) ) {
 	/**
 	 * Nxt replace url.
@@ -37,19 +64,15 @@ if ( ! function_exists( 'nxt_replace_url' ) ) {
 		$user          = wp_get_current_user();
 		$allowed_roles = array( 'administrator' );
 		if ( ! empty( $user ) && isset( $user->roles ) && array_intersect( $allowed_roles, $user->roles ) ) {
-			// wp_unslash() already strips the slashes WP adds to superglobals (stripslashes_deep) —
-			// don't wrap it in a second stripslashes(), which strips one level too many from URLs
-			// containing backslash sequences. sanitize_text_field() is intentionally avoided because
-			// it removes <, >, and HTML-like chars that can be legitimate in a URL.
-			$from = ( isset( $_POST['from'] ) && '' !== $_POST['from'] ) ? wp_unslash( $_POST['from'] ) : '';
-			$to   = ( isset( $_POST['to'] ) && '' !== $_POST['to'] ) ? wp_unslash( $_POST['to'] ) : '';
+			$from = isset( $_POST['from'] ) ? nexter_ext_sanitize_replace_term( wp_unslash( $_POST['from'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by nexter_ext_sanitize_replace_term().
+			$to   = isset( $_POST['to'] ) ? nexter_ext_sanitize_replace_term( wp_unslash( $_POST['to'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by nexter_ext_sanitize_replace_term().
 
 			$case   = ( isset( $_POST['case'] ) && ! empty( $_POST['case'] ) ) ? sanitize_text_field( wp_unslash( $_POST['case'] ) ) : '';
 			$guidV  = ( isset( $_POST['guid'] ) && ! empty( $_POST['guid'] ) ) ? sanitize_text_field( wp_unslash( $_POST['guid'] ) ) : '';
 			$limitV = ( isset( $_POST['limit'] ) && ! empty( $_POST['limit'] ) ) ? absint( wp_unslash( $_POST['limit'] ) ) : 20000;
 
 			// Security: Validate and sanitize table names more strictly.
-			$selTables = isset( $_POST['tables'] ) ? wp_unslash( $_POST['tables'] ) : '';
+			$selTables = isset( $_POST['tables'] ) ? map_deep( wp_unslash( $_POST['tables'] ), 'sanitize_text_field' ) : '';
 			if ( is_string( $selTables ) ) {
 				$selTables = json_decode( $selTables, true );
 			}
@@ -136,12 +159,8 @@ if ( ! function_exists( 'nxt_replace_confirm_url' ) ) {
 		$user          = wp_get_current_user();
 		$allowed_roles = array( 'administrator' );
 		if ( ! empty( $user ) && isset( $user->roles ) && array_intersect( $allowed_roles, $user->roles ) ) {
-			// wp_unslash() already strips the slashes WP adds to superglobals (stripslashes_deep) —
-			// don't wrap it in a second stripslashes(), which strips one level too many from URLs
-			// containing backslash sequences. sanitize_text_field() is intentionally avoided because
-			// it removes <, >, and HTML-like chars that can be legitimate in a URL.
-			$from = ! empty( $_POST['from'] ) ? wp_unslash( $_POST['from'] ) : '';
-			$to   = ! empty( $_POST['to'] ) ? wp_unslash( $_POST['to'] ) : '';
+			$from = isset( $_POST['from'] ) ? nexter_ext_sanitize_replace_term( wp_unslash( $_POST['from'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by nexter_ext_sanitize_replace_term().
+			$to   = isset( $_POST['to'] ) ? nexter_ext_sanitize_replace_term( wp_unslash( $_POST['to'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by nexter_ext_sanitize_replace_term().
 
 			$case   = ( isset( $_POST['case'] ) && ! empty( $_POST['case'] ) ) ? sanitize_text_field( wp_unslash( $_POST['case'] ) ) : '';
 			$guidV  = ( isset( $_POST['guid'] ) && ! empty( $_POST['guid'] ) ) ? sanitize_text_field( wp_unslash( $_POST['guid'] ) ) : '';
@@ -152,7 +171,7 @@ if ( ! function_exists( 'nxt_replace_confirm_url' ) ) {
 
 			$rows_affected = 0;
 			// Security: Validate and sanitize table names more strictly.
-			$selTables = isset( $_POST['tables'] ) ? wp_unslash( $_POST['tables'] ) : '';
+			$selTables = isset( $_POST['tables'] ) ? map_deep( wp_unslash( $_POST['tables'] ), 'sanitize_text_field' ) : '';
 			if ( is_string( $selTables ) ) {
 				$selTables = json_decode( $selTables, true );
 			}

@@ -90,9 +90,7 @@ class Nxt_Dashboard_Data {
 	 * another admin user, or after clearing site data — and the gate that decides whether to run the
 	 * wizard reads a server option, which nothing on this side ever wrote.
 	 *
-	 * Deliberately its own endpoint rather than reusing Nexter Blocks' `nxt_boarding_store`: that one
-	 * also POSTs an environment payload including the admin email to api.posimyth.com, which has no
-	 * business happening just because someone finished a setup wizard. This only sets the flag.
+	 * Only sets the flag; nothing is sent anywhere.
 	 *
 	 * @return void
 	 */
@@ -109,6 +107,7 @@ class Nxt_Dashboard_Data {
 	 * The white-label name in force for each product, for the dashboard's lists and menu.
 	 * White label is a Pro feature, so a product's name is only sent while its Pro plugin is
 	 * active; the Pro name wins, then the Free one, and empty means "use the stock name".
+	 * Nexter Blocks Pro also unlocks the branding of this plugin.
 	 */
 	public function nxt_wl_product_names() {
 		$names = array(
@@ -123,8 +122,12 @@ class Nxt_Dashboard_Data {
 		}
 
 		$ext = get_option( 'nexter_white_label' );
-		if ( defined( 'NXT_PRO_EXT' ) && is_array( $ext ) ) {
-			$name               = ! empty( $ext['nxt_pro_plugin_name'] ) ? $ext['nxt_pro_plugin_name'] : ( ! empty( $ext['nxt_free_plugin_name'] ) ? $ext['nxt_free_plugin_name'] : '' );
+		if ( is_array( $ext ) && ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) ) {
+			$name = ! empty( $ext['nxt_free_plugin_name'] ) ? $ext['nxt_free_plugin_name'] : '';
+			// The Pro name belongs to Nexter Pro Extensions, so it only applies while that is active.
+			if ( defined( 'NXT_PRO_EXT' ) && ! empty( $ext['nxt_pro_plugin_name'] ) ) {
+				$name = $ext['nxt_pro_plugin_name'];
+			}
 			$names['extension'] = sanitize_text_field( $name );
 		}
 
@@ -569,15 +572,6 @@ class Nxt_Dashboard_Data {
 			'image_optimizer_avif_supported' => $this->nxt_ext_check_avif_supported(),
 			'image_optimizer_pro_formats'    => apply_filters( 'nexter_image_optimizer_pro_formats', array() ),
 			'extOption'                      => Nxt_Options::tpgb_connection_data(),
-			// Shared "Share Non-Sensitive Details" consent (opt-in, default OFF). Same option the
-			// onboarding checkbox, the dashboard toggle and the inline notice all read/write.
-			// Site option (A6): the consent is one answer per install, so the toggle must show the
-			// same value the notice and has_consent() use.
-			'shareAnalytics'                 => (int) get_site_option( 'posimyth_nexter_share_analytics', 0 ),
-			// Same docs page from both React surfaces, but tagged per placement so the campaign
-			// reports which one the reader came from. The inline notice tags itself in PHP.
-			'shareAnalyticsDocs'             => 'https://nexterwp.com/docs/data-sharing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=datasharingsettings',
-			'shareAnalyticsDocsOnboarding'   => 'https://nexterwp.com/docs/data-sharing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=datasharingonboarding',
 		);
 
 		$current_user_username = '';

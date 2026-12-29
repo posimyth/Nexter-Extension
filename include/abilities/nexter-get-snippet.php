@@ -69,7 +69,7 @@ wp_register_ability(
 			),
 		),
 		'execute_callback'    => 'nexter_mcp_get_snippet',
-		'permission_callback' => 'nexter_mcp_permission_callback',
+		'permission_callback' => 'nexter_mcp_snippet_permission_callback',
 		'meta'                => array(
 			'mode'           => 'read',
 			'targets_object' => true,

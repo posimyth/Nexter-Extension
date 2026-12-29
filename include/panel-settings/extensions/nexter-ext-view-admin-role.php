@@ -245,13 +245,17 @@ class Nexter_Ext_View_Admin_Role_Switch {
 
 			// --- Switch to role ---
 			if ( $action === 'switch_role_to' ) {
+				if ( ! wp_verify_nonce( $nonce, 'nxtext_view_admin_' . $role ) ) {
+					return;
+				}
+
 				if ( ! $this->is_enabled() || ! current_user_can( 'manage_options' ) ) {
 					return;
 				}
 
 				$valid_roles = array_keys( wp_roles()->roles );
 
-				if ( ! wp_verify_nonce( $nonce, 'nxtext_view_admin_' . $role ) || ! in_array( $role, $valid_roles ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+				if ( ! in_array( $role, $valid_roles ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 					return;
 				}
 
@@ -281,7 +285,11 @@ class Nexter_Ext_View_Admin_Role_Switch {
 
 			// --- Switch back to Administrator ---
 			if ( $action === 'switch_back_to_administrator' ) {
-				if ( ! wp_verify_nonce( $nonce, 'nxtext_view_admin_administrator' ) || $role !== 'administrator' ) {
+				if ( ! wp_verify_nonce( $nonce, 'nxtext_view_admin_administrator' ) ) {
+					return;
+				}
+
+				if ( $role !== 'administrator' ) {
 					return;
 				}
 
@@ -299,20 +307,25 @@ class Nexter_Ext_View_Admin_Role_Switch {
 				return;
 			}
 
-			$reset_user = sanitize_user( wp_unslash( $_REQUEST['reset-view'] ) );
-			$reset_obj  = get_user_by( 'login', $reset_user );
+			$reset_user  = sanitize_user( wp_unslash( $_REQUEST['reset-view'] ) );
+			$reset_nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ) : '';
+
+			if ( ! wp_verify_nonce( $reset_nonce, 'nxtext_view_admin_reset_' . $reset_user ) ) {
+				// A saved or expired link to the visitor's own view: ask them to confirm, change nothing yet.
+				if ( $reset_user === $uname && ! empty( $this->get_original_roles( $user->ID ) ) ) {
+					$this->confirm_reset_view( $uname );
+				}
+				return;
+			}
+
+			$reset_obj = get_user_by( 'login', $reset_user );
 			if ( ! $reset_obj ) {
 				return;
 			}
 
-			// Own view: restoring the caller's own recorded roles grants nothing new, so older
-			// nonce-less links keep working. Anyone else needs a nonce and promote_users.
-			if ( $reset_obj->ID !== $user->ID ) {
-				$reset_nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ) : '';
-				if ( ! current_user_can( 'promote_users' )
-					|| ! wp_verify_nonce( $reset_nonce, 'nxtext_view_admin_reset_' . $reset_user ) ) {
-					return;
-				}
+			// Restoring someone else's roles needs the capability to manage them.
+			if ( $reset_obj->ID !== $user->ID && ! current_user_can( 'promote_user', $reset_obj->ID ) ) {
+				return;
 			}
 
 			if ( $this->restore_original_roles( $reset_obj ) ) {
@@ -320,6 +333,40 @@ class Nexter_Ext_View_Admin_Role_Switch {
 				exit;
 			}
 		}
+	}
+
+	/**
+	 * URL that restores a switched account, with its nonce.
+	 *
+	 * @param string $uname User login.
+	 * @return string
+	 */
+	private function get_reset_view_url( $uname ) {
+		return add_query_arg(
+			array(
+				'reset-view' => rawurlencode( $uname ),
+				'nonce'      => wp_create_nonce( 'nxtext_view_admin_reset_' . $uname ),
+			),
+			home_url()
+		);
+	}
+
+	/**
+	 * Ask a switched user to confirm the switch back when their link has no valid nonce.
+	 *
+	 * @param string $uname User login.
+	 */
+	private function confirm_reset_view( $uname ) {
+		wp_die(
+			sprintf(
+				'<p>%1$s</p><p><a class="button" href="%2$s">%3$s</a></p>',
+				esc_html__( 'This link has expired. Confirm that you want to switch back to your original role.', 'nexter-extension' ),
+				esc_url( $this->get_reset_view_url( $uname ) ),
+				esc_html__( 'Switch back to Administrator', 'nexter-extension' )
+			),
+			esc_html__( 'Switch back to Administrator', 'nexter-extension' ),
+			array( 'response' => 403 )
+		);
 	}
 
 	/**
@@ -438,14 +485,7 @@ class Nexter_Ext_View_Admin_Role_Switch {
 			return;
 		}
 
-		$uname     = $user->user_login;
-		$reset_url = add_query_arg(
-			array(
-				'reset-view' => rawurlencode( $uname ),
-				'nonce'      => wp_create_nonce( 'nxtext_view_admin_reset_' . $uname ),
-			),
-			home_url()
-		);
+		$reset_url = $this->get_reset_view_url( $user->user_login );
 		?>
 		<div id="nxt-role-view-reset" style="position:fixed;bottom:20px;right:20px;z-index:99999;">
 			<a href="<?php echo esc_url( $reset_url ); ?>" class="button button-primary">

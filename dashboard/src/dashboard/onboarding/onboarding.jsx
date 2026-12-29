@@ -1,5 +1,5 @@
 import React, { Fragment, useState, useEffect } from 'react';
-import { __, sprintf } from "@wordpress/i18n";
+import { __ } from "@wordpress/i18n";
 import { nxtInstallCall, appendFormData, nxtdash_fetch_api } from '../../apicall';
 import { Wkit_template_Skeleton } from './../templates/skeleton.js';
 import { useNavigate } from 'react-router-dom';
@@ -166,7 +166,6 @@ const Onboarding = ({ setIsPopupVisible, onComplete = () => { } } , setIsPopupTy
     const [stepsComplete, setStepsComplete] = useState([false, false, false]);
     const [reload, setReload] = useState(false);
     const [isButtonDisabled, setIsButtonDisabled] = useState(false);
-    const [isChecked, setIsChecked] = useState(false);
     const [loading, setLoading] = useState(false);
     // '' fallback, never undefined: an undefined initial value makes React treat the email input as
     // uncontrolled and then warn (and lose the value) when the first keystroke makes it controlled.
@@ -190,7 +189,7 @@ const Onboarding = ({ setIsPopupVisible, onComplete = () => { } } , setIsPopupTy
         const blocks_used = nxtext_ajax_object.dashData.enableBlock;
 
         const tpgbonData = {
-            tpgb_onboarding : isChecked,
+            tpgb_onboarding : false,
             blocks_used: blocks_used,
         };
 
@@ -909,28 +908,12 @@ const Onboarding = ({ setIsPopupVisible, onComplete = () => { } } , setIsPopupTy
     const stay_updated = () => {
 
         /*
-         * Which product the diagnostics checkbox below is asking about.
-         *
-         * Nexter Blocks ships this same bundle and its PHP does not send productName, so it falls
-         * back to the Nexter Blocks wording — the same arrangement shareText uses in
-         * confirmation_all(). The label used to hardcode "Nexter Extension", so the Nexter Blocks
-         * wizard asked users to help make a plugin they had not installed faster.
-         */
-        const productName = nxtext_ajax_object?.dashData?.productName
-            || __('Nexter Blocks', 'nexter-extension');
-
-        /*
          * The newsletter signup stays, but subscribing is its own explicit action.
          *
          * The email field is prefilled with the admin address, and the only button on this step used
          * to be "Next" — so simply continuing the setup wizard POSTed that address to the mailing
          * list, with no subscribe control anywhere. Pressing Subscribe is now the only thing that
          * sends it; "Next" advances the wizard and sends nothing to the list.
-         *
-         * This is a button rather than a second checkbox because the diagnostics checkbox below is
-         * load-bearing twice over (it drives both the shared consent option and Nexter Blocks'
-         * tpgb_onboarding flag), and two stacked checkboxes for two unrelated purposes invite the
-         * bundled-consent reading we are trying to avoid.
          */
         const handleSubscribe = async () => {
 
@@ -960,22 +943,7 @@ const Onboarding = ({ setIsPopupVisible, onComplete = () => { } } , setIsPopupTy
             }
         };
 
-        const handleContinue = async () => {
-
-            // Persist the diagnostics opt-in to the shared Nexter consent option. Opt-in only:
-            // unchecked saves 0 (nothing is sent), checked saves 1 and fires the first ping.
-            try {
-                const consentForm = new FormData();
-                consentForm.append('action', 'nxt_set_share_analytics');
-                consentForm.append('security', nxtext_ajax_object.ajax_nonce);
-                consentForm.append('enabled', isChecked ? '1' : '0');
-                await fetch(nxtext_ajax_object.ajax_url, { method: 'POST', body: consentForm });
-            } catch (error) {
-                console.error('Consent save failed:', error);
-            }
-
-            setOnBoardingStep(onBoardingStep + 1)
-        };
+        const handleContinue = () => setOnBoardingStep(onBoardingStep + 1);
 
         return (
 
@@ -1031,35 +999,6 @@ const Onboarding = ({ setIsPopupVisible, onComplete = () => { } } , setIsPopupTy
                             {subscribeState === 'sending' && __('Subscribing…', 'nexter-extension')}
                             {(subscribeState === 'idle' || subscribeState === 'invalid') && __('Subscribe', 'nexter-extension')}
                         </Button>
-                    </div>
-
-                    <div className="nxp-flex nxp-flex-col nxp-gap-4">
-                        <Checkbox
-                            checked={isChecked}
-                            onChange={setIsChecked}
-                            label={sprintf(
-                                /*
-                                 * Kept byte-identical to the PHP declaration of this same string in
-                                 * posimyth-sdk/class-posimyth-consent-notice.php: make-pot merges the two
-                                 * into one msgid and warns when their translator comments disagree.
-                                 *
-                                 * Deliberately names no product. This bundle ships in Nexter Blocks too,
-                                 * where %s resolves to "Nexter Blocks", so "e.g. Nexter Extension" told
-                                 * those translators the wrong thing.
-                                 */
-                                /* translators: %s: product name */
-                                __('Help make %s faster and more stable. Share basic, non-sensitive info so we can catch conflicts and ship fixes quicker — no personal data, ever.', 'nexter-extension'),
-                                productName
-                            )}
-                        />
-                        <a
-                            href={nxtext_ajax_object?.dashData?.shareAnalyticsDocsOnboarding || 'https://nexterwp.com/docs/data-sharing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=datasharingonboarding'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="nxp-text-sm"
-                        >
-                            {__("See what's shared", 'nexter-extension')} &rarr;
-                        </a>
                     </div>
                 </div>
 

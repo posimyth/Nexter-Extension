@@ -77,6 +77,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
 			if ( is_admin() ) {
 				add_filter( 'plugin_row_meta', array( $this, 'add_extra_links_plugin_row_meta' ), 10, 2 );
+				add_filter( 'all_plugins', array( $this, 'white_label_plugin_row' ) );
 				add_filter(
 					'admin_body_class',
 					function ( $classes ) {
@@ -574,6 +575,40 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 		}
 
 		/**
+		 * Show the white-label name, description and author on the Plugins screen.
+		 *
+		 * Nexter Pro Extensions does this itself, so this only covers sites where the
+		 * white label comes from Nexter Blocks Pro.
+		 *
+		 * @param array $all_plugins Installed plugins, keyed by plugin file.
+		 * @return array
+		 */
+		public function white_label_plugin_row( $all_plugins ) {
+			if ( defined( 'NXT_PRO_EXT' ) || ! defined( 'TPGBP_VERSION' ) || empty( $all_plugins[ NEXTER_EXT_BASE ] ) ) {
+				return $all_plugins;
+			}
+
+			$white_label = Nxt_Options::white_label();
+			$fields      = array(
+				'Name'        => 'nxt_free_plugin_name',
+				'Title'       => 'nxt_free_plugin_name',
+				'Description' => 'nxt_free_plugin_desc',
+				'Author'      => 'author_name',
+				'AuthorName'  => 'author_name',
+				'AuthorURI'   => 'author_uri',
+				'PluginURI'   => 'author_uri',
+			);
+
+			foreach ( $fields as $header => $key ) {
+				if ( ! empty( $white_label[ $key ] ) && is_string( $white_label[ $key ] ) ) {
+					$all_plugins[ NEXTER_EXT_BASE ][ $header ] = $white_label[ $key ];
+				}
+			}
+
+			return $all_plugins;
+		}
+
+		/**
 		 * Template(Builder) Load
 		 */
 		public function nexter_builder_post_type() {
@@ -667,9 +702,6 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/class-nxt-bfcm-notice.php';
 				new Nxt_Bfcm_Notice();
 
-				// The legacy deactivation popup (nxt-deactivate.php) was removed in 4.7.3 — the
-				// POSIMYTH SDK survey (Posimyth_Deactivation_Survey, booted from the main plugin
-				// file) is now the single deactivation form, with the 3-way consent model.
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/nexter-whats-new.php';
 			}
 

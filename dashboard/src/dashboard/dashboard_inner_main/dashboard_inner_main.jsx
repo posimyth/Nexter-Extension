@@ -529,7 +529,9 @@ const SOCIAL = [
 	{ name: 'LinkedIn', link: 'https://linkedin.com/company/posimyth', icon: <Mark><path d="M6.9 21H3.2V9h3.7v12ZM5 7.4A2.1 2.1 0 1 1 5 3.1a2.1 2.1 0 0 1 0 4.3ZM21 21h-3.7v-5.8c0-1.4 0-3.2-2-3.2s-2.2 1.5-2.2 3.1V21H9.4V9h3.5v1.6c.5-.9 1.7-1.9 3.5-1.9 3.7 0 4.4 2.5 4.4 5.6V21Z" /></Mark> },
 ];
 
-const RATE_URL = 'https://go.posimyth.com/rate-nexter-5';
+/* Nexter Extension's own review page. Each star opens the form with that same rating selected. */
+const REVIEWS_URL = 'https://wordpress.org/support/plugin/nexter-extension/reviews/';
+const rateUrl = ( stars ) => REVIEWS_URL + '?rate=' + stars + '#new-post';
 
 /* The rating ask as a soft panel (Docusign's in-app footer), closing the
    main column under the products; stars fill to the one under the pointer. */
@@ -546,7 +548,7 @@ const RatePanel = () => {
 					<a
 						key={ i }
 						className={ 'nxt_home_star' + ( i <= hover ? ' is-on' : '' ) }
-						href={ RATE_URL }
+						href={ rateUrl( i + 1 ) }
 						target="_blank"
 						rel="noopener noreferrer"
 						onMouseEnter={ () => setHover( i ) }
@@ -556,7 +558,7 @@ const RatePanel = () => {
 						<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9L12 2.8Z" /></svg>
 					</a>
 				) ) }
-				<a className="nx-btn nx-btn--secondary nx-btn--sm nxt_home_rate__cta" href={ RATE_URL } target="_blank" rel="noopener noreferrer">
+				<a className="nx-btn nx-btn--secondary nx-btn--sm nxt_home_rate__cta" href={ REVIEWS_URL + '#new-post' } target="_blank" rel="noopener noreferrer">
 					{ __( 'Leave a review', 'nexter-extension' ) }
 				</a>
 			</div>

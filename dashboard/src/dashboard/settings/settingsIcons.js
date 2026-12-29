@@ -42,8 +42,6 @@ export const SETTINGS_ICONS = {
 	nxt_form_submission_Disable: wrap( <><rect x="4" y="3" width="16" height="18" rx="2" { ...s } /><path d="M8 8h8M8 12h8M8 16h4" { ...s } /></> ),
 	/* Palette */
 	tpgb_swatches_enable: wrap( <><circle cx="12" cy="12" r="8.5" { ...s } /><circle cx="9" cy="10" r="1.3" { ...s } /><circle cx="15" cy="10" r="1.3" { ...s } /><circle cx="12" cy="15" r="1.3" { ...s } /></> ),
-	/* Share — the analytics consent card, which is not in settingData */
-	share_analytics: wrap( <><circle cx="18" cy="6" r="2.5" { ...s } /><circle cx="6" cy="12" r="2.5" { ...s } /><circle cx="18" cy="18" r="2.5" { ...s } /><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6" { ...s } /></> ),
 };
 
 /* A sliders mark, for a setting added after this map was written. */

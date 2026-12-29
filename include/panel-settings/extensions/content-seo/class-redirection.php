@@ -454,9 +454,7 @@ class Nexter_Content_SEO_Redirection {
 		if ( empty( $compiled['enabled'] ) ) {
 			return;
 		}
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( (string) $_SERVER['REQUEST_URI'] ) : '/'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized on the next line.
-		// sanitize_text_field to strip control chars while preserving percent-encoding.
-		$uri  = (string) sanitize_text_field( $uri );
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		$path = wp_parse_url( $uri, PHP_URL_PATH );
 		if ( ! is_string( $path ) || '' === $path ) {
 			$path = '/';

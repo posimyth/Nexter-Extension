@@ -453,7 +453,7 @@ const Whitelabel = () => {
                             </>
                         ))}
                     </Container>
-                    { (!nxtext_ajax_object.dashData.activePlan ) && upsell( 'extension' )}
+                    { (!nxtext_ajax_object.dashData.activePlan && !nxtext_ajax_object?.dashData?.tpgb_activePlan) && upsell( 'extension' )}
                 </Container>
             }
 

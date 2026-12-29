@@ -321,7 +321,11 @@ class Nxt_Content_Types_Model_REST {
 	 */
 	private static function relative_dir() {
 		$dir = Nxt_Content_Types_Model_Paths::site_dir();
-		$wp  = wp_normalize_path( WP_CONTENT_DIR );
-		return 0 === strpos( $dir, $wp ) ? ltrim( substr( $dir, strlen( $wp ) ), '/' ) : basename( $dir );
+		// The plugin's folder sits in <content>/uploads, so two levels up is the content directory.
+		$wp = trailingslashit( wp_normalize_path( dirname( Nxt_Ext_Storage::network_dir(), 2 ) ) );
+		if ( 0 !== strpos( $dir, $wp ) ) {
+			$wp = trailingslashit( wp_normalize_path( Nxt_Ext_Storage::legacy_dir( '' ) ) );
+		}
+		return 0 === strpos( $dir, $wp ) ? substr( $dir, strlen( $wp ) ) : basename( $dir );
 	}
 }

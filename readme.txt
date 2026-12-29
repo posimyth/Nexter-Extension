@@ -3,7 +3,7 @@ Contributors: posimyththemes, nirmalkavaiya, sagarpatel124
 Tags: seo, security, theme-builder, code-snippet, image-optimizer
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 4.9.6
+Stable tag: 4.9.7
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
@@ -281,31 +281,67 @@ Yes. [Compare Free vs Pro →](https://nexterwp.com/free-vs-pro/#Nexter-Extensio
 
 == External services ==
 
-Nexter Extension may connect to external services below only when the related feature is enabled:
+Nexter Extension can connect to the external services below. Each one is contacted only when the feature that uses it is enabled or used, as described.
 
-* **api.posimyth.com** — usage analytics. Off by default; submitting the deactivation feedback form also sends it, plus your admin email if you tick the contact box. [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/) · [what's shared](https://nexterwp.com/docs/data-sharing/)
+= IndexNow (api.indexnow.org) =
+An open protocol that tells participating search engines (such as Microsoft Bing, Yandex and Seznam.cz) that a page was added or updated. Used by Content SEO > Instant Indexing, only when an administrator enables it. **Data sent:** your site host name, your IndexNow key, the address of the key file on your site, and the public URLs being submitted. **When:** when a public post is published or updated, and when an administrator submits URLs by hand. Drafts, private posts and noindex posts are not sent. No account is needed. IndexNow is run jointly by the participating search engines and has no privacy policy of its own; the policy of Microsoft, one of its operators, is linked here.
+[Terms](https://www.indexnow.org/terms) · [Privacy (Microsoft)](https://www.microsoft.com/en-us/privacy/privacystatement) · [FAQ](https://www.indexnow.org/faq)
 
-* **store.posimyth.com** — Pro licence, template library, newsletter opt-in. [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
+= Adobe Fonts (typekit.com, use.typekit.net) =
+Serves the web fonts of an Adobe Fonts web project. Adobe's licence does not allow these fonts to be copied to your own server, so they load from Adobe. Used only when an administrator enables the Adobe Fonts extension and enters a project ID; **an Adobe account with a web project is required.** **Data sent:** when the project ID is saved, your server sends it to typekit.com to read the font list. Afterwards, on each front-end page and in the block editor, the browser requests the project's stylesheet and fonts from use.typekit.net, so Adobe receives the project ID and the visitor's IP address, browser user agent and referring page.
+[Terms](https://www.adobe.com/legal/terms.html) · [Privacy](https://www.adobe.com/privacy/policy.html)
 
-* **api.wdesignkit.com, etemplates.wdesignkit.com** — templates and preview images. [Terms](https://wdesignkit.com/terms/) · [Privacy](https://wdesignkit.com/privacy-policy/)
+= Google Fonts (fonts.googleapis.com, fonts.gstatic.com) =
+Source of the Google font files. With the Local Google Fonts extension enabled, your server downloads the stylesheet and font files once and visitors get them from your own site. **Data sent:** the font names and weights requested, and your server's IP address. **When:** the first time a page needs a font that is not stored yet.
+[Terms](https://policies.google.com/terms) · [Privacy](https://policies.google.com/privacy)
 
-* **api.indexnow.org** — sends a post URL when you save it, to notify search engines. [Terms](https://www.indexnow.org/documentation)
+= Google reCAPTCHA (google.com/recaptcha) =
+Spam protection for the forms you choose. Used only when the Google reCAPTCHA extension is enabled with your own keys (a Google account is required). **Data sent:** the visitor's browser loads Google's script, which receives the IP address, browser details and interaction data; on submit, your server sends your secret key, the reCAPTCHA response and the visitor's IP address to verify it. **When:** on pages showing a protected form, and when it is submitted.
+[Terms](https://policies.google.com/terms) · [Privacy](https://policies.google.com/privacy)
 
-* **api.openai.com** — AI content, using your own API key. [Terms](https://openai.com/policies/terms-of-use) · [Privacy](https://openai.com/policies/privacy-policy)
+= Cloudflare Turnstile (challenges.cloudflare.com) =
+Spam protection for the forms you choose. Used only when the Turnstile extension is enabled with your own keys (a Cloudflare account is required). **Data sent:** the visitor's browser loads Cloudflare's script, which receives the IP address and browser details; on submit, your server sends your secret key and the Turnstile response to verify it. **When:** on pages showing a protected form, and when it is submitted.
+[Terms](https://www.cloudflare.com/website-terms/) · [Privacy](https://www.cloudflare.com/privacypolicy/)
 
-* **generativelanguage.googleapis.com** — AI content, using your own API key. [Terms](https://ai.google.dev/gemini-api/terms) · [Privacy](https://policies.google.com/privacy)
+= Google sign-in and Gmail (accounts.google.com, oauth2.googleapis.com, www.googleapis.com, smtp.gmail.com) =
+Sends your site's email through your Gmail account. Used only when SMTP is set to Gmail and an administrator connects a Google account. **Data sent:** your Google client ID, client secret and authorisation tokens, a request for the connected account's email address, and then the emails your site sends (recipients, subject, content and attachments). **When:** when the account is connected, when its token is renewed, and each time the site sends an email.
+[Terms](https://policies.google.com/terms) · [Privacy](https://policies.google.com/privacy)
 
-* **fonts.googleapis.com, fonts.gstatic.com, google.com/recaptcha, accounts.google.com, oauth2.googleapis.com** — self-hosted fonts, CAPTCHA, SMTP OAuth. [Terms](https://policies.google.com/terms) · [Privacy](https://policies.google.com/privacy)
+= Google Analytics / Google tag (googletagmanager.com) =
+Adds Google's measurement script to your site. Used only when an administrator enables it in Content SEO and enters a measurement ID (a Google Analytics account is required). **Data sent:** the visitor's browser sends Google the measurement ID, page address, IP address, browser details and cookies. **When:** on each front-end page view.
+[Terms](https://marketingplatform.google.com/about/analytics/terms/us/) · [Privacy](https://policies.google.com/privacy)
 
-* **typekit.com, use.typekit.net** — Adobe Fonts, using your own project ID. [Terms](https://www.adobe.com/legal/terms.html) · [Privacy](https://www.adobe.com/privacy/policy.html)
+= OpenAI (api.openai.com) =
+Checks the OpenAI API key you enter in the dashboard (an OpenAI account is required). **Data sent:** your API key, and your browser's IP address. **When:** when an administrator adds or checks the key.
+[Terms](https://openai.com/policies/terms-of-use) · [Privacy](https://openai.com/policies/privacy-policy)
 
-* **challenges.cloudflare.com** — Turnstile CAPTCHA, using your own site key. [Terms](https://www.cloudflare.com/website-terms/) · [Privacy](https://www.cloudflare.com/privacypolicy/)
+= Google Gemini (generativelanguage.googleapis.com) =
+Checks the Gemini API key you enter in the dashboard (a Google account is required). **Data sent:** your API key, and your browser's IP address. **When:** when an administrator adds or checks the key.
+[Terms](https://ai.google.dev/gemini-api/terms) · [Privacy](https://policies.google.com/privacy)
 
-* **nexterwp.com** — "What's New" news feed in the dashboard. Off by default; it only runs after an administrator clicks "Load updates" in the What's New panel, and can be turned off from the same panel. No site data is sent. [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
+= WDesignKit (api.wdesignkit.com) =
+Our template library, used by the setup wizard and the template screens. **Data sent:** the filters chosen (such as builder and page type), the template requested, and your server's IP address; template preview images are loaded by the administrator's browser. **When:** when an administrator opens the wizard or template screens, or imports a template.
+[Terms](https://wdesignkit.com/terms/) · [Privacy](https://wdesignkit.com/privacy-policy/)
 
-* **vimeo.com (oEmbed)** — when Content SEO builds the video sitemap, the video ID found in your own post content is sent to Vimeo to fetch its thumbnail. [Terms](https://vimeo.com/terms) · [Privacy](https://vimeo.com/privacy)
+= POSIMYTH Store (store.posimyth.com) =
+Our store, used for Pro licences and the optional newsletter. **Data sent:** for a licence, the licence key, product ID and your site address; for the newsletter, the email address (and name, where asked) typed into the form. **When:** only when an administrator activates or deactivates a licence, or presses Subscribe.
+[Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
 
-* **youtube-nocookie.com** — the dashboard welcome video loads from YouTube only after you click Play. [Terms](https://www.youtube.com/t/terms) · [Privacy](https://policies.google.com/privacy)
+= Nexter news (nexterwp.com) =
+The "What's New" feed in the dashboard. Off by default. **Data sent:** no site data; the request itself shows your server's IP address. **When:** only after an administrator clicks "Load updates" in the What's New panel; it can be turned off in the same panel.
+[Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
+
+= WordPress.org (api.wordpress.org) =
+Fetches the official download of the Nexter theme or a recommended plugin. **Data sent:** the theme or plugin slug, plus the details WordPress adds to every request (WordPress version and site address). **When:** when an administrator chooses to install one from the dashboard.
+[About](https://wordpress.org/about/) · [Privacy](https://wordpress.org/about/privacy/)
+
+= Vimeo (vimeo.com) =
+Provides video thumbnails for the Content SEO video sitemap. **Data sent:** the ID of a Vimeo video found in your own published content, and your server's IP address. **When:** when the video sitemap is built; the result is kept for a day.
+[Terms](https://vimeo.com/legal/) · [Privacy](https://vimeo.com/legal/privacy/policy)
+
+= YouTube (youtube-nocookie.com) =
+Plays the welcome video in the dashboard. **Data sent:** the administrator's IP address and browser details. **When:** only after the administrator clicks Play; nothing is requested before that.
+[Terms](https://www.youtube.com/t/terms) · [Privacy](https://policies.google.com/privacy)
 
 
 == Source code ==
@@ -318,7 +354,16 @@ Third-party libraries bundled unmodified (minified builds from the upstream proj
 
 ### View Complete Changelog at [changelog.nexterwp.com](https://roadmap.nexterwp.com/en/changelogs)
 
+= V4.9.7 = 29 December 2026
+- Improved : Custom Fonts : Removed the 5-font limit; you can now add as many simple and variable fonts as you need.
+- Improved : White Label tab now shows in the dashboard only when a Nexter Pro plugin is active.
+- Improved : White Label : The Nexter Extensions section now also unlocks with an active Nexter Blocks Pro licence.
+- Improved : Removed unused Local User Avatar files and the outdated Gravatar entry from the readme.
+- Fixed : Theme Builder : Shortcodes added inside Nexter Blocks (Info Box, Accordion and others) now run in templates again instead of showing as plain text.
+- Fixed : Bug Fixes and Improvements
+
 = V4.9.6 = 21 December 2026
+- Improved : Removed usage analytics, the data-sharing notice and the deactivation feedback form; the plugin no longer sends usage data.
 - Improved : Code Editor now uses WordPress core's code editor instead of a bundled CodeMirror.
 - Improved : Bundled PHPMailer reduced to the OAuth classes only; WordPress core PHPMailer is used for sending.
 - Improved : Gmail SMTP OAuth token handling moved to dedicated classes.
@@ -326,6 +371,11 @@ Third-party libraries bundled unmodified (minified builds from the upstream proj
 - Improved : Removed unused legacy Code Snippets page-specific code.
 - Improved : Removed the free-plan Image Optimization usage and limit interface.
 - Improved : Code standards (PHPCS / WordPress Coding Standards) and Plugin Check cleanup.
+- Improved : Files the plugin creates (local fonts, optimized images, content models) are now stored in the uploads folder; existing files keep working from their current location.
+- Improved : Security : Stricter sanitization, escaping, nonce and permission checks across settings, content fields, redirects, SVG upload, role switching and the template importer.
+- Improved : Welcome video now loads from YouTube only after you press Play.
+- Improved : Readme now lists every external service the plugin can connect to.
+- Improved : Unique prefixes for the template importer classes and AJAX actions to avoid conflicts with other plugins.
 - Fixed : Removed the deprecated libxml_disable_entity_loader() call (SVG upload and template importer).
 - Fixed : Bug Fixes and Improvements
 

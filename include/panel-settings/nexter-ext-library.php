@@ -168,7 +168,9 @@ if ( ! class_exists( 'Nexter_Pro_Ext_Activate' ) ) {
 					$license_data = json_decode( wp_remote_retrieve_body( $response ), true );
 					if ( is_array( $license_data ) && array_key_exists( 'success', $license_data ) && empty( $license_data['success'] ) ) {
 
-						switch ( $license_data['error'] ) {
+						$license_error = isset( $license_data['error'] ) && is_scalar( $license_data['error'] ) ? sanitize_key( $license_data['error'] ) : '';
+
+						switch ( $license_error ) {
 
 							case 'expired':
 								$message = sprintf(
@@ -219,9 +221,9 @@ if ( ! class_exists( 'Nexter_Pro_Ext_Activate' ) ) {
 				}
 
 				$status = array(
-					'status'      => $license_data['license'],
-					'expired'     => isset( $license_data['expires'] ) ? $license_data['expires'] : '',
-					'message'     => $message,
+					'status'      => isset( $license_data['license'] ) && is_scalar( $license_data['license'] ) ? sanitize_text_field( $license_data['license'] ) : '',
+					'expired'     => isset( $license_data['expires'] ) && is_scalar( $license_data['expires'] ) ? sanitize_text_field( $license_data['expires'] ) : '',
+					'message'     => sanitize_text_field( $message ),
 					'active_plan' => $active_plan,
 				);
 				update_option( self::$licence_status, $status );

@@ -313,7 +313,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 	 * Get output path for optimised file
 	 *
 	 * @param string $original_path Full path to original file in uploads.
-	 * @return string Full path in nexter-optimizer/uploads (same relative path as uploads).
+	 * @return string Full path in the optimiser's own uploads folder (same relative path as uploads).
 	 */
 	public function get_output_path( $original_path ) {
 		$upload_dir    = self::get_upload_dir();
@@ -334,7 +334,89 @@ class Nexter_Ext_Image_Upload_Optimization {
 			}
 		}
 		$relative = ltrim( str_replace( '\\', '/', $relative ), '/' );
-		return wp_normalize_path( WP_CONTENT_DIR . '/nexter-optimizer/uploads/' . $relative );
+		return self::optimizer_root() . '/uploads/' . $relative;
+	}
+
+	/**
+	 * Folder new optimised images and backups are written to: uploads/nexter-extension/nexter-optimizer.
+	 *
+	 * @return string Absolute path, no trailing slash.
+	 */
+	public static function optimizer_root() {
+		return wp_normalize_path( Nxt_Ext_Storage::dir( 'nexter-optimizer' ) );
+	}
+
+	/**
+	 * Folder versions before 4.9.6 wrote to. Its files are still served, restored and deleted, but nothing
+	 * new is written there.
+	 *
+	 * @return string Absolute path, no trailing slash.
+	 */
+	public static function legacy_optimizer_root() {
+		return wp_normalize_path( Nxt_Ext_Storage::legacy_dir( 'nexter-optimizer' ) );
+	}
+
+	/**
+	 * Where the optimised copies of an image are, looking in the current folder first and then in the old one.
+	 *
+	 * All the variants of an image come from the same folder, so a re-optimised image never mixes a new
+	 * file with a stale one.
+	 *
+	 * @param string $relative Path of the original, relative to the uploads base dir (not URL-encoded).
+	 * @return array{path:string,url:string} Path and URL without the .webp/.avif extension.
+	 */
+	public static function locate_optimized( $relative ) {
+		$relative = ltrim( str_replace( '\\', '/', $relative ), '/' );
+		$encoded  = str_replace( '%2F', '/', rawurlencode( $relative ) );
+		$current  = self::optimizer_root() . '/uploads/' . $relative;
+		$legacy   = self::legacy_optimizer_root() . '/uploads/' . $relative;
+		foreach ( array( '.avif', '.webp', '' ) as $ext ) {
+			if ( is_file( $current . $ext ) ) {
+				return array(
+					'path' => $current,
+					'url'  => Nxt_Ext_Storage::url( 'nexter-optimizer' ) . '/uploads/' . $encoded,
+				);
+			}
+		}
+		foreach ( array( '.avif', '.webp', '' ) as $ext ) {
+			if ( is_file( $legacy . $ext ) ) {
+				return array(
+					'path' => $legacy,
+					'url'  => content_url( '/nexter-optimizer/uploads/' . $encoded ),
+				);
+			}
+		}
+		return array(
+			'path' => $current,
+			'url'  => Nxt_Ext_Storage::url( 'nexter-optimizer' ) . '/uploads/' . $encoded,
+		);
+	}
+
+	/**
+	 * Keep a copy of an original image, once, and return the path to store in the attachment metadata.
+	 *
+	 * An existing backup is never overwritten, including one made by an older version in the old folder:
+	 * it is the oldest, and so the most original, copy there is.
+	 *
+	 * @param string $source_path   Absolute path to the image.
+	 * @param string $relative_path Path of the image relative to the uploads base dir.
+	 * @return string Backup path for the metadata, or '' when there is no backup.
+	 */
+	public static function store_backup( $source_path, $relative_path ) {
+		$relative_path = ltrim( str_replace( '\\', '/', (string) $relative_path ), '/' );
+		if ( '' === $relative_path || false !== strpos( $relative_path, '..' ) ) {
+			return '';
+		}
+		$backup_path = self::optimizer_root() . '/backups/' . $relative_path;
+		$legacy_path = self::legacy_optimizer_root() . '/backups/' . $relative_path;
+		if ( ! file_exists( $backup_path ) && file_exists( $legacy_path ) ) {
+			return self::absolute_to_relative_content( $legacy_path );
+		}
+		if ( ! file_exists( $backup_path ) && file_exists( $source_path ) ) {
+			wp_mkdir_p( dirname( $backup_path ) );
+			@copy( $source_path, $backup_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Writes inside the uploads folder. Failure is handled through the return value.
+		}
+		return file_exists( $backup_path ) ? self::absolute_to_relative_content( $backup_path ) : '';
 	}
 
 	/**
@@ -345,11 +427,11 @@ class Nexter_Ext_Image_Upload_Optimization {
 		if ( self::$optimizer_folders_created ) {
 			return;
 		}
-		$root = WP_CONTENT_DIR . '/nexter-optimizer';
+		$root = self::optimizer_root();
 		// Optional: require minimum free disk space (bytes). Filter 0 = skip check.
 		$min_free = apply_filters( 'nexter_image_optimizer_min_disk_free_bytes', 5 * 1024 * 1024 ); // 5MB default.
 		if ( $min_free > 0 && function_exists( 'disk_free_space' ) ) {
-			$free = @disk_free_space( dirname( $root ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
+			$free = @disk_free_space( self::get_upload_dir()['basedir'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
 			if ( false !== $free && $free < $min_free ) {
 				return;
 			}
@@ -357,15 +439,25 @@ class Nexter_Ext_Image_Upload_Optimization {
 		if ( ! is_dir( $root ) ) {
 			wp_mkdir_p( $root );
 		}
-		$uploads_folder = WP_CONTENT_DIR . '/nexter-optimizer/uploads';
+		$uploads_folder = $root . '/uploads';
 		if ( ! is_dir( $uploads_folder ) ) {
 			wp_mkdir_p( $uploads_folder );
 		}
-		$backups_folder = WP_CONTENT_DIR . '/nexter-optimizer/backups';
+		$backups_folder = $root . '/backups';
 		if ( ! is_dir( $backups_folder ) ) {
 			wp_mkdir_p( $backups_folder );
 		}
-		$htaccess = WP_CONTENT_DIR . '/nexter-optimizer/.htaccess';
+		// Backups are only ever read by PHP, so they are not served to visitors.
+		$private_files = array(
+			'.htaccess' => "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n",
+			'index.php' => "<?php\n// Silence is golden.\n",
+		);
+		foreach ( $private_files as $private_name => $private_content ) {
+			if ( is_dir( $backups_folder ) && ! file_exists( $backups_folder . '/' . $private_name ) ) {
+				file_put_contents( $backups_folder . '/' . $private_name, $private_content ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Small guard file inside the uploads folder.
+			}
+		}
+		$htaccess = $root . '/.htaccess';
 		$lines    = array(
 			'<IfModule mod_mime.c>',
 			'AddType image/avif .avif',
@@ -383,7 +475,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			insert_with_markers( $htaccess, 'Nexter Image Optimiser', $lines );
 		} elseif ( ! file_exists( $htaccess ) ) {
 			$content = '# BEGIN Nexter Image Optimiser' . "\n" . implode( "\n", $lines ) . "\n" . '# END Nexter Image Optimiser' . "\n";
-			file_put_contents( $htaccess, $content ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- writes to wp-content/nexter-optimizer, outside the plugin folder. Writes a local plugin-managed file; WP_Filesystem not needed.
+			file_put_contents( $htaccess, $content ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writes a small file inside the uploads folder; WP_Filesystem not needed.
 		}
 		self::$optimizer_folders_created = true;
 	}
@@ -448,9 +540,14 @@ class Nexter_Ext_Image_Upload_Optimization {
 		}
 		$path        = wp_normalize_path( $absolute_path );
 		$content_dir = wp_normalize_path( WP_CONTENT_DIR );
-		if ( strpos( $path, $content_dir ) === 0 ) {
-			$rel = ltrim( str_replace( $content_dir, '', $path ), '/' );
-			return str_replace( '\\', '/', $rel );
+		if ( 0 === strpos( $path, $content_dir . '/' ) ) {
+			return ltrim( substr( $path, strlen( $content_dir ) ), '/' );
+		}
+		// Uploads folder outside wp-content: store it relative to uploads, which get_absolute_path() also resolves.
+		$upload_dir = self::get_upload_dir();
+		$basedir    = isset( $upload_dir['basedir'] ) ? wp_normalize_path( $upload_dir['basedir'] ) : '';
+		if ( $basedir && 0 === strpos( $path, $basedir . '/' ) ) {
+			return ltrim( substr( $path, strlen( $basedir ) ), '/' );
 		}
 		return ltrim( str_replace( '\\', '/', $absolute_path ), '/' );
 	}
@@ -655,20 +752,14 @@ class Nexter_Ext_Image_Upload_Optimization {
 				$scaled_upload_dir = self::get_upload_dir();
 				$scaled_basedir    = wp_normalize_path( $scaled_upload_dir['basedir'] );
 				$scaled_rel        = ltrim( str_replace( $scaled_basedir . '/', '', $file_path ), '/' );
-				$scaled_backup     = wp_normalize_path( WP_CONTENT_DIR . '/nexter-optimizer/backups/' . $scaled_rel );
-				if ( ! is_dir( dirname( $scaled_backup ) ) ) {
-					wp_mkdir_p( dirname( $scaled_backup ) );
-				}
-				if ( ! file_exists( $scaled_backup ) ) {
-					@copy( $file_path, $scaled_backup ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
-				}
+				$scaled_backup     = self::store_backup( $file_path, $scaled_rel );
 				$pending['original_size']      = $scaled_result['original_size'];
 				$pending['optimized_size']     = $scaled_result['optimized_size'];
 				$pending['original_relative']  = $scaled_rel;
 				$pending['optimized_relative'] = self::absolute_to_relative_content( $scaled_result['file'] );
 				$pending['format']             = $scaled_result['format'];
-				if ( file_exists( $scaled_backup ) ) {
-					$pending['backup_relative'] = self::absolute_to_relative_content( $scaled_backup );
+				if ( $scaled_backup ) {
+					$pending['backup_relative'] = $scaled_backup;
 				}
 			}
 		}
@@ -692,7 +783,6 @@ class Nexter_Ext_Image_Upload_Optimization {
 		$base_dir           = dirname( $file_path );
 		$upload_dir         = self::get_upload_dir();
 		$basedir_normalized = wp_normalize_path( $upload_dir['basedir'] );
-		$backup_dir         = WP_CONTENT_DIR . '/nexter-optimizer/backups';
 		$total_original     = $pending['original_size'];
 		$total_optimized    = $pending['optimized_size'];
 
@@ -716,17 +806,8 @@ class Nexter_Ext_Image_Upload_Optimization {
 					continue;
 				}
 				// Backup this size.
-				$size_relative      = str_replace( $basedir_normalized . '/', '', wp_normalize_path( str_replace( '\\', '/', $size_file_path ) ) );
-				$size_relative      = ltrim( $size_relative, '/' );
-				$size_backup_path   = wp_normalize_path( $backup_dir . '/' . $size_relative );
-				$size_backup_parent = dirname( $size_backup_path );
-				if ( ! is_dir( $size_backup_parent ) ) {
-					wp_mkdir_p( $size_backup_parent );
-				}
-				if ( ! file_exists( $size_backup_path ) ) {
-					@copy( $size_file_path, $size_backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
-				}
-				$size_backup_relative = file_exists( $size_backup_path ) ? self::absolute_to_relative_content( $size_backup_path ) : '';
+				$size_relative        = ltrim( str_replace( $basedir_normalized . '/', '', wp_normalize_path( $size_file_path ) ), '/' );
+				$size_backup_relative = self::store_backup( $size_file_path, $size_relative );
 				$size_result          = $this->process_image( $size_file_path, $settings );
 				if ( $size_result && ! empty( $size_result['success'] ) && ! empty( $size_result['file'] ) ) {
 					$size_orig                                     = (int) $size_result['original_size'];
@@ -1142,24 +1223,10 @@ class Nexter_Ext_Image_Upload_Optimization {
 			$basedir            = wp_normalize_path( $upload_dir['basedir'] );
 			$original_relative  = str_replace( $basedir . '/', '', wp_normalize_path( str_replace( '\\', '/', $original_path ) ) );
 			$original_relative  = ltrim( $original_relative, '/' );
-			$optimized_relative = str_replace( wp_normalize_path( WP_CONTENT_DIR ), '', wp_normalize_path( $optimized_path ) );
-			$optimized_relative = ltrim( str_replace( '\\', '/', $optimized_relative ), '/' );
+			$optimized_relative = self::absolute_to_relative_content( $optimized_path );
 
-			// Backup original to nexter-optimizer/backups (same structure as uploads).
-			$backup_dir    = WP_CONTENT_DIR . '/nexter-optimizer/backups';
-			$backup_path   = wp_normalize_path( $backup_dir . '/' . $original_relative );
-			$backup_parent = dirname( $backup_path );
-			if ( ! is_dir( $backup_parent ) ) {
-				wp_mkdir_p( $backup_parent );
-			}
-			if ( ! file_exists( $backup_path ) && file_exists( $original_path ) ) {
-				@copy( $original_path, $backup_path ); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite,WordPress.PHP.NoSilencedErrors.Discouraged -- writes to wp-content/nexter-optimizer, outside the plugin folder. Best-effort file operation; failure is non-fatal.
-			}
-			$backup_relative = '';
-			if ( file_exists( $backup_path ) ) {
-				$backup_relative = str_replace( wp_normalize_path( WP_CONTENT_DIR ), '', wp_normalize_path( $backup_path ) );
-				$backup_relative = ltrim( str_replace( '\\', '/', $backup_relative ), '/' );
-			}
+			// Backup original (same structure as uploads).
+			$backup_relative = self::store_backup( $original_path, $original_relative );
 
 			// Keep original in uploads; store pending metadata for wp_generate_attachment_metadata.
 			self::$pending_upload_metadata[ wp_normalize_path( $original_path ) ] = array(
@@ -1272,18 +1339,24 @@ class Nexter_Ext_Image_Upload_Optimization {
 	}
 
 	/**
-	 * Output URL for optimised file (nexter-optimizer path to content URL).
+	 * Output URL for optimised file.
 	 *
 	 * @param string $original_path Original file path in uploads.
+	 * @param string $extension     Extension of the optimised file that will be linked ('.webp', '.avif' or ''),
+	 *                              used to find out whether it is in the current folder or in the old one.
 	 * @return string URL base for optimised file (without .webp/.avif).
 	 */
-	public function get_output_url( $original_path ) {
+	public function get_output_url( $original_path, $extension = '' ) {
 		$upload_dir    = self::get_upload_dir();
 		$basedir       = wp_normalize_path( $upload_dir['basedir'] );
 		$original_path = wp_normalize_path( $original_path );
 		$relative      = str_replace( $basedir . '/', '', str_replace( '\\', '/', $original_path ) );
 		$relative      = ltrim( $relative, '/' );
-		return content_url( '/nexter-optimizer/uploads/' . $relative );
+		if ( ! is_file( self::optimizer_root() . '/uploads/' . $relative . $extension )
+			&& is_file( self::legacy_optimizer_root() . '/uploads/' . $relative . $extension ) ) {
+			return content_url( '/nexter-optimizer/uploads/' . $relative );
+		}
+		return Nxt_Ext_Storage::url( 'nexter-optimizer' ) . '/uploads/' . $relative;
 	}
 
 	/**
@@ -1324,7 +1397,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 			// For original format, optimised file has same extension (e.g. .jpg) in nexter-optimizer/uploads.
 			$optimized_url                            = ( 'original' === $format )
 				? $this->get_output_url( $original_file )
-				: $this->get_output_url( $original_file ) . '.' . $format;
+				: $this->get_output_url( $original_file, '.' . $format ) . '.' . $format;
 			self::$attachment_url_cache[ $cache_key ] = $optimized_url;
 			return $optimized_url;
 		}
@@ -1348,7 +1421,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		$base_dir                                 = dirname( $original_file );
 		$size_file_path                           = wp_normalize_path( $base_dir . '/' . $size_data['file'] );
 		$size_format                              = isset( $metadata['nxt_optimized_sizes'][ $size_name ]['format'] ) ? $metadata['nxt_optimized_sizes'][ $size_name ]['format'] : 'webp';
-		$optimized_url                            = $this->get_output_url( $size_file_path ) . '.' . $size_format;
+		$optimized_url                            = $this->get_output_url( $size_file_path, '.' . $size_format ) . '.' . $size_format;
 		self::$attachment_url_cache[ $cache_key ] = $optimized_url;
 		return $optimized_url;
 	}
@@ -1394,7 +1467,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		$size_format    = isset( $metadata['nxt_optimized_sizes'][ $size_name ]['format'] ) ? $metadata['nxt_optimized_sizes'][ $size_name ]['format'] : 'webp';
 
 		return array(
-			'url'    => $this->get_output_url( $size_file_path ) . '.' . $size_format,
+			'url'    => $this->get_output_url( $size_file_path, '.' . $size_format ) . '.' . $size_format,
 			'format' => $size_format,
 		);
 	}
@@ -1544,7 +1617,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		$format          = isset( $metadata['nxt_optimized_format'] ) ? $metadata['nxt_optimized_format'] : 'webp';
 		$optimized_url   = ( 'original' === $format )
 			? $this->get_output_url( $original_file )
-			: $this->get_output_url( $original_file ) . '.' . $format;
+			: $this->get_output_url( $original_file, '.' . $format ) . '.' . $format;
 		$response['url'] = $optimized_url;
 		if ( isset( $response['icon'] ) ) {
 			$response['icon'] = $optimized_url;
@@ -1728,7 +1801,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		$format                       = isset( $metadata['nxt_optimized_format'] ) ? $metadata['nxt_optimized_format'] : 'webp';
 		$optimized_full_url           = ( 'original' === $format )
 			? $this->get_output_url( $original_file )
-			: $this->get_output_url( $original_file ) . '.' . $format;
+			: $this->get_output_url( $original_file, '.' . $format ) . '.' . $format;
 		$response->data['source_url'] = $optimized_full_url;
 		if ( isset( $response->data['url'] ) ) {
 			$response->data['url'] = $optimized_full_url;
@@ -1867,37 +1940,15 @@ class Nexter_Ext_Image_Upload_Optimization {
 	}
 
 	/**
-	 * Copy a source file into the backup tree once, and return its content-relative path.
-	 *
-	 * @param string $source_path   Absolute path to the file being replaced.
-	 * @param string $relative_path Path of the file relative to the uploads base dir.
-	 * @param string $backup_dir    Backup root.
-	 * @return string Relative backup path, or '' when no backup exists.
-	 */
-	private function backup_source_file( $source_path, $relative_path, $backup_dir ) {
-		$backup_path   = wp_normalize_path( $backup_dir . '/' . $relative_path );
-		$backup_parent = dirname( $backup_path );
-		if ( ! is_dir( $backup_parent ) ) {
-			wp_mkdir_p( $backup_parent );
-		}
-		if ( ! file_exists( $backup_path ) && file_exists( $source_path ) ) {
-			@copy( $source_path, $backup_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Failure is handled through the return value.
-		}
-
-		return file_exists( $backup_path ) ? self::absolute_to_relative_content( $backup_path ) : '';
-	}
-
-	/**
 	 * Convert one thumbnail size.
 	 *
 	 * @param string $size_file_path Absolute path to the size file.
 	 * @param array  $settings       Optimiser settings.
 	 * @param array  $valid_mimes    Mime types this optimiser accepts.
 	 * @param string $basedir        Uploads base dir.
-	 * @param string $backup_dir     Backup root.
 	 * @return array|false Metadata entry for the size, or false when it was skipped or failed.
 	 */
-	private function convert_single_size( $size_file_path, $settings, $valid_mimes, $basedir, $backup_dir ) {
+	private function convert_single_size( $size_file_path, $settings, $valid_mimes, $basedir ) {
 		if ( ! file_exists( $size_file_path ) ) {
 			return false;
 		}
@@ -1912,7 +1963,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 		}
 
 		$size_relative   = ltrim( str_replace( $basedir . '/', '', wp_normalize_path( $size_file_path ) ), '/' );
-		$size_backup_rel = $this->backup_source_file( $size_file_path, $size_relative, $backup_dir );
+		$size_backup_rel = self::store_backup( $size_file_path, $size_relative );
 		$size_result     = $this->process_image( $size_file_path, $settings );
 
 		if ( ! $size_result || empty( $size_result['success'] ) || empty( $size_result['file'] ) ) {
@@ -1973,7 +2024,6 @@ class Nexter_Ext_Image_Upload_Optimization {
 
 		$upload_dir = self::get_upload_dir();
 		$basedir    = wp_normalize_path( $upload_dir['basedir'] );
-		$backup_dir = WP_CONTENT_DIR . '/nexter-optimizer/backups';
 
 		$metadata = wp_get_attachment_metadata( $attachment_id );
 		if ( ! is_array( $metadata ) ) {
@@ -1996,11 +2046,11 @@ class Nexter_Ext_Image_Upload_Optimization {
 				wp_send_json_error( array( 'message' => $error_message ) );
 			}
 			if ( ! file_exists( $result['file'] ) ) {
-				wp_send_json_error( array( 'message' => __( 'Optimised file was not saved. Check folder permissions for wp-content/nexter-optimizer.', 'nexter-extension' ) ) );
+				wp_send_json_error( array( 'message' => __( 'Optimised file was not saved. Check folder permissions for the nexter-extension folder in your uploads directory.', 'nexter-extension' ) ) );
 			}
 
 			$original_relative = ltrim( str_replace( $basedir . '/', '', wp_normalize_path( $file_path ) ), '/' );
-			$backup_relative   = $this->backup_source_file( $file_path, $original_relative, $backup_dir );
+			$backup_relative   = self::store_backup( $file_path, $original_relative );
 
 			$metadata['nxt_main_original_size']  = $result['original_size'];
 			$metadata['nxt_main_optimized_size'] = $result['optimized_size'];
@@ -2032,8 +2082,7 @@ class Nexter_Ext_Image_Upload_Optimization {
 					wp_normalize_path( $base_dir . '/' . $size_data['file'] ),
 					$settings,
 					$valid_mimes,
-					$basedir,
-					$backup_dir
+					$basedir
 				);
 				if ( is_array( $entry ) ) {
 					$metadata['nxt_optimized_sizes'][ $size_name ] = $entry;
@@ -2104,8 +2153,8 @@ class Nexter_Ext_Image_Upload_Optimization {
 	/**
 	 * Delete the converted copies and backups made from an attachment when that attachment is deleted.
 	 *
-	 * Both live in wp-content/nexter-optimizer, which is web-readable, so leaving them behind keeps a deleted image
-	 * downloadable and doubles the disk use. Only files inside that folder are ever removed.
+	 * The converted copies are web-readable, so leaving them behind keeps a deleted image
+	 * downloadable and doubles the disk use. Only files inside the optimiser's own folders are ever removed.
 	 *
 	 * @param int $attachment_id Attachment being deleted.
 	 */
@@ -2129,27 +2178,48 @@ class Nexter_Ext_Image_Upload_Optimization {
 				}
 			}
 		}
-		$real_root = realpath( WP_CONTENT_DIR . '/nexter-optimizer' );
-		if ( ! $real_root ) {
-			return;
-		}
-		$root = wp_normalize_path( $real_root ) . '/';
 		foreach ( $paths as $path ) {
 			$abs = self::get_absolute_path( $path );
-			// realpath() resolves any ../ in a stored path, so only a file that really sits inside nexter-optimizer/ is removed.
-			$real = $abs ? realpath( $abs ) : false;
-			if ( ! $real || 0 !== strpos( wp_normalize_path( $real ), $root ) ) {
-				continue;
-			}
-			// Smart mode keeps both .avif and .webp next to each other.
-			$base = preg_replace( '/\.(webp|avif)$/i', '', wp_normalize_path( $real ) );
-			foreach ( array( '', '.avif', '.webp' ) as $ext ) {
-				if ( is_file( $base . $ext ) ) {
-					wp_delete_file( $base . $ext );
-				}
+			if ( $abs ) {
+				self::delete_optimizer_file( $abs );
 			}
 		}
 		self::$direct_replacement_cache = array();
+	}
+
+	/**
+	 * Delete one optimiser file with its .avif/.webp companions, in the current folder and in the old one.
+	 *
+	 * An image optimised by an older version and then again by this one has a copy in both. Removing only
+	 * the one named in the metadata would leave the other one public.
+	 *
+	 * @param string $path Absolute path to the file.
+	 */
+	private static function delete_optimizer_file( $path ) {
+		$path  = wp_normalize_path( $path );
+		$roots = array( self::optimizer_root(), self::legacy_optimizer_root() );
+		$own   = null;
+		foreach ( $roots as $root ) {
+			if ( 0 === strpos( $path, $root . '/' ) ) {
+				$own = $root;
+				break;
+			}
+		}
+		if ( null === $own ) {
+			return;
+		}
+		$relative = preg_replace( '/\.(webp|avif)$/i', '', substr( $path, strlen( $own ) + 1 ) );
+		// The old folder was shared by every site of a network, so its copy may be another site's.
+		$targets = is_multisite() ? array( $own ) : $roots;
+		foreach ( $targets as $root ) {
+			foreach ( array( '', '.avif', '.webp' ) as $ext ) {
+				$file = $root . '/' . $relative . $ext;
+				// Resolves any ../ in a stored path, so only a file really inside the folder is removed.
+				if ( is_file( $file ) && Nxt_Ext_Storage::is_inside( $file, $root ) ) {
+					wp_delete_file( $file );
+				}
+			}
+		}
 	}
 
 	/**
@@ -2202,18 +2272,9 @@ class Nexter_Ext_Image_Upload_Optimization {
 			// If no backup, original file is already at restore_target (we never replace it).
 
 			$optimized_path = self::get_absolute_path( $metadata['nxt_optimized_file'] );
-			if ( $optimized_path && file_exists( $optimized_path ) ) {
-				wp_delete_file( $optimized_path );
-			}
-			// Smart mode keeps both .avif and .webp on disk — clean up the companion file too.
+			// Smart mode keeps both .avif and .webp on disk, so the companion file goes too.
 			if ( $optimized_path ) {
-				$base_no_ext = preg_replace( '/\.(webp|avif)$/i', '', wp_normalize_path( $optimized_path ) );
-				foreach ( array( '.avif', '.webp' ) as $companion_ext ) {
-					$companion = $base_no_ext . $companion_ext;
-					if ( $companion !== wp_normalize_path( $optimized_path ) && file_exists( $companion ) ) {
-						wp_delete_file( $companion );
-					}
-				}
+				self::delete_optimizer_file( $optimized_path );
 			}
 
 			// Restore all thumbnail sizes from backup and delete optimised size files.
@@ -2237,8 +2298,8 @@ class Nexter_Ext_Image_Upload_Optimization {
 					}
 					if ( ! empty( $metadata['nxt_optimized_sizes'][ $size_name ]['file'] ) ) {
 						$size_opt_path = self::get_absolute_path( $metadata['nxt_optimized_sizes'][ $size_name ]['file'] );
-						if ( $size_opt_path && file_exists( $size_opt_path ) ) {
-							wp_delete_file( $size_opt_path );
+						if ( $size_opt_path ) {
+							self::delete_optimizer_file( $size_opt_path );
 						}
 					}
 				}

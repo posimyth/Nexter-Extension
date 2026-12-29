@@ -95,6 +95,11 @@ class Nexter_Ext_Content_Post_Order {
 		$post_type = $screen->post_type;
 		if ( ! empty( $screen ) && in_array( $post_type, self::$post_type_order ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
 
+			// Same capability the save handler needs.
+			if ( ! current_user_can( 'edit_others_posts' ) ) {
+				return;
+			}
+
 			$post_type_object = get_post_type_object( $post_type );
 
 			$hierarchical = (bool) $post_type_object->hierarchical;
@@ -115,6 +120,10 @@ class Nexter_Ext_Content_Post_Order {
 			// Assign menu_order or fallback to index-based ordering.
 			if ( ! empty( $raw_posts ) ) {
 				foreach ( $raw_posts as $index => $post ) {
+					// The list can contain posts this user may not edit, such as other users' private posts.
+					if ( ! current_user_can( 'edit_post', $post->ID ) ) {
+						continue;
+					}
 					$post->menu_order = $post->menu_order ?? ( $index + 1 );
 					$ordered_posts[]  = $post;
 				}
@@ -131,6 +140,21 @@ class Nexter_Ext_Content_Post_Order {
 			$final_posts = $hierarchical
 				? $this->build_hierarchical_posts( $post_type, $ordered_posts, $current_page, $posts_per_page )
 				: $ordered_posts;
+
+			// Send only the fields the reorder list shows, never the whole post.
+			$final_posts = array_map(
+				function ( $post ) {
+					$post = (object) $post; // Hierarchical lists arrive as arrays.
+					return array(
+						'ID'          => $post->ID,
+						'post_title'  => $post->post_title,
+						'post_status' => $post->post_status,
+						'post_parent' => $post->post_parent,
+						'menu_order'  => $post->menu_order,
+					);
+				},
+				array_values( $final_posts )
+			);
 
 			add_filter( "views_edit-{$post_type}", array( $this, 'add_reorder_button' ), 10, 1 );
 

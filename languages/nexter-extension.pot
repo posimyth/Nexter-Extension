@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Nexter Extension 4.9.6\n"
+"Project-Id-Version: Nexter Extension 4.9.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/nexter-extension\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -760,7 +760,6 @@ msgstr ""
 #: include/abilities/nexter-schema.php:91
 #: include/abilities/nexter-schema.php:107
 #: include/panel-settings/class-nxt-panel-ajax-router.php:1560
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:184
 #: content-fields/build/index.js:85
 #: dashboard/build/313.js:85
 msgid "Other"
@@ -11733,7 +11732,6 @@ msgstr ""
 
 #: include/panel-settings/extensions/cookie-consent/class-nxt-cookie-consent.php:3627
 #: include/panel-settings/extensions/nexter-ext-smtp-email.php:166
-#: include/posimyth-sdk/class-posimyth-consent-notice.php:247
 #: assets/js/admin/index.js:3
 #: assets/js/admin/index.js:5
 #: content-fields/build/index.js:3
@@ -12253,29 +12251,8 @@ msgstr ""
 msgid "Local fonts cleared."
 msgstr ""
 
-#: include/panel-settings/extensions/nexter-ext-local-user-avatar.php:100
-msgid "Select Profile Picture"
-msgstr ""
-
-#: include/panel-settings/extensions/nexter-ext-local-user-avatar.php:101
-msgid "Use as Profile Picture"
-msgstr ""
-
-#: include/panel-settings/extensions/nexter-ext-local-user-avatar.php:147
-msgid "Profile Picture"
-msgstr ""
-
-#: include/panel-settings/extensions/nexter-ext-local-user-avatar.php:154
-msgid "You are currently using the default profile picture."
-msgstr ""
-
-#: include/panel-settings/extensions/nexter-ext-local-user-avatar.php:158
 #: dashboard/build/378.js:7
 msgid "Change"
-msgstr ""
-
-#: include/panel-settings/extensions/nexter-ext-local-user-avatar.php:161
-msgid "Reset to Default"
 msgstr ""
 
 #: include/panel-settings/extensions/nexter-ext-post-duplicator.php:67
@@ -12767,136 +12744,8 @@ msgstr ""
 msgid "Error: Submission table not found"
 msgstr ""
 
-#. translators: %s: product name
-#: include/posimyth-sdk/class-posimyth-consent-notice.php:239
-#, php-format
-msgid "Help make %s faster and more stable. Share basic, non-sensitive info so we can catch conflicts and ship fixes quicker. No personal data, ever."
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-consent-notice.php:243
-#: dashboard/build/index.js:8
-msgid "See what's shared"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-consent-notice.php:246
-msgid "Allow"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:178
-msgid "I no longer need the plugin"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:179
-msgid "I found a better plugin"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:180
-msgid "It's not working"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:181
-msgid "It's a temporary deactivation"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:182
-msgid "Plugin conflict"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:183
-msgid "It slowed down my site"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:381
-msgid "Quick Feedback"
-msgstr ""
-
-#. translators: %s: product name
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:386
-#, php-format
-msgid "Help us improve %s. Why are you deactivating?"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:420
-msgid "Please share more details…"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:450
-msgid "I agree to be contacted via email for support with this plugin."
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:456
-msgid "Skip & Deactivate"
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:457
-msgid "Submit & Deactivate"
-msgstr ""
-
-#. translators: %s: product name
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:462
-#, php-format
-msgid "Submitting shares non-sensitive info so we can improve %s. No personal data."
-msgstr ""
-
-#. translators: %s: product name
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:464
-#, php-format
-msgid "Submitting shares non-sensitive info so we can improve %s, plus your admin email so we can reply."
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-deactivation-survey.php:613
 #: content-seo/build/478.js:8
 msgid "Submitting…"
-msgstr ""
-
-#. translators: %s: product name
-#: include/posimyth-sdk/class-posimyth-tracker-base.php:183
-#, php-format
-msgid "%s can send non-sensitive information about this website to POSIMYTH Innovation (api.posimyth.com) to help diagnose conflicts and prioritise fixes. This is off by default, and while it is off nothing is collected or sent automatically."
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-tracker-base.php:187
-msgid "When enabled, the information sent is: the site URL, the plugin version, PHP / MySQL / WordPress versions, server software, timezone, locale, memory limit, maximum upload size, permalink structure, whether HTTPS / multisite / debug mode are on, the environment type, the number of registered users, the active theme and its version, the detected page builder, the list of active plugin folders and their count, which of the plugin's features are enabled and how often they are used, Pro/Free and licence status, and the install date. It is sent when the plugin is activated, when it is deactivated, and once a week in the background."
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-tracker-base.php:189
-msgid "There is one case where information is sent even while the setting is off: the feedback form shown when the plugin is deactivated. If an administrator fills it in and presses Submit, that submission is sent - the reason chosen, any comment typed, and the same non-sensitive setup information listed above - because pressing Submit is the consent for it. Choosing Skip, pressing Esc or clicking outside the form sends nothing at all."
-msgstr ""
-
-#: include/posimyth-sdk/class-posimyth-tracker-base.php:191
-msgid "No post or page content, visitor data, user names or email addresses are included. The one exception is that same feedback form: if an administrator ticks \"I agree to be contacted via email\" there, the site administration email address is sent with the feedback so POSIMYTH can reply. That box is off by default."
-msgstr ""
-
-#: nexter-extension.php:249
-msgid "Just Debugging."
-msgstr ""
-
-#: nexter-extension.php:253
-msgid "Plugin Issue."
-msgstr ""
-
-#: nexter-extension.php:257
-msgid "Slow Performance."
-msgstr ""
-
-#: nexter-extension.php:261
-msgid "Switched to Alternative."
-msgstr ""
-
-#: nexter-extension.php:265
-msgid "No Longer Needed."
-msgstr ""
-
-#: nexter-extension.php:269
-msgid "Compatibility Issue."
-msgstr ""
-
-#: nexter-extension.php:273
-msgid "Missing Feature."
-msgstr ""
-
-#: nexter-extension.php:277
-msgid "Other Reasons."
 msgstr ""
 
 #. translators: %s: Php Required
@@ -28614,10 +28463,6 @@ msgid "Use this file"
 msgstr ""
 
 #: dashboard/build/670.js:1
-msgid "Upgrade to Pro for more than 5 Custom Fonts!"
-msgstr ""
-
-#: dashboard/build/670.js:1
 msgid "Are you sure you want to remove this font? This action cannot be undone."
 msgstr ""
 
@@ -32489,12 +32334,6 @@ msgstr ""
 msgid "Subscribing…"
 msgstr ""
 
-#. translators: %s: product name
-#: dashboard/build/index.js:8
-#, js-format
-msgid "Help make %s faster and more stable. Share basic, non-sensitive info so we can catch conflicts and ship fixes quicker — no personal data, ever."
-msgstr ""
-
 #: dashboard/build/index.js:8
 msgid "I just installed Nexter Blocks - @nexterwp It comes with 120+ AI-Powered WordPress Blocks, which replace multiple plugins for me, without compromising on my website performance. Excited to use it."
 msgstr ""
@@ -32512,13 +32351,21 @@ msgid "Start Using"
 msgstr ""
 
 #: dashboard/build/index.js:8
-msgid "Share Non-Sensitive Details"
-msgstr ""
-
-#: dashboard/build/index.js:8
-msgid "Help make Nexter faster and more stable. Share basic, non-sensitive info so we can catch conflicts and ship fixes quicker — no personal data, ever."
-msgstr ""
-
-#: dashboard/build/index.js:8
 msgid "Successfully Saved"
+msgstr ""
+
+#: include/panel-settings/extensions/nexter-ext-image-upload-optimize.php:2049
+msgid "Optimised file was not saved. Check folder permissions for the nexter-extension folder in your uploads directory."
+msgstr ""
+
+#: include/panel-settings/extensions/nexter-ext-view-admin-role.php:363
+msgid "This link has expired. Confirm that you want to switch back to your original role."
+msgstr ""
+
+#: dashboard/build/index.js:1
+msgid "Play video"
+msgstr ""
+
+#: dashboard/build/index.js:1
+msgid "Playing loads the video from YouTube, which will receive your IP address."
 msgstr ""

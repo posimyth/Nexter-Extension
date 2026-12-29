@@ -1,0 +1,21 @@
+{
+  "name": "nexter-content-fields",
+  "version": "1.0.0",
+  "description": "Custom Content Types UI - React + Redux, same UI as Code Snippets",
+  "main": "index.js",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^30.16.0"
+  },
+  "dependencies": {
+    "@hello-pangea/dnd": "^18.0.1",
+    "@reduxjs/toolkit": "^2.9.2",
+    "nexter-ui-component": "github:nirmalkavaiya/Nexter-Ui-Component",
+    "react-redux": "^9.2.0",
+    "react-router-dom": "^6.30.3",
+    "react-toastify": "^11.0.5"
+  }
+}

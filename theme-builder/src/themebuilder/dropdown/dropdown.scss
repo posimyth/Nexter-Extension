@@ -1,0 +1,113 @@
+.nxt-temp-dp-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--nxt-temp-border);
+    border-radius: 4px;
+    transition: .2s linear;
+    cursor: pointer;
+
+    .nxt-temp-dots-i {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    &:hover {
+        background-color: var(--nxt-temp-gbg);
+    }
+    
+}
+
+.nxt-temp-drpdwn-list {
+    position: absolute;
+    top: 32px;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+    padding: 5px;
+    border: 1px solid var(--nxt-temp-border);
+    background-color: var(--nxt-temp-white);
+    min-width: 150px;
+    border-radius: 5px;
+    transition: .3s ease-out;
+    box-shadow: 0px 10px 25px 0px #0000000F;
+    animation: slideIn 0.3s ease-out forwards;
+    z-index: 3;
+}
+
+.nxt-temp-lst-itm.nxt-previewlink {
+    text-decoration: blink;
+    color: var(--nxt-temp-black) !important;
+}
+
+.blink-animation {
+  -webkit-animation: blinkOpacity 1s ease-in-out infinite; /* Safari, older Chrome */
+  -moz-animation: blinkOpacity 1s ease-in-out infinite; /* Older Firefox */
+  -o-animation: blinkOpacity 1s ease-in-out infinite; /* Older Opera */
+  animation: blinkOpacity 1s ease-in-out infinite;
+}
+
+@-webkit-keyframes blinkOpacity {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+@-moz-keyframes blinkOpacity {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+@-o-keyframes blinkOpacity {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+@keyframes blinkOpacity {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+@keyframes slideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.nxt-temp-lst-itm {
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    color: var(--nxt-temp-black);
+    background-color: transparent;
+    transition: 0.2s linear;
+    cursor: pointer;
+
+    &:hover {
+        background-color: #F0F0F1;
+    }
+}
+.nxt-temp-lst-itm.nexter-conditions-action {
+    box-shadow: none;
+    border: 0;
+    display: block;
+    width: auto;
+}
+.nxt-temp-lst-itm.nexter-conditions-action:hover {
+    color: var(--nxt-temp-black);
+}

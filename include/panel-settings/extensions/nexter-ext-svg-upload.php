@@ -36,13 +36,8 @@ class Nexter_Ext_SVG_Upload {
 		);
 		add_filter( 'wp_handle_sideload_prefilter', array( $this, 'sanitize_and_maybe_allow_svg_upload' ) );
 		add_filter( 'wp_handle_upload_prefilter', array( $this, 'sanitize_and_maybe_allow_svg_upload' ) );
-		add_filter( 'xmlrpc_prepare_media_item', array( $this, 'sanitize_xmlrpc_svg_upload' ), 10, 2 );
-		add_action(
-			'rest_insert_attachment',
-			array( $this, 'sanitize_after_upload' ),
-			10,
-			3
-		);
+		// REST uploads go through the two prefilters above. XML-RPC does not, so its upload method is wrapped.
+		add_filter( 'xmlrpc_methods', array( $this, 'wrap_xmlrpc_upload_methods' ) );
 		add_filter(
 			'wp_generate_attachment_metadata',
 			array( $this, 'generate_svg_metadata' ),
@@ -59,7 +54,7 @@ class Nexter_Ext_SVG_Upload {
 				3
 			);
 		}
-		add_action( 'wp_ajax_svg_get_attachment_url', array( $this, 'get_svg_attachment_url' ) );
+		add_action( 'wp_ajax_nxt_svg_get_attachment_url', array( $this, 'get_svg_attachment_url' ) );
 		// Security: Remove unauthenticated access.
 		add_filter( 'wp_prepare_attachment_for_js', array( $this, 'get_svg_url_in_media_library' ) );
 	}
@@ -155,7 +150,7 @@ class Nexter_Ext_SVG_Upload {
 		$file_type_ext = wp_check_filetype_and_ext( $file_tmp_name, $file_name );
 		$file_type     = ! empty( $file_type_ext['type'] ) ? $file_type_ext['type'] : '';
 
-		if ( 'image/svg+xml' === $file_type ) {
+		if ( 'image/svg+xml' === $file_type || 'svg' === strtolower( pathinfo( $file_name, PATHINFO_EXTENSION ) ) ) {
 			// Security: Read file with size limit.
 			$max_file_size = 5 * 1024 * 1024; // 5MB limit
 			if ( filesize( $file_tmp_name ) > $max_file_size ) {
@@ -185,44 +180,53 @@ class Nexter_Ext_SVG_Upload {
 	}
 
 	/**
-	 * Sanitize xmlrpc svg upload.
+	 * Route XML-RPC media uploads through the SVG sanitizer.
 	 *
-	 * @param mixed $media_item Media item.
-	 * @param mixed $post       Post.
+	 * @param array $methods XML-RPC methods and their callbacks.
+	 * @return array
 	 */
-	public function sanitize_xmlrpc_svg_upload( $media_item, $post ) {
-		if ( is_object( $post ) && property_exists( $post, 'ID' ) && get_post_mime_type( $post ) === 'image/svg+xml' ) {
-			$file_path = get_attached_file( $post->ID );
-
-			// Security: Validate file path.
-			if ( ! $file_path || ! file_exists( $file_path ) ) {
-				return $media_item;
-			}
-
-			// Security: Verify file is within uploads directory.
-			$real_file_path   = realpath( $file_path );
-			$uploads_dir      = wp_upload_dir();
-			$real_uploads_dir = realpath( $uploads_dir['basedir'] );
-
-			if ( ! $real_file_path || ! $real_uploads_dir || strpos( $real_file_path, $real_uploads_dir ) !== 0 ) {
-				return $media_item;
-			}
-
-			$original_svg = file_get_contents( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file; WP_Filesystem not needed.
-
-			// Security: Validate file was read successfully.
-			if ( $original_svg === false ) {
-				return $media_item;
-			}
-
-			$sanitized_svg = $this->get_svg_sanitizer()->sanitize( $original_svg );
-
-			if ( false !== $sanitized_svg ) {
-				file_put_contents( $file_path, $sanitized_svg ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writes a local plugin-managed file; WP_Filesystem not needed.
+	public function wrap_xmlrpc_upload_methods( $methods ) {
+		foreach ( array( 'wp.uploadFile', 'metaWeblog.newMediaObject' ) as $name ) {
+			if ( isset( $methods[ $name ] ) && 'this:mw_newMediaObject' === $methods[ $name ] ) {
+				$methods[ $name ] = array( $this, 'xmlrpc_upload_media' );
 			}
 		}
 
-		return $media_item;
+		return $methods;
+	}
+
+	/**
+	 * XML-RPC upload: sanitize SVG data in memory, then let WordPress save it.
+	 *
+	 * @param array $args Method arguments: blog ID, username, password, file data.
+	 * @return array|IXR_Error
+	 */
+	public function xmlrpc_upload_media( $args ) {
+		global $wp_xmlrpc_server;
+
+		if ( is_array( $args ) && isset( $args[1], $args[2], $args[3]['name'], $args[3]['bits'] )
+			&& is_string( $args[1] ) && is_string( $args[2] ) && is_string( $args[3]['name'] ) && is_string( $args[3]['bits'] )
+			&& 'svg' === strtolower( pathinfo( sanitize_file_name( $args[3]['name'] ), PATHINFO_EXTENSION ) )
+		) {
+			// Do not parse files for visitors who are not logged in.
+			if ( ! $wp_xmlrpc_server->login( wp_slash( $args[1] ), wp_slash( $args[2] ) ) ) {
+				return $wp_xmlrpc_server->error;
+			}
+
+			if ( strlen( $args[3]['bits'] ) > 5 * MB_IN_BYTES ) {
+				return new IXR_Error( 500, __( 'File size exceeds maximum allowed size.', 'nexter-extension' ) );
+			}
+
+			$sanitized_svg = $this->get_svg_sanitizer()->sanitize( $args[3]['bits'] );
+
+			if ( false === $sanitized_svg || '' === $sanitized_svg ) {
+				return new IXR_Error( 500, __( 'SVG could not be sanitized and was not uploaded for security reasons.', 'nexter-extension' ) );
+			}
+
+			$args[3]['bits'] = $sanitized_svg;
+		}
+
+		return $wp_xmlrpc_server->mw_newMediaObject( $args );
 	}
 
 	/**
@@ -250,46 +254,6 @@ class Nexter_Ext_SVG_Upload {
 		}
 
 		return new \enshrined\svgSanitize\Sanitizer();
-	}
-
-	/**
-	 * Sanitize SVG after it has been uploaded (e.g. via REST API).
-	 *
-	 * @param mixed $attachment Attachment.
-	 * @param mixed $request    Request.
-	 * @param mixed $creating   Creating.
-	 */
-	public function sanitize_after_upload( $attachment, $request, $creating ) {
-		if ( $creating && $attachment instanceof WP_Post ) {
-			$file_path = get_attached_file( $attachment->ID );
-
-			// Security: Validate file path.
-			if ( ! $file_path || ! file_exists( $file_path ) ) {
-				return;
-			}
-
-			// Security: Verify file is within uploads directory.
-			$real_file_path   = realpath( $file_path );
-			$uploads_dir      = wp_upload_dir();
-			$real_uploads_dir = realpath( $uploads_dir['basedir'] );
-
-			if ( ! $real_file_path || ! $real_uploads_dir || strpos( $real_file_path, $real_uploads_dir ) !== 0 ) {
-				return;
-			}
-
-			$original_svg = file_get_contents( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file; WP_Filesystem not needed.
-
-			// Security: Validate file was read successfully.
-			if ( $original_svg === false ) {
-				return;
-			}
-
-			$sanitized_svg = $this->get_svg_sanitizer()->sanitize( $original_svg );
-
-			if ( false !== $sanitized_svg ) {
-				file_put_contents( $file_path, $sanitized_svg ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writes a local plugin-managed file; WP_Filesystem not needed.
-			}
-		}
 	}
 
 	/**
