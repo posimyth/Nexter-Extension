@@ -1,6 +1,7 @@
 # Source + build tooling are committed here (WP.org source-code requirement).
 # WP.org zip contents are controlled by .distignore, not this file.
 node_modules/
+code-snippets/
 .babelrc*
 .eslintrc*
 .prettierrc*
