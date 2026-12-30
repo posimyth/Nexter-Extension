@@ -163,7 +163,7 @@ Fix WordPress emails going to spam in minutes. The built-in [WordPress smtp plug
 * **[Thumbnail Regeneration](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Regenerate all image thumbnails after changing image sizes. No extra plugin.
 * **[Admin Role Switcher](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Switch between any WordPress user role without logging out. Perfect for testing permissions.
 * **[Disable Gutenberg](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Restore Classic Editor on specific post types without an extra plugin.
-* **[WP Debug Mode](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Toggle WP_DEBUG on/off from your dashboard. No wp-config.php editing.
+* **[WP Debug Mode](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Toggle WP_DEBUG on/off from your dashboard. The plugin updates wp-config.php for you, and switching it off puts back what was there before.
 * **[Content Post Order](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Drag-and-drop reorder posts and pages. No code, no custom fields.
 * **[Public Preview for Drafts](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** *(Pro)* — Share a preview link for any unpublished post without requiring a login.
 * **[Replace Media](https://nexterwp.com/nexter-extensions/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** *(Pro)* — Swap any file without changing its URL or breaking existing links.
@@ -377,7 +377,7 @@ The Code Snippets editor includes its own copy of these libraries, compiled into
 
 = V4.9.6 = 21 December 2026
 - Improved : Removed usage analytics, the data-sharing notice and the deactivation feedback form; the plugin no longer sends usage data.
-- Improved : Code Editor now uses WordPress core's code editor instead of a bundled CodeMirror.
+- Improved : Theme Builder : code fields now use WordPress core's code editor. The Code Snippets editor still includes its own copy of CodeMirror.
 - Improved : Bundled PHPMailer reduced to the OAuth classes only; WordPress core PHPMailer is used for sending.
 - Improved : Gmail SMTP OAuth token handling moved to dedicated classes.
 - Improved : Secure Cookies option now applies its session-cookie hardening on send_headers, admin, front-end, login and REST responses.
