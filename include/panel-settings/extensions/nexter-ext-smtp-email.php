@@ -319,33 +319,52 @@ class Nexter_Ext_SMTP_Email {
 			wp_send_json_error( array( 'oauth_error' => __( 'Token request failed: ', 'nexter-extension' ) . $response->get_error_message() ) );
 		}
 
-		$body = json_decode( wp_remote_retrieve_body( $response ), true );
-		if ( empty( $body['access_token'] ) ) {
+		$body         = 200 === wp_remote_retrieve_response_code( $response ) ? json_decode( wp_remote_retrieve_body( $response ), true ) : null;
+		$access_token = $this->clean_token( $body, 'access_token' );
+		if ( '' === $access_token ) {
 			wp_send_json_error( array( 'oauth_error' => __( 'Access token not found in response', 'nexter-extension' ) ) );
 		}
 
-		$options['smtp-email']['values']['access_token'] = $body['access_token'];
-		if ( ! empty( $body['refresh_token'] ) ) {
-			$options['smtp-email']['values']['refresh_token'] = $body['refresh_token'];
+		$options['smtp-email']['values']['access_token'] = $access_token;
+
+		$refresh_token = $this->clean_token( $body, 'refresh_token' );
+		if ( '' !== $refresh_token ) {
+			$options['smtp-email']['values']['refresh_token'] = $refresh_token;
 		}
 
 		// Optional: Get the user's email.
 		$userinfo = wp_remote_get(
 			'https://www.googleapis.com/oauth2/v2/userinfo',
 			array(
-				'headers' => array( 'Authorization' => 'Bearer ' . $body['access_token'] ),
+				'headers' => array( 'Authorization' => 'Bearer ' . $access_token ),
 			)
 		);
 
-		if ( ! is_wp_error( $userinfo ) ) {
+		if ( ! is_wp_error( $userinfo ) && 200 === wp_remote_retrieve_response_code( $userinfo ) ) {
 			$user_data = json_decode( wp_remote_retrieve_body( $userinfo ), true );
-			if ( ! empty( $user_data['email'] ) && ( ! isset( $smtp_values['email'] ) || empty( $smtp_values['email'] ) ) ) {
-				$options['smtp-email']['values']['email'] = sanitize_email( $user_data['email'] );
+			$email     = isset( $user_data['email'] ) && is_string( $user_data['email'] ) ? sanitize_email( $user_data['email'] ) : '';
+			if ( is_email( $email ) && ( ! isset( $smtp_values['email'] ) || empty( $smtp_values['email'] ) ) ) {
+				$options['smtp-email']['values']['email'] = $email;
 			}
 		}
 
 		update_option( 'nexter_extra_ext_options', $options );
 		wp_send_json_success( array( 'oauth_success' => __( 'Successfully authorized with Gmail!', 'nexter-extension' ) ) );
+	}
+
+	/**
+	 * Read a token from Google's answer.
+	 *
+	 * @param mixed  $body Decoded answer.
+	 * @param string $key  Name of the token.
+	 * @return string The token, or '' when it is missing or is not plain text. A token is never altered.
+	 */
+	private function clean_token( $body, $key ) {
+		if ( ! is_array( $body ) || empty( $body[ $key ] ) || ! is_string( $body[ $key ] ) ) {
+			return '';
+		}
+		$token = sanitize_text_field( $body[ $key ] );
+		return $token === $body[ $key ] ? $token : '';
 	}
 
 	/**

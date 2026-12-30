@@ -643,8 +643,8 @@ class Nxt_Dashboard_Data {
 		 * on - the class is not even loaded otherwise, and the robots lists it builds are not free.
 		 */
 		$current_page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen detection.
-		// select2 is needed by both the schema picker below and the Theme Builder popup that opens inside this page.
-		if ( 'nexter_welcome' === $current_page ) {
+		// select2 is needed by the schema picker below, the Theme Builder popup that opens inside this page and the Content Types screen.
+		if ( in_array( $current_page, array( 'nexter_welcome', 'nxt_content_types' ), true ) ) {
 			wp_enqueue_style( 'nexter-select-css', NEXTER_EXT_URL . 'assets/css/extra/select2' . $minified . '.css', array(), NEXTER_EXT_VER );
 			wp_enqueue_script( 'nexter-select-js', NEXTER_EXT_URL . 'assets/js/extra/select2' . $minified . '.js', array( 'jquery' ), NEXTER_EXT_VER, true );
 		}

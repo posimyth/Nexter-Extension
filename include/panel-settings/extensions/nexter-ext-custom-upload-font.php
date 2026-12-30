@@ -96,7 +96,9 @@ class Nexter_Ext_Custom_Upload_Font {
 		if ( ! empty( $fonts ) && ! defined( 'NXT_VERSION' ) ) {
 			$custom_fonts_face = $this->get_custom_fonts_face();
 			if ( ! empty( $custom_fonts_face ) ) {
-				echo '<style>' . wp_strip_all_tags( $custom_fonts_face ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- @font-face CSS built from validated font data.
+				wp_register_style( 'nexter-custom-upload-font', false, array(), NEXTER_EXT_VER );
+				wp_enqueue_style( 'nexter-custom-upload-font' );
+				wp_add_inline_style( 'nexter-custom-upload-font', wp_strip_all_tags( $custom_fonts_face ) );
 			}
 		}
 	}

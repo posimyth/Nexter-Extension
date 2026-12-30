@@ -159,34 +159,4 @@ class Nxt_Security_Headers {
 			PHP_INT_MAX
 		);
 	}
-
-	/**
-	 * Toggle wp-includes folder visibility.
-	 *
-	 * @param bool $state State.
-	 * @return bool
-	 */
-	public static function toggle_wp_includes_folder_visiblity( $state ) {
-		if ( ! function_exists( 'wp_filesystem' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-		}
-
-		global $wp_filesystem;
-
-		if ( WP_Filesystem() ) {
-			$file_path = ABSPATH . 'wp-includes/index.php';
-
-			if ( ! $wp_filesystem->is_writable( $file_path ) ) {
-				return false;
-			}
-
-			if ( $state ) {
-				return (bool) $wp_filesystem->put_contents( $file_path, '', FS_CHMOD_FILE );
-			} else {
-				return (bool) $wp_filesystem->delete( $file_path );
-			}
-		}
-
-		return false;
-	}
 }

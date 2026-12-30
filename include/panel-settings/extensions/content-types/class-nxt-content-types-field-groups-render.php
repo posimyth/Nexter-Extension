@@ -936,8 +936,8 @@ class Nxt_Content_Types_Field_Groups_Render {
 			return;
 		}
 
-		foreach ( $_POST['nxt_gf'] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified two lines below; values are sanitized by sanitize_value_for_field().
-			$group_key = sanitize_text_field( (string) $group_key );
+		foreach ( array_keys( $_POST['nxt_gf'] ) as $posted_key ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only the keys are read here; they name the nonce that is checked below, before any value is read.
+			$group_key = sanitize_text_field( (string) $posted_key );
 			if ( '' === $group_key ) {
 				continue;
 			}
@@ -952,6 +952,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 				continue;
 			}
 
+			$fields = wp_unslash( $_POST['nxt_gf'][ $posted_key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cleaned per field type by sanitize_field_value_by_type() below.
 			if ( ! is_array( $fields ) ) {
 				continue;
 			}
@@ -960,12 +961,11 @@ class Nxt_Content_Types_Field_Groups_Render {
 			foreach ( $this->filter_submitted_fields( $fields, $field_map ) as $name => $raw ) {
 				// Canonical builder shared with the read paths / field API so write and read
 				// keys can never diverge (sanitize_key is applied to both key parts).
-				$meta_key  = nxt_build_meta_key( 'post', $group_key, $name );
-				$unslashed = wp_unslash( $raw );
+				$meta_key = nxt_build_meta_key( 'post', $group_key, $name );
 				if ( isset( $field_map[ $name ] ) ) {
-					$value = $this->sanitize_field_value_by_type( $unslashed, $field_map[ $name ] );
+					$value = $this->sanitize_field_value_by_type( $raw, $field_map[ $name ] );
 				} else {
-					$value = $this->sanitize_deep( $unslashed );
+					$value = $this->sanitize_deep( $raw );
 				}
 
 				$is_tax_field = isset( $field_map[ $name ] ) && 'taxonomy' === ( $field_map[ $name ]['type'] ?? '' );
@@ -1099,8 +1099,8 @@ class Nxt_Content_Types_Field_Groups_Render {
 			return $missing;
 		}
 
-		foreach ( $_POST[ $post_root ] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified three lines below; values are sanitized by sanitize_value_for_field().
-			$group_key = sanitize_text_field( (string) $group_key );
+		foreach ( array_keys( $_POST[ $post_root ] ) as $posted_key ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only the keys are read here; they name the nonce that is checked below, before any value is read.
+			$group_key = sanitize_text_field( (string) $posted_key );
 			if ( '' === $group_key ) {
 				continue;
 			}
@@ -1115,6 +1115,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 			if ( ! wp_verify_nonce( $submitted_nonce, $action ) ) {
 				continue;
 			}
+			$fields = wp_unslash( $_POST[ $post_root ][ $posted_key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cleaned per field type by sanitize_field_value_by_type() below.
 			if ( ! is_array( $fields ) ) {
 				continue;
 			}
@@ -1128,7 +1129,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 				if ( ! empty( $field['conditional_logic_enabled'] ) && ! empty( $field['conditional_logic'] ) ) {
 					continue;
 				}
-				$raw   = array_key_exists( $name, $fields ) ? wp_unslash( $fields[ $name ] ) : '';
+				$raw   = array_key_exists( $name, $fields ) ? $fields[ $name ] : '';
 				$value = $this->sanitize_field_value_by_type( $raw, $field );
 				if ( $this->value_is_empty_for_required( $value, $field ) ) {
 					$label            = ( '' !== (string) ( $field['label'] ?? '' ) ) ? (string) $field['label'] : (string) $name;
@@ -1542,8 +1543,8 @@ class Nxt_Content_Types_Field_Groups_Render {
 			return;
 		}
 
-		foreach ( $_POST['nxt_gf_term'] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified two lines below; values are sanitized by sanitize_value_for_field().
-			$group_key = sanitize_text_field( (string) $group_key );
+		foreach ( array_keys( $_POST['nxt_gf_term'] ) as $posted_key ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only the keys are read here; they name the nonce that is checked below, before any value is read.
+			$group_key = sanitize_text_field( (string) $posted_key );
 			if ( '' === $group_key ) {
 				continue;
 			}
@@ -1558,6 +1559,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 				continue;
 			}
 
+			$fields = wp_unslash( $_POST['nxt_gf_term'][ $posted_key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cleaned per field type by sanitize_field_value_by_type() below.
 			if ( ! is_array( $fields ) ) {
 				continue;
 			}
@@ -1566,11 +1568,10 @@ class Nxt_Content_Types_Field_Groups_Render {
 			foreach ( $this->filter_submitted_fields( $fields, $field_map ) as $name => $raw ) {
 				$meta_key = nxt_build_meta_key( 'term', $group_key, $name );
 
-				$unslashed = wp_unslash( $raw );
 				if ( isset( $field_map[ $name ] ) ) {
-					$value = $this->sanitize_field_value_by_type( $unslashed, $field_map[ $name ] );
+					$value = $this->sanitize_field_value_by_type( $raw, $field_map[ $name ] );
 				} else {
-					$value = $this->sanitize_deep( $unslashed );
+					$value = $this->sanitize_deep( $raw );
 				}
 
 				$this->persist_field_value( 'term', $term_id, $meta_key, $value, isset( $field_map[ $name ] ) ? $field_map[ $name ] : array(), $group_key );
@@ -1595,8 +1596,8 @@ class Nxt_Content_Types_Field_Groups_Render {
 			return;
 		}
 
-		foreach ( $_POST['nxt_gf_comment'] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified two lines below; values are sanitized by sanitize_value_for_field().
-			$group_key = sanitize_text_field( (string) $group_key );
+		foreach ( array_keys( $_POST['nxt_gf_comment'] ) as $posted_key ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only the keys are read here; they name the nonce that is checked below, before any value is read.
+			$group_key = sanitize_text_field( (string) $posted_key );
 			if ( '' === $group_key ) {
 				continue;
 			}
@@ -1610,18 +1611,18 @@ class Nxt_Content_Types_Field_Groups_Render {
 			if ( ! wp_verify_nonce( $submitted_nonce, 'nxt_gf_comment_save_' . $group_key ) ) {
 				continue;
 			}
+			$fields = wp_unslash( $_POST['nxt_gf_comment'][ $posted_key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cleaned per field type by sanitize_field_value_by_type() below.
 			if ( ! is_array( $fields ) ) {
 				continue;
 			}
 
 			$field_map = $this->get_top_level_field_map_for_group_key( $group_key );
 			foreach ( $this->filter_submitted_fields( $fields, $field_map ) as $name => $raw ) {
-				$meta_key  = nxt_build_meta_key( 'comment', $group_key, $name );
-				$unslashed = wp_unslash( $raw );
+				$meta_key = nxt_build_meta_key( 'comment', $group_key, $name );
 				if ( isset( $field_map[ $name ] ) ) {
-					$value = $this->sanitize_field_value_by_type( $unslashed, $field_map[ $name ] );
+					$value = $this->sanitize_field_value_by_type( $raw, $field_map[ $name ] );
 				} else {
-					$value = $this->sanitize_deep( $unslashed );
+					$value = $this->sanitize_deep( $raw );
 				}
 
 				$this->persist_field_value( 'comment', $comment_id, $meta_key, $value, isset( $field_map[ $name ] ) ? $field_map[ $name ] : array(), $group_key );
@@ -1880,8 +1881,8 @@ class Nxt_Content_Types_Field_Groups_Render {
 			}
 		}
 
-		foreach ( $_POST['nxt_gf_user'] as $group_key => $fields ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Per-group nonce is verified below; values are sanitized by sanitize_value_for_field().
-			$group_key = sanitize_text_field( (string) $group_key );
+		foreach ( array_keys( $_POST['nxt_gf_user'] ) as $posted_key ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only the keys are read here; they name the nonce that is checked below, before any value is read.
+			$group_key = sanitize_text_field( (string) $posted_key );
 			if ( '' === $group_key ) {
 				continue;
 			}
@@ -1898,6 +1899,7 @@ class Nxt_Content_Types_Field_Groups_Render {
 				continue;
 			}
 
+			$fields = wp_unslash( $_POST['nxt_gf_user'][ $posted_key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cleaned per field type by sanitize_field_value_by_type() below.
 			if ( ! is_array( $fields ) ) {
 				continue;
 			}
@@ -1906,11 +1908,10 @@ class Nxt_Content_Types_Field_Groups_Render {
 			foreach ( $this->filter_submitted_fields( $fields, $field_map ) as $name => $raw ) {
 				$meta_key = nxt_build_meta_key( 'user', $group_key, $name );
 
-				$unslashed = wp_unslash( $raw );
 				if ( isset( $field_map[ $name ] ) ) {
-					$value = $this->sanitize_field_value_by_type( $unslashed, $field_map[ $name ] );
+					$value = $this->sanitize_field_value_by_type( $raw, $field_map[ $name ] );
 				} else {
-					$value = $this->sanitize_deep( $unslashed );
+					$value = $this->sanitize_deep( $raw );
 				}
 
 				$this->persist_field_value( 'user', $user_id, $meta_key, $value, isset( $field_map[ $name ] ) ? $field_map[ $name ] : array(), $group_key );
@@ -2914,10 +2915,10 @@ class Nxt_Content_Types_Field_Groups_Render {
 	 */
 	private function nxt_gf_read_ajax_search_page_filters() {
 		$search  = isset( $_REQUEST['search'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['search'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Callers ajax_post_object_search()/ajax_user_search() verify the nonce.
-		$page    = isset( $_REQUEST['page'] ) ? max( 1, (int) wp_unslash( $_REQUEST['page'] ) ) : 1; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Recommended -- Cast to int and floored at 1, which is the sanitization. Callers ajax_post_object_search()/ajax_user_search() verify the nonce.
+		$page    = isset( $_REQUEST['page'] ) ? max( 1, (int) sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Callers ajax_post_object_search()/ajax_user_search() verify the nonce.
 		$filters = array();
 		if ( isset( $_REQUEST['filters'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Callers ajax_post_object_search()/ajax_user_search() verify the nonce.
-			$raw = wp_unslash( $_REQUEST['filters'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Recommended -- Carried raw and sanitized per key at each point of use: sanitize_key(), (int) and taxonomy_exists(). Callers ajax_post_object_search()/ajax_user_search() verify the nonce.
+		$raw = map_deep( wp_unslash( $_REQUEST['filters'] ), 'sanitize_text_field' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Callers ajax_post_object_search()/ajax_user_search() verify the nonce.
 			if ( is_array( $raw ) ) {
 				$filters = $raw;
 			} elseif ( is_string( $raw ) && '' !== $raw ) {

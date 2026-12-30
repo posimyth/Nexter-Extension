@@ -293,6 +293,11 @@ class Nexter_Ext_Local_Google_Font {
 		// Get the CSS content.
 		$css_content = wp_remote_retrieve_body( $response );
 
+		// Save nothing that is not a font stylesheet, such as an error page.
+		if ( false === strpos( $css_content, '@font-face' ) || false !== strpos( $css_content, '<' ) ) {
+			return;
+		}
+
 		// Match @font-face src URLs for font files (.woff2, .woff, .ttf, etc.).
 		preg_match_all( '/url\((https:\/\/fonts\.gstatic\.com\/[^)]+\.(woff2|woff|ttf))\)/', $css_content, $matches );
 
@@ -325,8 +330,10 @@ class Nexter_Ext_Local_Google_Font {
 					continue; // Skip if path is outside allowed directory.
 				}
 
-				// Download the font file.
-				$this->nxt_download_font_file( $font_url, $font_file_path );
+				// Download the font file. Without it nothing is saved, so the page keeps the original link and the download is tried again later.
+				if ( ! $this->nxt_download_font_file( $font_url, $font_file_path ) ) {
+					return;
+				}
 
 				// Replace the font URL in the CSS with the local path.
 				$local_url   = Nxt_Ext_Storage::url( 'localfonts/' . $font_file_name );
@@ -343,7 +350,7 @@ class Nexter_Ext_Local_Google_Font {
 	 *
 	 * @param string $font_url       URL of the font file to download.
 	 * @param string $font_file_path Local file path to save the font file.
-	 * @return void
+	 * @return bool Whether a font file was saved.
 	 */
 	private function nxt_download_font_file( $font_url, $font_file_path ) {
 		global $wp_filesystem;
@@ -353,11 +360,17 @@ class Nexter_Ext_Local_Google_Font {
 
 		// Check if the response is valid.
 		if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
-			return;
+			return false;
+		}
+
+		// The first four bytes tell the font format: WOFF2, WOFF, TrueType or OpenType.
+		$font_data = wp_remote_retrieve_body( $response );
+		if ( ! in_array( substr( $font_data, 0, 4 ), array( 'wOF2', 'wOFF', "\x00\x01\x00\x00", 'true', 'OTTO' ), true ) ) {
+			return false;
 		}
 
 		// Save the font file content.
-		$wp_filesystem->put_contents( $font_file_path, wp_remote_retrieve_body( $response ), FS_CHMOD_FILE );
+		return (bool) $wp_filesystem->put_contents( $font_file_path, $font_data, FS_CHMOD_FILE );
 	}
 
 	/**

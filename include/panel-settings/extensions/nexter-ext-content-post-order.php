@@ -327,7 +327,7 @@ class Nexter_Ext_Content_Post_Order {
 			: 1;
 
 		// Security: Validate and sanitize order data.
-		$order_data_raw = isset( $_POST['order_data'] ) ? wp_unslash( $_POST['order_data'] ) : '';
+		$order_data_raw = isset( $_POST['order_data'] ) ? sanitize_text_field( wp_unslash( $_POST['order_data'] ) ) : '';
 		$order_array    = ! empty( $order_data_raw ) ? json_decode( $order_data_raw, true ) : array();
 
 		// Security: Validate JSON was decoded successfully and is an array.
@@ -341,7 +341,7 @@ class Nexter_Ext_Content_Post_Order {
 		}
 
 		// Backup flat order from post[] or media[] (from table reorder).
-		$flat_order_raw = isset( $_POST['order'] ) ? wp_unslash( $_POST['order'] ) : '';
+		$flat_order_raw = isset( $_POST['order'] ) ? sanitize_text_field( rawurldecode( wp_unslash( $_POST['order'] ) ) ) : '';
 		parse_str( $flat_order_raw, $parsed_order );
 
 		// Security: Sanitize parsed order data.

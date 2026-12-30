@@ -391,6 +391,10 @@ class Nexter_Ext_WP_Import extends WP_Importer {
 		if ( ! isset( $_POST['imported_authors'] ) )
 			return;
 
+		// The author choices come from the form of import_options(), which carries this nonce.
+		if ( ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'import-wordpress' ) )
+			return;
+
 		$create_users = $this->allow_create_users();
 
 		foreach ( (array) wp_unslash( $_POST['imported_authors'] ) as $i => $old_login ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each login is sanitized on the next line.
@@ -407,6 +411,7 @@ class Nexter_Ext_WP_Import extends WP_Importer {
 					$this->author_mapping[ $santized_old_login ] = $user->ID;
 				}
 			} else if ( $create_users ) {
+				$user_id = null; // Stays null when the file has no author details: the current user is used below.
 				if ( ! empty( $_POST['user_new'][ $i ] ) ) {
 					$user_id = wp_create_user( sanitize_user( wp_unslash( $_POST['user_new'][ $i ] ), true ), wp_generate_password() );
 				} else if ( $this->version != '1.0' ) {
@@ -414,7 +419,7 @@ class Nexter_Ext_WP_Import extends WP_Importer {
 						'user_login'   => $old_login,
 						'user_pass'    => wp_generate_password(),
 						'user_email'   => isset( $this->authors[ $old_login ]['author_email'] ) ? $this->authors[ $old_login ]['author_email'] : '',
-						'display_name' => $this->authors[ $old_login ]['author_display_name'],
+						'display_name' => isset( $this->authors[ $old_login ]['author_display_name'] ) ? $this->authors[ $old_login ]['author_display_name'] : '',
 						'first_name'   => isset( $this->authors[ $old_login ]['author_first_name'] ) ? $this->authors[ $old_login ]['author_first_name'] : '',
 						'last_name'    => isset( $this->authors[ $old_login ]['author_last_name'] ) ? $this->authors[ $old_login ]['author_last_name'] : '',
 					);
@@ -427,7 +432,7 @@ class Nexter_Ext_WP_Import extends WP_Importer {
 					$this->author_mapping[ $santized_old_login ] = $user_id;
 				} else {
 					/* translators: %s: author name */
-					printf( esc_html__( 'Failed to create new user for %s. Their posts will be attributed to the current user.', 'nexter-extension' ), esc_html( $this->authors[ $old_login ]['author_display_name'] ) );
+					printf( esc_html__( 'Failed to create new user for %s. Their posts will be attributed to the current user.', 'nexter-extension' ), esc_html( isset( $this->authors[ $old_login ]['author_display_name'] ) ? $this->authors[ $old_login ]['author_display_name'] : $old_login ) );
 					if ( defined( 'NEXTER_EXT_IMPORT_DEBUG' ) && NEXTER_EXT_IMPORT_DEBUG )
 						echo ' ' . wp_kses_post( $user_id->get_error_message() );
 					echo '<br />';

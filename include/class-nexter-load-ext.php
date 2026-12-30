@@ -517,11 +517,11 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 		public function add_settings_pro_link( $links ) {
 			// Settings link.
 			if ( current_user_can( 'manage_options' ) ) {
-				$settings_link = sprintf( '<a href="%s">%s</a>', admin_url( 'admin.php?page=nexter_welcome#/utilities' ), __( 'Settings', 'nexter-extension' ) );
+				$settings_link = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=nexter_welcome#/utilities' ) ), esc_html__( 'Settings', 'nexter-extension' ) );
 				$links         = (array) $links;
 				array_unshift( $links, $settings_link );
 				if ( ! apply_filters( 'nexter_remove_branding', false ) ) {
-					$need_help = sprintf( '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url( 'https://wordpress.org/support/plugin/nexter-extension/' ), __( 'Need Help?', 'nexter-extension' ) );
+					$need_help = sprintf( '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url( 'https://wordpress.org/support/plugin/nexter-extension/' ), esc_html__( 'Need Help?', 'nexter-extension' ) );
 					$links     = (array) $links;
 					$links[]   = $need_help;
 				}
@@ -529,7 +529,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 
 			// Upgrade PRO link.
 			if ( ! defined( 'NXT_PRO_EXT' ) && ! apply_filters( 'nexter_remove_branding', false ) ) {
-				$pro_link = sprintf( '<a href="%s" target="_blank" style="color: #cc0000;font-weight: 700;" rel="noopener noreferrer">%s</a>', esc_url( 'https://nexterwp.com/pricing?utm_source=wpbackend&utm_medium=banner&utm_campaign=nextersettings' ), __( 'Upgrade PRO', 'nexter-extension' ) );
+				$pro_link = sprintf( '<a href="%s" target="_blank" style="color: #cc0000;font-weight: 700;" rel="noopener noreferrer">%s</a>', esc_url( 'https://nexterwp.com/pricing?utm_source=wpbackend&utm_medium=banner&utm_campaign=nextersettings' ), esc_html__( 'Upgrade PRO', 'nexter-extension' ) );
 				$links    = (array) $links;
 				$links[]  = $pro_link;
 			}

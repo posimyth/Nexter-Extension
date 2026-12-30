@@ -74,7 +74,7 @@ class Nexter_Singular_Archives_Rules {
 			$data = $get_data;
 		} else {
 
-			$data = ( ! empty( $_POST['data'] ) ) ? self::sanitize_array_recursive( json_decode( stripslashes_deep( $_POST['data'] ), true ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Read-only lookup; handler checks current_user_can( edit_posts ).
+			$data = ( ! empty( $_POST['data'] ) && is_string( $_POST['data'] ) ) ? self::sanitize_array_recursive( json_decode( wp_unslash( $_POST['data'] ), true ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Read-only lookup; handler checks current_user_can( edit_posts ).
 			// ensure we always work with an array to avoid string offset notices.
 			$data          = is_array( $data ) ? $data : array();
 			$data['rules'] = ( isset( $_POST['rules'] ) && ! empty( $_POST['rules'] ) ) ? sanitize_text_field( wp_unslash( $_POST['rules'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only lookup; handler checks current_user_can( edit_posts ).

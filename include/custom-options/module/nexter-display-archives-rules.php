@@ -160,7 +160,7 @@ class Nexter_Builders_Archives_Conditional_Rules {
 			$data = $taxonomy;
 		} else {
 			// Always an array before ["rules"] is assigned: a string offset on '' is a fatal TypeError on PHP 8.
-			$data          = ( ! empty( $_POST['data'] ) ) ? self::sanitize_array_recursive( json_decode( stripslashes_deep( $_POST['data'] ), true ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Read-only lookup; handler checks current_user_can( edit_posts ).
+			$data          = ( ! empty( $_POST['data'] ) && is_string( $_POST['data'] ) ) ? self::sanitize_array_recursive( json_decode( wp_unslash( $_POST['data'] ), true ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Read-only lookup; handler checks current_user_can( edit_posts ).
 			$data          = is_array( $data ) ? $data : array();
 			$data['rules'] = ( ! empty( $_POST['rules'] ) ) ? sanitize_text_field( wp_unslash( $_POST['rules'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only lookup; handler checks current_user_can( edit_posts ).
 		}

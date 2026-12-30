@@ -253,9 +253,10 @@ class Nexter_Ext_View_Admin_Role_Switch {
 					return;
 				}
 
-				$valid_roles = array_keys( wp_roles()->roles );
+				// PHP turns a numeric role name into an integer key, so compare as text.
+				$valid_roles = array_map( 'strval', array_keys( wp_roles()->roles ) );
 
-				if ( ! in_array( $role, $valid_roles ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Loose match kept; haystack can mix ints and numeric strings.
+				if ( ! in_array( $role, $valid_roles, true ) ) {
 					return;
 				}
 

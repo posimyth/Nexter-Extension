@@ -72,7 +72,7 @@ class Nxt_Cookie_Consent_Gate {
 			return $granted;
 		}
 
-		$raw     = wp_unslash( $_COOKIE[ $name ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$raw     = sanitize_text_field( wp_unslash( $_COOKIE[ $name ] ) );
 		$decoded = json_decode( $raw, true );
 
 		if ( ! is_array( $decoded ) || empty( $decoded['cat'] ) || ! is_array( $decoded['cat'] ) ) {

@@ -255,8 +255,7 @@ class Nexter_Content_SEO_Robots {
 			$out = rtrim( $custom ) . "\n";
 			// Even in custom mode, append the Sitemap directive so sitemap discovery isn't lost —
 			// unless the user already put a Sitemap line in their custom body.
-			if ( get_option( 'blog_public' ) && ! empty( $options['enable_xml_sitemap'] )
-				&& class_exists( 'Nexter_Content_SEO_Sitemap' ) && false === stripos( $out, 'sitemap:' ) ) {
+			if ( get_option( 'blog_public' ) && ! empty( $options['enable_xml_sitemap'] ) && class_exists( 'Nexter_Content_SEO_Sitemap' ) && ! Nexter_Content_SEO_Sitemap::defer_sitemap_to_other_seo() && false === stripos( $out, 'sitemap:' ) ) {
 				$sitemap_url = Nexter_Content_SEO_Sitemap::get_sitemap_url();
 				if ( $sitemap_url ) {
 					$out .= "\nSitemap: " . $sitemap_url . "\n";
@@ -265,7 +264,8 @@ class Nexter_Content_SEO_Robots {
 			return $out;
 		}
 		// No custom file: keep WordPress output and append sitemap when XML sitemap is enabled.
-		if ( ! get_option( 'blog_public' ) || empty( $options['enable_xml_sitemap'] ) || ! class_exists( 'Nexter_Content_SEO_Sitemap' ) ) {
+				// No custom file: keep WordPress output and append sitemap when XML sitemap is enabled and served by us.
+		if ( ! get_option( 'blog_public' ) || empty( $options['enable_xml_sitemap'] ) || ! class_exists( 'Nexter_Content_SEO_Sitemap' ) || Nexter_Content_SEO_Sitemap::defer_sitemap_to_other_seo() ) {
 			return $output;
 		}
 		$url = Nexter_Content_SEO_Sitemap::get_sitemap_url();

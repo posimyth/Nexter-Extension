@@ -60,7 +60,9 @@ class Nexter_Ext_WXR_Parser_SimpleXML {
 		$internal_errors = libxml_use_internal_errors( true );
 
 		$dom       = new DOMDocument;
-		$success = $dom->loadXML( file_get_contents( $file ) );
+		$content = (string) file_get_contents( $file );
+		// loadXML() throws an error for an empty text on PHP 8.
+		$success = '' !== $content && $dom->loadXML( $content );
 
 		if ( ! $success || isset( $dom->doctype ) ) {
 			return new WP_Error( 'SimpleXML_parse_error', __( 'There was an error when reading this WXR file', 'nexter-extension' ), libxml_get_errors() );

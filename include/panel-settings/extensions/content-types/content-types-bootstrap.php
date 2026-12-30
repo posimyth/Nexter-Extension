@@ -35,6 +35,7 @@ add_action(
 
 // File-first model layer.
 require_once $content_types_dir . '/model/class-nxt-content-types-model-paths.php';
+add_action( Nxt_Content_Types_Model_Paths::CLEANUP_HOOK, array( 'Nxt_Content_Types_Model_Paths', 'remove_old_staging' ) );
 require_once $content_types_dir . '/model/class-nxt-content-types-model-store.php';
 require_once $content_types_dir . '/model/class-nxt-content-types-model-loader.php';
 require_once $content_types_dir . '/model/class-nxt-content-types-model-identity.php';

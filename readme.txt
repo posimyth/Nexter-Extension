@@ -283,6 +283,8 @@ Yes. [Compare Free vs Pro →](https://nexterwp.com/free-vs-pro/#Nexter-Extensio
 
 Nexter Extension can connect to the external services below. Each one is contacted only when the feature that uses it is enabled or used, as described.
 
+Requests that your server makes to these services also carry the details WordPress adds to every request, your WordPress version and your site address, and show your server's IP address.
+
 = IndexNow (api.indexnow.org) =
 An open protocol that tells participating search engines (such as Microsoft Bing, Yandex and Seznam.cz) that a page was added or updated. Used by Content SEO > Instant Indexing, only when an administrator enables it. **Data sent:** your site host name, your IndexNow key, the address of the key file on your site, and the public URLs being submitted. **When:** when a public post is published or updated, and when an administrator submits URLs by hand. Drafts, private posts and noindex posts are not sent. No account is needed. IndexNow is run jointly by the participating search engines and has no privacy policy of its own; the policy of Microsoft, one of its operators, is linked here.
 [Terms](https://www.indexnow.org/terms) · [Privacy (Microsoft)](https://www.microsoft.com/en-us/privacy/privacystatement) · [FAQ](https://www.indexnow.org/faq)
@@ -320,7 +322,7 @@ Checks the Gemini API key you enter in the dashboard (a Google account is requir
 [Terms](https://ai.google.dev/gemini-api/terms) · [Privacy](https://policies.google.com/privacy)
 
 = WDesignKit (api.wdesignkit.com) =
-Our template library, used by the setup wizard and the template screens. **Data sent:** the filters chosen (such as builder and page type), the template requested, and your server's IP address; template preview images are loaded by the administrator's browser. **When:** when an administrator opens the wizard or template screens, or imports a template.
+Our template library, used by the setup wizard and the WordPress Templates screen. **Data sent:** the filters chosen (such as builder and page type), the template requested, your site address, your WordPress version and your server's IP address; template preview images are loaded by the administrator's browser. **When:** when an administrator opens the wizard or the WordPress Templates screen, or imports a template.
 [Terms](https://wdesignkit.com/terms/) · [Privacy](https://wdesignkit.com/privacy-policy/)
 
 = POSIMYTH Store (store.posimyth.com) =
@@ -328,7 +330,7 @@ Our store, used for Pro licences and the optional newsletter. **Data sent:** for
 [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
 
 = Nexter news (nexterwp.com) =
-The "What's New" feed in the dashboard. Off by default. **Data sent:** no site data; the request itself shows your server's IP address. **When:** only after an administrator clicks "Load updates" in the What's New panel; it can be turned off in the same panel.
+The "What's New" feed in the dashboard. Off by default. **Data sent:** nothing beyond the request itself, which carries your site address, your WordPress version and your server's IP address. **When:** only after an administrator clicks "Load updates" in the What's New panel; it can be turned off in the same panel.
 [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
 
 = WordPress.org (api.wordpress.org) =
@@ -339,16 +341,27 @@ Fetches the official download of the Nexter theme or a recommended plugin. **Dat
 Provides video thumbnails for the Content SEO video sitemap. **Data sent:** the ID of a Vimeo video found in your own published content, and your server's IP address. **When:** when the video sitemap is built; the result is kept for a day.
 [Terms](https://vimeo.com/legal/) · [Privacy](https://vimeo.com/legal/privacy/policy)
 
-= YouTube (youtube-nocookie.com) =
-Plays the welcome video in the dashboard. **Data sent:** the administrator's IP address and browser details. **When:** only after the administrator clicks Play; nothing is requested before that.
-[Terms](https://www.youtube.com/t/terms) · [Privacy](https://policies.google.com/privacy)
-
-
 == Source code ==
 
-Human-readable sources of all compiled/minified files (the React dashboard and the Content SEO app) are publicly available in the plugin's GitHub repository: https://github.com/posimyth/Nexter-Extension (folders `dashboard/src` and `content-seo/src`; they are not included in the plugin zip). Clone the repository, then run `npm install` followed by `npm run build` inside each folder (`dashboard` and `content-seo`) to rebuild the compiled files. Bundled third-party libraries keep their original licence headers; the only minified third-party file is an unmodified upstream build of SortableJS.
+The plugin's public GitHub repository, https://github.com/posimyth/Nexter-Extension, holds the human-readable source of these compiled parts. The folders are not included in the plugin zip.
 
-Third-party libraries bundled unmodified (minified builds from the upstream projects): Sortable (SortableJS, MIT, https://github.com/SortableJS/Sortable, 1.15.7) in `assets/js/extra/sortable.min.js`. The Code Snippets editor uses the code editor (CodeMirror) that ships with WordPress core, via `wp_enqueue_code_editor()`; no copy is bundled. Their original sources are available at the upstream links above.
+* `dashboard/src`: the React dashboard
+* `content-seo/src`: the Content SEO app
+* `content-fields/src`: the Content Fields screens
+* `theme-builder/src`: the Theme Builder screens
+
+To rebuild `content-seo/build` or `theme-builder/build`, clone the repository, then run `npm install` followed by `npm run build` inside that folder. To rebuild `content-fields/build`, run `npm install` inside `dashboard` first, because it shares packages with the dashboard, then run `npm install`, `npm install --no-save webpack@5.112.0` and `npm run build` inside `content-fields`. The npm packages used are listed in the `package.json` file of each folder.
+
+Third-party libraries shipped as minified files:
+
+* Sortable (SortableJS) 1.15.7, MIT, https://github.com/SortableJS/Sortable, in `assets/js/extra/sortable.min.js`
+* Select2 4.1.0, MIT, https://github.com/select2/select2, in `assets/js/extra/select2.min.js` and `assets/css/extra/select2.min.css`
+
+The Code Snippets editor includes its own copy of these libraries, compiled into `assets/js/admin/index.js` and `dashboard/build/788.js`:
+
+* CodeMirror 5.65.21, MIT, https://github.com/codemirror/codemirror5
+* HTMLHint 1.9.2, MIT, https://github.com/htmlhint/HTMLHint
+* CSSLint 1.0.5, MIT, https://github.com/CSSLint/csslint
 
 == Changelog ==
 
@@ -373,7 +386,6 @@ Third-party libraries bundled unmodified (minified builds from the upstream proj
 - Improved : Code standards (PHPCS / WordPress Coding Standards) and Plugin Check cleanup.
 - Improved : Files the plugin creates (local fonts, optimized images, content models) are now stored in the uploads folder; existing files keep working from their current location.
 - Improved : Security : Stricter sanitization, escaping, nonce and permission checks across settings, content fields, redirects, SVG upload, role switching and the template importer.
-- Improved : Welcome video now loads from YouTube only after you press Play.
 - Improved : Readme now lists every external service the plugin can connect to.
 - Improved : Unique prefixes for the template importer classes and AJAX actions to avoid conflicts with other plugins.
 - Fixed : Removed the deprecated libxml_disable_entity_loader() call (SVG upload and template importer).

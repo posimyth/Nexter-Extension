@@ -118,14 +118,29 @@ class Nexter_Ext_HeartBeat_Control {
 		if ( is_admin() ) {
 			if ( in_array( $pagenow, array( 'post.php', 'post-new.php' ), true ) ) {
 				if ( isset( self::$heartbeat_opt['interval-post-edit'] ) && self::$heartbeat_opt['interval-post-edit'] === 'disable' ) {
-					wp_deregister_script( 'heartbeat' );
+					$this->remove_heartbeat();
 				}
 			} elseif ( isset( self::$heartbeat_opt['interval-admin-pages'] ) && self::$heartbeat_opt['interval-admin-pages'] === 'disable' ) {
-				wp_deregister_script( 'heartbeat' );
+				$this->remove_heartbeat();
 			}
 		} elseif ( isset( self::$heartbeat_opt['interval-frontend'] ) && self::$heartbeat_opt['interval-frontend'] === 'disable' ) {
-			wp_deregister_script( 'heartbeat' );
+			$this->remove_heartbeat();
 		}
+	}
+
+	/**
+	 * Remove the heartbeat script, together with the queued scripts that cannot load without it.
+	 *
+	 * WordPress never prints a script with a missing dependency, and since 6.9 it also logs a notice for it.
+	 */
+	private function remove_heartbeat() {
+		$scripts = wp_scripts();
+		foreach ( $scripts->queue as $handle ) {
+			if ( isset( $scripts->registered[ $handle ] ) && in_array( 'heartbeat', $scripts->registered[ $handle ]->deps, true ) ) {
+				wp_dequeue_script( $handle );
+			}
+		}
+		wp_deregister_script( 'heartbeat' );
 	}
 }
 

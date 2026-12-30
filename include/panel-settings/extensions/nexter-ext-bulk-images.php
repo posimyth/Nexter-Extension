@@ -412,7 +412,7 @@ class Nexter_Ext_Bulk_Images {
 		$limit       = isset( $_POST['limit'] ) ? max( 1, min( 50, (int) $_POST['limit'] ) ) : 6;
 		$exclude_ids = array();
 		if ( isset( $_POST['exclude_ids'] ) && is_string( $_POST['exclude_ids'] ) ) {
-			$decoded = json_decode( wp_unslash( $_POST['exclude_ids'] ), true );
+			$decoded = json_decode( sanitize_text_field( wp_unslash( $_POST['exclude_ids'] ) ), true );
 			if ( is_array( $decoded ) ) {
 				$exclude_ids = array_map( 'absint', $decoded );
 				$exclude_ids = array_filter( $exclude_ids );

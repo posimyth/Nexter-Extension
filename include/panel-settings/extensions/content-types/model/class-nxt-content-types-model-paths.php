@@ -27,6 +27,9 @@ class Nxt_Content_Types_Model_Paths {
 	/** Set for a while after a failed copy, so it is not attempted again on every request. */
 	const COPY_FAILED_TRANSIENT = 'nxt_model_copy_failed';
 
+	/** One-off event that removes the staging directory of a copy that was cut off. */
+	const CLEANUP_HOOK = 'nxt_model_copy_cleanup';
+
 	/** Bumped when the on-disk shape changes in a way older readers cannot parse. */
 	const SCHEMA_VERSION = 1;
 
@@ -182,6 +185,12 @@ class Nxt_Content_Types_Model_Paths {
 	 * @return bool
 	 */
 	private static function copy_legacy_model( $legacy, $dir ) {
+
+		// A request that is cut off half way cannot remove its own staging directory. Look again when none can still run.
+		if ( self::remove_old_staging() && ! wp_next_scheduled( self::CLEANUP_HOOK ) ) {
+			wp_schedule_single_event( time() + 2 * HOUR_IN_SECONDS, self::CLEANUP_HOOK );
+		}
+
 		$staging = $dir . '-' . wp_generate_password( 12, false );
 		if ( ! wp_mkdir_p( $staging ) ) {
 			return false;
@@ -221,6 +230,27 @@ class Nxt_Content_Types_Model_Paths {
 		// Another request may have finished the same copy in the meantime.
 		clearstatcache();
 		return is_dir( $dir );
+	}
+
+	/**
+	 * Remove staging directories of copies that were cut off.
+	 *
+	 * @return bool Whether a staging directory is too recent to be removed yet, because its copy may still run.
+	 */
+	public static function remove_old_staging() {
+		$dir    = Nxt_Ext_Storage::network_dir( self::DIR_NAME );
+		$recent = false;
+		foreach ( (array) glob( $dir . '-*', GLOB_ONLYDIR ) as $staging ) {
+			if ( ! preg_match( '/^' . self::DIR_NAME . '-[A-Za-z0-9]{12}$/', basename( $staging ) ) ) {
+				continue;
+			}
+			if ( filemtime( $staging ) < time() - HOUR_IN_SECONDS ) {
+				self::remove_staging( $staging );
+			} else {
+				$recent = true;
+			}
+		}
+		return $recent;
 	}
 
 	/**

@@ -97,7 +97,7 @@ class Nexter_Builder_Import_Export {
 	 */
 	public function post_row_actions_builder_export_link( $actions, \WP_Post $post ) {
 		if ( self::check_current_screen_templates() ) {
-			$actions['nxt-export-template'] = sprintf( '<a href="%1$s">%2$s</a>', $this->get_export_link( $post->ID ), __( 'Export Template', 'nexter-extension' ) );
+			$actions['nxt-export-template'] = sprintf( '<a href="%1$s">%2$s</a>', esc_url( $this->get_export_link( $post->ID ) ), esc_html__( 'Export Template', 'nexter-extension' ) );
 		}
 
 		return $actions;
@@ -369,8 +369,8 @@ class Nexter_Builder_Import_Export {
 	 * @param array $args Args.
 	 */
 	public function import_template( array $args ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Parameter required by the hook/callback signature.
-		$file_name = ( isset( $_FILES['file']['name'] ) ) ? $_FILES['file']['name'] : '';   // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Missing -- Nonce checked by verify_request_nonce() in the dispatcher.
-		$tmp_name  = ( isset( $_FILES['file']['tmp_name'] ) ) ? $_FILES['file']['tmp_name'] : '';    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Missing -- Nonce checked by verify_request_nonce() in the dispatcher.
+		$file_name = ( isset( $_FILES['file']['name'] ) && is_string( $_FILES['file']['name'] ) ) ? sanitize_file_name( $_FILES['file']['name'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked by verify_request_nonce() in the dispatcher.
+		$tmp_name  = ( isset( $_FILES['file']['tmp_name'] ) && is_string( $_FILES['file']['tmp_name'] ) && is_uploaded_file( $_FILES['file']['tmp_name'] ) ) ? $_FILES['file']['tmp_name'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Path set by PHP and checked with is_uploaded_file(). Nonce checked by verify_request_nonce() in the dispatcher.
 		return $this->import_template_data( $file_name, $tmp_name );
 	}
 
@@ -401,11 +401,11 @@ class Nexter_Builder_Import_Export {
 			$nxt_import->allow_fetch_attachments();
 			$data_value = $nxt_import->import( $path );
 
+			ob_get_clean();
+
 			if ( is_wp_error( $data_value ) ) {
 				return $data_value;
 			}
-
-			ob_get_clean();
 
 		} else {
 			return new \WP_Error( 'file_error', 'Please upload a file .xml Extension' );

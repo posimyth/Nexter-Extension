@@ -30,6 +30,26 @@ if ( ! class_exists( 'Nexter_Builder_Compatibility' ) ) {
 		protected $template_post_ids = array();
 
 		/**
+		 * Settings in which Nexter Blocks keep the id of a template they load.
+		 */
+		const TEMPLATE_SETTINGS = array( 'templates', 'blockTemplate', 'blockTemp', 'blockTemp1', 'blockTemp2', 'gblblockTemp', 'resblockTemp', 'frontTemp', 'backTemp', 'tempList', 'Rtemplet', 'contentSource' );
+
+		/**
+		 * One entry per template being rendered: the templates its Nexter blocks load
+		 * (content hash => ids of the templates around it) and their held shortcodes.
+		 *
+		 * @var array
+		 */
+		private static $renders = array();
+
+		/**
+		 * Block parser class that was in use before ours.
+		 *
+		 * @var string
+		 */
+		private static $parser_class = 'WP_Block_Parser';
+
+		/**
 		 * Initiator
 		 */
 		public static function get_instance() {
@@ -190,6 +210,8 @@ if ( ! class_exists( 'Nexter_Builder_Compatibility' ) ) {
 		 * attributes (button text, info box description, ...). Those shortcodes are swapped for
 		 * placeholders here and run by restore_shortcodes() once the blocks are rendered.
 		 *
+		 * Every call must be followed by one restore_shortcodes() call.
+		 *
 		 * @param string $content    Stored template content.
 		 * @param array  $shortcodes Filled with placeholder => shortcode text.
 		 * @return string Content ready for block rendering.
@@ -198,9 +220,30 @@ if ( ! class_exists( 'Nexter_Builder_Compatibility' ) ) {
 			$content    = (string) $content;
 			$shortcodes = array();
 
-			if ( has_blocks( $content ) && ( false !== strpos( $content, '[' ) || has_block( 'core/block', $content ) ) ) {
+			if ( ! self::$renders ) {
+				add_filter( 'block_parser_class', array( __CLASS__, 'use_template_parser' ), PHP_INT_MAX );
+			}
+			self::$renders[] = array(
+				'templates'  => array(),
+				'shortcodes' => array(),
+			);
+
+			return $this->prepare_template_content( $content, parse_blocks( $content ), $shortcodes );
+		}
+
+		/**
+		 * Hold the shortcodes in block attributes and run the ones in the text.
+		 *
+		 * @param string $content    Stored template content.
+		 * @param array  $blocks     The same content, parsed.
+		 * @param array  $shortcodes Filled with placeholder => shortcode text.
+		 * @param array  $parents    Ids of the patterns and templates around this content.
+		 * @return string Content ready for block rendering.
+		 */
+		private function prepare_template_content( $content, $blocks, &$shortcodes, $parents = array() ) {
+			if ( has_blocks( $content ) && $this->can_hold_shortcodes( $content ) ) {
 				$changed = false;
-				$blocks  = $this->hold_block_shortcodes( parse_blocks( $content ), $shortcodes, $changed );
+				$blocks  = $this->hold_block_shortcodes( $blocks, $shortcodes, $changed, $parents );
 				if ( $changed ) {
 					$content = serialize_blocks( $blocks );
 				}
@@ -210,12 +253,107 @@ if ( ! class_exists( 'Nexter_Builder_Compatibility' ) ) {
 		}
 
 		/**
+		 * Whether block content can hold shortcodes, itself or in a pattern or template it loads.
+		 *
+		 * @param string $content Stored block content.
+		 * @return bool
+		 */
+		private function can_hold_shortcodes( $content ) {
+			return false !== strpos( $content, '[' ) || has_block( 'core/block', $content ) || preg_match( '/"(' . implode( '|', self::TEMPLATE_SETTINGS ) . ')":"?[1-9]/', $content );
+		}
+
+		/**
+		 * Use our block parser while a template is rendered. Hooked to block_parser_class.
+		 *
+		 * @param string $parser_class Block parser class.
+		 * @return string
+		 */
+		public static function use_template_parser( $parser_class ) {
+			if ( 'Nexter_Template_Block_Parser' !== $parser_class ) {
+				self::$parser_class = $parser_class;
+			}
+			return 'Nexter_Template_Block_Parser';
+		}
+
+		/**
+		 * Parse block content. Shortcodes in a template that a Nexter block loads are handled
+		 * here like those of the template around it, because the block renders it by itself.
+		 *
+		 * @param string $content Block content.
+		 * @return array Parsed blocks.
+		 */
+		public static function parse_template_blocks( $content ) {
+			$parser = new self::$parser_class();
+			$blocks = $parser->parse( $content );
+			$render = count( self::$renders ) - 1;
+			$hash   = md5( $content );
+
+			if ( ! isset( self::$renders[ $render ]['templates'][ $hash ] ) ) {
+				return $blocks;
+			}
+
+			$shortcodes = array();
+			$prepared   = self::get_instance()->prepare_template_content( $content, $blocks, $shortcodes, self::$renders[ $render ]['templates'][ $hash ] );
+
+			self::$renders[ $render ]['shortcodes'] += $shortcodes;
+			if ( $prepared === $content ) {
+				return $blocks;
+			}
+			$parser = new self::$parser_class();
+			return $parser->parse( $prepared );
+		}
+
+		/**
+		 * Note the templates that a Nexter block loads, so that parse_template_blocks() knows them.
+		 *
+		 * @param array $block   Parsed block.
+		 * @param bool  $changed Set to true when the block was changed.
+		 * @param array $parents Ids of the patterns and templates around the block.
+		 * @return array Parsed block, without templates that would load themselves again.
+		 */
+		private function note_block_templates( $block, &$changed, $parents ) {
+			$render = count( self::$renders ) - 1;
+			$loops  = array();
+
+			array_walk_recursive(
+				$block['attrs'],
+				function ( &$value, $key ) use ( $render, $parents, &$loops ) {
+					if ( ! in_array( $key, self::TEMPLATE_SETTINGS, true ) || ! is_numeric( $value ) ) {
+						return;
+					}
+					// Same translation lookup as in Nexter Blocks.
+					$id       = (int) apply_filters( 'wpml_object_id', (int) $value, get_post_type( (int) $value ), true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML hook.
+					$template = $id ? get_post( $id ) : null;
+					if ( ! $template ) {
+						return;
+					}
+					if ( in_array( $id, $parents, true ) ) {
+						// A template inside itself prints nothing, as for synced patterns.
+						$loops[] = 'data-ref="' . $value . '"';
+						$value   = '';
+						return;
+					}
+					self::$renders[ $render ]['templates'][ md5( $template->post_content ) ] = array_merge( $parents, array( $id ) );
+				}
+			);
+
+			if ( $loops ) {
+				$changed = true;
+				foreach ( $block['innerContent'] as $index => $html ) {
+					$block['innerContent'][ $index ] = is_string( $html ) ? str_replace( $loops, 'data-ref=""', $html ) : $html;
+				}
+			}
+
+			return $block;
+		}
+
+		/**
 		 * Swap shortcodes in block attributes for placeholders, including blocks in synced patterns.
 		 *
 		 * @param array $blocks     Parsed blocks.
 		 * @param array $shortcodes Filled with placeholder => shortcode text.
 		 * @param bool  $changed    Set to true when a block was changed.
-		 * @param array $parents    Ids of the synced patterns being expanded.
+		 * @param array $parents    Ids of the synced patterns and templates being expanded.
 		 * @return array Parsed blocks.
 		 */
 		private function hold_block_shortcodes( $blocks, &$shortcodes, &$changed, $parents = array() ) {
@@ -243,6 +381,9 @@ if ( ! class_exists( 'Nexter_Builder_Compatibility' ) ) {
 				}
 
 				if ( ! empty( $block['attrs'] ) ) {
+					if ( 0 === strpos( (string) $block['blockName'], 'tpgb/' ) ) {
+						$block = $this->note_block_templates( $block, $changed, $parents );
+					}
 					$block['attrs'] = $this->hold_attribute_shortcodes( $block['attrs'], $shortcodes, $changed );
 				}
 				if ( ! empty( $block['innerBlocks'] ) ) {
@@ -272,7 +413,7 @@ if ( ! class_exists( 'Nexter_Builder_Compatibility' ) ) {
 			if ( ! $pattern || 'wp_block' !== $pattern->post_type || 'publish' !== $pattern->post_status || ! empty( $pattern->post_password ) ) {
 				return array();
 			}
-			if ( false === strpos( $pattern->post_content, '[' ) && ! has_block( 'core/block', $pattern->post_content ) ) {
+			if ( ! $this->can_hold_shortcodes( $pattern->post_content ) ) {
 				return array();
 			}
 
@@ -324,6 +465,14 @@ if ( ! class_exists( 'Nexter_Builder_Compatibility' ) ) {
 		 * @return string Output.
 		 */
 		protected function restore_shortcodes( $output, $shortcodes ) {
+			$render = array_pop( self::$renders );
+			if ( ! self::$renders ) {
+				remove_filter( 'block_parser_class', array( __CLASS__, 'use_template_parser' ), PHP_INT_MAX );
+			}
+			if ( $render ) {
+				$shortcodes += $render['shortcodes'];
+			}
+
 			if ( empty( $shortcodes ) ) {
 				return $output;
 			}
@@ -346,6 +495,22 @@ if ( ! class_exists( 'Nexter_Builder_Compatibility' ) ) {
 			}
 
 			return implode( '', $parts );
+		}
+	}
+
+	/**
+	 * Block parser in use while Nexter_Builder_Compatibility renders a template.
+	 */
+	class Nexter_Template_Block_Parser { // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound -- Tiny helper, used only by the class above.
+
+		/**
+		 * Parse block content.
+		 *
+		 * @param string $document Block content.
+		 * @return array Parsed blocks.
+		 */
+		public function parse( $document ) {
+			return Nexter_Builder_Compatibility::parse_template_blocks( $document );
 		}
 	}
 

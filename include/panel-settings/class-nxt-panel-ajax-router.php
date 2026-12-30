@@ -126,6 +126,22 @@ class Nxt_Panel_Ajax_Router {
 	}
 
 	/**
+	 * Read a posted JSON text. Callers have checked the nonce and the capability.
+	 *
+	 * The text itself only loses invalid UTF-8 and null bytes: any other cleaning would break the JSON.
+	 * Its values are cleaned by decode_settings() after decoding, before they are stored.
+	 *
+	 * @param string $key Name of the posted field.
+	 * @return string JSON text, or '' when the field is missing or is not a text.
+	 */
+	private function posted_json( $key ) {
+		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by the AJAX handlers that call this.
+			return '';
+		}
+		return wp_kses_no_null( wp_check_invalid_utf8( wp_unslash( $_POST[ $key ] ) ), array( 'slash_zero' => 'keep' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Checked by the AJAX handlers that call this; the values are cleaned after decoding.
+	}
+
+	/**
 	 * Save Nexter Extension Data
 	 *
 	 * @since 1.1.0
@@ -138,38 +154,38 @@ class Nxt_Panel_Ajax_Router {
 		}
 
 		$ext              = ( isset( $_POST['extension_type'] ) ) ? sanitize_text_field( wp_unslash( $_POST['extension_type'] ) ) : '';
-		$fonts            = ( isset( $_POST['fonts'] ) ) ? wp_unslash( $_POST['fonts'] ) : '';
-		$adminHide        = ( isset( $_POST['adminHide'] ) ) ? wp_unslash( $_POST['adminHide'] ) : '';
-		$adminbarClean    = ( isset( $_POST['adminbarClean'] ) ) ? wp_unslash( $_POST['adminbarClean'] ) : '';
+		$fonts            = $this->posted_json( 'fonts' );
+		$adminHide        = $this->posted_json( 'adminHide' );
+		$adminbarClean    = $this->posted_json( 'adminbarClean' );
 		$adminMenuWidth   = ( isset( $_POST['adminMenuWidth'] ) ) ? sanitize_text_field( wp_unslash( $_POST['adminMenuWidth'] ) ) : '';
-		$revisionControl  = ( isset( $_POST['revisionControl'] ) ) ? ( wp_unslash( $_POST['revisionControl'] ) ) : '';
-		$heartbeatOpt     = ( isset( $_POST['heartbeatOpt'] ) ) ? ( wp_unslash( $_POST['heartbeatOpt'] ) ) : '';
-		$imageUploadOpt   = ( isset( $_POST['imageUploadOpt'] ) ) ? ( wp_unslash( $_POST['imageUploadOpt'] ) ) : '';
-		$cleanUserProfile = ( isset( $_POST['cleanUserProfile'] ) ) ? ( wp_unslash( $_POST['cleanUserProfile'] ) ) : '';
-		$elementorAdFree  = ( isset( $_POST['elementorAdFree'] ) ) ? ( wp_unslash( $_POST['elementorAdFree'] ) ) : '';
-		$recapData        = ( isset( $_POST['recapData'] ) ) ? wp_unslash( $_POST['recapData'] ) : '';
-		$wpDisableSet     = ( isset( $_POST['wpDisableSet'] ) ) ? wp_unslash( $_POST['wpDisableSet'] ) : '';
-		$svgUploadRoles   = ( isset( $_POST['svgUploadRoles'] ) ) ? wp_unslash( $_POST['svgUploadRoles'] ) : '';
-		$limitLogin       = ( isset( $_POST['limitLogin'] ) ) ? wp_unslash( $_POST['limitLogin'] ) : '';
-		$blockAiCrawlers  = ( isset( $_POST['blockAiCrawlers'] ) ) ? wp_unslash( $_POST['blockAiCrawlers'] ) : '';
+		$revisionControl  = $this->posted_json( 'revisionControl' );
+		$heartbeatOpt     = $this->posted_json( 'heartbeatOpt' );
+		$imageUploadOpt   = $this->posted_json( 'imageUploadOpt' );
+		$cleanUserProfile = $this->posted_json( 'cleanUserProfile' );
+		$elementorAdFree  = $this->posted_json( 'elementorAdFree' );
+		$recapData        = $this->posted_json( 'recapData' );
+		$wpDisableSet     = $this->posted_json( 'wpDisableSet' );
+		$svgUploadRoles   = $this->posted_json( 'svgUploadRoles' );
+		$limitLogin       = $this->posted_json( 'limitLogin' );
+		$blockAiCrawlers  = $this->posted_json( 'blockAiCrawlers' );
 
-		$wpEmailNotiSet          = ( isset( $_POST['wpEmailNotiSet'] ) ) ? wp_unslash( $_POST['wpEmailNotiSet'] ) : '';
-		$captchaSetting          = ( isset( $_POST['captchaSetting'] ) ) ? wp_unslash( $_POST['captchaSetting'] ) : '';
-		$wpLoginWL               = ( isset( $_POST['wpLoginWL'] ) ) ? wp_unslash( $_POST['wpLoginWL'] ) : '';
-		$performance             = ( isset( $_POST['advanceperfo'] ) ) ? wp_unslash( $_POST['advanceperfo'] ) : '';
-		$commdata                = ( isset( $_POST['discomment'] ) ) ? wp_unslash( $_POST['discomment'] ) : '';
-		$googlefonts             = ( isset( $_POST['googlefonts'] ) ) ? wp_unslash( $_POST['googlefonts'] ) : '';
-		$wpDupPostSet            = ( isset( $_POST['wpDupPostSet'] ) ) ? wp_unslash( $_POST['wpDupPostSet'] ) : '';
-		$post_types              = ( isset( $_POST['post_types'] ) ) ? wp_unslash( $_POST['post_types'] ) : '';
-		$disable_gutenberg_posts = ( isset( $_POST['disable_gutenberg_posts'] ) ) ? wp_unslash( $_POST['disable_gutenberg_posts'] ) : '';
-		$preview_drafts          = ( isset( $_POST['preview_drafts'] ) ) ? wp_unslash( $_POST['preview_drafts'] ) : '';
-		$taxonomy_order          = ( isset( $_POST['taxonomy_order'] ) ) ? wp_unslash( $_POST['taxonomy_order'] ) : '';
+		$wpEmailNotiSet          = $this->posted_json( 'wpEmailNotiSet' );
+		$captchaSetting          = $this->posted_json( 'captchaSetting' );
+		$wpLoginWL               = $this->posted_json( 'wpLoginWL' );
+		$performance             = $this->posted_json( 'advanceperfo' );
+		$commdata                = $this->posted_json( 'discomment' );
+		$googlefonts             = $this->posted_json( 'googlefonts' );
+		$wpDupPostSet            = $this->posted_json( 'wpDupPostSet' );
+		$post_types              = $this->posted_json( 'post_types' );
+		$disable_gutenberg_posts = $this->posted_json( 'disable_gutenberg_posts' );
+		$preview_drafts          = $this->posted_json( 'preview_drafts' );
+		$taxonomy_order          = $this->posted_json( 'taxonomy_order' );
 		$redirect_404            = ( isset( $_POST['redirect_404'] ) ) ? sanitize_text_field( wp_unslash( $_POST['redirect_404'] ) ) : '';
-		$wpWLSet                 = ( isset( $_POST['wpWLSet'] ) ) ? wp_unslash( $_POST['wpWLSet'] ) : '';
-		$securData               = ( isset( $_POST['securData'] ) ) ? wp_unslash( $_POST['securData'] ) : '';
-		$nxtctmLogin             = ( isset( $_POST['nxtctmLogin'] ) ) ? wp_unslash( $_POST['nxtctmLogin'] ) : '';
+		$wpWLSet                 = $this->posted_json( 'wpWLSet' );
+		$securData               = $this->posted_json( 'securData' );
+		$nxtctmLogin             = $this->posted_json( 'nxtctmLogin' );
 		$image_size              = ( isset( $_POST['image_size'] ) ) ? sanitize_text_field( wp_unslash( $_POST['image_size'] ) ) : '';
-		$new_custom_image_size   = ( isset( $_POST['new_custom_size'] ) ) ? wp_unslash( $_POST['new_custom_size'] ) : '';
+		$new_custom_image_size   = $this->posted_json( 'new_custom_size' );
 		// Security: Validate JSON before decoding.
 		$new_custom_image_size = $this->decode_settings( $new_custom_image_size, true );
 		if ( ! is_array( $new_custom_image_size ) ) {
@@ -609,7 +625,7 @@ class Nxt_Panel_Ajax_Router {
 						$get_option[ $ext ]['switch'] = true;
 						$newArr                       = $get_option;
 					} elseif ( $ext === '2-fac-authentication' ) {
-						$allowed_2fa_roles_raw = ( isset( $_POST['allowed_2fa_roles'] ) ) ? wp_unslash( $_POST['allowed_2fa_roles'] ) : '';
+						$allowed_2fa_roles_raw = $this->posted_json( 'allowed_2fa_roles' );
 						// Security: Safe JSON decode.
 						$allowed_2fa_roles_decoded                            = $this->decode_settings( $allowed_2fa_roles_raw, true );
 						$allowed_2fa_roles                                    = is_array( $allowed_2fa_roles_decoded ) ? map_deep( $allowed_2fa_roles_decoded, 'sanitize_text_field' ) : array();
@@ -1333,7 +1349,7 @@ class Nxt_Panel_Ajax_Router {
 		}
 
 		// Security: Safe JSON decode.
-		$body_raw = isset( $_POST['url_body'] ) ? wp_unslash( $_POST['url_body'] ) : '';
+		$body_raw = $this->posted_json( 'url_body' );
 		$body     = $this->parent->safe_json_decode( $body_raw, true );
 		if ( ! is_array( $body ) ) {
 			$body = array();
@@ -1397,8 +1413,8 @@ class Nxt_Panel_Ajax_Router {
 		$statuscode = wp_remote_retrieve_response_code( $response );
 		$getdataone = wp_remote_retrieve_body( $response );
 
-		// Security: Safe JSON decode for response.
-		$response_data = $this->parent->safe_json_decode( $getdataone, true );
+		// The values are cleaned, because they are shown in the dashboard and can be cached.
+		$response_data = $this->decode_settings( $getdataone, true );
 		if ( ! is_array( $response_data ) ) {
 			$response_data = array();
 		}

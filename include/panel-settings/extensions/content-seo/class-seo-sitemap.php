@@ -120,7 +120,7 @@ class Nexter_Content_SEO_Sitemap {
 	 *
 	 * @return bool
 	 */
-	private static function defer_sitemap_to_other_seo() {
+	public static function defer_sitemap_to_other_seo() {
 		return class_exists( 'Nexter_Content_SEO_Description' ) && Nexter_Content_SEO_Description::other_seo_plugin_active();
 	}
 

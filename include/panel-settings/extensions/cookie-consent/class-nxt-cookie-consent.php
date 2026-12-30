@@ -1630,9 +1630,9 @@ class Nxt_Cookie_Consent {
 
 		$source = ( isset( $_POST['source'] ) && 'active' === $_POST['source'] ) ? 'active' : 'passive';
 
-		$cookies = self::sanitize_scan_names( isset( $_POST['cookies'] ) ? wp_unslash( $_POST['cookies'] ) : array() );
-		$local   = self::sanitize_scan_names( isset( $_POST['localStorage'] ) ? wp_unslash( $_POST['localStorage'] ) : array() );
-		$session = self::sanitize_scan_names( isset( $_POST['sessionStorage'] ) ? wp_unslash( $_POST['sessionStorage'] ) : array() );
+		$cookies = self::sanitize_scan_names( isset( $_POST['cookies'] ) ? wp_unslash( $_POST['cookies'] ) : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_scan_names() keeps only letters, digits, "_", "-" and ".".
+		$local   = self::sanitize_scan_names( isset( $_POST['localStorage'] ) ? wp_unslash( $_POST['localStorage'] ) : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_scan_names() keeps only letters, digits, "_", "-" and ".".
+		$session = self::sanitize_scan_names( isset( $_POST['sessionStorage'] ) ? wp_unslash( $_POST['sessionStorage'] ) : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_scan_names() keeps only letters, digits, "_", "-" and ".".
 
 		// Only an active Scan Now that returned data prunes; passive/empty reports stay additive.
 		$prune = 'active' === $source && ( $cookies || $local || $session );
@@ -1640,10 +1640,10 @@ class Nxt_Cookie_Consent {
 		self::record_scan_results( $local, $source, 'localStorage', $prune );
 		self::record_scan_results( $session, $source, 'sessionStorage', $prune );
 
-		$raw_domains = isset( $_POST['domains'] ) ? (array) wp_unslash( $_POST['domains'] ) : array();
+		$raw_domains = isset( $_POST['domains'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['domains'] ) ) : array();
 		$domains     = array();
 		foreach ( array_slice( $raw_domains, 0, 100 ) as $domain ) {
-			$clean = sanitize_text_field( (string) $domain );
+			$clean = (string) $domain;
 			if ( '' !== $clean && false === strpos( $clean, ' ' ) ) {
 				$domains[] = substr( $clean, 0, 191 );
 			}
@@ -1756,7 +1756,7 @@ class Nxt_Cookie_Consent {
 		}
 		check_ajax_referer( 'nxt-cookie-consent-scanner', 'nonce' );
 
-		$name = isset( $_POST['name'] ) ? preg_replace( '/[^A-Za-z0-9_\-.]/', '', wp_unslash( $_POST['name'] ) ) : '';
+		$name = isset( $_POST['name'] ) ? sanitize_text_field( preg_replace( '/[^A-Za-z0-9_\-.]/', '', wp_unslash( $_POST['name'] ) ) ) : '';
 		if ( '' === $name ) {
 			wp_send_json_error( array( 'message' => __( 'A cookie name is required', 'nexter-extension' ) ), 400 );
 		}
@@ -1826,7 +1826,7 @@ class Nxt_Cookie_Consent {
 		}
 		check_ajax_referer( 'nxt-cookie-consent-scanner', 'nonce' );
 
-		$name = isset( $_POST['name'] ) ? preg_replace( '/[^A-Za-z0-9_\-.]/', '', wp_unslash( $_POST['name'] ) ) : '';
+		$name = isset( $_POST['name'] ) ? sanitize_text_field( preg_replace( '/[^A-Za-z0-9_\-.]/', '', wp_unslash( $_POST['name'] ) ) ) : '';
 		if ( '' === $name ) {
 			wp_send_json_error( array( 'message' => __( 'A cookie name is required', 'nexter-extension' ) ), 400 );
 		}
@@ -1977,9 +1977,9 @@ class Nxt_Cookie_Consent {
 			wp_send_json_error( array( 'message' => __( 'Invalid action', 'nexter-extension' ) ), 400 );
 		}
 
-		$categories = isset( $_POST['categories'] ) ? (array) wp_unslash( $_POST['categories'] ) : array();
-		$categories = array_values( array_intersect( self::CATEGORY_IDS, array_map( 'sanitize_key', $categories ) ) );
-		$consent_id = isset( $_POST['consent_id'] ) ? preg_replace( '/[^a-f0-9]/', '', wp_unslash( $_POST['consent_id'] ) ) : '';
+		$categories = isset( $_POST['categories'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['categories'] ) ) : array();
+		$categories = array_values( array_intersect( self::CATEGORY_IDS, $categories ) );
+		$consent_id = isset( $_POST['consent_id'] ) ? sanitize_text_field( preg_replace( '/[^a-f0-9]/', '', wp_unslash( $_POST['consent_id'] ) ) ) : '';
 		if ( 32 !== strlen( $consent_id ) ) {
 			// Hex, not wp_generate_password(): that returns mixed-case alphanumeric, which the
 			// two readers of this id both reject as /^[a-f0-9]{32}$/. The generator could never
@@ -2208,7 +2208,7 @@ class Nxt_Cookie_Consent {
 
 		// json_decode() requires a string; a malformed request (settings[]=...) arrives as an
 		// array and would otherwise throw a TypeError on PHP 8.
-		$raw     = isset( $_POST['settings'] ) && is_string( $_POST['settings'] ) ? wp_unslash( $_POST['settings'] ) : '';
+		$raw     = isset( $_POST['settings'] ) && is_string( $_POST['settings'] ) ? wp_unslash( $_POST['settings'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON text: every value is cleaned by sanitize_settings() below, before it is stored.
 		$decoded = json_decode( $raw, true );
 		if ( ! is_array( $decoded ) ) {
 			wp_send_json_error( array( 'message' => __( 'Invalid payload', 'nexter-extension' ) ), 400 );

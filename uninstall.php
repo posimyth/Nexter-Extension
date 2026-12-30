@@ -108,6 +108,7 @@ if ( ! function_exists( 'nxt_ct_uninstall_site' ) ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( 'nxt_import_lock_' ) . '%', $wpdb->esc_like( 'nxt_import_job_' ) . '%' ) );
 		wp_clear_scheduled_hook( 'nxt_ability_journal_prune' );
+		wp_clear_scheduled_hook( 'nxt_model_copy_cleanup' );
 	}
 }
 

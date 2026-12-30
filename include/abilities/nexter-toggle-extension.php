@@ -100,7 +100,12 @@ function nexter_mcp_toggle_extension( array $input ): array {
 		);
 	}
 
-	$current = ( $options[ $key ] === '1' || $options[ $key ] === 1 || $options[ $key ] === true );
+	// Some modules store an array (switch plus saved values). Only its switch may change:
+	// replacing the entry would drop flags such as the snippet migration marker.
+	$is_structured = is_array( $options[ $key ] );
+	$current       = $is_structured
+		? ! empty( $options[ $key ]['switch'] )
+		: ( $options[ $key ] === '1' || $options[ $key ] === 1 || $options[ $key ] === true );
 
 	if ( isset( $input['enabled'] ) ) {
 		$new_enabled = (bool) $input['enabled'];
@@ -108,7 +113,11 @@ function nexter_mcp_toggle_extension( array $input ): array {
 		$new_enabled = ! $current;
 	}
 
-	$options[ $key ] = $new_enabled ? '1' : '';
+	if ( $is_structured ) {
+		$options[ $key ]['switch'] = $new_enabled;
+	} else {
+		$options[ $key ] = $new_enabled ? '1' : '';
+	}
 	update_option( 'nexter_extra_ext_options', $options );
 
 	$status_label = $new_enabled ? 'enabled' : 'disabled';

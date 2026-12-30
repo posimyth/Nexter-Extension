@@ -327,7 +327,42 @@ class Nexter_Ext_Adobe_Font {
 			return null;
 		}
 
-		return $data['kit']['families'];
+		return $this->clean_adobe_families( $data['kit']['families'] );
+	}
+
+	/**
+	 * Clean the font list of an Adobe Fonts project before it is stored.
+	 *
+	 * @param mixed $families Families as sent by Adobe.
+	 * @return array Families with plain text values, in the same order. Entries without a CSS name are left out.
+	 */
+	private function clean_adobe_families( $families ) {
+		$clean = array();
+		foreach ( (array) $families as $family ) {
+			if ( ! is_array( $family ) || empty( $family['css_names'] ) || ! is_array( $family['css_names'] ) ) {
+				continue;
+			}
+			$family = map_deep(
+				$family,
+				function ( $value ) {
+					return is_string( $value ) ? sanitize_text_field( $value ) : $value;
+				}
+			);
+
+			// Font variations are codes such as n4 (normal, 400) and i7 (italic, 700).
+			$variations           = isset( $family['variations'] ) && is_array( $family['variations'] ) ? $family['variations'] : array();
+			$family['variations'] = array_values(
+				array_filter(
+					$variations,
+					function ( $variation ) {
+						return is_string( $variation ) && preg_match( '/^[ni][1-9]$/', $variation );
+					}
+				)
+			);
+
+			$clean[] = $family;
+		}
+		return $clean;
 	}
 
 	/**

@@ -126,20 +126,6 @@ class Nexter_Ext_Performance_Security_Settings {
 			new Nxt_Security_Network( $adv_sec_opt, $security_option );
 		}
 	}
-
-	// ── Backward-compatible static methods ──────────────────────────
-
-	/**
-	 * Toggle wp-includes folder visibility.
-	 * Kept here for backward compat — delegates to Security Headers module.
-	 *
-	 * @param bool $state State.
-	 * @return bool
-	 */
-	public static function toggle_wp_includes_folder_visiblity( $state ) {
-		require_once __DIR__ . '/perf-security/class-nxt-security-headers.php';
-		return Nxt_Security_Headers::toggle_wp_includes_folder_visiblity( $state );
-	}
 }
 
 new Nexter_Ext_Performance_Security_Settings();
