@@ -55,7 +55,8 @@ class Nxt_Panel_Ajax_Router {
 		add_action( 'wp_ajax_nexter_ai_access_get', array( $this, 'nexter_ai_access_get_ajax' ) );
 		add_action( 'wp_ajax_nexter_ai_access_save', array( $this, 'nexter_ai_access_save_ajax' ) );
 		if ( ! defined( 'TPGB_VERSION' ) ) {
-			add_action( 'wp_ajax_tpgb_connection_data_save', array( $this, 'nexter_ext_connection_data_save_action' ) );
+			add_action( 'wp_ajax_nexter_ext_connection_data_save', array( $this, 'nexter_ext_connection_data_save_action' ) );
+			// Older name, still used by the dashboard build. Nexter Blocks answers it when active.
 		}
 	}
 
