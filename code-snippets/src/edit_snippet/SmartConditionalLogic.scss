@@ -1,0 +1,575 @@
+/* Smart Conditional Logic Component Styles - Updated to match design */
+
+$nxt_border_color: #D1D1D6;
+$nxt_hover_color: #1717CC;
+/* Group Wrapper */
+.nxt-conditional-group-wrapper {
+    margin-bottom: 16px;
+    position: relative;
+}
+
+/* Individual Condition Rows */
+.nxt-conditional-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 12px;
+    position: relative;
+}
+
+.nxt-conditional-row:last-of-type {
+    margin-bottom: 0;
+}
+
+/* Field Dropdown */
+.nxt-conditional-field-dropdown {
+    position: relative;
+    max-width: 302px;
+    flex: 1;
+}
+
+.nxt-conditional-dropdown-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border: 1px solid $nxt_border_color;
+    border-radius: 5px;
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+    color: #1a1a1a;
+    transition: border-color 0.2s ease;
+    text-align: left;
+    min-height: 40px;
+    box-sizing: border-box;
+}
+
+.nxt-conditional-dropdown-button:hover {
+    border-color: $nxt_hover_color;
+}
+
+/* Operator and Value Select */
+.nxt-smart-conditional-logic .nxt-conditional-select {
+    min-width: 120px;
+    padding: 0px 12px;
+    border: 1px solid $nxt_border_color;
+    border-radius: 5px;
+    background: white;
+    font-size: 14px;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+    min-height: 40px;
+    box-sizing: border-box;
+}
+
+.nxt-smart-conditional-logic .nxt-conditional-select:hover, .nxt-smart-conditional-logic .nxt-conditional-dropdown-button:active {
+    border-color: $nxt_hover_color;
+    color: #1a1a1a;
+}
+
+.nxt-smart-conditional-logic .nxt-conditional-select:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: $nxt_hover_color;
+}
+
+.nxt-conditional-value-wrapper {
+    min-width: 140px;
+    flex: 1;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+}
+
+.nxt-conditional-value-wrapper .nxt-commpon-input,
+.nxt-conditional-value-wrapper .nxt-react-select {
+    width: 100%;
+    margin: 0;
+    font-size: 14px;
+    line-height: 18px;
+}
+
+.nxt-conditional-value-wrapper .nxt-commpon-input {
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #1a1a1a;
+}
+
+.nxt-conditional-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid $nxt_border_color;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #1a1a1a;
+    background: white;
+    transition: border-color 0.2s ease;
+    min-height: 40px !important;
+    box-sizing: border-box;
+}
+
+.nxt-conditional-input:focus {
+    outline: none;
+    border-color: $nxt_hover_color;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Flatpickr specific styling for conditional logic */
+.nxt-conditional-value-wrapper .flatpickr-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid $nxt_border_color;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #1a1a1a;
+    background: white;
+    transition: border-color 0.2s ease;
+    max-height: 40px;
+}
+
+.nxt-conditional-value-wrapper .flatpickr-input:focus {
+    outline: none;
+    border-color: $nxt_hover_color;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Remove Button */
+.nxt-conditional-remove-btn {
+    width: 30px;
+    height: 42px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    background: transparent !important;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+}
+
+.nxt-conditional-remove-btn:hover {
+    background: #f3f4f6;
+    color: #ef4444;
+    border-color: #fecaca;
+}
+
+/* Add Button Wrapper */
+.nxt-conditional-add-wrapper {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.nxt-conditional-add-btn {
+    cursor: pointer;
+    transition: all 0.2s linear;
+    padding: 11px 16px;
+    background: #fff;
+    border: 1px solid #1717CC;
+    border-radius: 5px;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18px;
+    color: #1717CC;
+
+    &:hover {
+        background: #f3f3fc;
+        border-color: #0303a0;
+        color: #0303a0;
+    }
+}
+
+/* OR Separator */
+.nxt-conditional-separator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: 16px 0;
+}
+
+.nxt-conditional-separator::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #D1D1D6;
+}
+
+.nxt-conditional-or-label {
+    background: white;
+    color: #1A1A1A;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 20px;
+    position: relative;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Add Group Section */
+.nxt-conditional-add-group-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+    padding-top: 16px;
+}
+
+.nxt-conditional-add-group-btn {
+    background: #1717CC;
+    color: white;
+    outline: none;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    &:hover {
+        background: #0303a0;
+    }
+}
+
+/* Dropdown Panel */
+.nxt-conditional-dropdown-panel {
+    background: white;
+    padding: 12px;
+    border: 1px solid $nxt_border_color;
+    border-radius: 5px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    z-index: 1000;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+/* Tab Navigation - Updated to match nxt-auto-tabs styling */
+.nxt-conditional-tab-nav {
+    display: flex;
+    margin-bottom: 10px;
+    padding: 5px;
+    background-color: #f0f0f0;
+    border-radius: 5px;
+    border-bottom: none;
+    gap: 10px;
+}
+
+.nxt-conditional-tab-btn {
+    /* Flexible rather than a fixed third: conditionTabs has four entries
+       (User / Content Location / eCommerce / Advanced), and a fixed 33.3%
+       width across four flex items overflowed the row, leaving the last
+       tab pressed against the container edge with none of the others'
+       padding. */
+    flex: 1 1 0;
+    padding: 8px 12px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+    transition: all 0.2s ease;
+    text-align: center;
+    white-space: nowrap;
+    outline: none;
+    user-select: none;
+}
+
+.nxt-conditional-tab-btn.active {
+    background-color: #fff;
+    border-radius: 3px;
+    color: #1a1a1a;
+    font-weight: 500;
+}
+
+.nxt-conditional-tab-btn:hover:not(.active) {
+    color: #1a1a1a;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 2px;
+}
+
+
+/* Fields Options - Updated to match nxt-auto-options styling */
+.nxt-conditional-fields-options {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: auto auto auto;
+}
+
+.nxt-conditional-field-option {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid $nxt_border_color;
+    border-radius: 5px;
+    cursor: pointer;
+    background: #fafafa;
+    position: relative;
+    font-size: 14px;
+    font-weight: 400;
+    color: #1a1a1a;
+    min-height: 20px;
+    transition: all 0.3s ease-in-out;
+}
+.nxt-conditional-field-option-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+}
+.nxt-conditional-field-option-inner > span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nxt-conditional-field-option:hover:not(.selected) {
+    color: #1a1a1a;
+    background: rgba(255, 255, 255, 0.5);
+    border-color: $nxt_hover_color;
+}
+
+.nxt-conditional-field-option.selected {
+    background-color: #fff;
+    color: #1a1a1a;
+    font-weight: 500;
+}
+
+/* This selector has no scope of its own, so without one it affected every
+   .nxt-auto-option-check on the page - including the Location picker's own
+   checkmark in edit_snippet.jsx, pulling it out of that component's flex
+   layout and landing it on top of its tooltip regardless of the gap set
+   there. .nxt-conditional-field-option-inner is already a flex row (with its
+   own gap, above), so this icon needs no absolute positioning at all. */
+.nxt-conditional-field-option.ecommerce-disabled {
+    cursor: not-allowed !important;
+    background-color: #f9f9f9;
+    border-color: #e0e0e0;
+}
+/* Responsive Design */
+@media (max-width: 768px) {
+    .nxt-conditional-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    
+    .nxt-conditional-remove-btn {
+        align-self: flex-end;
+    }
+    
+    .nxt-conditional-field-dropdown,
+    .nxt-conditional-select,
+    .nxt-conditional-value-wrapper {
+        min-width: auto;
+        width: 100%;
+    }
+
+    .nxt-conditional-tab-nav {
+        flex-wrap: wrap;
+    }
+
+    .nxt-conditional-tab-btn {
+        flex: none;
+        min-width: 50%;
+        // font-size: 11px;
+        padding: 8px 4px;
+    }
+
+    .nxt-conditional-fields-options {
+        flex-wrap: nowrap;
+        grid-template-columns: auto auto;
+    }
+
+    // .nxt-conditional-field-option {
+    //     width: calc(100% - 7px);
+    // }
+}
+
+/* Animation for adding/removing items */
+.nxt-conditional-row {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Pro Field Styling */
+.nxt-conditional-field-option.pro-field {
+    position: relative;
+    cursor: not-allowed !important;
+    border-color: #e5e7eb;
+}
+
+.nxt-conditional-fields-options .nxt-conditional-field-option:nth-child(1) .tooltiptext.extra-manage-tt, .nxt-conditional-fields-options .nxt-conditional-field-option:nth-child(4) .tooltiptext.extra-manage-tt, .nxt-conditional-fields-options .nxt-conditional-field-option:nth-child(7) .tooltiptext.extra-manage-tt, .nxt-conditional-fields-options .nxt-conditional-field-option:nth-child(10) .tooltiptext.extra-manage-tt, .nxt-conditional-fields-options .nxt-conditional-field-option:nth-child(13) .tooltiptext.extra-manage-tt, .nxt-code-global-tooltip .enable-tooltip-tt {
+    transform: translateY(0%);
+    left: -8px;
+}
+.nxt-conditional-fields-options .nxt-conditional-field-option:nth-child(1) .tooltiptext.extra-manage-tt::after, .nxt-conditional-fields-options .nxt-conditional-field-option:nth-child(4) .tooltiptext.extra-manage-tt::after, .nxt-conditional-fields-options .nxt-conditional-field-option:nth-child(7) .tooltiptext.extra-manage-tt::after, .nxt-conditional-fields-options .nxt-conditional-field-option:nth-child(10) .tooltiptext.extra-manage-tt::after, .nxt-conditional-fields-options .nxt-conditional-field-option:nth-child(13) .tooltiptext.extra-manage-tt::after, .nxt-code-global-tooltip .tooltiptext.enable-tooltip-tt::after {
+    left: 10px;
+}
+.nxt-conditional-field-option .tooltiptext.extra-manage-tt {
+    width: 300px;
+    padding: 5px;
+}
+
+.nxt-conditional-field-option:hover .tooltiptext-require-pro {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* PRO badge styling */
+.nxt-conditional-field-option .pro-badge {
+    font-size: 10px;
+    background-color: #1717CC;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 500;
+    margin-left: 6px;
+}
+
+/* Location Dropdown Styles */
+.nxt-location-selector {
+    transition: all 0.2s ease;
+}
+
+.nxt-dropdown-arrow {
+    transition: transform 0.3s ease-in-out;
+    fill: #D1D1D6;
+}
+
+.nxt-dropdown-arrow.rotated {
+    transform: rotate(180deg);
+    fill: #333;
+}
+
+.nxt-smart-conditional-logic .nxt-field-help-text {
+    font-size: 14px;
+    color: #666;
+    margin-top: 4px;
+    font-style: italic;
+}
+
+.nxt-smart-conditional-logic .nxt-conditional-value-wrapper {
+    position: relative;
+}
+
+/* Custom operator dropdown styles */
+.nxt-custom-operator-dropdown {
+    position: relative;
+    min-width: 150px;
+}
+
+.nxt-code-dropdown-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.nxt-custom-operator-dropdown .nxt-code-dropdown-btn {
+    min-height: 42px;
+}
+.nxt-custom-operator-dropdown .nxt-code-dropdown-btn:hover {
+    border-color: #1717CC;
+}
+.nxt-code-dropdown-btn.active {
+    border-color: #1717CC;
+    box-shadow: none;
+}
+
+.nxt-operator-dropdown-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    margin-top: 4px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    z-index: 50;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.nxt-operator-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+.css-18w4uv4, .nxt-react-select .css-9jq23d {
+    font-size: 14px;
+    font-weight: 400;
+    color: #1a1a1a;
+}
+.nxt-operator-option:hover {
+    background-color: #f3f4f6;
+}
+
+.nxt-operator-option.selected {
+    background-color: #f3f4f6;
+}
+
+.nxt-operator-option .nxt-auto-option-check {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.nxt-operator-option.selected .nxt-auto-option-check {
+    opacity: 1;
+}
+
+.nxt-dropdown-arrow {
+    transition: transform 0.2s ease;
+}
+
+.nxt-dropdown-arrow.rotated {
+    transform: rotate(180deg);
+}
+.css-hlgwow {
+    padding: 2px 10px !important;
+}
+.css-19vp38z{
+    height: 40px !important;
+}
+@media (max-width: 768px) {
+    .nxt-custom-operator-dropdown {
+        min-width: 120px;
+    }
+}
