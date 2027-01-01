@@ -596,6 +596,11 @@ if ( ! class_exists( 'Nexter_Ext_Panel_Settings' ) ) {
 				$option_page = 'nexter_extra_ext_options';
 			}
 
+			// This switch changes wp-config.php, which every site of a network shares.
+			if ( 'wp-debug-mode' === $data && is_multisite() && ! is_super_admin() ) {
+				wp_send_json_error( array( 'content' => __( 'Only a network administrator can change this setting.', 'nexter-extension' ) ) );
+			}
+
 			$is_active = ( $switch === 'active' );
 
 			$option = get_option( $option_page, array() );

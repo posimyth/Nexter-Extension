@@ -137,7 +137,7 @@ class Nexter_Ext_View_Admin_Role_Switch {
 				array(
 					'id'     => 'nxt-ext-role-switch',
 					'parent' => 'top-secondary',
-					'title'  => 'Viewing as ' . $label . ' <span style="font-size:0.8125em;">&#9660;</span>',
+					'title'  => 'Viewing as ' . esc_html( $label ) . ' <span style="font-size:0.8125em;">&#9660;</span>',
 					'href'   => '#',
 				)
 			);
@@ -150,8 +150,8 @@ class Nexter_Ext_View_Admin_Role_Switch {
 		foreach ( $switch_roles as $role_key => $data ) {
 			$menu_id = ( $view_role === 'administrator' ) ? "role{$i}_{$role_key}" : "role_{$role_key}";
 			$title   = ( $view_role === 'administrator' )
-				? $data['role_name']
-				: __( 'Switch back to ', 'nexter-extension' ) . $data['role_name'];
+				? esc_html( $data['role_name'] )
+				: esc_html__( 'Switch back to ', 'nexter-extension' ) . esc_html( $data['role_name'] );
 
 			if (
 				( $view_role === 'administrator' && $is_admin ) ||

@@ -819,12 +819,15 @@ class Nxt_Dashboard_Data {
 	 * Nexter replace url tables and size.
 	 */
 	public function nexter_replace_url_tables_and_size() {
+		require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/nexter-ext-replace-url-tables.php';
+
 		$cache_key     = is_multisite()
 			? 'nexter_replace_url_tables_' . absint( get_current_blog_id() )
 			: 'nexter_replace_url_tables_single';
 		$cached_tables = get_transient( $cache_key );
 		if ( is_array( $cached_tables ) ) {
-			return $cached_tables;
+			// The cache is shared by all admins of the site, so limit it to this user's tables here.
+			return array_intersect_key( $cached_tables, array_flip( nexter_ext_replace_allowed_tables( array_keys( $cached_tables ) ) ) );
 		}
 
 		global $wpdb;
@@ -859,7 +862,7 @@ class Nxt_Dashboard_Data {
 
 		// Cache table metadata briefly to avoid repeated expensive SHOW queries.
 		set_transient( $cache_key, $table_and_sizes, 5 * MINUTE_IN_SECONDS );
-		return $table_and_sizes;
+		return array_intersect_key( $table_and_sizes, array_flip( nexter_ext_replace_allowed_tables( array_keys( $table_and_sizes ) ) ) );
 	}
 
 	/**

@@ -46,7 +46,9 @@ class Nxt_Performance_Feed_Tweaks {
 					esc_url( home_url( '/' ) ),
 					esc_html__( 'Home Page', 'nexter-extension' )
 				)
-			)
+			),
+			'',
+			array( 'response' => 404 )
 		);
 	}
 

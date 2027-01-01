@@ -97,7 +97,7 @@ class Nexter_Ext_Limit_Login_Attempt {
 		}
 
 		// Defaults.
-		$failed_limit  = isset( self::$limit_login_opt['failed_login'] ) ? self::$limit_login_opt['failed_login'] : 5;
+		$failed_limit  = self::valid_failed_limit( self::$limit_login_opt['failed_login'] ?? 5 );
 		$lockout_limit = isset( self::$limit_login_opt['lockout_login'] ) ? self::$limit_login_opt['lockout_login'] : 5;
 		$ip_list_raw   = isset( self::$limit_login_opt['ip_address_list'] ) ? self::$limit_login_opt['ip_address_list'] : '';
 		$whitelist     = array_filter( array_map( 'trim', preg_split( '/\R/', (string) $ip_list_raw ) ), 'strlen' );
@@ -342,7 +342,7 @@ class Nexter_Ext_Limit_Login_Attempt {
 			<?php
 		} else {
 			// Get options and check for reload condition.
-			$failed_login = isset( self::$limit_login_opt['failed_login'] ) ? (int) self::$limit_login_opt['failed_login'] : 5;
+			$failed_login = self::valid_failed_limit( self::$limit_login_opt['failed_login'] ?? 5 );
 			// Security: Sanitize input.
 			$get_ne            = isset( $_GET['ne'] ) ? absint( $_GET['ne'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request value used for routing/display; no state change.
 			$page_was_reloaded = ( $get_ne === 1 );
@@ -393,6 +393,16 @@ class Nexter_Ext_Limit_Login_Attempt {
 	}
 
 	/**
+	 * Read the "failed login" limit. An empty or zero value means the default, never a division by zero.
+	 *
+	 * @param mixed $limit Saved limit.
+	 * @return int
+	 */
+	private static function valid_failed_limit( $limit ) {
+		return is_numeric( $limit ) && (int) $limit > 0 ? (int) $limit : 5;
+	}
+
+	/**
 	 * Log failed login attempts by IP and username.
 	 *
 	 * @since 2.5.0
@@ -407,7 +417,7 @@ class Nexter_Ext_Limit_Login_Attempt {
 		// A failure that does not pass the authenticate filter (a wrong second-factor code) has no state yet: use the client's own address.
 		$ip         = $nxt_ext_limit_login['ip_address'] ?? $this->get_client_ip( 'ip', 'limit-login-attempt' );
 		$uri        = $nxt_ext_limit_login['request_uri'] ?? '';
-		$max_fails  = $nxt_ext_limit_login['failed_login'] ?? ( self::$limit_login_opt['failed_login'] ?? 5 );
+		$max_fails  = self::valid_failed_limit( $nxt_ext_limit_login['failed_login'] ?? ( self::$limit_login_opt['failed_login'] ?? 5 ) );
 		$max_blocks = $nxt_ext_limit_login['lockout_login'] ?? ( self::$limit_login_opt['lockout_login'] ?? 5 );
 
 		// Fetch previous login attempts for IP. The table name is built from $wpdb->prefix

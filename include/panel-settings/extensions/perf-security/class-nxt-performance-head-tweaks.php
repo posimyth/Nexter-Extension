@@ -15,15 +15,27 @@ defined( 'ABSPATH' ) || exit;
 class Nxt_Performance_Head_Tweaks {
 	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 	/**
+	 * Remove emoji scripts and styles from the admin screens.
+	 */
+	public function disable_admin_emojis() {
+		remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+		remove_action( 'admin_print_styles', 'wp_enqueue_emoji_styles' );
+		remove_action( 'admin_print_styles', 'print_emoji_styles' );
+		remove_action( 'admin_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+	}
+
+	/**
 	 * Remove emoji scripts/styles and related resource hints.
 	 *
 	 * @return void
 	 */
 	public function disable_emojis() {
+		// WordPress adds its admin emoji hooks after plugins load, so remove them later.
+		add_action( 'admin_init', array( $this, 'disable_admin_emojis' ) );
 		remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
-		remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
 		remove_action( 'wp_print_styles', 'wp_enqueue_emoji_styles' );
-		remove_action( 'admin_print_styles', 'wp_enqueue_emoji_styles' );
+		remove_action( 'wp_print_styles', 'print_emoji_styles' );
+		remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
 		remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
 		remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
 		remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );

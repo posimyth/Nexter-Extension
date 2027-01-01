@@ -38,9 +38,9 @@ class Nxt_Builder_Condition_UI {
 		$output         .= '<div class="nxt-close-warning-popup">';
 			$output     .= '<div class="warning-popup-inner">';
 				$output .= '<img src="' . esc_url( NEXTER_EXT_URL . 'assets/images/nxt-close-warning.png' ) . '" class="warning-popup-img" />';
-				$output .= '<h3 class="warning-popup-title">' . __( 'Are you sure?', 'nexter-extension' ) . '</h3>';
-				$output .= '<p class="warning-popup-desc">' . __( 'Leaving the changes without saving the data cause unsaved material', 'nexter-extension' ) . '</p>';
-				$output .= '<a class="popup-leave-btn">' . __( 'Yes I want to leave', 'nexter-extension' ) . '</a>';
+				$output .= '<h3 class="warning-popup-title">' . esc_html__( 'Are you sure?', 'nexter-extension' ) . '</h3>';
+				$output .= '<p class="warning-popup-desc">' . esc_html__( 'Leaving the changes without saving the data cause unsaved material', 'nexter-extension' ) . '</p>';
+				$output .= '<a class="popup-leave-btn">' . esc_html__( 'Yes I want to leave', 'nexter-extension' ) . '</a>';
 			$output     .= '</div>';
 		$output         .= '</div>';
 
@@ -141,16 +141,16 @@ class Nxt_Builder_Condition_UI {
 		$output                          = '';
 		$output                         .= '<div class="nxt-bul-temp">';
 			$output                     .= '<div class="nxt-temp-heading">';
-				$output                 .= '<h3 class="temp-head-title">' . __( 'Create your New Templates', 'nexter-extension' ) . '</h3>';
-				$output                 .= '<p class="temp-head-desc">' . __( 'Start by selecting the template type & post source.', 'nexter-extension' ) . '</p>';
+				$output                 .= '<h3 class="temp-head-title">' . esc_html__( 'Create your New Templates', 'nexter-extension' ) . '</h3>';
+				$output                 .= '<p class="temp-head-desc">' . esc_html__( 'Start by selecting the template type & post source.', 'nexter-extension' ) . '</p>';
 			$output                     .= '</div>';
 			$output                     .= '<form method="post">';
 				$output                 .= '<div class="nxt-common-cnt-wrap nxt-temp-details">';
 					$output             .= '<div class="nxt-common-cnt-inner">';
 						$output         .= '<div>';
-							$output     .= '<label>' . __( 'Select Template', 'nexter-extension' ) . '</label>';
+							$output     .= '<label>' . esc_html__( 'Select Template', 'nexter-extension' ) . '</label>';
 							$output     .= '<select class="nxt-temp-select nxt-temp-layout" name="nxt-hooks-layout_sections" ' . $disableSel . '>';
-								$output .= '<option value="" disabled selected>' . __( 'Select Type', 'nexter-extension' ) . '</option>';
+								$output .= '<option value="" disabled selected>' . esc_html__( 'Select Type', 'nexter-extension' ) . '</option>';
 								$output .= '<optgroup label="' . esc_attr__( 'Layouts', 'nexter-extension' ) . '">';
 		foreach ( $sec_type as $index => $label ) :
 			$selected = '';
@@ -180,13 +180,13 @@ class Nxt_Builder_Condition_UI {
 		}
 						$output     .= '</div>';
 						$output     .= '<div>';
-							$output .= '<label>' . __( 'Name of Template', 'nexter-extension' ) . '</label>';
-							$output .= '<input name="template_name" class="nxt-temp-name" placeholder="' . __( 'Enter Template Name', 'nexter-extension' ) . '" required value="' . esc_attr( $title ) . '"/>';
+							$output .= '<label>' . esc_html__( 'Name of Template', 'nexter-extension' ) . '</label>';
+							$output .= '<input name="template_name" class="nxt-temp-name" placeholder="' . esc_attr__( 'Enter Template Name', 'nexter-extension' ) . '" required value="' . esc_attr( $title ) . '"/>';
 						$output     .= '</div>';
 
 		if ( $theme_comp_option ) {
 			$output     .= '<div class="nxt-header-type-wrap">';
-				$output .= '<label>' . __( 'Type', 'nexter-extension' ) . '</label>';
+				$output .= '<label>' . esc_html__( 'Type', 'nexter-extension' ) . '</label>';
 				$output .= '<select class="nxt-temp-select nxt-header-type" id="nxt-normal-sticky-header" name="nxt-normal-sticky-header">';
 			foreach ( $header_type as $index => $label ) :
 						$selected = '';
@@ -197,7 +197,7 @@ class Nxt_Builder_Condition_UI {
 					endforeach;
 				$output             .= '</select>';
 				$output             .= '<div class="nxt-trans-header-wrap">';
-					$output         .= '<label>' . __( 'Transparent Header', 'nexter-extension' ) . '</label>';
+					$output         .= '<label>' . esc_html__( 'Transparent Header', 'nexter-extension' ) . '</label>';
 					$output         .= '<div class="nxt-trans-header-inner">';
 						$output     .= '<input type="checkbox" class="nxt-trans-header" name="nxt-transparent-header" id="nxt-transparent-header" value="on" ' . $checkornot . '>';
 						$output     .= '<label for="nxt-transparent-header"></label>';
@@ -208,7 +208,7 @@ class Nxt_Builder_Condition_UI {
 		if ( $theme_comp_option ) {
 			$output         .= '<div class="nxt-footer-type-wrap">';
 				$output     .= '<div class="nxt-footer-type-inner">';
-					$output .= '<label>' . __( 'Footer Effects', 'nexter-extension' ) . '</label>';
+					$output .= '<label>' . esc_html__( 'Footer Effects', 'nexter-extension' ) . '</label>';
 					$output .= '<select class="nxt-temp-select nxt-footer-type" id="nxt-hooks-footer-style" name="nxt-hooks-footer-style">';
 			foreach ( $footer_type as $index => $label ) :
 					$selected = '';
@@ -230,7 +230,7 @@ class Nxt_Builder_Condition_UI {
 
 						$output         .= '<div class="nxt-hooks-type-wrap">';
 							$output     .= '<div class="nxt-hooks-type-inner">';
-								$output .= '<label>' . __( 'Actions Hooks', 'nexter-extension' ) . '</label>';
+								$output .= '<label>' . esc_html__( 'Actions Hooks', 'nexter-extension' ) . '</label>';
 								$output .= '<select class="nxt-temp-select nxt-hooks-action-type" id="nxt-display-hooks-action" name="nxt-display-hooks-action">';
 		foreach ( $hooks_action_list as $index => $label ) :
 			$selected = '';
@@ -242,32 +242,32 @@ class Nxt_Builder_Condition_UI {
 								$output .= '</select>';
 							$output     .= '</div>';
 							$output     .= '<div class="nxt-hooks-type-inner">';
-								$output .= '<label>' . __( 'Priority', 'nexter-extension' ) . '</label>';
-								$output .= '<input name="nxt-hooks-priority" class="nxt-hooks-priority" type="number" placeholder="' . __( '10', 'nexter-extension' ) . '" value="' . esc_attr( $hooksPriority ) . '" max="100" min="1" step="1"/>';
+								$output .= '<label>' . esc_html__( 'Priority', 'nexter-extension' ) . '</label>';
+								$output .= '<input name="nxt-hooks-priority" class="nxt-hooks-priority" type="number" placeholder="' . esc_attr__( '10', 'nexter-extension' ) . '" value="' . esc_attr( $hooksPriority ) . '" max="100" min="1" step="1"/>';
 							$output     .= '</div>';
 						$output         .= '</div>';
 
 						$output         .= '<div class="nxt-addition-toggle-wrap ' . esc_attr( $accActive ) . '">';
 							$output     .= '<a class="nxt-addition-toggle">';
-								$output .= '<span class="nxt-open active">' . __( 'Additional Settings', 'nexter-extension' ) . '</span>';
-								$output .= '<span class="nxt-close">' . __( 'Close Settings', 'nexter-extension' ) . '</span>';
-								$output .= '<p class="nxt-close nxt-header-note">' . __( 'You can set your header effect from here or directly from your Navigation Menu block or widget.', 'nexter-extension' ) . '</p>';
+								$output .= '<span class="nxt-open active">' . esc_html__( 'Additional Settings', 'nexter-extension' ) . '</span>';
+								$output .= '<span class="nxt-close">' . esc_html__( 'Close Settings', 'nexter-extension' ) . '</span>';
+								$output .= '<p class="nxt-close nxt-header-note">' . esc_html__( 'You can set your header effect from here or directly from your Navigation Menu block or widget.', 'nexter-extension' ) . '</p>';
 							$output     .= '</a>';
 						$output         .= '</div>';
 					$output             .= '</div>';
 				$output                 .= '</div>';
 				$output                 .= '<div class="nxt-temp-action">';
 					$output             .= '<a href="' . esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ) . '" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
-						$output         .= __( 'Read How it Works', 'nexter-extension' );
+						$output         .= esc_html__( 'Read How it Works', 'nexter-extension' );
 					$output             .= '</a>';
 
 		if ( ! empty( $post_id ) ) {
 			$output     .= '<a type="submit" href="" class="temp-next-button" data-post="' . esc_attr( $post_id ) . '" data-type="' . esc_attr( $type ) . '" data-subtype="' . esc_attr( $subtype ) . '">';
-				$output .= __( 'Next', 'nexter-extension' );
+				$output .= esc_html__( 'Next', 'nexter-extension' );
 			$output     .= '</a>';
 		} else {
 			$output     .= '<a type="submit" href="" class="temp-action-btn">';
-				$output .= __( 'Next', 'nexter-extension' );
+				$output .= esc_html__( 'Next', 'nexter-extension' );
 			$output     .= '</a>';
 		}
 
@@ -340,8 +340,8 @@ class Nxt_Builder_Condition_UI {
 		$output          = '';
 		$output         .= '<div class="nxt-bul-temp">';
 			$output     .= '<div class="nxt-temp-heading">';
-				$output .= '<h3 class="temp-head-title">' . __( 'Set Display Conditions', 'nexter-extension' ) . '</h3>';
-				$output .= '<p class="temp-head-desc">' . __( 'Select where you want to load the template', 'nexter-extension' ) . '</p>';
+				$output .= '<h3 class="temp-head-title">' . esc_html__( 'Set Display Conditions', 'nexter-extension' ) . '</h3>';
+				$output .= '<p class="temp-head-desc">' . esc_html__( 'Select where you want to load the template', 'nexter-extension' ) . '</p>';
 			$output     .= '</div>';
 			$output     .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		if ( $conType == 'new' ) {
@@ -361,13 +361,13 @@ class Nxt_Builder_Condition_UI {
 			endforeach;
 		}
 						$output     .= '<div class="nxt-condition-include">';
-							$output .= '<label class="nxt-main-label">' . __( 'Include In', 'nexter-extension' ) . '</label>';
+							$output .= '<label class="nxt-main-label">' . esc_html__( 'Include In', 'nexter-extension' ) . '</label>';
 							$output .= self::nxt_include_exclude_dis_rules( 'add', $add_Display, $conType );
 							$output .= self::nxt_include_exclude_value( $getPost_Id, '', $conType );
 						$output     .= '</div>';
 						$output     .= '<div class="nxt-include-exclude-sep"></div>';
 						$output     .= '<div class="nxt-condition-exclude">';
-							$output .= '<label class="nxt-main-label">' . __( 'Exclude From', 'nexter-extension' ) . '</label>';
+							$output .= '<label class="nxt-main-label">' . esc_html__( 'Exclude From', 'nexter-extension' ) . '</label>';
 							$output .= self::nxt_include_exclude_dis_rules( 'exclude', $exclude_Display, $conType );
 							$output .= self::nxt_include_exclude_value( $getPost_Id, 'exclude-', $conType );
 						$output     .= '</div>';
@@ -376,12 +376,12 @@ class Nxt_Builder_Condition_UI {
 
 				$output         .= '<div class="nxt-temp-action">';
 					$output     .= '<a href="' . esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ) . '" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
-						$output .= __( 'Read How it Works', 'nexter-extension' );
+						$output .= esc_html__( 'Read How it Works', 'nexter-extension' );
 					$output     .= '</a>';
 					$output     .= '<div class="nxt-action-btn-wrap">';
 		if ( ! empty( $getPost_Id ) ) {
 			$output     .= '<a class="nxt-action-back">';
-				$output .= __( 'Go Back', 'nexter-extension' );
+				$output .= esc_html__( 'Go Back', 'nexter-extension' );
 			$output     .= '</a>';
 		}
 
@@ -443,8 +443,8 @@ class Nxt_Builder_Condition_UI {
 		$output          = '';
 		$output         .= '<div class="nxt-bul-temp">';
 			$output     .= '<div class="nxt-temp-heading">';
-				$output .= '<h3 class="temp-head-title">' . __( 'Set Display Conditions', 'nexter-extension' ) . '</h3>';
-				$output .= '<p class="temp-head-desc">' . __( 'Select where you want to load the template', 'nexter-extension' ) . '</p>';
+				$output .= '<h3 class="temp-head-title">' . esc_html__( 'Set Display Conditions', 'nexter-extension' ) . '</h3>';
+				$output .= '<p class="temp-head-desc">' . esc_html__( 'Select where you want to load the template', 'nexter-extension' ) . '</p>';
 			$output     .= '</div>';
 			$output     .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		if ( $conType == 'new' ) {
@@ -470,12 +470,12 @@ class Nxt_Builder_Condition_UI {
 
 				$output         .= '<div class="nxt-temp-action">';
 					$output     .= '<a href="' . esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ) . '" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
-						$output .= __( 'Read How it Works', 'nexter-extension' );
+						$output .= esc_html__( 'Read How it Works', 'nexter-extension' );
 					$output     .= '</a>';
 					$output     .= '<div class="nxt-action-btn-wrap">';
 		if ( ! empty( $getPost_Id ) ) {
 			$output     .= '<a class="nxt-action-back">';
-				$output .= __( 'Go Back', 'nexter-extension' );
+				$output .= esc_html__( 'Go Back', 'nexter-extension' );
 			$output     .= '</a>';
 		}
 
@@ -513,7 +513,7 @@ class Nxt_Builder_Condition_UI {
 		$output          = '';
 		$output         .= '<div class="nxt-pages-preview-wrap">';
 			$output     .= '<div class="nxt-pages-preview-inner">';
-				$output .= '<label>' . __( 'Preview Type', 'nexter-extension' ) . '</label>';
+				$output .= '<label>' . esc_html__( 'Preview Type', 'nexter-extension' ) . '</label>';
 		if ( $layoutType == 'archives' ) {
 			$get_arc_prev = ( ! empty( $post_id ) ) ? get_post_meta( $post_id, 'nxt-archive-preview-type', true ) : '';
 			$output      .= self::nxt_generate_select_from_array( Nexter_Builders_Archives_Conditional_Rules::register_post_type_conditions( 'preview' ), 'nxt-archive-preview-type', '', '', $get_arc_prev );
@@ -523,7 +523,7 @@ class Nxt_Builder_Condition_UI {
 		}
 			$output     .= '</div>';
 			$output     .= '<div class="nxt-pages-preview-inner">';
-				$output .= '<label>' . __( 'Preview ID', 'nexter-extension' ) . '</label>';
+				$output .= '<label>' . esc_html__( 'Preview ID', 'nexter-extension' ) . '</label>';
 		if ( $layoutType == 'archives' ) {
 			$arc_pre_opt = self::nxt_get_type_archives_preview_id_new( $post_id );
 			$arc_pre_id  = get_post_meta( $post_id, 'nxt-archive-preview-id', true );
@@ -624,7 +624,7 @@ class Nxt_Builder_Condition_UI {
 						$output .= self::nxt_generate_select_from_array( Nexter_Builders_Archives_Conditional_Rules::register_post_type_conditions(), 'nxt-archive-group', 0, 'nxt-archive-conditional-rule', '' );
 
 						$output     .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-archive-group[0][nxt-archive-conditional-type][]" id="nxt-archive-group_0_nxt-archive-conditional-type">';
-							$output .= '<option value="attachment">' . __( 'All', 'nexter-extension' ) . '</option>';
+							$output .= '<option value="attachment">' . esc_html__( 'All', 'nexter-extension' ) . '</option>';
 						$output     .= '</select>';
 					$output         .= '</div>';
 					$output         .= '<div class="accordion-header hide-remove-btn">';
@@ -689,7 +689,7 @@ class Nxt_Builder_Condition_UI {
 						$output .= self::nxt_generate_select_from_array( Nexter_Builders_Singular_Conditional_Rules::register_post_types_conditions(), 'nxt-singular-group', 0, 'nxt-singular-conditional-rule', '' );
 
 						$output     .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-singular-group[0][nxt-singular-conditional-type][]" id="nxt-singular-group_0_nxt-singular-conditional-type">';
-							$output .= '<option value="attachment">' . __( 'All', 'nexter-extension' ) . '</option>';
+							$output .= '<option value="attachment">' . esc_html__( 'All', 'nexter-extension' ) . '</option>';
 						$output     .= '</select>';
 					$output         .= '</div>';
 					$output         .= '<div class="accordion-header hide-remove-btn">';
@@ -700,7 +700,7 @@ class Nxt_Builder_Condition_UI {
 		}
 			$output     .= '<button type="button" class="nxt-add-accordion" data-type="' . esc_attr( $layoutType ) . '">';
 				$output .= '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="15" fill="none" viewBox="0 0 16 15"><path stroke="#1717cc" stroke-linecap="round" stroke-linejoin="round" d="M8 4.834v5.333M5.333 7.501h5.334m4 0a6.667 6.667 0 1 1-13.334 0 6.667 6.667 0 0 1 13.334 0"/></svg>';
-				$output .= __( 'Add Condition', 'nexter-extension' );
+				$output .= esc_html__( 'Add Condition', 'nexter-extension' );
 			$output     .= '</button>';
 		$output         .= '</div>';
 
@@ -740,7 +740,7 @@ class Nxt_Builder_Condition_UI {
 					$output .= self::nxt_generate_select_from_array( Nexter_Builders_Archives_Conditional_Rules::register_post_type_conditions(), 'nxt-archive-group', $getId, 'nxt-archive-conditional-rule', '' );
 
 					$output .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-archive-group[' . esc_attr( $getId ) . '][nxt-archive-conditional-type][]" id="nxt-archive-group_' . esc_attr( $getId ) . '_nxt-archive-conditional-type">';
-				$output     .= '<option value="attachment">' . __( 'All', 'nexter-extension' ) . '</option>';
+				$output     .= '<option value="attachment">' . esc_html__( 'All', 'nexter-extension' ) . '</option>';
 					$output .= '</select>';
 		} else {
 			$output .= '<select name="nxt-singular-group[' . esc_attr( $getId ) . '][nxt-singular-include-exclude]" id="nxt-singular-group_' . esc_attr( $getId ) . '_nxt-singular-include-exclude">';
@@ -752,7 +752,7 @@ class Nxt_Builder_Condition_UI {
 					$output .= self::nxt_generate_select_from_array( Nexter_Builders_Singular_Conditional_Rules::register_post_types_conditions(), 'nxt-singular-group', $getId, 'nxt-singular-conditional-rule', '' );
 
 					$output .= '<select class="nxt-single-archive-post" multiple="multiple" name="nxt-singular-group[' . esc_attr( $getId ) . '][nxt-singular-conditional-type][]" id="nxt-singular-group_' . esc_attr( $getId ) . '_nxt-singular-conditional-type">';
-				$output     .= '<option value="attachment">' . __( 'All', 'nexter-extension' ) . '</option>';
+				$output     .= '<option value="attachment">' . esc_html__( 'All', 'nexter-extension' ) . '</option>';
 					$output .= '</select>';
 		}
 			$output     .= '</div>';
@@ -806,8 +806,8 @@ class Nxt_Builder_Condition_UI {
 		$output          = '';
 		$output         .= '<div class="nxt-bul-temp">';
 			$output     .= '<div class="nxt-temp-heading">';
-				$output .= '<h3 class="temp-head-title">' . __( 'Set Display Conditions', 'nexter-extension' ) . '</h3>';
-				$output .= '<p class="temp-head-desc">' . __( 'Select where you want to load the template', 'nexter-extension' ) . '</p>';
+				$output .= '<h3 class="temp-head-title">' . esc_html__( 'Set Display Conditions', 'nexter-extension' ) . '</h3>';
+				$output .= '<p class="temp-head-desc">' . esc_html__( 'Select where you want to load the template', 'nexter-extension' ) . '</p>';
 			$output     .= '</div>';
 			$output     .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		if ( $conType == 'new' ) {
@@ -827,9 +827,9 @@ class Nxt_Builder_Condition_UI {
 			endforeach;
 		}
 						$output             .= '<div class="nxt-condition-include">';
-							$output         .= '<label class="nxt-main-label">' . __( 'Disable Header', 'nexter-extension' ) . '</label>';
+							$output         .= '<label class="nxt-main-label">' . esc_html__( 'Disable Header', 'nexter-extension' ) . '</label>';
 							$output         .= '<div class="nxt-trans-header-wrap">';
-								$output     .= '<label>' . __( 'Check this option to disable header.', 'nexter-extension' ) . '</label>';
+								$output     .= '<label>' . esc_html__( 'Check this option to disable header.', 'nexter-extension' ) . '</label>';
 								$output     .= '<div class="nxt-trans-header-inner">';
 									$output .= '<input type="checkbox" class="nxt-trans-header" name="nxt-404-disable-header" id="nxt-404-disable-header" value="on" ' . $headSelected . '>';
 									$output .= '<label for="nxt-404-disable-header"></label>';
@@ -837,9 +837,9 @@ class Nxt_Builder_Condition_UI {
 							$output         .= '</div>';
 						$output             .= '</div>';
 						$output             .= '<div class="nxt-condition-exclude">';
-							$output         .= '<label class="nxt-main-label">' . __( 'Disable Footer', 'nexter-extension' ) . '</label>';
+							$output         .= '<label class="nxt-main-label">' . esc_html__( 'Disable Footer', 'nexter-extension' ) . '</label>';
 							$output         .= '<div class="nxt-trans-header-wrap">';
-								$output     .= '<label>' . __( 'Check this option to disable footer.', 'nexter-extension' ) . '</label>';
+								$output     .= '<label>' . esc_html__( 'Check this option to disable footer.', 'nexter-extension' ) . '</label>';
 								$output     .= '<div class="nxt-trans-header-inner">';
 									$output .= '<input type="checkbox" class="nxt-trans-header" name="nxt-404-disable-footer" id="nxt-404-disable-footer" value="on" ' . $footSelected . '>';
 									$output .= '<label for="nxt-404-disable-footer"></label>';
@@ -851,12 +851,12 @@ class Nxt_Builder_Condition_UI {
 
 				$output         .= '<div class="nxt-temp-action">';
 					$output     .= '<a href="' . esc_url( 'https://nexterwp.com/help/nexter-theme/theme-builder-classic-theme/' ) . '" class="nxt-temp-info" target="_blank" rel="noopener noreferrer">';
-						$output .= __( 'Read How it Works', 'nexter-extension' );
+						$output .= esc_html__( 'Read How it Works', 'nexter-extension' );
 					$output     .= '</a>';
 					$output     .= '<div class="nxt-action-btn-wrap">';
 		if ( ! empty( $getPost_Id ) ) {
 			$output     .= '<a class="nxt-action-back">';
-				$output .= __( 'Go Back', 'nexter-extension' );
+				$output .= esc_html__( 'Go Back', 'nexter-extension' );
 			$output     .= '</a>';
 		}
 		if ( $conType == 'new' ) {
@@ -1089,7 +1089,7 @@ class Nxt_Builder_Condition_UI {
 		$specific    = get_post_meta( $post_id, $fields['specific'], true );
 
 		$output      = '<div class="nxt-set-day-wrap">';
-			$output .= '<label>' . __( 'Select Days', 'nexter-extension' ) . '</label>';
+			$output .= '<label>' . esc_html__( 'Select Days', 'nexter-extension' ) . '</label>';
 			$output .= '<select class="nxt-temp-select nxt-set-day" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'set-day[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'set-day" multiple="multiple">';
 		foreach ( $days_list as $typ => $label ) :
 			$selected = '';
@@ -1102,7 +1102,7 @@ class Nxt_Builder_Condition_UI {
 		$output     .= '</div>';
 
 		$output     .= '<div class="nxt-layout-os-wrap">';
-			$output .= '<label>' . __( 'Select Operating System', 'nexter-extension' ) . '</label>';
+			$output .= '<label>' . esc_html__( 'Select Operating System', 'nexter-extension' ) . '</label>';
 			$output .= '<select class="nxt-temp-select nxt-layout-os" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'os[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'os" multiple="multiple">';
 		foreach ( $os_list as $typ => $label ) :
 			$selected = '';
@@ -1115,7 +1115,7 @@ class Nxt_Builder_Condition_UI {
 		$output     .= '</div>';
 
 		$output     .= '<div class="nxt-layout-browser-wrap">';
-			$output .= '<label>' . __( 'Select Browser', 'nexter-extension' ) . '</label>';
+			$output .= '<label>' . esc_html__( 'Select Browser', 'nexter-extension' ) . '</label>';
 			$output .= '<select class="nxt-temp-select nxt-layout-browser" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'browser[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'browser" multiple="multiple">';
 		foreach ( $browser_list as $typ => $label ) :
 			$selected = '';
@@ -1128,7 +1128,7 @@ class Nxt_Builder_Condition_UI {
 		$output     .= '</div>';
 
 		$output     .= '<div class="nxt-layout-login-status-wrap">';
-			$output .= '<label>' . __( 'Select Login Status', 'nexter-extension' ) . '</label>';
+			$output .= '<label>' . esc_html__( 'Select Login Status', 'nexter-extension' ) . '</label>';
 			$output .= '<select class="nxt-temp-select nxt-layout-login-status" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'login-status[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'login-status" multiple="multiple">';
 		foreach ( $login_list as $typ => $label ) :
 			$selected = '';
@@ -1141,7 +1141,7 @@ class Nxt_Builder_Condition_UI {
 		$output     .= '</div>';
 
 		$output     .= '<div class="nxt-layout-login-user-roles-wrap">';
-			$output .= '<label>' . __( 'Select User Roles', 'nexter-extension' ) . '</label>';
+			$output .= '<label>' . esc_html__( 'Select User Roles', 'nexter-extension' ) . '</label>';
 			$output .= '<select class="nxt-temp-select nxt-layout-user-roles" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'user-roles[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'user-roles" multiple="multiple">';
 		foreach ( $roles as $type => $label ) :
 			$selected = '';
@@ -1154,7 +1154,7 @@ class Nxt_Builder_Condition_UI {
 		$output     .= '</div>';
 
 		$output     .= '<div class="nxt-layout-specific-post-wrap">';
-			$output .= '<label>' . __( 'Specific Pages/Posts', 'nexter-extension' ) . '</label>';
+			$output .= '<label>' . esc_html__( 'Specific Pages/Posts', 'nexter-extension' ) . '</label>';
 			$output .= '<select class="nxt-temp-select nxt-layout-user-roles" name="nxt-hooks-layout-' . esc_attr( $exClass ) . 'specific[]" id="nxt-hooks-layout-' . esc_attr( $exClass ) . 'specific" multiple="multiple">';
 
 			$specific_get = self::nexter_get_posts_query_specific_new( 'nxt-hooks-layout-' . esc_attr( $exClass ) . 'specific', $post_id );

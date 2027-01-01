@@ -171,6 +171,26 @@ class Nexter_Content_SEO_Redirection {
 	}
 
 	/**
+	 * Whether a rule source is a piece of an address (".html", "summer") and not a path or a URL.
+	 *
+	 * Only "contains" and "ends with" compare a piece. Resolving it against the site root would put a
+	 * slash in front, and "/.html" is never the end of "/page.html". Text with a leading slash and full
+	 * URLs, which is how every older rule is stored, are not pieces and keep their meaning.
+	 *
+	 * @param mixed  $from      Rule source.
+	 * @param string $condition Rule condition.
+	 * @return bool
+	 */
+	private static function is_url_fragment( $from, $condition ) {
+		if ( 'contains' !== $condition && 'ends_with' !== $condition ) {
+			return false;
+		}
+		$from = trim( wp_unslash( (string) $from ) );
+		// "?" and "#" have no path of their own, and a scheme is either a full URL or not allowed.
+		return '' !== $from && ! preg_match( '~^(?:[/?#]|[a-z][a-z0-9+.\-]*:)~i', $from );
+	}
+
+	/**
 	 * Validate a regex source pattern for storage.
 	 *
 	 * Patterns are kept WITHOUT delimiters — the same shape Yoast Premium and Rank Math store —
@@ -312,6 +332,9 @@ class Nexter_Content_SEO_Redirection {
 			if ( '' === $from ) {
 				return null;
 			}
+		} elseif ( self::is_url_fragment( $raw_from, $cond ) ) {
+			// Text such as ".html" is kept as typed. Cleaned behind a slash, so no scheme is added.
+			$from = substr( esc_url_raw( '/' . trim( wp_unslash( (string) $raw_from ) ), array( 'http', 'https' ) ), 1 );
 		} else {
 			$from = self::normalize_url_field( $raw_from );
 		}
@@ -345,8 +368,10 @@ class Nexter_Content_SEO_Redirection {
 	 * @return bool
 	 */
 	public static function rule_matches_request( $rule, $request_path, $request_query = '', &$captures = array() ) {
-		$captures     = array();
-		$compare_from = self::rule_compare_from( $rule );
+		$captures      = array();
+		$request_path  = self::canonical_uri_part( $request_path );
+		$request_query = self::canonical_uri_part( $request_query );
+		$compare_from  = self::rule_compare_from( $rule );
 		if ( '' === $compare_from ) {
 			return false;
 		}
@@ -366,7 +391,9 @@ class Nexter_Content_SEO_Redirection {
 		// any query at all. Compare the parsed parameters as a set instead.
 		$qp_mode = isset( $rule['query_params'] ) ? sanitize_key( (string) $rule['query_params'] ) : '';
 		if ( 'match_any_order' === $qp_mode ) {
-			$rule_query = (string) wp_parse_url( (string) $rule['from_url'], PHP_URL_QUERY );
+			$rule_query = self::is_url_fragment( $rule['from_url'], isset( $rule['condition'] ) ? $rule['condition'] : '' )
+				? (string) substr( (string) strstr( (string) strtok( (string) $rule['from_url'], '#' ), '?' ), 1 )
+				: (string) wp_parse_url( (string) $rule['from_url'], PHP_URL_QUERY );
 			$want       = array();
 			$got        = array();
 			wp_parse_str( $rule_query, $want );
@@ -391,7 +418,15 @@ class Nexter_Content_SEO_Redirection {
 				// written with the slash keeps the captures it always had, then without it.
 				// preg_match() returns false on a backtrack-limit blowout; only an explicit 1 counts
 				// as a match, so a runaway pattern degrades to "no redirect".
-				foreach ( array( $compare_path, ltrim( $compare_path, '/' ) ) as $candidate ) {
+				$candidates = array( $compare_path, ltrim( $compare_path, '/' ) );
+				// In a pattern "?" is usually a quantifier (^/old/?$), not a query string. Unless the
+				// pattern asks for a literal "?", a request such as /old/?utm_source=x is also tried
+				// by its path alone.
+				if ( $compare_path !== $request_path && false === strpos( $compare_from, '\\?' ) ) {
+					$candidates[] = $request_path;
+					$candidates[] = ltrim( $request_path, '/' );
+				}
+				foreach ( $candidates as $candidate ) {
 					if ( 1 === preg_match( $pattern, $candidate, $captures ) ) {
 						return true;
 					}
@@ -404,7 +439,13 @@ class Nexter_Content_SEO_Redirection {
 			case 'starts_with':
 				return strpos( $compare_path, $compare_from ) === 0;
 			case 'ends_with':
-				return strlen( $compare_from ) > 0 && substr( $compare_path, -strlen( $compare_from ) ) === $compare_from;
+				if ( substr( $compare_path, -strlen( $compare_from ) ) === $compare_from ) {
+					return true;
+				}
+				// Most addresses end with a slash, which a piece such as "sale" does not mention.
+				return ! $from_has_query
+					&& self::is_url_fragment( $rule['from_url'], $cond )
+					&& substr( rtrim( $compare_path, '/' ), -strlen( $compare_from ) ) === $compare_from;
 			case 'exact_match':
 			default:
 				return $compare_path === $compare_from || trim( $compare_path, '/' ) === trim( $compare_from, '/' );
@@ -412,7 +453,7 @@ class Nexter_Content_SEO_Redirection {
 	}
 
 	/**
-	 * The normalized "from" string a rule compares against: the source path (leading slash) plus
+	 * The normalized "from" string a rule compares against: the source path (leading slash, unless it is a piece of an address) plus
 	 * its query string, unless the rule's query_params mode ignores queries. Shared by the matcher
 	 * and the compiled exact-match index so both derive the same key.
 	 *
@@ -424,22 +465,64 @@ class Nexter_Content_SEO_Redirection {
 		if ( '' === $from ) {
 			return '';
 		}
-		// A regex rule's source is a pattern, not a URL — hand it back untouched.
+		// A regex rule's source is a pattern, not a URL: only encoded non-ASCII letters are decoded.
 		if ( isset( $rule['condition'] ) && 'regex' === $rule['condition'] ) {
-			return $from;
+			return self::canonical_uri_part( $from, true );
 		}
-		$parsed = wp_parse_url( $from );
-		$path   = isset( $parsed['path'] ) ? $parsed['path'] : '/';
-		if ( '/' !== substr( $path, 0, 1 ) ) {
-			$path = '/' . $path;
+		if ( self::is_url_fragment( $from, isset( $rule['condition'] ) ? $rule['condition'] : '' ) ) {
+			// A piece of an address is compared as typed: no leading slash, no site path to remove.
+			$parts = explode( '?', (string) strtok( $from, '#' ), 2 );
+			$path  = self::canonical_uri_part( $parts[0] );
+			$query = isset( $parts[1] ) ? self::canonical_uri_part( $parts[1] ) : '';
+		} else {
+			$parsed = wp_parse_url( $from );
+			$path   = isset( $parsed['path'] ) ? $parsed['path'] : '/';
+			if ( '/' !== substr( $path, 0, 1 ) ) {
+				$path = '/' . $path;
+			}
+			$path  = self::canonical_uri_part( self::strip_home_base( $path ) );
+			$query = isset( $parsed['query'] ) ? self::canonical_uri_part( $parsed['query'] ) : '';
 		}
-		$path  = self::strip_home_base( $path );
-		$query = isset( $parsed['query'] ) ? $parsed['query'] : '';
 		$qp    = isset( $rule['query_params'] ) ? sanitize_key( (string) $rule['query_params'] ) : '';
 		if ( 'ignore_all' === $qp || 'ignore_pass' === $qp || 'match_any_order' === $qp ) {
 			return $path;
 		}
 		return $path . ( $query ? '?' . $query : '' );
+	}
+
+	/**
+	 * Bring a URL path, query or pattern to one spelling, so "/caf%C3%A9/", "/caf%c3%a9/" and the
+	 * readable form all compare equal.
+	 *
+	 * Non-ASCII bytes, unreserved characters and square brackets are decoded. Everything else
+	 * (%2F, %3F, %20, %25, line breaks) stays encoded, in uppercase, so the result is stable.
+	 *
+	 * @param string $part      Path, query string or regex pattern.
+	 * @param bool   $high_only Decode non-ASCII bytes only, for regex patterns.
+	 * @return string
+	 */
+	private static function canonical_uri_part( $part, $high_only = false ) {
+		$part = (string) $part;
+		if ( ! $high_only ) {
+			$part = str_replace( ' ', '%20', $part );
+		}
+		if ( false === strpos( $part, '%' ) ) {
+			return $part;
+		}
+		return (string) preg_replace_callback(
+			'/%([0-9a-f]{2})/i',
+			static function ( $m ) use ( $high_only ) {
+				$code = hexdec( $m[1] );
+				if ( $code >= 128 ) {
+					return chr( $code );
+				}
+				if ( $high_only ) {
+					return $m[0];
+				}
+				return preg_match( '/[A-Za-z0-9\\-._~\\[\\]]/', chr( $code ) ) ? chr( $code ) : strtoupper( $m[0] );
+			},
+			$part
+		);
 	}
 
 	/**
@@ -454,14 +537,16 @@ class Nexter_Content_SEO_Redirection {
 		if ( empty( $compiled['enabled'] ) ) {
 			return;
 		}
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
+		// esc_url_raw(), not sanitize_text_field(): the latter removes percent-encoded characters, so an
+		// address with non-Latin letters could never match its rule.
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		$path = wp_parse_url( $uri, PHP_URL_PATH );
 		if ( ! is_string( $path ) || '' === $path ) {
 			$path = '/';
 		}
-		$path  = self::strip_home_base( $path );
+		$path  = self::canonical_uri_part( self::strip_home_base( $path ) );
 		$query = wp_parse_url( $uri, PHP_URL_QUERY );
-		$query = is_string( $query ) ? $query : '';
+		$query = is_string( $query ) ? self::canonical_uri_part( $query ) : '';
 
 		// Fast path: when every enabled rule is an exact match, resolve via the O(1) path index
 		// instead of an O(N) scan. Precedence is preserved — the index stores the first rule
@@ -495,6 +580,20 @@ class Nexter_Content_SEO_Redirection {
 			// destination is empty or unsafe, so fall through and try the next matching rule.
 			self::apply_rule( $rule, $path, $query, $captures );
 		}
+	}
+
+	/**
+	 * URL-encode parameter names and values, nested arrays included.
+	 *
+	 * @param array<int|string,mixed> $args Decoded parameters.
+	 * @return array<int|string,mixed>
+	 */
+	private static function encode_query_args( $args ) {
+		$encoded = array();
+		foreach ( $args as $key => $value ) {
+			$encoded[ rawurlencode( (string) $key ) ] = is_array( $value ) ? self::encode_query_args( $value ) : rawurlencode( (string) $value );
+		}
+		return $encoded;
 	}
 
 	/**
@@ -538,7 +637,11 @@ class Nexter_Content_SEO_Redirection {
 			if ( ! empty( $incoming ) ) {
 				$existing = array();
 				wp_parse_str( (string) wp_parse_url( $to, PHP_URL_QUERY ), $existing );
-				$to = add_query_arg( array_merge( $incoming, $existing ), $to );
+				// add_query_arg() keeps the target's own parameters and does not encode the new ones.
+				$extra = array_diff_key( $incoming, $existing );
+				if ( ! empty( $extra ) ) {
+					$to = add_query_arg( self::encode_query_args( $extra ), $to );
+				}
 			}
 		}
 		// Defense in depth: never honor an empty destination or a dangerous scheme even if one
@@ -583,7 +686,7 @@ class Nexter_Content_SEO_Redirection {
 	 */
 	private static function get_compiled_rules() {
 		$cached = get_transient( self::COMPILED_CACHE_KEY );
-		if ( is_array( $cached ) && isset( $cached['enabled'], $cached['all_exact'], $cached['exact_index'] ) ) {
+		if ( is_array( $cached ) && isset( $cached['enabled'], $cached['all_exact'], $cached['exact_index'], $cached['v'] ) && 2 === $cached['v'] ) {
 			return $cached;
 		}
 
@@ -615,6 +718,7 @@ class Nexter_Content_SEO_Redirection {
 		}
 
 		$compiled = array(
+			'v'           => 2, // Raise when the index keys change, so an older cached copy is rebuilt.
 			'enabled'     => $enabled,
 			'all_exact'   => $all_exact,
 			'exact_index' => $exact_index,
@@ -659,7 +763,7 @@ class Nexter_Content_SEO_Redirection {
 			return ''; // External target — not part of an on-site redirect chain.
 		}
 		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
-		$path = trim( $path, '/' );
+		$path = trim( self::canonical_uri_part( $path ), '/' );
 		return '' === $path ? '/' : '/' . $path;
 	}
 

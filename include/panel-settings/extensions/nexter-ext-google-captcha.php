@@ -337,6 +337,9 @@ function nxt_is_woocommerce_page() { // phpcs:ignore WordPress.NamingConventions
  * @return array Validation result
  */
 function nxt_recaptch_check( $form = 'general', $debug = false ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
+	// Google accepts a token once. Remember it, so a second check in the same request does not fail.
+	static $passed_token = '';
+
 	$reoption = nxt_get_reoption();
 
 	if ( ! is_array( $reoption ) || empty( $reoption['siteKey'] ) || empty( $reoption['secretKey'] ) ) {
@@ -350,6 +353,13 @@ function nxt_recaptch_check( $form = 'general', $debug = false ) { // phpcs:igno
 	}
 
 	$recaptcha_response = isset( $_POST['g-recaptcha-response'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['g-recaptcha-response'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Runs inside core/WooCommerce form hooks; the CAPTCHA token is the request check.
+
+	if ( '' !== $recaptcha_response && $recaptcha_response === $passed_token ) {
+		return array(
+			'response' => true,
+			'reason'   => '',
+		);
+	}
 
 	if ( empty( $recaptcha_response ) ) {
 		$result = array(
@@ -368,6 +378,7 @@ function nxt_recaptch_check( $form = 'general', $debug = false ) { // phpcs:igno
 				'reason'   => $debug ? __( 'Response is empty', 'nexter-extension' ) : 'VERIFICATION_FAILED',
 			);
 		} elseif ( ! empty( $response['success'] ) && true === $response['success'] ) {
+			$passed_token = $recaptcha_response;
 			$result = array(
 				'response' => true,
 				'reason'   => '',
@@ -561,7 +572,7 @@ function nxt_register_check( $errors ) { // phpcs:ignore WordPress.NamingConvent
  * @param WP_Error $errors Signup errors.
  */
 function nxt_signup_display( $errors ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
-	$error_message = $errors->get_error_message( 'nxtcptch_error' );
+	$error_message = is_wp_error( $errors ) ? $errors->get_error_message( 'nxtcptch_error' ) : '';
 	if ( $error_message ) {
 		printf( '<p class="error nxtcptch_error">%s</p>', wp_kses_post( $error_message ) );
 	}
@@ -582,7 +593,7 @@ function nxt_signup_check( $result ) { // phpcs:ignore WordPress.NamingConventio
 
 	$nxtcptch_check = nxt_recaptch_check( 'registration_form' );
 	if ( empty( $nxtcptch_check['response'] ) && isset( $nxtcptch_check['errors'] ) ) {
-		$result['errors']->add( 'nxtcptch_error', $nxtcptch_check['errors'] );
+		$result['errors']->add( 'nxtcptch_error', $nxtcptch_check['errors']->get_error_message( 'nxtcptch_error' ) );
 	}
 	return $result;
 }
@@ -594,9 +605,9 @@ function nxt_signup_check( $result ) { // phpcs:ignore WordPress.NamingConventio
  * @return WP_Error|bool
  */
 function nxt_lostpassword_check( $allow ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
-	// If recaptcha was already validated, it won't be checked again.
-	static $recaptcha_validated = false;
-	if ( $recaptcha_validated ) {
+	// There is no captcha to solve when an administrator sends the reset link, or when WordPress
+	// makes the "set your password" link for a new user.
+	if ( current_user_can( 'edit_users' ) || current_user_can( 'create_users' ) || doing_action( 'register_new_user' ) || doing_action( 'woocommerce_created_customer' ) || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 		return $allow;
 	}
 

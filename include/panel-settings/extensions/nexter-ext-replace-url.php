@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/nexter-ext-replace-url-tables.php';
+
 if ( ! function_exists( 'nexter_ext_sanitize_replace_term' ) ) {
 	/**
 	 * Sanitize a search or replacement term.
@@ -83,7 +85,7 @@ if ( ! function_exists( 'nxt_replace_url' ) ) {
 				},
 				$selTables
 			) : array();
-			$selTables = array_filter( $selTables ); // Remove empty values.
+			$selTables = nexter_ext_replace_allowed_tables( array_filter( $selTables ) ); // Remove empty values and tables of other sites.
 
 			$from = trim( $from );
 			$to   = trim( $to );
@@ -182,7 +184,7 @@ if ( ! function_exists( 'nxt_replace_confirm_url' ) ) {
 				},
 				$selTables
 			) : array();
-			$selTables = array_filter( $selTables ); // Remove empty values.
+			$selTables = nexter_ext_replace_allowed_tables( array_filter( $selTables ) ); // Remove empty values and tables of other sites.
 
 			if ( ! empty( $selTables ) ) {
 				$replaceValue  = true;
@@ -504,6 +506,8 @@ if ( ! function_exists( 'nxt_search_replace' ) ) {
 	function nxt_search_replace( $selTables, $from, $to, $case, $guidV, $limitV, $replaceValue ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound,Universal.NamingConventions.NoReservedKeywordParameterNames.caseFound -- Existing public name; renaming would break integrations. Existing parameter name; renaming breaks named-argument callers.
 		global $wpdb;
 		$changes = 0;
+
+		$selTables = nexter_ext_replace_allowed_tables( $selTables );
 
 		if ( ! empty( $selTables ) ) {
 			foreach ( $selTables as $table ) {

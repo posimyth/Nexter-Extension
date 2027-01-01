@@ -1553,7 +1553,65 @@ class Nxt_Content_Types_Admin_Logic {
 			'delete_terms',
 			'assign_terms',
 			'upload_files',
+			'edit_pages',
+			'edit_others_pages',
+			'edit_published_pages',
+			'edit_private_pages',
+			'publish_pages',
+			'read_private_pages',
+			'delete_pages',
+			'delete_private_pages',
+			'delete_published_pages',
+			'delete_others_pages',
+			'edit_page',
+			'read_page',
+			'delete_page',
+			'edit_comment',
+			'moderate_comments',
+			'manage_links',
+			'edit_dashboard',
+			'edit_theme_options',
+			'customize',
+			'update_themes',
+			'delete_themes',
+			'delete_site',
+			'import',
+			'export',
+			'level_0',
+			'level_1',
+			'level_2',
+			'level_3',
+			'level_4',
+			'level_5',
+			'level_6',
+			'level_7',
+			'level_8',
+			'level_9',
+			'level_10',
 		);
+		$core_caps = array_merge( $core_caps, self::non_grantable_capabilities() );
+
+		// Caps used by the post types and taxonomies of other plugins, for example WooCommerce products.
+		$own_post_type = isset( $meta['post_type_key'] ) ? sanitize_key( (string) $meta['post_type_key'] ) : '';
+		$own_taxonomy  = isset( $meta['taxonomy_key'] ) ? sanitize_key( (string) $meta['taxonomy_key'] ) : '';
+		$objects       = array_merge(
+			array_values( array_diff_key( get_post_types( array(), 'objects' ), array( $own_post_type => true ) ) ),
+			array_values( array_diff_key( get_taxonomies( array(), 'objects' ), array( $own_taxonomy => true ) ) )
+		);
+		foreach ( $objects as $object ) {
+			foreach ( (array) $object->cap as $object_cap ) {
+				if ( is_string( $object_cap ) ) {
+					$core_caps[] = $object_cap;
+				}
+			}
+		}
+
+		// Caps that another role has too: this plugin only grants to the administrator, so they came from elsewhere.
+		foreach ( wp_roles()->roles as $role_name => $role_data ) {
+			if ( 'administrator' !== $role_name && ! empty( $role_data['capabilities'] ) && is_array( $role_data['capabilities'] ) ) {
+				$core_caps = array_merge( $core_caps, array_map( 'strval', array_keys( $role_data['capabilities'] ) ) );
+			}
+		}
 
 		// Caps still referenced by any OTHER definition, in ANY status.
 		$still_used = array();
@@ -1564,7 +1622,7 @@ class Nxt_Content_Types_Admin_Logic {
 			$m = ( isset( $row['meta'] ) && is_array( $row['meta'] ) ) ? $row['meta'] : array();
 			if ( ! empty( $m['capabilities'] ) && is_array( $m['capabilities'] ) ) {
 				foreach ( $m['capabilities'] as $c ) {
-					$still_used[ (string) $c ] = true;
+					$still_used[ sanitize_key( (string) $c ) ] = true;
 				}
 			}
 		}

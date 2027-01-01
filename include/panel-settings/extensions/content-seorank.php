@@ -916,7 +916,7 @@ class Nexter_Content_SeoRank {
 					// output path re-encodes it with the escaping a <script> tag needs. Escaping here
 					// only makes the stored value opaque — \uXXXX sequences are missed by a migration
 					// search-replace and by meta_value LIKE queries.
-					update_term_meta( $term_id, self::META_SCHEMA_ROWS, wp_json_encode( $clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+					update_term_meta( $term_id, self::META_SCHEMA_ROWS, wp_slash( wp_json_encode( $clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) );
 				}
 			}
 		}
@@ -1203,7 +1203,7 @@ class Nexter_Content_SeoRank {
 					// output path re-encodes it with the escaping a <script> tag needs. Escaping here
 					// only makes the stored value opaque — \uXXXX sequences are missed by a migration
 					// search-replace and by meta_value LIKE queries.
-					update_post_meta( $post_id, self::META_SCHEMA_ROWS, wp_json_encode( $clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+					update_post_meta( $post_id, self::META_SCHEMA_ROWS, wp_slash( wp_json_encode( $clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) );
 				}
 			}
 		}

@@ -108,6 +108,28 @@ class Nxt_Panel_Ajax_Router {
 	}
 
 	/**
+	 * Clean text holding post markup without losing plain "<" and "&" characters.
+	 *
+	 * wp_kses_post() deletes the text after a "<" that does not open a tag ("A < B <b>C</b>") and
+	 * turns "&" into "&amp;". A lone "<" is written as "&lt;" first, and a lone "&" is put back after.
+	 *
+	 * @param string $value Raw text.
+	 * @return string
+	 */
+	private static function kses_settings_text( $value ) {
+		$tag  = '(?:!--.*?-->|[a-z/!?](?:[^<>"\']++|"[^"]*+"|\'[^\']*+\')*+>|[a-z/!?][^<>]*+>)';
+		$safe = preg_replace( '#<(?!' . $tag . ')#is', '&lt;', $value );
+		$safe = wp_kses_post( is_string( $safe ) ? $safe : $value );
+
+		// Only an "&" that cannot start a character reference is put back.
+		if ( false === stripos( $value, '&amp;' ) ) {
+			$plain = preg_replace( '/&amp;(?![a-z0-9#])/i', '&', $safe );
+			$safe  = is_string( $plain ) ? $plain : $safe;
+		}
+		return $safe;
+	}
+
+	/**
 	 * Sanitize one settings string with the function that fits its content.
 	 *
 	 * @param string $value Raw string.
@@ -121,7 +143,7 @@ class Nxt_Panel_Ajax_Router {
 
 		// Messages and descriptions may hold the markup allowed in posts.
 		if ( preg_match( '#<[a-z/!?]#i', $value ) ) {
-			return wp_kses_post( $value );
+			return self::kses_settings_text( $value );
 		}
 
 		// Plain text. sanitize_text_field() is not used here: it removes percent-encoded characters and
@@ -689,6 +711,11 @@ class Nxt_Panel_Ajax_Router {
 			$option_page = 'nexter_site_performance';
 		} else {
 			$option_page = 'nexter_extra_ext_options';
+		}
+
+		// This switch changes wp-config.php, which every site of a network shares.
+		if ( 'wp-debug-mode' === $data && is_multisite() && ! is_super_admin() ) {
+			wp_send_json_error( array( 'content' => __( 'Only a network administrator can change this setting.', 'nexter-extension' ) ) );
 		}
 
 		$is_active = ( $switch === 'active' );
