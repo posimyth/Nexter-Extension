@@ -29,14 +29,14 @@ class Nexter_Ext_Local_Google_Font {
 		if ( ( ( isset( $get_Option['nexter_google_fonts'] ) && empty( $get_Option['nexter_google_fonts']['disable_gfont'] ) ) || ( isset( $google_fonts['disable_gfont'] ) && empty( $google_fonts['disable_gfont'] ) ) ) && ! is_admin() ) {
 			/* Self Host Google Font */
 			if ( ! empty( $get_Option['nexter_google_fonts']['self_host_gfont'] ) || ! empty( $google_fonts['self_host_gfont'] ) ) {
-				// Hook into the template redirect to start buffering for local Google Fonts.
-				add_action( 'template_redirect', array( $this, 'nxt_start_buffering_for_local_fonts' ) );
+				// Hook into the template redirect to serve Google Fonts from this site.
+				add_action( 'template_redirect', array( $this, 'nxt_setup_local_fonts' ) );
 			}
 
 			/* Self Host Google Font */
 			if ( ! empty( $get_Option['nexter_google_fonts']['display_swap'] ) || ! empty( $google_fonts['display_swap'] ) ) {
-				// Hook into the template redirect to start buffering for display swap.
-				add_action( 'template_redirect', array( $this, 'nxt_start_buffering_for_display_swap' ) );
+				// Hook into the template redirect to add display=swap to Google Fonts.
+				add_action( 'template_redirect', array( $this, 'nxt_setup_display_swap' ) );
 			}
 		}
 
@@ -126,6 +126,7 @@ class Nexter_Ext_Local_Google_Font {
 		add_filter( 'fl_theme_system_fonts', array( $this, 'nexter_local_google_font_beaver_builder' ) );
 		add_filter( 'fl_builder_font_families_system', array( $this, 'nexter_local_google_font_beaver_builder' ) );
 
+		// Hook of our companion plugin Nexter Blocks (prefix `tpgb_`); this plugin only listens to it.
 		add_filter(
 			'tpgb_google_font_load',
 			function ( $gfont ) {
@@ -161,32 +162,27 @@ class Nexter_Ext_Local_Google_Font {
 	}
 
 	/**
-	 * Start output buffering for local Google Fonts
+	 * Rewrite Google Fonts links on the page to local copies
 	 */
-	public function nxt_start_buffering_for_local_fonts() {
+	public function nxt_setup_local_fonts() {
 		// Exclude certain requests like feed, preview, and admin pages.
 		if ( is_feed() || is_preview() || is_customize_preview() || is_embed() ) {
 			return;
 		}
 
-		// Start buffering and process the output for local fonts.
-		ob_start( array( $this, 'nxt_process_local_google_fonts' ) );
-
-		// Close this buffer explicitly at shutdown so the start is always paired with an end (the callback then runs on flush).
-		$nxt_ob_level = ob_get_level();
-		add_action(
-			'shutdown',
-			function () use ( $nxt_ob_level ) {
-				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
-					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
-				}
-			},
-			0
+		// After display swap (10), so the saved copy is of the final link.
+		Nxt_Page_Filter::add(
+			array( $this, 'nxt_process_local_google_fonts' ),
+			20,
+			function () {
+				add_filter( 'style_loader_tag', array( $this, 'nxt_process_local_google_fonts' ), 999 );
+				Nxt_Page_Filter::add_content_filters( array( $this, 'nxt_process_local_google_fonts' ), 999 );
+			}
 		);
 	}
 
 	/**
-	 * Process the buffered output for local Google Fonts
+	 * Process page HTML for local Google Fonts
 	 *
 	 * @param string $html The HTML output of the page.
 	 * @return string Processed HTML
@@ -205,11 +201,19 @@ class Nexter_Ext_Local_Google_Font {
 	private function nxt_local_google_fonts( $html ) {
 		global $wp_filesystem;
 
+		// Nothing to do without a Google Fonts link.
+		if ( ! is_string( $html ) || false === stripos( $html, 'fonts.googleapis.com/css' ) ) {
+			return $html;
+		}
+
 		// Initialize WP_Filesystem.
 		if ( ! function_exists( 'WP_Filesystem' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
-		WP_Filesystem();
+		// Without direct file access nothing can be saved: keep the original links.
+		if ( ! WP_Filesystem() ) {
+			return $html;
+		}
 
 		// Create the local fonts directory first: realpath() returns false for a path that does not exist yet.
 		$directory = Nxt_Ext_Storage::dir( 'localfonts' ) . '/';
@@ -377,18 +381,14 @@ class Nexter_Ext_Local_Google_Font {
 	 * Disable Google Fonts by removing their links from the HTML output
 	 */
 	public function nxt_disable_google_fonts() {
-		ob_start( array( $this, 'nxt_remove_google_fonts' ) );
-
-		// Close this buffer explicitly at shutdown so the start is always paired with an end (the callback then runs on flush).
-		$nxt_ob_level = ob_get_level();
-		add_action(
-			'shutdown',
-			function () use ( $nxt_ob_level ) {
-				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
-					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
-				}
-			},
-			0
+		Nxt_Page_Filter::add(
+			array( $this, 'nxt_remove_google_fonts' ),
+			10,
+			function () {
+				add_filter( 'style_loader_tag', array( $this, 'nxt_remove_google_fonts' ), 999 );
+				add_filter( 'wp_resource_hints', array( $this, 'nxt_remove_google_font_hints' ), 999 );
+				Nxt_Page_Filter::add_content_filters( array( $this, 'nxt_remove_google_fonts' ) );
+			}
 		);
 	}
 
@@ -400,8 +400,27 @@ class Nexter_Ext_Local_Google_Font {
 	 */
 	public function nxt_remove_google_fonts( $html ) {
 		// Use a regular expression to remove Google Fonts links.
-		$html = preg_replace( '/<link[^<>]*\/\/fonts\.(googleapis|google|gstatic)\.com[^<>]*>/i', '', $html );
-		return $html;
+		$cleaned = preg_replace( '/<link[^<>]*\/\/fonts\.(googleapis|google|gstatic)\.com[^<>]*>/i', '', $html );
+		return null === $cleaned ? $html : $cleaned;
+	}
+
+	/**
+	 * Remove Google Fonts hosts from the preconnect and dns-prefetch hints WordPress prints
+	 *
+	 * @param array $urls URLs, or arrays of link attributes with an href.
+	 * @return array
+	 */
+	public function nxt_remove_google_font_hints( $urls ) {
+		if ( ! is_array( $urls ) ) {
+			return $urls;
+		}
+		foreach ( $urls as $key => $url ) {
+			$href = is_array( $url ) ? ( isset( $url['href'] ) ? $url['href'] : '' ) : $url;
+			if ( is_string( $href ) && preg_match( '#^(?:(?:https?:)?//)?fonts\.(?:googleapis|google|gstatic)\.com#i', $href ) ) {
+				unset( $urls[ $key ] );
+			}
+		}
+		return $urls;
 	}
 
 	/**
@@ -459,27 +478,22 @@ class Nexter_Ext_Local_Google_Font {
 	}
 
 	/**
-	 * Start output buffering for Google Fonts display swap
+	 * Add display=swap to the Google Fonts links on the page
 	 */
-	public function nxt_start_buffering_for_display_swap() {
-		// Start buffering and process the output for Google Fonts display swap.
-		ob_start( array( $this, 'nxt_process_display_swap' ) );
-
-		// Close this buffer explicitly at shutdown so the start is always paired with an end (the callback then runs on flush).
-		$nxt_ob_level = ob_get_level();
-		add_action(
-			'shutdown',
-			function () use ( $nxt_ob_level ) {
-				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
-					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
-				}
-			},
-			0
+	public function nxt_setup_display_swap() {
+		// Before self-hosting, which looks at the final link.
+		Nxt_Page_Filter::add(
+			array( $this, 'nxt_process_display_swap' ),
+			10,
+			function () {
+				add_filter( 'style_loader_tag', array( $this, 'nxt_process_display_swap' ), 998 );
+				Nxt_Page_Filter::add_content_filters( array( $this, 'nxt_process_display_swap' ), 998 );
+			}
 		);
 	}
 
 	/**
-	 * Process the buffered output for Google Fonts display swap
+	 * Process page HTML for Google Fonts display swap
 	 *
 	 * @param string $html The HTML output of the page.
 	 * @return string Processed HTML with display=swap for Google Fonts

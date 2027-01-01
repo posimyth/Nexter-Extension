@@ -231,7 +231,7 @@ const ThemeBuilder = () => {
             <div className="nxt-temp-top">
                 <div className="nxt-temp-logo">
                     <a href={nexter_theme_builder_config.dashboard_url} className="nxt-temp-ttl">
-                        {((nexter_theme_builder_config.is_pro && nxtext_ajax_object?.dashData?.whiteLabel?.theme_logo)
+                        {(nxtext_ajax_object?.dashData?.whiteLabel?.theme_logo
                                 ? <img src={nxtext_ajax_object?.dashData?.whiteLabel?.theme_logo} alt={__('Theme Builder', 'nexter-extension')} />
                                 : (<>
                                 <svg className="nxt-normal-theme-logo" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28"><rect width="28" height="28" fill="#1717cc" rx="5.833" /><path fill="#fff" d="M12.834 5.32h2.917v11.958a.875.875 0 0 1-.875.875h-2.042zM12.834 19.903h2.042c.483 0 .875.391.875.875v2.041h-2.917z" /></svg>

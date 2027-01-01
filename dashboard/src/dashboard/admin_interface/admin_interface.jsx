@@ -2,18 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { __ } from '@wordpress/i18n';
 import { nxtdash_save_data, extraOptionsSave } from '../../apicall';
-import Components from '../components/components';
-const { Nexter_RadioAdvanced, Nexter_Text, Nexter_Color, Nexter_Background, Nexter_Dimension, Nexter_Range, Nexter_Border, Nexter_Typography, Nexter_BoxShadow, Nexter_Media } = Components;
-import Nexter_Icons from '../components/icons';
 import ProNotice from '../pro-model/pro-notice';
 import ExtensionInstallPopup from '../extension_install_pop/ext_install_pop';
 import { Slider, Toggle } from '../../components/nx-controls';
-import { NxSegmented } from '../../components/nx-form';
 import { NxPanelGroup, NxPanelRow, NxPanelFooter } from '../../components/nx-panel';
 import Modal from '../../components/nx-modal-panel';
 import NxPage, { NxFeatureGrid } from '../../components/nx-page';
 import NxFeatureCard from '../../components/nx-feature-card';
 import { iconFor } from '../../components/nx-icons';
+import ProPanel, { appendProPanel, isProPanel } from '../../components/pro-panel';
 
 let extensionInstall = (nxtext_ajax_object?.dashData?.extensioninstall) ? true : false;
 
@@ -173,62 +170,6 @@ const ADMIN_GROUP_NOTICES = ['disable_theme_up_noti', 'disable_plugin_up_noti', 
 const ADMIN_GROUP_WIDGETS = ['remove_admin_panel', 'disable_dashboard_activity', 'disable_dashboard_right_now', 'disable_dashboard_quick_press', 'disable_dashboard_site_health', 'disable_wc_admin_setup', 'disable_dashboard_primary'];
 const pickItems = (items, ids) => ids.map((id) => items.find((item) => item.id === id)).filter(Boolean);
 
-/* Normal / Hover (or Focus) for one element: a segmented switch in a row of
-   its own, and that state's controls beneath it - in place of a second
-   row of tabs inside a tab. */
-const StatePanes = ({ states, ariaLabel }) => {
-    const [state, setState] = useState(states[0].value);
-    const current = states.find((s) => s.value === state) || states[0];
-    return (
-        <>
-            <NxPanelRow
-                label={__('State', 'nexter-extension')}
-                control={
-                    <NxSegmented
-                        ariaLabel={ariaLabel}
-                        options={states.map(({ value, label }) => ({ value, label }))}
-                        value={state}
-                        onChange={setState}
-                    />
-                }
-            />
-            {current.content}
-        </>
-    );
-};
-
-var user_profile_setting = [
-    {
-        name: __('Admin Color Scheme', 'nexter-extension'),
-        id: 'user-admin-color-wrap',
-    },
-    {
-        name: __('Toolbar', 'nexter-extension'),
-        id: 'user-admin-bar-front-wrap',
-    },
-    {
-        name: __('Biographical Info', 'nexter-extension'),
-        id: 'user-description-wrap',
-    },
-    {
-        name: __('Role', 'nexter-extension'),
-        id: 'user-role-wrap',
-    },
-    {
-        name: __('Email', 'nexter-extension'),
-        id: 'user-email-wrap',
-    },
-    {
-        name: __('New Password', 'nexter-extension'),
-        id: 'user-pass1-wrap',
-    },
-    {
-        name: __('Reset Password', 'nexter-extension'),
-        id: 'user-generate-reset-link-wrap',
-    },
-]
-
-/* Admin bar node titles can carry markup (icons, counters); show the text. */
 const ADMIN_BAR_STRUCTURAL = ['top-secondary', 'menu-toggle', 'root-default'];
 const nodeTitle = (node) => {
     const text = String(node.title || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -409,107 +350,6 @@ const Settings = (props) => {
         }
     }, [urlField, enabledSettings[urlField]?.switch]);
 
-    const [device, setDevice] = useState(props.deviceType || 'md');
-
-    const defaultBG = {
-        openBg: 1,
-        bgType: 'color',
-        videoSource: 'local',
-        bgDefaultColor: '',
-        bgGradient: '',
-    }
-    const defaultDimension = {
-        md: {top: '', bottom: '', left: '', right: ''},
-        sm: {top: '', bottom: '', left: '', right: ''},
-        xs: {top: '', bottom: '', left: '', right: ''},
-        unit: 'px'
-    }
-    const defaultRange = {
-        md: '',
-        sm: '',
-        xs: '',
-        unit: 'px'
-    }
-    const defaultBorder = {
-        openBorder: 0,
-        type: '',
-        color: '',
-        width: {
-            md: {top: '', bottom: '', left: '', right: ''},
-            sm: {top: '', bottom: '', left: '', right: ''},
-            xs: {top: '', bottom: '', left: '', right: ''},unit: 'px'
-        },
-    }
-    const defaultTypo = {
-        openTypography: 1,
-        size: '',
-        height: '',
-        spacing: '',
-        fontFamily: {},
-    }
-    const defaultBS = {
-        openShadow: false,
-        inset:'',
-        horizontal: 2,
-        vertical: 2,
-        blur: 3,
-        spread: 0,
-        color:'rgba(0, 0, 0, .2)'
-    }
-    const defaultMedia = {}
-
-    const [settings, setSettings] = useState({
-
-        /* Single Value and Color */
-        layoutType: enabledSettings['wp-login-white-label']?.values?.layoutType || 'left',
-        fLogoLink: enabledSettings['wp-login-white-label']?.values?.fLogoLink || '',
-        formTColor: enabledSettings['wp-login-white-label']?.values?.formTColor || '',
-        formTHColor: enabledSettings['wp-login-white-label']?.values?.formTHColor || '',
-        formBtnColor: enabledSettings['wp-login-white-label']?.values?.formBtnColor || '',
-        formBtnHColor: enabledSettings['wp-login-white-label']?.values?.formBtnHColor || '',
-        formFColor: enabledSettings['wp-login-white-label']?.values?.formFColor || '',
-        formFHColor: enabledSettings['wp-login-white-label']?.values?.formFHColor || '',
-        formLColor: enabledSettings['wp-login-white-label']?.values?.formLColor || '',
-
-        /* Background */
-        bodyBG: enabledSettings['wp-login-white-label']?.values?.bodyBG || defaultBG,
-        formBoxBG: enabledSettings['wp-login-white-label']?.values?.formBoxBG || defaultBG,
-        formBtnBG: enabledSettings['wp-login-white-label']?.values?.formBtnBG || defaultBG,
-        formBtnHBG: enabledSettings['wp-login-white-label']?.values?.formBtnHBG || defaultBG,
-
-        /* Dimension */
-        formBoxPadding: enabledSettings['wp-login-white-label']?.values?.formBoxPadding || defaultDimension,
-        formBRadius: enabledSettings['wp-login-white-label']?.values?.formBRadius || defaultDimension,
-        formTBRadius: enabledSettings['wp-login-white-label']?.values?.formTBRadius || defaultDimension,
-        formTFBRadius: enabledSettings['wp-login-white-label']?.values?.formTFBRadius || defaultDimension,
-        formBtnBRadius: enabledSettings['wp-login-white-label']?.values?.formBtnBRadius || defaultDimension,
-        formBtnHBRadius: enabledSettings['wp-login-white-label']?.values?.formBtnHBRadius || defaultDimension,
-
-        /* Range */
-        fLogoWidth: enabledSettings['wp-login-white-label']?.values?.fLogoWidth || defaultRange,
-
-        /* Border */
-        formBorder: enabledSettings['wp-login-white-label']?.values?.formBorder || defaultBorder,
-        formTBorder: enabledSettings['wp-login-white-label']?.values?.formTBorder || defaultBorder,
-        formTFBorder: enabledSettings['wp-login-white-label']?.values?.formTFBorder || defaultBorder,
-        formBtnBorder: enabledSettings['wp-login-white-label']?.values?.formBtnBorder || defaultBorder,
-        formBtnHBorder: enabledSettings['wp-login-white-label']?.values?.formBtnHBorder || defaultBorder,
-
-        /* Typography */
-        formTTypo: enabledSettings['wp-login-white-label']?.values?.formTTypo || defaultTypo,
-        formBtnTypo: enabledSettings['wp-login-white-label']?.values?.formBtnTypo || defaultTypo,
-        formFTypo: enabledSettings['wp-login-white-label']?.values?.formFTypo || defaultTypo,
-        formLTypo: enabledSettings['wp-login-white-label']?.values?.formLTypo || defaultTypo,
-
-        /* Box Shadow */
-        formBshadow: enabledSettings['wp-login-white-label']?.values?.formBshadow || defaultBS,
-        formBtnBshadow: enabledSettings['wp-login-white-label']?.values?.formBtnBshadow || defaultBS,
-        formBtnHBshadow: enabledSettings['wp-login-white-label']?.values?.formBtnHBshadow || defaultBS,
-
-        /* Media/Image */
-        formLogo: enabledSettings['wp-login-white-label']?.values?.formLogo || defaultMedia
-    })
-
     const handleCheckboxChange = (e, key, opt) => {
         const updateSwitch = { ...enabledSettings }
         // Ensure the key exists with proper structure
@@ -526,22 +366,9 @@ const Settings = (props) => {
         }
     };
 
-    const handleChangeSettings = (dname, newVal) => {
-        const newSettings = {
-            ...settings,
-            [dname]: newVal,
-        };
-
-        setSettings(newSettings);
-
-        setEnabledSettings(prevEnabledSettings => ({
-            ...prevEnabledSettings,
-            'wp-login-white-label': {
-                ...prevEnabledSettings['wp-login-white-label'],
-                values: newSettings,
-            },
-        }));
-    }
+    const handleProPanelChange = (key, values) => {
+        setEnabledSettings((prev) => ({ ...prev, [key]: { ...prev[key], values } }));
+    };
 
     const getAdminBarOptions = () => {
         const legacyOptions = [
@@ -669,12 +496,11 @@ const Settings = (props) => {
                 formData.append('adminbarClean', JSON.stringify(enabledSettings[getID]?.values || [])); 
             }else if(getID == 'wider-admin-menu'){
                 formData.append('adminMenuWidth', JSON.stringify(enabledSettings[getID]?.values || '')); 
-            }else if(getID == 'wp-login-white-label'){
-                formData.append('wpLoginWL', JSON.stringify(enabledSettings[getID]?.values || {}));
-            }else if(getID == 'clean-user-profile' && nxtext_ajax_object.pro){
-                formData.append('cleanUserProfile', JSON.stringify(enabledSettings[getID]?.values || []));
             }else if(getID == 'elementor-adfree'){
                 formData.append('elementorAdFree', JSON.stringify(enabledSettings[getID].values));
+            }else if(isProPanel(getID) && !appendProPanel(formData, getID, enabledSettings[getID]?.values)){
+                handleClosePopup();
+                return;
             }
             
             formData.append('nexter_nonce', nxtext_ajax_object.ajax_nonce);
@@ -711,82 +537,6 @@ const Settings = (props) => {
             }
         />
     ));
-
-    /* The login-page style controls, each bound to one key of `settings`. */
-    const renderColor = (name) => (
-        <Nexter_Color
-            name={name}
-            label={__('Text Color', 'nexter-extension')}
-            disableGlobal={true}
-            value={settings[name] || ''}
-            onChange={(value) => handleChangeSettings(name, value)}
-            separator={''}
-            diff={''}
-        />
-    );
-    const renderBackground = (name) => (
-        <Nexter_Background
-            name={name}
-            label={__('Background', 'nexter-extension')}
-            sources={['color', 'gradient', 'image']}
-            value={settings[name] || defaultBG}
-            onChange={(value) => handleChangeSettings(name, value)}
-            diff={defaultBG}
-        />
-    );
-    const renderBorder = (name) => (
-        <Nexter_Border
-            label={__('Border', 'nexter-extension')}
-            name={name}
-            value={settings[name] || defaultBorder}
-            onChange={(value) => handleChangeSettings(name, value)}
-            responsive={true}
-            device={device}
-            onDeviceChange={(value) => setDevice(value)}
-            separator={'default'}
-            disableWidthColor={false}
-            diff={defaultBorder}
-        />
-    );
-    const renderDimension = (name, label) => (
-        <Nexter_Dimension
-            label={label}
-            name={name}
-            value={settings[name] || defaultDimension}
-            openPadding={true}
-            onChange={(value) => handleChangeSettings(name, value)}
-            min={0}
-            max={100}
-            unit={['px', '%']}
-            responsive={true}
-            device={device}
-            onDeviceChange={(value) => setDevice(value)}
-            diff={defaultDimension}
-        />
-    );
-    const renderShadow = (name) => (
-        <Nexter_BoxShadow
-            label={__('Box Shadow', 'nexter-extension')}
-            name={name}
-            value={settings[name] || defaultBS}
-            onChange={(value) => handleChangeSettings(name, value)}
-            separator={'default'}
-            diff={defaultBS}
-            istextShadow={false}
-        />
-    );
-    const renderTypography = (name) => (
-        <Nexter_Typography
-            label={__('Typography', 'nexter-extension')}
-            name={name}
-            value={settings[name] || defaultTypo}
-            onChange={(value) => handleChangeSettings(name, value)}
-            device={device}
-            onDeviceChange={(value) => setDevice(value)}
-            separator={'default'}
-            diff={defaultTypo}
-        />
-    );
 
     return (
         <NxPage title={__('Admin Interface', 'nexter-extension')}>
@@ -899,144 +649,8 @@ const Settings = (props) => {
                                     </NxPanelGroup>
                                 )}
 
-                                {field === 'wp-login-white-label' && (
-                                    <div className="nx-pgroup-stack">
-                                        <NxPanelGroup collapsible defaultOpen title={__('Page', 'nexter-extension')} description={__('Form position and background', 'nexter-extension')}>
-                                            <Nexter_RadioAdvanced
-                                                name="layoutType"
-                                                label={__('Layout', 'nexter-extension')}
-                                                value={settings.layoutType || 'left'}
-                                                responsive={false}
-                                                onChange={(value)=>{handleChangeSettings('layoutType', value)}}
-                                                options={ [
-                                                    { label: __('Left', 'nexter-extension'), value: 'left', title: __('Left', 'nexter-extension'), svg: Nexter_Icons.wpleftalign },
-                                                    { label: __('Center', 'nexter-extension'), value: 'center', title: __('Center', 'nexter-extension'), svg: Nexter_Icons.wpcenteralign },
-                                                    { label: __('Right', 'nexter-extension'), value: 'right', title: __('Right', 'nexter-extension'), svg: Nexter_Icons.wprightalign }
-                                                ]  }
-                                                inlineblock={false}
-                                                diff={'left'}
-                                            />
-                                            <Nexter_Background
-                                                name="bodyBG"
-                                                label={ __('Background', 'nexter-extension') }
-                                                sources={ ['color','gradient','image'] }
-                                                value={ settings['bodyBG'] || defaultBG}
-                                                onChange={(value)=>{handleChangeSettings('bodyBG', value)}}
-                                                diff={defaultBG}
-                                            />
-                                        </NxPanelGroup>
-
-                                        <NxPanelGroup collapsible title={__('Logo', 'nexter-extension')} description={__('Image, width and link', 'nexter-extension')}>
-                                            <Nexter_Media
-                                                label={__('Upload Image', 'nexter-extension')}
-                                                multiple={false}
-                                                type={['image']}
-                                                panel={true}
-                                                value={settings.formLogo || defaultMedia}
-                                                onChange={(value) => { handleChangeSettings('formLogo', value) }}
-                                                diff = { defaultMedia }
-                                            />
-                                            <Nexter_Range
-                                                label={__('Width', 'nexter-extension')}
-                                                name="fLogoWidth"
-                                                value={ settings.fLogoWidth || defaultRange}
-                                                onChange={ ( value ) => {handleChangeSettings('fLogoWidth', value)} }
-                                                min={ 0 }
-                                                max={ 1000 }
-                                                step={ 1 }
-                                                unit={ ['px', '%'] }
-                                                responsive={ true }
-                                                device={ device }
-                                                onDeviceChange = { ( value ) => setDevice(value) }
-                                                diff = { defaultRange }
-                                            />
-                                            <Nexter_Text
-                                                label={__('Link', 'nexter-extension')}
-                                                type={"text"}
-                                                name="fLogoLink"
-                                                value={settings.fLogoLink || ''}
-                                                onChange={(value)=>{handleChangeSettings('fLogoLink', value)}}
-                                                dynamic={false}
-                                                placeholder={__('http://', 'nexter-extension')}
-                                                className="nxt-full-width"
-                                                contextId = { '' }
-                                                inlineblock={false}
-                                                diff = { '' }
-                                            />
-                                        </NxPanelGroup>
-
-                                        <NxPanelGroup collapsible title={__('Form Box', 'nexter-extension')} description={__('Padding, background, border and shadow', 'nexter-extension')}>
-                                            {renderDimension('formBoxPadding', __('Padding', 'nexter-extension'))}
-                                            {renderBackground('formBoxBG')}
-                                            {renderBorder('formBorder')}
-                                            {renderDimension('formBRadius', __('Border Radius', 'nexter-extension'))}
-                                            {renderShadow('formBshadow')}
-                                        </NxPanelGroup>
-
-                                        <NxPanelGroup collapsible title={__('Fields', 'nexter-extension')} description={__('Inputs, normal and focused', 'nexter-extension')}>
-                                            {renderTypography('formTTypo')}
-                                            <StatePanes
-                                                ariaLabel={__('Field state', 'nexter-extension')}
-                                                states={[
-                                                    { value: 'normal', label: __('Normal', 'nexter-extension'), content: <>
-                                                        {renderColor('formTColor')}
-                                                        {renderBorder('formTBorder')}
-                                                        {renderDimension('formTBRadius', __('Border Radius', 'nexter-extension'))}
-                                                    </> },
-                                                    { value: 'focus', label: __('Focus', 'nexter-extension'), content: <>
-                                                        {renderColor('formTHColor')}
-                                                        {renderBorder('formTFBorder')}
-                                                        {renderDimension('formTFBRadius', __('Border Radius', 'nexter-extension'))}
-                                                    </> },
-                                                ]}
-                                            />
-                                        </NxPanelGroup>
-
-                                        <NxPanelGroup collapsible title={__('Button', 'nexter-extension')} description={__('Log In button, normal and hover', 'nexter-extension')}>
-                                            {renderTypography('formBtnTypo')}
-                                            <StatePanes
-                                                ariaLabel={__('Button state', 'nexter-extension')}
-                                                states={[
-                                                    { value: 'normal', label: __('Normal', 'nexter-extension'), content: <>
-                                                        {renderColor('formBtnColor')}
-                                                        {renderBackground('formBtnBG')}
-                                                        {renderBorder('formBtnBorder')}
-                                                        {renderDimension('formBtnBRadius', __('Border Radius', 'nexter-extension'))}
-                                                        {renderShadow('formBtnBshadow')}
-                                                    </> },
-                                                    { value: 'hover', label: __('Hover', 'nexter-extension'), content: <>
-                                                        {renderColor('formBtnHColor')}
-                                                        {renderBackground('formBtnHBG')}
-                                                        {renderBorder('formBtnHBorder')}
-                                                        {renderDimension('formBtnHBRadius', __('Border Radius', 'nexter-extension'))}
-                                                        {renderShadow('formBtnHBshadow')}
-                                                    </> },
-                                                ]}
-                                            />
-                                        </NxPanelGroup>
-
-                                        <NxPanelGroup collapsible title={__('Footer Links', 'nexter-extension')} description={__('Lost password and back-to-site links', 'nexter-extension')}>
-                                            {renderTypography('formFTypo')}
-                                            <StatePanes
-                                                ariaLabel={__('Link state', 'nexter-extension')}
-                                                states={[
-                                                    { value: 'normal', label: __('Normal', 'nexter-extension'), content: renderColor('formFColor') },
-                                                    { value: 'hover', label: __('Hover', 'nexter-extension'), content: renderColor('formFHColor') },
-                                                ]}
-                                            />
-                                        </NxPanelGroup>
-
-                                        <NxPanelGroup collapsible title={__('Labels', 'nexter-extension')} description={__('Username and password labels', 'nexter-extension')}>
-                                            {renderTypography('formLTypo')}
-                                            {renderColor('formLColor')}
-                                        </NxPanelGroup>
-                                    </div>
-                                )}
-
-                                {(field === 'clean-user-profile' && nxtext_ajax_object.pro) && (
-                                    <NxPanelGroup title={__('Hide on the profile page', 'nexter-extension')}>
-                                        {renderToggleRows(field, user_profile_setting, false)}
-                                    </NxPanelGroup>
+                                {isProPanel(field) && (
+                                    <ProPanel module={field} values={enabledSettings[field]?.values} onChange={(values) => handleProPanelChange(field, values)} />
                                 )}
 
                                 {field === 'elementor-adfree' && (

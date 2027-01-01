@@ -100,7 +100,7 @@ Granular [WordPress speed optimization](https://nexterwp.com/nexter-extensions/a
 A layered [WordPress security plugin](https://nexterwp.com/nexter-extensions/advanced-wordpress-security/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension) with individual on/off toggles. Covers the most-used hardening and login protection features without adding a heavy security daemon to every page load.
 
 * **[Security Hardening](https://nexterwp.com/nexter-extensions/advanced-wordpress-security/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Disable XML-RPC, hide WP version, remove REST API head links, block file editor, add XSS headers, and more — each as a separate toggle.
-* **[Limit Login Attempts](https://nexterwp.com/nexter-extensions/advanced-wordpress-security/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** *(Freemium)* — Block brute-force attacks by locking out IPs after failed logins. No separate brute force protection plugin needed.
+* **[Limit Login Attempts](https://nexterwp.com/nexter-extensions/advanced-wordpress-security/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Block brute-force attacks by locking out IPs after failed logins. No separate brute force protection plugin needed.
 * **[CAPTCHA Spam Protection](https://nexterwp.com/nexter-extensions/captcha-spam-protection-for-wordpress/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Add Google reCAPTCHA v2/v3 or Cloudflare Turnstile to login, registration, comments, password reset, and WooCommerce checkout.
 * **[Two-Factor Authentication (2FA)](https://nexterwp.com/nexter-extensions/two-factor-authentication-for-wordpress/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** *(Pro)* — Email-based two-step verification with role-based enforcement. Replaces standalone two factor authentication plugins.
 * **[Change WP Admin Login URL](https://nexterwp.com/nexter-extensions/change-wp-admin-login-url-for-wordpress/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=nexterextension)** — Move your login page from the default wp-login.php to a custom URL. Stops automated bot scanning cold.
@@ -367,12 +367,15 @@ The Code Snippets editor includes its own copy of these libraries, compiled into
 
 ### View Complete Changelog at [changelog.nexterwp.com](https://roadmap.nexterwp.com/en/changelogs)
 
-= V4.9.7 = 29 December 2026
+= V4.9.7 = 31 December 2026
 - Improved : Custom Fonts : Removed the 5-font limit; you can now add as many simple and variable fonts as you need.
-- Improved : White Label tab now shows in the dashboard only when a Nexter Pro plugin is active.
-- Improved : White Label : The Nexter Extensions section now also unlocks with an active Nexter Blocks Pro licence.
+- Improved : Limit Login Attempts : The IP allowlist is now free for everyone.
+- Improved : The settings screens of Pro-only extensions now come from the Nexter Pro Extensions plugin. Saved settings are kept; update Nexter Pro Extensions to the latest version to edit them.
+- Update : White Label is now provided by Nexter Pro Extensions and Nexter Blocks Pro. Saved White Label settings are kept.
 - Improved : Removed unused Local User Avatar files and the outdated Gravatar entry from the readme.
 - Fixed : Theme Builder : Shortcodes added inside Nexter Blocks (Info Box, Accordion and others) now run in templates again instead of showing as plain text.
+- Improved : Google Fonts, Image Optimize, Cookie Consent, Content SEO and Security : page changes now use WordPress's own page filter on WordPress 6.9 and above. On older versions, items hard-coded in the theme or printed directly by another plugin are not changed.
+- Fixed : Google Fonts : self-hosted fonts no longer cause an error on servers without direct file access.
 - Fixed : Bug Fixes and Improvements
 
 = V4.9.6 = 21 December 2026

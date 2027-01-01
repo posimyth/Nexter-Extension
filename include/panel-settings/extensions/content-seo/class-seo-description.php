@@ -22,16 +22,13 @@ class Nexter_Content_SEO_Description {
 	/**
 	 * Buffering.
 	 *
-	 * @var bool Whether the wp_head description-dedup buffer is active this request.
+	 * @var bool Whether the description-dedup markers are printed in wp_head on this request.
 	 */
 	private static $buffering = false;
 
-	/**
-	 * Head ob level.
-	 *
-	 * @var int|null ob nesting level captured when the head buffer started.
-	 */
-	private static $head_ob_level = null;
+	/** Printed around the output of wp_head, and always removed from the finished page. */
+	const HEAD_START = '<!--nxt-seo-head-->';
+	const HEAD_END   = '<!--/nxt-seo-head-->';
 
 	/**
 	 * Initialize hooks.
@@ -47,11 +44,12 @@ class Nexter_Content_SEO_Description {
 
 		// Deduplicate <meta name="description"> across the ENTIRE <head>. The known-callbacks
 		// unhook above only removes description tags whose emitting callback we recognize; an
-		// unknown theme/plugin would still add a second one. Buffering wp_head and stripping every
-		// description meta except Nexter's (marked with a sentinel) covers those unknown sources —
-		// the "output-buffering dedup" the previous known-list approach couldn't do. Filterable off.
-		add_action( 'wp_head', array( __CLASS__, 'start_head_buffer' ), -PHP_INT_MAX );
-		add_action( 'wp_head', array( __CLASS__, 'flush_head_buffer' ), PHP_INT_MAX );
+		// unknown theme/plugin would still add a second one. Where WordPress passes the finished page
+		// to plugins (6.9 and later), every description meta printed by wp_head except Nexter's
+		// (marked with a sentinel) is stripped, which covers those unknown sources. Filterable off.
+		add_action( 'template_redirect', array( __CLASS__, 'setup_page_dedupe' ) );
+		add_action( 'wp_head', array( __CLASS__, 'mark_head_start' ), -PHP_INT_MAX );
+		add_action( 'wp_head', array( __CLASS__, 'mark_head_end' ), PHP_INT_MAX );
 
 		// First-party page-builder description source: Elementor stores widget content as JSON in
 		// _elementor_data (post_content is empty/stub), so do_blocks/do_shortcode can't recover it.
@@ -200,8 +198,8 @@ class Nexter_Content_SEO_Description {
 		if ( '' === $description ) {
 			return;
 		}
-		// Sentinel so flush_head_buffer() can keep THIS description and drop any others; it is
-		// stripped from the final output and only emitted while the dedup buffer is active.
+		// Sentinel so dedupe_page_head() can keep THIS description and drop any others; it is
+		// stripped from the final output and only emitted when that callback will run.
 		if ( self::$buffering ) {
 			echo '<!--nxt-seo-desc-->';
 		}
@@ -209,54 +207,61 @@ class Nexter_Content_SEO_Description {
 	}
 
 	/**
-	 * Start buffering <head> so duplicate description metas can be removed before output.
+	 * Ask WordPress for the finished page, so duplicate description metas can be removed from it.
 	 *
 	 * @return void
 	 */
-	public static function start_head_buffer() {
-		if ( is_admin() ) {
+	public static function setup_page_dedupe() {
+		// No fallback: without the finished page only the known duplicates unhooked above can be removed.
+		Nxt_Page_Filter::add( array( __CLASS__, 'dedupe_page_head' ), 5 );
+	}
+
+	/**
+	 * Mark where the output of wp_head starts.
+	 *
+	 * @return void
+	 */
+	public static function mark_head_start() {
+		if ( is_admin() || ! Nxt_Page_Filter::is_active() ) {
 			return;
 		}
 		if ( ! apply_filters( 'nexter_content_seo_dedupe_head_description', true ) ) {
 			return;
 		}
-		ob_start( array( __CLASS__, 'dedupe_description_meta' ) );
-		self::$head_ob_level = ob_get_level();
-		self::$buffering     = true;
-
-		// Backstop: if wp_head never reaches flush_head_buffer(), close the buffer at shutdown.
-		$level = self::$head_ob_level;
-		add_action(
-			'shutdown',
-			static function () use ( $level ) {
-				while ( self::$buffering && ob_get_level() >= $level ) {
-					if ( ! @ob_end_flush() ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- another plugin may have added a buffer that cannot be removed.
-						break;
-					}
-				}
-				self::$buffering = false;
-			},
-			0
-		);
+		self::$buffering = true;
+		echo self::HEAD_START; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed HTML comment.
 	}
 
 	/**
-	 * Flush the <head> buffer, keeping a single <meta name="description">.
+	 * Mark where the output of wp_head ends.
 	 *
 	 * @return void
 	 */
-	public static function flush_head_buffer() {
+	public static function mark_head_end() {
 		if ( ! self::$buffering ) {
 			return;
 		}
-		// Only close OUR buffer. If another plugin left one open on top of it, leave both to the
-		// shutdown backstop; the output callback still removes the duplicates when ours closes.
-		if ( ob_get_level() !== self::$head_ob_level ) {
-			return;
+		self::$buffering = false;
+		echo self::HEAD_END; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed HTML comment.
+	}
+
+	/**
+	 * Keep a single <meta name="description"> in the part of the page wp_head printed.
+	 *
+	 * @param string $html Finished page.
+	 * @return string
+	 */
+	public static function dedupe_page_head( $html ) {
+		$start = strpos( $html, self::HEAD_START );
+		if ( false === $start ) {
+			return $html;
 		}
-		ob_end_flush();
-		self::$buffering     = false;
-		self::$head_ob_level = null;
+		$end = strpos( $html, self::HEAD_END, $start );
+		if ( false !== $end ) {
+			$head = self::dedupe_description_meta( substr( $html, $start, $end - $start ) );
+			$html = substr( $html, 0, $start ) . $head . substr( $html, $end );
+		}
+		return str_replace( array( self::HEAD_START, self::HEAD_END, '<!--nxt-seo-desc-->' ), '', $html );
 	}
 
 	/**

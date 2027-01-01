@@ -82,7 +82,6 @@ if ( ! class_exists( 'Nexter_Ext_Panel_Settings' ) ) {
 				$this->ajax_router    = new Nxt_Panel_Ajax_Router( $this );
 				$this->dashboard_data = new Nxt_Dashboard_Data();
 
-				$this->get_nxt_brand_name();
 				add_action( 'admin_menu', array( $this, 'nxt_add_menu_page' ) );
 				// WordPress checks page access before admin_init; this action fires just before it stops with "not allowed".
 				add_action( 'admin_page_access_denied', array( $this, 'redirect_legacy_builder_page' ) );
@@ -270,7 +269,9 @@ if ( ! class_exists( 'Nexter_Ext_Panel_Settings' ) ) {
 			$builder_switch = get_option( 'nxt_builder_switcher', true );
 			unset( $submenu['themes.php'][20] );
 			unset( $submenu['themes.php'][15] );
-			$whiteLabelData = Nxt_Options::white_label();
+			// Read here, once every plugin has loaded, so a brand name from the filter is in place.
+			$this->get_nxt_brand_name();
+			$whiteLabelData = Nxt_Options::branding();
 			add_menu_page(
 				esc_html( $this->setting_name ),
 				esc_html( $this->setting_name ),
@@ -287,7 +288,7 @@ if ( ! class_exists( 'Nexter_Ext_Panel_Settings' ) ) {
 				'manage_options',
 				'nexter_welcome',
 			);
-			if ( ! defined( 'NXT_PRO_EXT' ) || empty( $whiteLabelData ) || ! isset( $whiteLabelData['nxt_template_tab'] ) || empty( $whiteLabelData['nxt_template_tab'] ) || $whiteLabelData['nxt_template_tab'] != 'on' ) {
+			if ( empty( $whiteLabelData ) || ! isset( $whiteLabelData['nxt_template_tab'] ) || empty( $whiteLabelData['nxt_template_tab'] ) || $whiteLabelData['nxt_template_tab'] != 'on' ) {
 				add_submenu_page(
 					'nexter_welcome',
 					__( 'Templates', 'nexter-extension' ),
@@ -442,6 +443,7 @@ if ( ! class_exists( 'Nexter_Ext_Panel_Settings' ) ) {
 			}
 
 			if ( defined( 'TPGBP_VERSION' ) && defined( 'TPGBP_PATH' ) ) {
+				// Settings option shared with our companion plugin Nexter Blocks (prefix `tpgb_`).
 				$isSub = get_option( 'tpgb_connection_data' );
 				if ( ( empty( $isSub ) || ( ! empty( $isSub ) && ! isset( $isSub['nxt_form_submission_Disable'] ) ) || ( isset( $isSub['nxt_form_submission_Disable'] ) && $isSub['nxt_form_submission_Disable'] == 'enable' ) ) ) {
 					add_submenu_page(

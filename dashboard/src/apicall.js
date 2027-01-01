@@ -197,7 +197,7 @@ export const nxtdash_save_data = async (e, args, callfun = "") => {
 	let saved = false;
 
 	let saveArgs = args;
-	if (args.action && (args.action === "tpgb_blocks_opts_save" || args.action === "tpgb_custom_css_js_save" || args.action === "tpgb_connection_data_save" || args.action === "tpgb_white_label_save")) {
+	if (args.action && (args.action === "tpgb_blocks_opts_save" || args.action === "tpgb_custom_css_js_save" || args.action === "tpgb_connection_data_save")) {
 		saveArgs = new FormData();
 		appendFormData(saveArgs, args);
 	}
@@ -240,10 +240,6 @@ export const nxtdash_save_data = async (e, args, callfun = "") => {
 				}
 				nxtext_ajax_object.dashData.customCode.tpgb_custom_css_editor = ctmCss;
 				nxtext_ajax_object.dashData.customCode.tpgb_custom_js_editor = ctmJs;
-			} else if (args.action && args.action === "tpgb_white_label_save") {
-				const whfield = args.fields;
-
-				nxtext_ajax_object.dashData.whiteLabel = whfield;
 			}
 
 			setSaveLabel(__("Done", "nexter-extension"));

@@ -2444,16 +2444,16 @@ function nxt_register_group_field_meta() { // phpcs:ignore WordPress.NamingConve
 add_action( 'init', 'nxt_register_group_field_meta', 20 );
 
 /**
- * White-label state for Content Fields: brand replaces "Nexter", hide_ads drops upgrade prompts.
- * Same Pro gate as the dashboard; brand is '' when the stock name applies.
+ * Branding for Content Fields: brand replaces "Nexter", hide_ads drops upgrade prompts.
+ * Same source as the dashboard; brand is '' when the stock name applies.
  *
  * @return array{brand:string,hide_ads:bool}
  */
 function nxt_ct_white_label() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
-	$wl = ( ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) && class_exists( 'Nxt_Options' ) ) ? Nxt_Options::white_label() : false;
+	$wl = class_exists( 'Nxt_Options' ) ? Nxt_Options::branding() : array();
 	return array(
-		'brand'    => ( is_array( $wl ) && ! empty( $wl['brand_name'] ) ) ? sanitize_text_field( $wl['brand_name'] ) : '',
-		'hide_ads' => is_array( $wl ) && isset( $wl['nxt_plugin_ads'] ) && 'on' === $wl['nxt_plugin_ads'],
+		'brand'    => ! empty( $wl['brand_name'] ) ? sanitize_text_field( $wl['brand_name'] ) : '',
+		'hide_ads' => isset( $wl['nxt_plugin_ads'] ) && 'on' === $wl['nxt_plugin_ads'],
 	);
 }
 

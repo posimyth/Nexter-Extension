@@ -472,8 +472,8 @@ const TbApp = ( { embedded = false, type = '' } ) => {
 	const sidebar = (
 		<aside className="nxtext_navbox_cover nxt_tb_side" aria-label={ __( 'Template types', 'nexter-extension' ) }>
 			<a className="nxt_tb_brand" href={ cfg().dashboard_url }>
-				{ isPro && dash().whiteLabel?.theme_logo
-					? <img src={ dash().whiteLabel.theme_logo } alt="" />
+				{ wl.theme_logo
+					? <img src={ wl.theme_logo } alt="" />
 					: <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" fill="currentColor" rx="5.833" /><path fill="#fff" d="M12.834 5.32h2.917v11.958a.875.875 0 0 1-.875.875h-2.042zM12.834 19.903h2.042c.483 0 .875.391.875.875v2.041h-2.917z" /></svg> }
 				<span>{ __( 'Theme Builder', 'nexter-extension' ) }</span>
 			</a>

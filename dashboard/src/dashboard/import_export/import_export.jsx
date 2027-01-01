@@ -219,7 +219,7 @@ const CodeOptions = () => {
                            way in to a transfer, so the switch is left out. */
                         hideSwitch
                         onSettingsClick={() => { if (!nxtext_ajax_object.pro && item.isPro) { setIsPopupProVisible(prev => !prev)}else{ handleOpenPopup(item) } }}
-                        docsHref={(item.read_link && !((nxtext_ajax_object.pro || nxtext_ajax_object.tpgb_pro) && nxtext_ajax_object?.dashData?.whiteLabel?.nxt_help_link == 'on')) ? item.read_link : ''}
+                        docsHref={(item.read_link && nxtext_ajax_object?.dashData?.whiteLabel?.nxt_help_link != 'on') ? item.read_link : ''}
                         docsLabel={__('Read Docs', 'nexter-extension')}
                         badge={__( "NEW", 'nexter-extension' )}
                         planLabel={!nxtext_ajax_object.pro && item.isPro ? __('PRO', 'nexter-extension') : ''}
@@ -235,7 +235,7 @@ const CodeOptions = () => {
                     onClose={handleClosePopup}
                     footer={
                         <NxPanelFooter
-                            docHref={((nxtext_ajax_object.pro || nxtext_ajax_object.tpgb_pro) && nxtext_ajax_object?.dashData?.whiteLabel?.nxt_help_link == 'on') ? '' : popupData.read_link}
+                            docHref={(nxtext_ajax_object?.dashData?.whiteLabel?.nxt_help_link == 'on') ? '' : popupData.read_link}
                             docLabel={__('Read How it Works', 'nexter-extension')}
                         />
                     }

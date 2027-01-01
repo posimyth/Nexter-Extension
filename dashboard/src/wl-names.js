@@ -1,9 +1,7 @@
 /**
- * White-label names of the two products, for the screens that list them.
+ * Custom names of the two products, for the screens that list them.
  *
- * Nexter Blocks and Nexter Extension each have their own name fields under White Label. The
- * server sends the one in force for each product (empty when none is set, or when the
- * product's Pro plugin is not active, since white label is a Pro feature) as
+ * The server sends the name in force for each product (empty when nothing changes it) as
  * dashData.wlProductNames; a screen shows it in place of the stock name.
  */
 const KEYS = {

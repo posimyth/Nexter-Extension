@@ -61,8 +61,10 @@ class Nxt_Options {
 		'activate'             => 'nexter_activate',
 		'settings_opts'        => 'nexter_settings_opts',
 		'builder_switcher'     => 'nxt_builder_switcher',
+		// Shared with our companion plugin Nexter Blocks (prefix `tpgb_`), so the name must match.
 		'tpgb_white_label'     => 'tpgb_white_label',
 		'notice_count'         => 'nxt_ext_menu_notice_count',
+		// Shared with Nexter Blocks, as above.
 		'tpgb_connection_data' => 'tpgb_connection_data',
 		'cookie_consent'       => 'nexter_cookie_consent_settings',
 	);
@@ -91,9 +93,9 @@ class Nxt_Options {
 	// ── Public getters ─────────────────────────────────────────────
 
 	/**
-	 * Tpgb connection data.
+	 * Tpgb connection data: settings shared with our companion plugin Nexter Blocks (prefix `tpgb_`).
 	 *
-	 * @return array|false  nexter_extra_ext_options value.
+	 * @return array|false  tpgb_connection_data value.
 	 */
 	public static function tpgb_connection_data() {
 		return get_option( 'tpgb_connection_data' );
@@ -153,6 +155,28 @@ class Nxt_Options {
 	 */
 	public static function white_label() {
 		return self::get( 'white_label' );
+	}
+
+	/**
+	 * Product name, logo and visibility values supplied through the nexter_ext_branding filter.
+	 * Read this when the value is needed, never while plugins are still loading.
+	 *
+	 * @since 4.9.7
+	 *
+	 * @param string $group settings, dashboard or names.
+	 * @return array Empty when nothing changes the branding.
+	 */
+	public static function branding( $group = 'settings' ) {
+		/**
+		 * Filters the name, logo and visibility values used on this plugin's own screens.
+		 *
+		 * @since 4.9.7
+		 *
+		 * @param array $branding Arrays keyed by settings, dashboard and names.
+		 */
+		$branding = apply_filters( 'nexter_ext_branding', array() );
+
+		return ( is_array( $branding ) && isset( $branding[ $group ] ) && is_array( $branding[ $group ] ) ) ? $branding[ $group ] : array();
 	}
 
 	/**
@@ -219,7 +243,7 @@ class Nxt_Options {
 	}
 
 	/**
-	 * Tpgb white label.
+	 * Tpgb white label: the Nexter Blocks branding option (prefix `tpgb_`).
 	 *
 	 * @return array|false  tpgb_white_label value.
 	 */

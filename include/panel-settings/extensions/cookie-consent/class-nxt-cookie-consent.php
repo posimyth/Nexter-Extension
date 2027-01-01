@@ -155,7 +155,7 @@ class Nxt_Cookie_Consent {
 		// Method B — the same rewrite for <script src> tags printed straight into the page
 		// (header boxes, theme templates, GTM's documented snippet), which never pass through
 		// script_loader_tag. Runs on the finished HTML.
-		add_action( 'template_redirect', array( $this, 'start_output_buffer' ), 0 );
+		add_action( 'template_redirect', array( $this, 'setup_page_rewrite' ), 0 );
 
 		// WP core privacy integration (PART 4.4) — registered unconditionally so a DSAR
 		// works even for a visitor whose consent was recorded before the log setting changed.
@@ -359,6 +359,10 @@ class Nxt_Cookie_Consent {
 
 	/**
 	 * Turns the Nexter Blocks cookie blocks on or off; a no-op when Blocks has no block list.
+	 *
+	 * `tpgb_normal_blocks_opts` belongs to our companion plugin Nexter Blocks (prefix `tpgb_`), which
+	 * creates it. This plugin never creates it: it only updates the cookie blocks in a list that already
+	 * exists, so the name has to stay the one Nexter Blocks uses.
 	 *
 	 * @param bool $enable Whether the blocks should be enabled.
 	 * @return void
@@ -714,14 +718,14 @@ class Nxt_Cookie_Consent {
 	}
 
 	/**
-	 * Starts the Method B buffer on real frontend HTML requests only.
+	 * Sets up the Method B rewrite on real frontend HTML requests only.
 	 *
 	 * Skipped wherever a rewrite could corrupt a response that is not a visitor page: AJAX,
 	 * REST, cron, feeds, embeds and builder/Customizer previews.
 	 *
 	 * @return void
 	 */
-	public function start_output_buffer() {
+	public function setup_page_rewrite() {
 		if ( empty( $this->settings['switch'] ) || empty( $this->settings['blocking']['enabled'] ) ) {
 			return;
 		}
@@ -731,7 +735,7 @@ class Nxt_Cookie_Consent {
 			return;
 		}
 		/**
-		 * Lets a site turn the output-buffer rewrite off, for example when its page cache or
+		 * Lets a site turn the finished-page rewrite off, for example when its page cache or
 		 * optimiser already rewrites script tags and the two would fight.
 		 *
 		 * @param bool $enabled Whether Method B may run.
@@ -739,28 +743,22 @@ class Nxt_Cookie_Consent {
 		if ( ! apply_filters( 'nexter_consent_output_buffer_enabled', true ) ) {
 			return;
 		}
-		ob_start( array( $this, 'rewrite_output' ) );
-
-		// Close this buffer explicitly at shutdown so the start is always paired with an end (the callback then runs on flush).
-		$nxt_ob_level = ob_get_level();
-		add_action(
-			'shutdown',
-			function () use ( $nxt_ob_level ) {
-				while ( ob_get_level() > $nxt_ob_level - 1 && ob_get_level() >= $nxt_ob_level ) {
-					@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a buffer may already be closed by another plugin.
-				}
-			},
-			0
+		Nxt_Page_Filter::add(
+			array( $this, 'rewrite_output' ),
+			30,
+			function () {
+				Nxt_Page_Filter::add_content_filters( array( $this, 'rewrite_output' ) );
+			}
 		);
 	}
 
 	/**
-	 * Output-buffer callback: applies Method A's rule matching to every external <script> tag.
+	 * Finished-page callback: applies Method A's rule matching to every external <script> tag.
 	 *
 	 * Fast path first — a page with none of the blocked vendors' URL fragments is returned
 	 * untouched without a regex pass. Tags already rewritten, inert, or ours are skipped.
 	 *
-	 * @param string $html Finished page.
+	 * @param string $html Finished page, or a piece of it where WordPress does not buffer the page.
 	 * @return string
 	 */
 	public function rewrite_output( $html ) {

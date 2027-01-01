@@ -12,6 +12,7 @@ import Modal from "../../components/nx-modal-panel";
 import NxPage, { NxFeatureGrid } from "../../components/nx-page";
 import NxFeatureCard from "../../components/nx-feature-card";
 import { iconFor } from "../../components/nx-icons";
+import ProPanel, { appendProPanel, isProPanel } from "../../components/pro-panel";
 
 let extensionInstall = nxtext_ajax_object?.dashData?.extensioninstall ? true : false;
 const plugin_url = nxtext_ajax_object?.nxtex_url || "";
@@ -156,7 +157,6 @@ const canOpenSettings = (setting) => setting.popDesc && (setting.showSetting !==
 var regen_thumbneils = nxtext_ajax_object?.dashData?.intermediateImgSize;
 var disable_image_size = nxtext_ajax_object?.dashData?.nxtDisableImg || [];
 var get_post_list = nxtext_ajax_object?.dashData?.post_list || [];
-var get_taxonomy_list = nxtext_ajax_object?.dashData?.taxonomy_list || [];
 
 var duplicate_post_status = {
 	same: __("Same as Original", "nexter-extension"),
@@ -812,12 +812,6 @@ const Settings = () => {
 				formData.append("post_types", JSON.stringify(enabledSettings[getID].values));
 			} else if (getID == "disable-gutenberg") {
 				formData.append("disable_gutenberg_posts", JSON.stringify(enabledSettings[getID].values));
-			} else if (getID == "public-preview-drafts") {
-				formData.append("preview_drafts", JSON.stringify(enabledSettings[getID].values));
-			} else if (getID == "taxonomy-order") {
-				formData.append("taxonomy_order", JSON.stringify(enabledSettings[getID].values));
-			} else if (getID == "redirect-404-page") {
-				formData.append("redirect_404", enabledSettings[getID].values);
 			} else if (getID == "wp-replace-url") {
 				formData.append("action", "nxt_replace_confirm_url");
 				Object.entries(replaceOpt[getID]).forEach(([key, value]) => {
@@ -843,6 +837,9 @@ const Settings = () => {
 				formData.append("image_sizes_to_be_generated", joinedValues);
 			} else if (getID == "smtp-email") {
 				formData.append("smtpEmail", JSON.stringify(enabledSettings[getID].values));
+			} else if (isProPanel(getID) && !appendProPanel(formData, getID, enabledSettings[getID].values)) {
+				handleClosePopup();
+				return;
 			}
 
 			formData.append("nexter_nonce", nxtext_ajax_object.ajax_nonce);
@@ -2225,71 +2222,12 @@ const Settings = () => {
 										</div>
 									)}
 
-									{field === "redirect-404-page" && (
-										<NxPanelGroup>
-											<Field label={__("Redirect to", "nexter-extension")} hint={__("This will be added after your main domain. For example: yoursite.com/page-not-found", "nexter-extension")} htmlFor="redirect-404-path">
-												<Input
-													id="redirect-404-path"
-													type="text"
-													placeholder={__("Enter Path URL (e.g. new-404-page)", "nexter-extension")}
-													value={enabledSettings?.[field]?.values || ""}
-													onChange={(e) => {
-														const updatedSettings = { ...enabledSettings };
-														updatedSettings[field].values = e.target.value;
-														setEnabledSettings(updatedSettings);
-													}}
-												/>
-											</Field>
-										</NxPanelGroup>
-									)}
-
-									{field === "public-preview-drafts" && (
-										<div className="nxt_panel_stack">
-											<NxPanelGroup>
-												<NxPanelRow
-													label={__("Link expiry", "nexter-extension")}
-													description={__("Set how long the preview link stays active", "nexter-extension")}
-													control={
-														<span className="nxt_inline_unit">
-															<Input
-																type="number"
-																min={1}
-																max={365}
-																step={1}
-																className="nx-input--sm nxt_num"
-																aria-label={__("Days", "nexter-extension")}
-																value={enabledSettings[field]?.values?.days || 3}
-																onChange={(e) => {
-																	const updatedSettings = { ...enabledSettings };
-																	if (updatedSettings[field]) {
-																		updatedSettings[field].values.days = e.target.value;
-																	}
-																	setEnabledSettings(updatedSettings);
-																}}
-															/>
-															<span className="nx-hint">{__("days", "nexter-extension")}</span>
-														</span>
-													}
-												/>
-											</NxPanelGroup>
-											<NxPanelGroup title={__("Post types", "nexter-extension")}>
-												<ToggleGrid
-													columns={1}
-													items={Object.keys(get_post_list)
-														.filter((item) => item !== "attachment")
-														.map((item) => ({
-															key: item,
-															label: get_post_list[item],
-														}))}
-													valueMap={Object.fromEntries(
-														Object.keys(get_post_list)
-															.filter((item) => item !== "attachment")
-															.map((item) => [item, !!enabledSettings[field]?.values?.posts?.includes(item)]),
-													)}
-													onChange={(itemId, val) => handleArrayToggleGrid(itemId, val, field, "posts")}
-												/>
-											</NxPanelGroup>
-										</div>
+									{isProPanel(field) && (
+										<ProPanel
+											module={field}
+											values={enabledSettings[field]?.values}
+											onChange={(values) => setEnabledSettings((prev) => ({ ...prev, [field]: { ...prev[field], values } }))}
+										/>
 									)}
 
 									{field === "regenerate-thumbnails" &&
@@ -2394,28 +2332,6 @@ const Settings = () => {
 												</div>
 											);
 										})()}
-
-									{field === "taxonomy-order" && (
-										<NxPanelGroup title={__("Taxonomies", "nexter-extension")}>
-											<ToggleGrid
-												columns={2}
-												items={Object.entries(get_taxonomy_list)
-													.filter(([post_type]) => post_type !== "attachment")
-													.flatMap(([post_type, taxonomies]) =>
-														Object.entries(taxonomies).map(([taxonomy_key, taxonomy_label]) => ({
-															key: taxonomy_key,
-															label: `${get_post_list[post_type]} › ${taxonomy_label}`,
-														})),
-													)}
-												valueMap={Object.fromEntries(
-													Object.entries(get_taxonomy_list)
-														.filter(([post_type]) => post_type !== "attachment")
-														.flatMap(([, taxonomies]) => Object.keys(taxonomies).map((taxonomy_key) => [taxonomy_key, !!enabledSettings[field]?.values?.taxonomy?.includes(taxonomy_key)])),
-												)}
-												onChange={(itemId, val) => handleArrayToggleGrid(itemId, val, field, "taxonomy")}
-											/>
-										</NxPanelGroup>
-									)}
 
 									{field === "smtp-email" && (
 										<div className="nxt_panel_stack">

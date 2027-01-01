@@ -315,13 +315,9 @@ class Nexter_Builder_Import_Export {
 			return;
 		}
 		$builder_switch  = get_option( 'nxt_builder_switcher', true );
-		$theme_logo      = '';
-		$wdk_integration = '';
-		if ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) {
-			$options         = Nxt_Options::white_label();
-			$theme_logo      = ( ! empty( $options['theme_logo'] ) ) ? '<img src="' . esc_url( $options['theme_logo'] ) . '" alt="' . esc_html__( 'Theme Logo', 'nexter-extension' ) . '" style="max-width:40px;">' : '';
-			$wdk_integration = ( ! empty( $options['nxt_wdk_integration'] ) ) ? $options['nxt_wdk_integration'] : '';
-		}
+		$options         = Nxt_Options::branding();
+		$theme_logo      = ( ! empty( $options['theme_logo'] ) ) ? '<img src="' . esc_url( $options['theme_logo'] ) . '" alt="' . esc_html__( 'Theme Logo', 'nexter-extension' ) . '" style="max-width:40px;">' : '';
+		$wdk_integration = ( ! empty( $options['nxt_wdk_integration'] ) ) ? $options['nxt_wdk_integration'] : '';
 		?>
 		<div id="nxt-hidden-area">
 			<div id="nxt-import-template-form" style="display:none;">

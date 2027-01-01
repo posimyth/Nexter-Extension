@@ -1,3 +1,4 @@
+import { hasProScreen } from '../../components/pro-panel';
 import { wlName } from '../../wl-names';
 import React from 'react';
 import { __ } from '@wordpress/i18n';
@@ -160,15 +161,15 @@ export function buildNavMenuItems({
             to: '/rollback_plugin',
             visible:
                 !!(tpgbinstall || extensioninstall) &&
-                !(isPro && whiteLabel?.nxt_rollback_tab === 'on'),
+                whiteLabel?.nxt_rollback_tab !== 'on',
         },
         {
             key: 'whitelabel',
             label: __('White Label', 'nexter-extension'),
             to: '/whitelabel',
-            /* Pro feature: no menu row unless a Pro plugin is active. */
+            /* No menu row unless a Pro plugin has added the screen. */
             visible:
-                isPro &&
+                hasProScreen('white-label') &&
                 !!(tpgbinstall || extensioninstall) &&
                 (whiteLabel === false ||
                     whiteLabel?.nxt_hidden_label !== 'on' ||
@@ -190,7 +191,7 @@ export function buildNavMenuItems({
             key: 'more_products',
             label: __('More Products', 'nexter-extension'),
             to: '/more_products',
-            visible: !(isPro && whiteLabel?.nxt_plugin_ads === 'on'),
+            visible: whiteLabel?.nxt_plugin_ads !== 'on',
         },
     ];
 
@@ -212,7 +213,7 @@ export function buildNavMenuItems({
             label: __('WordPress Templates', 'nexter-extension'),
             to: '/templates',
             icon: NavIcon.templates,
-            visible: !(isPro && whiteLabel?.nxt_template_tab === 'on'),
+            visible: whiteLabel?.nxt_template_tab !== 'on',
         },
         /* Opens the Settings menu in place of this one, the way SEO does. Without Nexter Blocks there
            are no settings to open, so the row is not locked: its own path shows the Blocks screen, whose
@@ -280,9 +281,9 @@ export function buildNavMenuItems({
             label: __('White Label', 'nexter-extension'),
             to: '/whitelabel',
             icon: NavIcon.whitelabel,
-            /* Pro feature: no menu row unless a Pro plugin is active. */
+            /* No menu row unless a Pro plugin has added the screen. */
             visible:
-                isPro &&
+                hasProScreen('white-label') &&
                 !!(tpgbinstall || extensioninstall) &&
                 (whiteLabel === false ||
                     whiteLabel?.nxt_hidden_label !== 'on' ||
@@ -295,14 +296,14 @@ export function buildNavMenuItems({
             icon: NavIcon.rollback,
             visible:
                 !!(tpgbinstall || extensioninstall) &&
-                !(isPro && whiteLabel?.nxt_rollback_tab === 'on'),
+                whiteLabel?.nxt_rollback_tab !== 'on',
         },
         {
             key: 'more_products',
             label: __('More Products', 'nexter-extension'),
             to: '/more_products',
             icon: NavIcon.products,
-            visible: !(isPro && whiteLabel?.nxt_plugin_ads === 'on'),
+            visible: whiteLabel?.nxt_plugin_ads !== 'on',
         },
     ];
 

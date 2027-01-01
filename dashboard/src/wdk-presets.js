@@ -128,7 +128,7 @@ const PresetsButton = ({ presetKey }) => {
 (function( window, wp ) {
     // Check whitelabel condition once before subscribing
     const whiteLabel = nxtext_ajax_object?.dashData?.whiteLabel || {};
-    const shouldShow = (nxtext_ajax_object?.dashData?.tpgbinstall || nxtext_ajax_object?.dashData?.extensioninstall) && !((nxtext_ajax_object.pro || nxtext_ajax_object.tpgb_pro) && whiteLabel?.nxt_wdk_integration == 'on');
+    const shouldShow = (nxtext_ajax_object?.dashData?.tpgbinstall || nxtext_ajax_object?.dashData?.extensioninstall) && whiteLabel?.nxt_wdk_integration != 'on';
     
     // Only subscribe if we should show the popup
     if (shouldShow) {

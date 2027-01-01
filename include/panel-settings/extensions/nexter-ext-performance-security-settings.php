@@ -132,8 +132,8 @@ new Nexter_Ext_Performance_Security_Settings();
 
 
 /**
- * Global callback for output-buffer meta-tag removal.
- * Must remain in global scope as it's passed to ob_start() by name.
+ * Removes generator meta tags from HTML.
+ * Kept in global scope under its existing name for other code that calls it.
  */
 if ( ! function_exists( 'nxt_remove_meta_tags' ) ) {
 	/**
@@ -142,9 +142,9 @@ if ( ! function_exists( 'nxt_remove_meta_tags' ) ) {
 	 * @param mixed $generated_html Generated html.
 	 */
 	function nxt_remove_meta_tags( $generated_html ) { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing file layout; splitting would change load order. Existing public name; renaming would break integrations.
-		$regex          = '/<meta\s+name\s*=\s*["\']generator["\']\s+content\s*=\s*(?:"[^"]*"|\'[^\']*\')\s*\/?>/i';
-		$generated_html = preg_replace( $regex, '', $generated_html );
-		return $generated_html;
+		$regex        = '/<meta\s+name\s*=\s*["\']generator["\']\s+content\s*=\s*(?:"[^"]*"|\'[^\']*\')\s*\/?>/i';
+		$cleaned_html = preg_replace( $regex, '', $generated_html );
+		return null === $cleaned_html ? $generated_html : $cleaned_html;
 	}
 }
 

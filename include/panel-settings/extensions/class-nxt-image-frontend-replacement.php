@@ -57,7 +57,7 @@ class Nxt_Image_Frontend_Replacement {
 	}
 
 	/**
-	 * Register the_content / post_thumbnail_html / wp_get_attachment_image and output buffer for Direct Replacement (front-end only).
+	 * Register the_content / post_thumbnail_html / wp_get_attachment_image and the finished page for Direct Replacement (front-end only).
 	 * Direct Replacement - Always on when image optimisation enabled.
 	 */
 	public function register_direct_replacement_hooks() {
@@ -72,26 +72,22 @@ class Nxt_Image_Frontend_Replacement {
 	}
 
 	/**
-	 * Start output buffer on front-end to replace img/background URLs in full HTML (e.g. inline styles).
+	 * Replace img/background URLs in the full front-end HTML (e.g. inline styles).
+	 *
+	 * Opens no buffer itself: WordPress 6.9 and later pass the finished page to the callback, older
+	 * versions use the content filters. The method name is kept because it is public.
 	 */
 	public function start_direct_replacement_buffer() {
 		if ( is_admin() ) {
 			return;
 		}
-		ob_start( array( $this, 'filter_global_buffer' ) );
-
-		// Close this buffer explicitly at shutdown so the start is always paired with an end (the callback then runs on flush).
-		$nxt_ob_level = ob_get_level();
-		add_action(
-			'shutdown',
-			function () use ( $nxt_ob_level ) {
-				while ( ob_get_level() >= $nxt_ob_level ) {
-					if ( ! @ob_end_flush() ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- another plugin may have added a buffer that cannot be removed.
-						break;
-					}
-				}
-			},
-			0
+		Nxt_Page_Filter::add(
+			array( $this, 'filter_global_buffer' ),
+			40,
+			function () {
+				Nxt_Page_Filter::add_content_filters( array( $this, 'replace_img_with_webp' ) );
+				add_filter( 'get_header_image_tag', array( $this, 'replace_img_with_webp' ), 999 );
+			}
 		);
 	}
 
@@ -721,7 +717,7 @@ class Nxt_Image_Frontend_Replacement {
 	}
 
 	/**
-	 * Output buffer callback: replace img/background URLs in full HTML (e.g. inline styles in body).
+	 * Finished page callback: replace img/background URLs in full HTML (e.g. inline styles in body).
 	 *
 	 * @param string $buffer Page HTML.
 	 * @return string

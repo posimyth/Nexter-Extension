@@ -204,11 +204,9 @@ class Nexter_Ext_Bulk_Images {
 						<div class="nxt-bulk-center-icon">
 							<?php
 							$theme_logo = '';
-							if ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) {
-								$options = Nxt_Options::white_label();
-								if ( isset( $options['theme_logo'] ) && ! empty( $options['theme_logo'] ) ) {
-									$theme_logo = $options['theme_logo'];
-								}
+							$options = Nxt_Options::branding();
+							if ( ! empty( $options['theme_logo'] ) ) {
+								$theme_logo = $options['theme_logo'];
 							}
 							if ( empty( $theme_logo ) ) {
 								echo '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 40 40"><path fill="#f5f7fe" d="M0 10C0 4.477 4.477 0 10 0h20c5.523 0 10 4.477 10 10v20c0 5.523-4.477 10-10 10H10C4.477 40 0 35.523 0 30z"/><path stroke="#1717cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 22a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 21 18h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 19 22z"/></svg>';
@@ -220,11 +218,9 @@ class Nexter_Ext_Bulk_Images {
 						<div class="nxt-bulk-center-text">
 							<?php
 							$brand_name = __( 'Nexter', 'nexter-extension' );
-							if ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) {
-								$options = Nxt_Options::white_label();
-								if ( isset( $options['brand_name'] ) && ! empty( $options['brand_name'] ) ) {
-									$brand_name = $options['brand_name'];
-								}
+							$options = Nxt_Options::branding();
+							if ( ! empty( $options['brand_name'] ) ) {
+								$brand_name = $options['brand_name'];
 							}
 							?>
 							<h2><?php echo esc_html( $brand_name ); ?> <?php esc_html_e( 'Image Optimisation Center', 'nexter-extension' ); ?></h2>

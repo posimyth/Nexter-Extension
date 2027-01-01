@@ -26,6 +26,74 @@ if ( ! function_exists( 'nxt_debug_mode_config_path' ) ) {
 	}
 }
 
+if ( ! function_exists( 'nxt_debug_mode_strip_edit' ) ) {
+	/**
+	 * Take the plugin's own marked edit out of the text of a wp-config.php. Everything else stays as it is.
+	 *
+	 * @param string $content Text of the file.
+	 * @return string
+	 */
+	function nxt_debug_mode_strip_edit( $content ) {
+		$content = preg_replace( '/^[^\n]*\/\/ nexter-debug-mode\r?\n/m', '', $content );
+		return preg_replace_callback(
+			'/define\( \'WP_DEBUG\', true \); \/\* nexter-debug-was: (.*?) \*\//s',
+			function ( $m ) {
+				return $m[1];
+			},
+			$content
+		);
+	}
+}
+
+if ( ! function_exists( 'nxt_debug_mode_remove_edit' ) ) {
+	/**
+	 * Remove the plugin's edit from wp-config.php when the plugin is deleted.
+	 *
+	 * Writes nothing when there is no edit, when the file is read-only or when the result would not parse.
+	 *
+	 * @return bool True when an edit was removed.
+	 */
+	function nxt_debug_mode_remove_edit() {
+		$config  = nxt_debug_mode_config_path();
+		$content = '' !== $config && is_readable( $config ) ? file_get_contents( $config ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file.
+		if ( ! is_string( $content ) ) {
+			return false;
+		}
+		$clean = nxt_debug_mode_strip_edit( $content );
+		if ( ! is_string( $clean ) || $clean === $content ) {
+			return false;
+		}
+		try {
+			token_get_all( $clean, TOKEN_PARSE );
+		} catch ( \Throwable $e ) {
+			return false;
+		}
+
+		// WordPress has already connected to the file system to delete the plugin. Use that connection: a new one could break the deletion.
+		global $wp_filesystem;
+		if ( ! is_object( $wp_filesystem ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			if ( ! WP_Filesystem() ) {
+				return false;
+			}
+		}
+		$file = $config;
+		if ( 'direct' !== $wp_filesystem->method ) {
+			// Over FTP or SSH the same folder can have another path.
+			$folder = $wp_filesystem->find_folder( dirname( $config ) );
+			if ( ! $folder ) {
+				return false;
+			}
+			$file = trailingslashit( $folder ) . 'wp-config.php';
+		}
+		if ( $wp_filesystem->get_contents( $file ) !== $content || ! $wp_filesystem->is_writable( $file ) ) {
+			return false;
+		}
+		$mode = fileperms( $config );
+		return (bool) $wp_filesystem->put_contents( $file, $clean, $mode ? $mode & 0777 : FS_CHMOD_FILE );
+	}
+}
+
 if ( ! function_exists( 'nxt_debug_mode_update_config' ) ) {
 	/**
 	 * Switch debugging on or off in wp-config.php.
@@ -55,14 +123,7 @@ if ( ! function_exists( 'nxt_debug_mode_update_config' ) ) {
 		}
 
 		// Undo an earlier edit first, so on and off always start from the site's own file.
-		$content = preg_replace( '/^[^\n]*\/\/ nexter-debug-mode\r?\n/m', '', $content );
-		$content = preg_replace_callback(
-			'/define\( \'WP_DEBUG\', true \); \/\* nexter-debug-was: (.*?) \*\//s',
-			function ( $m ) {
-				return $m[1];
-			},
-			$content
-		);
+		$content = nxt_debug_mode_strip_edit( $content );
 
 		if ( $enable ) {
 			$add    = '';

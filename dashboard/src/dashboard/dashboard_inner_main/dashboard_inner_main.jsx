@@ -33,8 +33,8 @@ const dash = ajax.dashData || {};
 const pluginUrl = ajax.nxtex_url;
 const adminUrl = ajax.adminUrl || '';
 
-/* White label: each switch hides one kind of content, as before. */
-const whiteLabelled = ( key ) => !! ( ( ajax.pro || ajax.tpgb_pro ) && dash?.whiteLabel?.[ key ] === 'on' );
+/* Each switch hides one kind of content. The server sends them only when something sets them. */
+const whiteLabelled = ( key ) => dash?.whiteLabel?.[ key ] === 'on';
 const HIDE_NEWS = whiteLabelled( 'nxt_plugin_news' );
 const HIDE_ADS = whiteLabelled( 'nxt_plugin_ads' );
 const HIDE_HELP = whiteLabelled( 'nxt_help_link' );

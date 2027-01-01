@@ -70,14 +70,12 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			);
 			add_action( 'after_setup_theme', array( $this, 'theme_after_setup' ) );
 
-			$nexter_white_label = Nxt_Options::white_label();
-			if ( is_admin() && ( empty( $nexter_white_label ) || ( ! empty( $nexter_white_label['nxt_help_link'] ) && $nexter_white_label['nxt_help_link'] !== 'on' ) ) ) {
+			if ( is_admin() ) {
 				add_filter( 'plugin_action_links_' . NEXTER_EXT_BASE, array( $this, 'add_settings_pro_link' ) );
 			}
 
 			if ( is_admin() ) {
 				add_filter( 'plugin_row_meta', array( $this, 'add_extra_links_plugin_row_meta' ), 10, 2 );
-				add_filter( 'all_plugins', array( $this, 'white_label_plugin_row' ) );
 				add_filter(
 					'admin_body_class',
 					function ( $classes ) {
@@ -515,6 +513,11 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 		 * @param mixed $links Links.
 		 */
 		public function add_settings_pro_link( $links ) {
+			$branding = Nxt_Options::branding();
+			if ( ! empty( $branding ) && ( empty( $branding['nxt_help_link'] ) || 'on' === $branding['nxt_help_link'] ) ) {
+				return $links;
+			}
+
 			// Settings link.
 			if ( current_user_can( 'manage_options' ) ) {
 				$settings_link = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=nexter_welcome#/utilities' ) ), esc_html__( 'Settings', 'nexter-extension' ) );
@@ -546,7 +549,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 		 * @param mixed $plugin_file Plugin file.
 		 */
 		public function add_extra_links_plugin_row_meta( $plugin_meta, $plugin_file ) {
-			$nexter_white_label = Nxt_Options::white_label();
+			$nexter_white_label = Nxt_Options::branding();
 
 			if ( strpos( $plugin_file, NEXTER_EXT_BASE ) !== false && current_user_can( 'manage_options' ) && ! apply_filters( 'nexter_remove_branding', false ) && ( empty( $nexter_white_label ) || ( ! empty( $nexter_white_label['nxt_help_link'] ) && $nexter_white_label['nxt_help_link'] !== 'on' ) ) ) {
 				$new_links = array(
@@ -572,40 +575,6 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			}
 
 			return $plugin_meta;
-		}
-
-		/**
-		 * Show the white-label name, description and author on the Plugins screen.
-		 *
-		 * Nexter Pro Extensions does this itself, so this only covers sites where the
-		 * white label comes from Nexter Blocks Pro.
-		 *
-		 * @param array $all_plugins Installed plugins, keyed by plugin file.
-		 * @return array
-		 */
-		public function white_label_plugin_row( $all_plugins ) {
-			if ( defined( 'NXT_PRO_EXT' ) || ! defined( 'TPGBP_VERSION' ) || empty( $all_plugins[ NEXTER_EXT_BASE ] ) ) {
-				return $all_plugins;
-			}
-
-			$white_label = Nxt_Options::white_label();
-			$fields      = array(
-				'Name'        => 'nxt_free_plugin_name',
-				'Title'       => 'nxt_free_plugin_name',
-				'Description' => 'nxt_free_plugin_desc',
-				'Author'      => 'author_name',
-				'AuthorName'  => 'author_name',
-				'AuthorURI'   => 'author_uri',
-				'PluginURI'   => 'author_uri',
-			);
-
-			foreach ( $fields as $header => $key ) {
-				if ( ! empty( $white_label[ $key ] ) && is_string( $white_label[ $key ] ) ) {
-					$all_plugins[ NEXTER_EXT_BASE ][ $header ] = $white_label[ $key ];
-				}
-			}
-
-			return $all_plugins;
 		}
 
 		/**
@@ -651,6 +620,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				return;
 			}
 
+			// Settings option shared with our companion plugin Nexter Blocks (prefix `tpgb_`).
 			$mcp_option        = get_option( 'tpgb_connection_data', array() );
 			$mcp_ability_value = isset( $mcp_option['nxt_enable_mcp_abilities'] ) ? $mcp_option['nxt_enable_mcp_abilities'] : 'enable';
 			if ( empty( $mcp_option ) || 'enable' === $mcp_ability_value ) {
@@ -1105,7 +1075,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 				if ( class_exists( '\Elementor\Plugin' ) ) {
 					$loaded[] = 'elementor-common';
 				}
-				$nexter_white_label = Nxt_Options::white_label();
+				$nexter_white_label = Nxt_Options::branding();
 				$wdk_integration    = ( ! empty( $nexter_white_label['nxt_wdk_integration'] ) ) ? $nexter_white_label['nxt_wdk_integration'] : '';
 				if ( $wdk_integration !== 'on' ) {
 					wp_enqueue_style( 'nexter-ele-wdkit-preset', NEXTER_EXT_URL . 'assets/css/admin/nxt-wdk-preset.css', array(), NEXTER_EXT_VER );

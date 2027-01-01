@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { nxtdash_save_data, extraOptionsSave } from '../../apicall';
-import Components from '../components/components';
-const { Nexter_Tabs, Nexter_Tab, Nexter_RadioAdvanced, Nexter_Text, Nexter_Typography, Nexter_Color, Nexter_Dimension } = Components;
-import Nexter_Icons from '../components/icons'
 import ProNotice from '../pro-model/pro-notice'
 import LoginAttemptTable from './login_view_log';
 import ExtensionInstallPopup from '../extension_install_pop/ext_install_pop'
@@ -16,6 +13,7 @@ import { Dropdown, Field, Input, Spinner, Textarea, Toggle, ToggleGrid } from '.
 import { NxField, NxSegmented } from '../../components/nx-form';
 import { NxPanelGroup, NxPanelRow, NxPanelFooter } from '../../components/nx-panel';
 import { NxIcon } from '../../components/nx-ui-icons';
+import ProPanel, { appendProPanel, isProPanel } from '../../components/pro-panel';
 
 import './security.scss';
 import { __ } from '@wordpress/i18n';
@@ -169,28 +167,6 @@ var all_users_list = nxtext_ajax_object?.dashData?.roles || []
 // Check if WooCommerce is installed
 var woocommerce_exists = nxtext_ajax_object?.dashData?.woocommerce || false;
 
-var content_protection_list = {
-    "disable-r-click": __("Disable Right Click", 'nexter-extension'),
-    "disable-drag": __("Disable Drag/Drop", 'nexter-extension'),
-    "disable-dev-key": __("Disable Dev's Tools Hot Keys", 'nexter-extension'),
-    "disable-ser-key": __("Disable Search Hot Keys", 'nexter-extension'),
-    "disable-ctrlc-key": __("Disable Ctrl+C/CMD+C", 'nexter-extension'),
-    "disable-ctrlv-key": __("Disable Ctrl+V/CMD+V", 'nexter-extension'),
-    "disable-ctrla-key": __("Disable Ctrl+A/CMD+A", 'nexter-extension'),
-    "disable-ctrlu-key": __("Disable Ctrl+U/CMD+U", 'nexter-extension'),
-    "disable-ctrlp-key": __("Disable Ctrl+P/CMD+P", 'nexter-extension'),
-    "disable-ctrlh-key": __("Disable Ctrl+H/CMD+H", 'nexter-extension'),
-    "disable-ctrll-key": __("Disable Ctrl+L/CMD+L", 'nexter-extension'),
-    "disable-ctrlk-key": __("Disable Ctrl+K", 'nexter-extension'),
-    "disable-ctrlo-key": __("Disable Ctrl+O", 'nexter-extension'),
-    "disable-ctrle-key": __("Disable Ctrl+E", 'nexter-extension'),
-    "disable-altd-key": __("Disable Alt+D", 'nexter-extension'),
-    "disable-f3-key": __("Disable F3", 'nexter-extension'),
-    "disable-f6-key": __("Disable F6", 'nexter-extension'),
-    "disable-f12-key": __("Disable F12", 'nexter-extension'),
-    "disable-text-selection": __("Disable Text Selection", 'nexter-extension')
-};
-
 const captcha_options = [
     {
         title: __('WordPress Default', 'nexter-extension'),
@@ -289,7 +265,6 @@ const lockedSVG = () =>{
             popDesc: __('Limit failed login attempts per IP address to help protect your site from brute force attacks.', 'nexter-extension'),
             formField: { key: 'limit-login-attempt', label: __('Limit Login Attempts', 'nexter-extension') },
             doclink: 'https://nexterwp.com/docs/limit-login-attempts-in-wordpress/',
-            isFreemium : true,
             isNew : true,
         }
     ]);
@@ -342,22 +317,11 @@ const Security = (props) => {
             },
             'email-login-notification': { 
                 switch: (securitySettings['email-login-notification'] && securitySettings['email-login-notification'].switch) ? securitySettings['email-login-notification'].switch : false,
-                values: {
-                    'get_alert': [],
-                    'exclude_ips': [],
-                    'subject' : '',
-                    'alert_message': 'Dear Admin,<br>We noticed a new login to your account: Username: [username] User Role: [RoleName] Date and Time: [Date] at [Time] IP Address: [IP Address]<br>If this was you, no further action is needed. If you do not recognize this login, please secure your account immediately by changing your password and reviewing your account activity. Stay safe, [WordPress Site Name]. This email was sent from Email Login Notification from Nexter Extension.'
-                }
+                values: {}
             },
             '2-fac-authentication': {
                 switch: (securitySettings['2-fac-authentication'] && securitySettings['2-fac-authentication'].switch) ? securitySettings['2-fac-authentication'].switch : false,
-                values: {
-                    "allowed_2fa_roles": [],
-                    "email_customisations": {
-                        "subject": "",
-                        "body": "Hello [username],<br>To complete your login, please enter the following Two-Factor Authentication code.<br>Code: [token]<br>This code is valid for the next 10 minutes. If this wasn't you, please change your password immediately or contact the site admin.<br>Best regards,<br>[SiteName]<br>Time Sent: [Time]<br>This email was sent from 2-Factor Authentication from Nexter Extension."
-                    }
-                }
+                values: {}
             },
             'captcha-security' : {
                 switch: (securitySettings['captcha-security'] && securitySettings['captcha-security'].switch) ? securitySettings['captcha-security'].switch : false,
@@ -436,16 +400,6 @@ const Security = (props) => {
         };
     });
     
-    const [emailIp, setEmailIp] = useState(
-        enabledSettings &&
-        enabledSettings['email-login-notification'] &&
-        enabledSettings['email-login-notification'].values &&
-        Array.isArray(enabledSettings['email-login-notification'].values['exclude_ips']) 
-          ? enabledSettings['email-login-notification'].values['exclude_ips'].join(",") 
-          : ''
-    );
-
-
     const [loginData, setLoginData] = useState([]);
     const [processLoginData, setProcessLoginData] = useState(false);
     const [viewLoginData, setviewLoginData] = useState(false);
@@ -487,82 +441,6 @@ const Security = (props) => {
     const [selectedIframe, setselectedIframe] = useState(adv_security_data_select[1].options[enabledSettings['iframe_security']] || adv_security_data_select[1].options[enabledSettings['advance-security']?.values?.iframe_security] || 'Disabled');
 
     const [extType, setExtType] = useState('');
-
-    const [device, setDevice] = useState(props.deviceType || 'md');
-
-    const defaultTypo = {
-        openTypography: 1,
-        size: '',
-        height: '',
-        spacing: '',
-        fontFamily: {},
-    }
-    const defaultDimension = {
-        md: {top: '', bottom: '', left: '', right: ''},
-        sm: {top: '', bottom: '', left: '', right: ''},
-        xs: {top: '', bottom: '', left: '', right: ''},
-        unit: 'px'
-    }
-
-    const [settings, setSettings] = useState({
-
-        /* Single Value and Color */
-        "disable-r-click": enabledSettings['wp-right-click-disable']?.values?.['disable-r-click'] || false,
-        "disable-r-click-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-r-click-msg'] || 'This function is disabled',
-        "disable-drag": enabledSettings['wp-right-click-disable']?.values?.['disable-drag'] || false,
-        "disable-drag-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-drag-msg'] || 'This function is disabled',
-        "disable-dev-key": enabledSettings['wp-right-click-disable']?.values?.['disable-dev-key'] || false,
-        "disable-dev-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-dev-key-msg'] || 'This function is disabled',
-        "disable-ser-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ser-key'] || false,
-        "disable-ser-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ser-key-msg'] || 'This function is disabled',
-        "disable-ctrlc-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlc-key'] || false,
-        "disable-ctrlc-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlc-key-msg'] || 'This function is disabled',
-        "disable-ctrlv-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlv-key'] || false,
-        "disable-ctrlv-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlv-key-msg'] || 'This function is disabled',
-        "disable-ctrla-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrla-key'] || false,
-        "disable-ctrla-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrla-key-msg'] || 'This function is disabled',
-        "disable-ctrlu-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlu-key'] || false,
-        "disable-ctrlu-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlu-key-msg'] || 'This function is disabled',
-        "disable-ctrlp-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlp-key'] || false,
-        "disable-ctrlp-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlp-key-msg'] || 'This function is disabled',
-        "disable-ctrlh-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlh-key'] || false,
-        "disable-ctrlh-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlh-key-msg'] || 'This function is disabled',
-        "disable-ctrll-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrll-key'] || false,
-        "disable-ctrll-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrll-key-msg'] || 'This function is disabled',
-        "disable-ctrlk-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlk-key'] || false,
-        "disable-ctrlk-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlk-key-msg'] || 'This function is disabled',
-        "disable-ctrlo-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlo-key'] || false,
-        "disable-ctrlo-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrlo-key-msg'] || 'This function is disabled',
-        "disable-ctrle-key": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrle-key'] || false,
-        "disable-ctrle-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-ctrle-key-msg'] || 'This function is disabled',
-        "disable-altd-key": enabledSettings['wp-right-click-disable']?.values?.['disable-altd-key'] || false,
-        "disable-altd-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-altd-key-msg'] || 'This function is disabled',
-        "disable-f3-key": enabledSettings['wp-right-click-disable']?.values?.['disable-f3-key'] || false,
-        "disable-f3-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-f3-key-msg'] || 'This function is disabled',
-        "disable-f6-key": enabledSettings['wp-right-click-disable']?.values?.['disable-f6-key'] || false,
-        "disable-f6-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-f6-key-msg'] || 'This function is disabled',
-        "disable-f12-key": enabledSettings['wp-right-click-disable']?.values?.['disable-f12-key'] || false,
-        "disable-f12-key-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-f12-key-msg'] || 'This function is disabled',
-        "disable-text-selection": enabledSettings['wp-right-click-disable']?.values?.['disable-text-selection'] || false,
-        "disable-text-selection-msg": enabledSettings['wp-right-click-disable']?.values?.['disable-text-selection-msg'] || 'This function is disabled',
-        "disable_access": enabledSettings['wp-right-click-disable']?.values?.['disable_access'] || [],
-        "alert-pos": enabledSettings['wp-right-click-disable']?.values?.['alert-pos'] || 'top_right',
-        'alert-dis-time': enabledSettings['wp-right-click-disable']?.values?.['alert-dis-time'] || '3000',
-
-        'msg-bg-color': enabledSettings['wp-right-click-disable']?.values?.['msg-bg-color'] || '',
-        'msg-border-color': enabledSettings['wp-right-click-disable']?.values?.['msg-border-color'] || '',
-        'msg-title-color': enabledSettings['wp-right-click-disable']?.values?.['msg-title-color'] || '',
-        'msg-desc-color': enabledSettings['wp-right-click-disable']?.values?.['msg-desc-color'] || '',
-        'msg-icon-color': enabledSettings['wp-right-click-disable']?.values?.['msg-icon-color'] || '',
-        'msg-icon-bg-progress': enabledSettings['wp-right-click-disable']?.values?.['msg-icon-bg-progress'] || '',
-       
-        /* Dimension */
-        messPadding: enabledSettings['wp-right-click-disable']?.values?.messPadding || defaultDimension,
-
-        /* Typography */
-        titleTypo: enabledSettings['wp-right-click-disable']?.values?.titleTypo || defaultTypo,
-        descTypo: enabledSettings['wp-right-click-disable']?.values?.descTypo || defaultTypo,
-    })
 
     const handleCheckboxChange = (e, key, opt) => {
         const updateSwitch = { ...enabledSettings }
@@ -667,20 +545,15 @@ const Security = (props) => {
                 formData.append('securData', JSON.stringify(values));
             }else if(getID == 'custom-login'){
                 formData.append('nxtctmLogin', JSON.stringify(enabledSettings[getID].values));
-            }else if(getID == 'email-login-notification'){
-                formData.append('wpEmailNotiSet', JSON.stringify(enabledSettings[getID].values));
-            }else if(getID == '2-fac-authentication'){
-                formData.append('allowed_2fa_roles', JSON.stringify(enabledSettings[getID].values['allowed_2fa_roles']));
-                formData.append('customEmailSubject', enabledSettings[getID].values['email_customisations']['subject']);
-                formData.append('customEmailBody', enabledSettings[getID].values['email_customisations']['body']);
             }else if(getID == 'captcha-security'){
                 formData.append('captchaSetting', JSON.stringify(enabledSettings[getID].values));
-            }else if(getID == 'wp-right-click-disable'){
-                formData.append('wpDisableSet', JSON.stringify(enabledSettings[getID].values));
             }else if(getID == 'svg-upload'){
                 formData.append('svgUploadRoles', JSON.stringify(enabledSettings[getID].values)); 
             }else if(getID == 'limit-login-attempt'){
                 formData.append('limitLogin', JSON.stringify(enabledSettings[getID].values)); 
+            }else if(isProPanel(getID) && !appendProPanel(formData, getID, enabledSettings[getID]?.values)){
+                handleClosePopup();
+                return;
             }
             
             formData.append('nexter_nonce', nxtext_ajax_object.ajax_nonce);
@@ -756,63 +629,11 @@ const Security = (props) => {
         handleRoleCheckbox(formId, checked, field, 'formType');
     };
 
-    const inputTexareaChange = (e, field, sub, sub2) => {
-        const updatedSettings = { ...enabledSettings };
-    
-        let valueToCheck = e.target.value;
-        if(field == 'email-login-notification'){
-            if(sub == 'exclude_ips'){
-                setEmailIp(valueToCheck)
-                let ipArray = valueToCheck.split(',').map(ip => ip.trim());                
-                updatedSettings[field].values[sub] = ipArray;
-            }else{
-                updatedSettings[field].values[sub] = valueToCheck;
-            }
-        }else if(field == '2-fac-authentication'){
-            updatedSettings[field].values[sub][sub2] = valueToCheck;
-        }else{
-            updatedSettings[field] = valueToCheck;
-        }
-
-        setEnabledSettings(updatedSettings);
-    }
-
-    const handleChangeSettings = (dname, newVal) => {
-        
-        // if(newVal){            
-            const newSettings = {
-                ...settings,
-                [dname]: newVal,
-            };   
-            
-            setSettings(newSettings);
-    
-            setEnabledSettings(prevEnabledSettings => ({
-                ...prevEnabledSettings,
-                'wp-right-click-disable': {
-                    ...prevEnabledSettings['wp-right-click-disable'],
-                    values: newSettings,
-                    switch: true,
-                },
-            }));
-        // }
-    }
+    const handleProPanelChange = (key, values) => {
+        setEnabledSettings((prev) => ({ ...prev, [key]: { ...prev[key], values } }));
+    };
 
     const roleToggleItems = Object.entries(all_users_list).map(([id, name]) => ({ key: id, label: name }));
-
-    const renderRoleToggleGrid = (field, subKey) => (
-        <ToggleGrid
-            columns={1}
-            items={roleToggleItems}
-            valueMap={Object.fromEntries(
-                roleToggleItems.map(({ key }) => [
-                    key,
-                    !!(enabledSettings[field]?.values?.[subKey]?.includes(key)),
-                ])
-            )}
-            onChange={(key, val) => handleRoleCheckbox(key, val, field, subKey)}
-        />
-    );
 
     /* Turning a feature off while its panel is open closes the panel: there is
        nothing left to configure, and the cards stay reachable beside the panel
@@ -1007,177 +828,8 @@ const Security = (props) => {
                                     </>
                                 )}
 
-                                {field === 'wp-right-click-disable' && (
-                                    <Nexter_Tabs>
-                                        <Nexter_Tab tabTitle={__('Protections', 'nexter-extension')}>
-                                            <div className="nxt_panel_stack">
-                                                <NxPanelGroup title={__('Who Can Access', 'nexter-extension')}>
-                                                    <ToggleGrid
-                                                        columns={1}
-                                                        items={roleToggleItems}
-                                                        valueMap={Object.fromEntries(
-                                                            roleToggleItems.map(({ key }) => [
-                                                                key,
-                                                                !!(enabledSettings[field]?.values?.disable_access?.includes(key)),
-                                                            ])
-                                                        )}
-                                                        onChange={(key, val) => {
-                                                            const getAllList = [...(enabledSettings[field]?.values?.disable_access || [])];
-                                                            const idx = getAllList.indexOf(key);
-                                                            if (val && idx === -1) getAllList.push(key);
-                                                            else if (!val && idx !== -1) getAllList.splice(idx, 1);
-                                                            handleChangeSettings('disable_access', getAllList);
-                                                        }}
-                                                    />
-                                                </NxPanelGroup>
-                                                <NxPanelGroup title={__('Protections', 'nexter-extension')}>
-                                                    {Object.entries(content_protection_list).map(([id, name]) => (
-                                                        <NxPanelRow
-                                                            key={id}
-                                                            label={name}
-                                                            stacked
-                                                            control={
-                                                                <Toggle
-                                                                    id={id}
-                                                                    checked={!!settings[id]}
-                                                                    onChange={(val) => handleChangeSettings(id, val)}
-                                                                    label={name}
-                                                                />
-                                                            }
-                                                        >
-                                                            {!!settings[id] && (
-                                                                <Input
-                                                                    id={`${id}-msg`}
-                                                                    type="text"
-                                                                    aria-label={__('Message', 'nexter-extension')}
-                                                                    placeholder={__('Message', 'nexter-extension')}
-                                                                    value={settings[`${id}-msg`] || ''}
-                                                                    onChange={(e) => handleChangeSettings(`${id}-msg`, e.target.value)}
-                                                                />
-                                                            )}
-                                                        </NxPanelRow>
-                                                    ))}
-                                                </NxPanelGroup>
-                                            </div>
-                                        </Nexter_Tab>
-                                        <Nexter_Tab tabTitle={__('Customisation', 'nexter-extension')}>
-                                            <div className="nxt_panel_stack wp-right-click-customisation">
-                                                <NxPanelGroup title={__('Notice Style', 'nexter-extension')}>
-                                                    <Nexter_RadioAdvanced
-                                                        name="alert-pos"
-                                                        label={__('Message Position', 'nexter-extension')}
-                                                        value={settings['alert-pos'] || 'left'}
-                                                        responsive={false}
-                                                        onChange={(value)=>{handleChangeSettings('alert-pos', value)}}
-                                                        options={ [
-                                                            { label: __('Top Right', 'nexter-extension'), value: 'top_right', title: __('Top Right', 'nexter-extension'), svg: Nexter_Icons.cnttopmsg },
-                                                            { label: __('Bottom Right', 'nexter-extension'), value: 'bottom_right', title: __('Bottom Right', 'nexter-extension'), svg: Nexter_Icons.cntbottommsg },
-                                                        ]  }
-                                                        inlineblock={false}
-                                                        diff={'top_right'}
-                                                    />
-                                                    <Nexter_Text
-                                                        label={__('Message Disappear Time(ms)', 'nexter-extension')}
-                                                        type={"number"}
-                                                        value={settings['alert-dis-time'] || '3000'}
-                                                        onChange={(value) => {handleChangeSettings( 'alert-dis-time', value )}}
-                                                        diff = { '3000' }
-                                                        inlineblock={true}
-                                                    />
-                                                    <Nexter_Typography
-                                                        label={ __('Title Typography', 'nexter-extension') }
-                                                        name="titleTypo"
-                                                        value={ settings.titleTypo || defaultTypo}
-                                                        onChange={ ( value ) => {handleChangeSettings('titleTypo', value)} }
-                                                        device = { device }
-                                                        onDeviceChange = { ( value ) => setDevice(value) }
-                                                        separator = {'default'}
-                                                        diff = { defaultTypo }
-                                                    />
-                                                    <Nexter_Typography
-                                                        label={ __('Description Typography', 'nexter-extension') }
-                                                        name="formTTypo"
-                                                        value={ settings.descTypo || defaultTypo}
-                                                        onChange={ ( value ) => {handleChangeSettings('descTypo', value)} }
-                                                        device = { device }
-                                                        onDeviceChange = { ( value ) => setDevice(value) }
-                                                        separator = {'default'}
-                                                        diff = { defaultTypo }
-                                                    />
-                                                    <Nexter_Dimension
-                                                        label={__('Padding', 'nexter-extension')}
-                                                        name="formBoxPadding"
-                                                        value={ settings.messPadding || defaultDimension}
-                                                        openPadding = {true}
-                                                        onChange={ ( value ) => {handleChangeSettings('messPadding', value)} }
-                                                        min= {0}
-                                                        max={100}
-                                                        unit= {['px','%']}
-                                                        responsive={ true }
-                                                        device= {device}
-                                                        onDeviceChange = { ( value ) => setDevice(value) }
-                                                        diff = { defaultDimension }
-                                                    />
-                                                </NxPanelGroup>
-                                                <NxPanelGroup title={__('Colours', 'nexter-extension')}>
-                                                    <Nexter_Color
-                                                                name="msg-bg-color"
-                                                                label={ __('Background Color', 'nexter-extension') }
-                                                                disableGlobal ={true}
-                                                                value={settings['msg-bg-color'] || ''}
-                                                                onChange={(value)=>{handleChangeSettings('msg-bg-color', value)}}
-                                                                separator = {''}
-                                                                diff={''}
-                                                            />
-                                                    <Nexter_Color
-                                                                name="msg-border-color"
-                                                                label={ __('Border Color', 'nexter-extension') }
-                                                                disableGlobal ={true}
-                                                                value={settings['msg-border-color'] || ''}
-                                                                onChange={(value)=>{handleChangeSettings('msg-border-color', value)}}
-                                                                separator = {''}
-                                                                diff={''}
-                                                            />
-                                                    <Nexter_Color
-                                                                name="msg-title-color"
-                                                                label={ __('Title Color', 'nexter-extension') }
-                                                                disableGlobal ={true}
-                                                                value={settings['msg-title-color'] || ''}
-                                                                onChange={(value)=>{handleChangeSettings('msg-title-color', value)}}
-                                                                separator = {''}
-                                                                diff={''}
-                                                            />
-                                                    <Nexter_Color
-                                                                name="msg-desc-color"
-                                                                label={ __('Description Color', 'nexter-extension') }
-                                                                disableGlobal ={true}
-                                                                value={settings['msg-desc-color'] || ''}
-                                                                onChange={(value)=>{handleChangeSettings('msg-desc-color', value)}}
-                                                                separator = {''}
-                                                                diff={''}
-                                                            />
-                                                    <Nexter_Color
-                                                                name="msg-icon-color"
-                                                                label={ __('Icon Color', 'nexter-extension') }
-                                                                disableGlobal ={true}
-                                                                value={settings['msg-icon-color'] || ''}
-                                                                onChange={(value)=>{handleChangeSettings('msg-icon-color', value)}}
-                                                                separator = {''}
-                                                                diff={''}
-                                                            />
-                                                    <Nexter_Color
-                                                                name="msg-icon-bg-progress"
-                                                                label={ __('Icon Background/Progress Color', 'nexter-extension') }
-                                                                disableGlobal ={true}
-                                                                value={settings['msg-icon-bg-progress'] || ''}
-                                                                onChange={(value)=>{handleChangeSettings('msg-icon-bg-progress', value)}}
-                                                                separator = {''}
-                                                                diff={''}
-                                                            />
-                                                </NxPanelGroup>
-                                            </div>
-                                        </Nexter_Tab>
-                                    </Nexter_Tabs>
+                                {isProPanel(field) && (
+                                    <ProPanel module={field} values={enabledSettings[field]?.values} onChange={(values) => handleProPanelChange(field, values)} />
                                 )}
 
                                 {field === 'custom-login' && (
@@ -1279,80 +931,6 @@ const Security = (props) => {
                                     </NxPanelGroup>
                                 )}
 
-                                {field === '2-fac-authentication' && (
-                                    <>
-                                        <NxPanelGroup title={__('Which User Roles are allowed', 'nexter-extension')}>
-                                            {renderRoleToggleGrid(field, 'allowed_2fa_roles')}
-                                        </NxPanelGroup>
-                                        <NxPanelGroup title={__('Email', 'nexter-extension')}>
-                                            <Field label={__('Custom Email Subject', 'nexter-extension')} htmlFor="2fa-email-subject">
-                                            <Input
-                                                id="2fa-email-subject"
-                                                type="text"
-                                                className="nxp-w-full"
-                                                placeholder={__('Your 2FA Verification Code for [SiteName]', 'nexter-extension')}
-                                                value={enabledSettings[field]?.values?.email_customisations?.subject || ''}
-                                                onChange={(e) => inputTexareaChange(e, field, 'email_customisations', 'subject')}
-                                            />
-                                        </Field>
-                                            <Field label={__('Custom Email Message', 'nexter-extension')} htmlFor="2fa-email-body">
-                                            <Textarea
-                                                id="2fa-email-body"
-                                                className="nxp-w-full"
-                                                rows={6}
-                                                value={enabledSettings[field]?.values?.email_customisations?.body || ''}
-                                                onChange={(e) => inputTexareaChange(e, field, 'email_customisations', 'body')}
-                                            />
-                                        </Field>
-                                            <p className="nx-hint">{__('You can use hottags username for username, nicename for Name, token for One time token and time for time', 'nexter-extension')}</p>
-                                        </NxPanelGroup>
-                                    </>
-                                )}
-
-                                {field === 'email-login-notification' && (
-                                    <>
-                                        <NxPanelGroup title={__('Who Get Alert', 'nexter-extension')}>
-                                            {renderRoleToggleGrid(field, 'get_alert')}
-                                        </NxPanelGroup>
-                                        <NxPanelGroup title={__('Exclude IPs', 'nexter-extension')}>
-                                            <Field
-                                                label={__('IP addresses', 'nexter-extension')}
-                                                htmlFor="email-exclude-ips"
-                                                hint={<>{__('Get your IP Address from', 'nexter-extension')} <a className="nx-link" href="https://whatismyipaddress.com" target="_blank" rel="noopener noreferrer">{__('whatismyipaddress.com', 'nexter-extension')}</a>. {__('You can also add multiple IPs using a comma in between. E.g. 192.168.1.XX, 10.0.0.XX', 'nexter-extension')}</>}
-                                            >
-                                                <Input
-                                                    id="email-exclude-ips"
-                                                    type="text"
-                                                    placeholder={__('Enter Exclude IPs', 'nexter-extension')}
-                                                    value={emailIp}
-                                                    onChange={(e) => inputTexareaChange(e, field, 'exclude_ips', '')}
-                                                />
-                                            </Field>
-                                        </NxPanelGroup>
-                                        <NxPanelGroup title={__('Email', 'nexter-extension')}>
-                                            <Field label={__('Subject', 'nexter-extension')} htmlFor="email-login-subject">
-                                            <Input
-                                                id="email-login-subject"
-                                                type="text"
-                                                className="nxp-w-full"
-                                                placeholder={__('New Login Detected at [SiteName]', 'nexter-extension')}
-                                                value={enabledSettings[field]?.values?.subject || ''}
-                                                onChange={(e) => inputTexareaChange(e, field, 'subject', '')}
-                                            />
-                                        </Field>
-                                            <Field label={__('Message', 'nexter-extension')} htmlFor="email-login-message">
-                                            <Textarea
-                                                id="email-login-message"
-                                                className="nxp-w-full"
-                                                rows={6}
-                                                value={enabledSettings[field]?.values?.alert_message || ''}
-                                                onChange={(e) => inputTexareaChange(e, field, 'alert_message', '')}
-                                            />
-                                        </Field>
-                                        </NxPanelGroup>
-                                    </>
-                                )}
-
                                 {field === 'limit-login-attempt' && (
                                     <>
                                         {viewLoginData === false ? (
@@ -1404,7 +982,6 @@ const Security = (props) => {
                                                     />
                                                 </NxPanelGroup>
                                                 <NxPanelGroup title={__('IP detection', 'nexter-extension')}>
-                                                    {nxtext_ajax_object.pro && popupData.isFreemium && (
                                                     <Field
                                                         label={__('Never Block IP Addresses', 'nexter-extension')}
                                                         tooltip={__('Enter each IPv4 or IPv6 address on a new line.', 'nexter-extension')}
@@ -1425,7 +1002,6 @@ const Security = (props) => {
                                                             }}
                                                         />
                                                     </Field>
-                                                )}
                                                     <Field
                                                     label={__('Detect IP from Specific Header', 'nexter-extension')}
                                                     tooltip={__('Use HTTP_X_FORWARDED_FOR IP if behind proxy; leave blank for default detection', 'nexter-extension')}

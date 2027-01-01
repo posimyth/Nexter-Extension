@@ -88,8 +88,30 @@ unset( $nxt_ext_seo_source );
 delete_transient( 'nxt_content_seo_redirect_compiled' );
 
 /*
+ * WP Debug Mode writes marked debug constants into wp-config.php. Take only those out again and leave
+ * the site's own debug lines alone. The settings stay, so also store that the feature is now off.
+ */
+require_once __DIR__ . '/include/panel-settings/extensions/custom-fields/nxt-debug-mode-config.php';
+if ( nxt_debug_mode_remove_edit() ) {
+	foreach ( is_multisite() ? get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	) : array( 0 ) as $nxt_ext_site_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
+		$nxt_ext_options = $nxt_ext_site_id ? get_blog_option( $nxt_ext_site_id, 'nexter_extra_ext_options' ) : get_option( 'nexter_extra_ext_options' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
+		if ( is_array( $nxt_ext_options ) && ! empty( $nxt_ext_options['wp-debug-mode']['switch'] ) ) {
+			$nxt_ext_options['wp-debug-mode']['switch'] = false; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- File-scope variable in an included file, not a real global.
+			$nxt_ext_site_id ? update_blog_option( $nxt_ext_site_id, 'nexter_extra_ext_options', $nxt_ext_options ) : update_option( 'nexter_extra_ext_options', $nxt_ext_options );
+		}
+	}
+	unset( $nxt_ext_site_id, $nxt_ext_options );
+}
+
+/*
  * Content Fields and abilities housekeeping, per site. Definitions, their files and field values
- * are user content and stay; only the ability journal and derived caches, locks and flags go.
+ * are user content and stay; only the ability journal, the login lockout records and derived caches,
+ * locks and flags go.
  */
 if ( ! function_exists( 'nxt_ct_uninstall_site' ) ) {
 	/**
@@ -99,6 +121,8 @@ if ( ! function_exists( 'nxt_ct_uninstall_site' ) ) {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}nxt_ability_journal" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}nxtext_login_failed" );
 		foreach ( array( 'nxt_ability_journal', 'nxt_ability_journal_db', 'nxt_ability_journal_dropped', 'nxt_ability_journal_pruned_at', 'nexter_ability_cache_version', 'nexter_ability_usage', 'nxt_ct_flush_rewrite', 'nxt_model_cache', 'nxt_model_sync_error' ) as $option ) {
 			delete_option( $option );
 		}

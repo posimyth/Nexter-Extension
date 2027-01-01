@@ -68,7 +68,7 @@ const MoreProducts = () => {
     const Navigate = useNavigate();
 
     useEffect(() => {
-        if ((nxtext_ajax_object.pro || nxtext_ajax_object.tpgb_pro) && nxtext_ajax_object?.dashData?.whiteLabel?.nxt_plugin_ads == 'on') {
+        if (nxtext_ajax_object?.dashData?.whiteLabel?.nxt_plugin_ads == 'on') {
             Navigate('/');
         }
     }, [nxtext_ajax_object?.dashData?.whiteLabel?.nxt_plugin_ads]);

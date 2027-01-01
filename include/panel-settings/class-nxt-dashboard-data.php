@@ -104,34 +104,16 @@ class Nxt_Dashboard_Data {
 	}
 
 	/**
-	 * The white-label name in force for each product, for the dashboard's lists and menu.
-	 * White label is a Pro feature, so a product's name is only sent while its Pro plugin is
-	 * active; the Pro name wins, then the Free one, and empty means "use the stock name".
-	 * Nexter Blocks Pro also unlocks the branding of this plugin.
+	 * Product names for the dashboard's lists and menu. Empty means "use the stock name".
 	 */
 	public function nxt_wl_product_names() {
-		$names = array(
-			'blocks'    => '',
-			'extension' => '',
+		return array_merge(
+			array(
+				'blocks'    => '',
+				'extension' => '',
+			),
+			Nxt_Options::branding( 'names' )
 		);
-
-		$blk = get_option( 'tpgb_white_label' );
-		if ( defined( 'TPGBP_VERSION' ) && is_array( $blk ) ) {
-			$name            = ! empty( $blk['tpgb_plugin_name'] ) ? $blk['tpgb_plugin_name'] : ( ! empty( $blk['tpgb_free_plugin_name'] ) ? $blk['tpgb_free_plugin_name'] : '' );
-			$names['blocks'] = sanitize_text_field( $name );
-		}
-
-		$ext = get_option( 'nexter_white_label' );
-		if ( is_array( $ext ) && ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) ) {
-			$name = ! empty( $ext['nxt_free_plugin_name'] ) ? $ext['nxt_free_plugin_name'] : '';
-			// The Pro name belongs to Nexter Pro Extensions, so it only applies while that is active.
-			if ( defined( 'NXT_PRO_EXT' ) && ! empty( $ext['nxt_pro_plugin_name'] ) ) {
-				$name = $ext['nxt_pro_plugin_name'];
-			}
-			$names['extension'] = sanitize_text_field( $name );
-		}
-
-		return $names;
 	}
 
 	/**
@@ -208,14 +190,9 @@ class Nxt_Dashboard_Data {
 	 * Get nxt brand name.
 	 */
 	public function get_nxt_brand_name() {
-		if ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) {
-			$options            = Nxt_Options::white_label();
-			$this->setting_name = ( ! empty( $options['brand_name'] ) ) ? $options['brand_name'] : esc_html__( 'Nexter', 'nexter-extension' );
-			$this->setting_logo = ( ! empty( $options['theme_logo'] ) ) ? $options['theme_logo'] : esc_url( NEXTER_EXT_URL . 'dashboard/assets/svg/navbox/nexter-logo.svg' );
-		} else {
-			$this->setting_name = esc_html__( 'Nexter', 'nexter-extension' );
-			$this->setting_logo = esc_url( NEXTER_EXT_URL . 'dashboard/assets/svg/navbox/nexter-logo.svg' );
-		}
+		$options            = Nxt_Options::branding();
+		$this->setting_name = ( ! empty( $options['brand_name'] ) ) ? $options['brand_name'] : esc_html__( 'Nexter', 'nexter-extension' );
+		$this->setting_logo = ( ! empty( $options['theme_logo'] ) ) ? $options['theme_logo'] : esc_url( NEXTER_EXT_URL . 'dashboard/assets/svg/navbox/nexter-logo.svg' );
 	}
 
 		/**
@@ -560,7 +537,7 @@ class Nxt_Dashboard_Data {
 			'sheAddon'                       => $shePlugin,
 			'sheactive'                      => $sheactive,
 			'woocommerce'                    => class_exists( 'WooCommerce' ) ? true : false,
-			'whiteLabel'                     => defined( 'NXT_PRO_EXT' ) ? Nxt_Options::white_label() : ( defined( 'TPGBP_VERSION' ) ? Nxt_Options::tpgb_white_label() : array() ),
+			'whiteLabel'                     => Nxt_Options::branding( 'dashboard' ),
 			'keyActmsg'                      => ( defined( 'NXT_PRO_EXT' ) && class_exists( 'Nexter_Pro_Ext_Activate' ) ) ? Nexter_Pro_Ext_Activate::nexter_ext_pro_activate_msg() : '',
 			'nxtactivateKey'                 => $licence_key,
 			'activePlan'                     => ( defined( 'NXT_PRO_EXT' ) && class_exists( 'Nexter_Pro_Ext_Activate' ) ) ? Nexter_Pro_Ext_Activate::nexter_get_activate_plan() : '',

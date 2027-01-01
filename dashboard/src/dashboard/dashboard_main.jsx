@@ -12,7 +12,7 @@ import CustomFields from './custom_fields/custom_fields';
 import AdminInterface from './admin_interface/admin_interface';
 import MoreProducts from './more_products/more_products';
 import RollBack from './rollback_plugin/rollback';
-import Whitelabel from './whitelabel/whitelabel';
+import { hasProScreen, ProScreen } from '../components/pro-panel';
 import Activate_PRO from './activate_pro/activate_pro';
 import ProNotice from './pro-model/pro-notice';
 import WdkInstallPopup from './wdk_install_pop/wdk_install_pop';
@@ -147,8 +147,8 @@ const DashboardRoutes = ({ isPopupVisible, setIsPopupVisible, isWDKPopupVisible,
                 {(nxtext_ajax_object?.dashData?.tpgbinstall || nxtext_ajax_object?.dashData?.extensioninstall) &&
                     <>
                         <Route path="/rollback_plugin" element={<RollBack />} />
-                        {/* Pro feature: without Pro an old link to it opens Home. */}
-                        <Route path="/whitelabel" element={(nxtext_ajax_object.pro || nxtext_ajax_object.tpgb_pro) ? <Whitelabel /> : <DashboardInnerMain />} />
+                        {/* The screen comes from a Pro plugin; without one an old link to it opens Home. */}
+                        <Route path="/whitelabel" element={hasProScreen('white-label') ? <ProScreen name="white-label" /> : <DashboardInnerMain />} />
                         <Route path="/activate_pro" element={<Activate_PRO />} />
                         <Route path="/blocks-settings" element={nxtext_ajax_object?.dashData?.tpgbinstall ? <Tpgb_Settings CustomSuccessToast={CustomSuccessToast} /> : blocksScreen} />
                     </>

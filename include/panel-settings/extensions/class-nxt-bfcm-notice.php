@@ -77,10 +77,10 @@ if ( ! class_exists( 'Nxt_Bfcm_Notice' ) ) {
 
 			$is_pro = defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' );
 
-			// White-label: never show a Nexter-branded promo on a rebranded install.
-			if ( $is_pro && class_exists( 'Nxt_Options' ) ) {
-				$wl = Nxt_Options::white_label();
-				if ( is_array( $wl ) && ( ! empty( $wl['brand_name'] ) || ( ! empty( $wl['nxt_help_link'] ) && 'on' === $wl['nxt_help_link'] ) ) ) {
+			// Never show a Nexter-branded promo on a rebranded install.
+			if ( class_exists( 'Nxt_Options' ) ) {
+				$wl = Nxt_Options::branding();
+				if ( ( ! empty( $wl['brand_name'] ) || ( ! empty( $wl['nxt_help_link'] ) && 'on' === $wl['nxt_help_link'] ) ) ) {
 					return '';
 				}
 			}

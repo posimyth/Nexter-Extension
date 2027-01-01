@@ -135,28 +135,44 @@ class Nxt_Security_Headers {
 	 * Remove meta generator.
 	 */
 	public function remove_meta_generator() {
-		// Buffer from template_redirect: block themes never fire get_header, so hooking that did nothing there.
+		// From template_redirect: block themes never fire get_header, so hooking that did nothing there.
 		add_action( 'template_redirect', array( $this, 'clean_generated_header' ), 0 );
 	}
 
 	/**
-	 * Start a buffer that strips generator metas, and close it once wp_head is done (only the head is needed).
+	 * Strip generator metas from the page head.
 	 */
 	public function clean_generated_header() {
 		if ( headers_sent() || is_feed() || is_embed() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			return;
 		}
-		ob_start( 'nxt_remove_meta_tags' );
-		$level = ob_get_level();
-		add_action(
-			'wp_head',
-			function () use ( $level ) {
-				// Flush only the buffer started here, never one that belongs to another plugin.
-				if ( ob_get_level() === $level ) {
-					ob_end_flush();
-				}
-			},
-			PHP_INT_MAX
+		Nxt_Page_Filter::add(
+			array( $this, 'clean_page_head' ),
+			50,
+			function () {
+				add_filter( 'the_generator', '__return_empty_string', 999 );
+				// Elementor prints its own tag unless this option is on.
+				add_filter(
+					'pre_option_elementor_meta_generator_tag',
+					function () {
+						return '1';
+					}
+				);
+			}
 		);
+	}
+
+	/**
+	 * Remove generator metas up to the end of the head. The page body is left alone.
+	 *
+	 * @param string $html Finished page.
+	 * @return string
+	 */
+	public function clean_page_head( $html ) {
+		$head_end = stripos( $html, '</head>' );
+		if ( false === $head_end ) {
+			return nxt_remove_meta_tags( $html );
+		}
+		return nxt_remove_meta_tags( substr( $html, 0, $head_end ) ) . substr( $html, $head_end );
 	}
 }

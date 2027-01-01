@@ -20,16 +20,16 @@ class Nexter_Content_SEO {
 	const REST_NAMESPACE = 'nexter/v1';
 
 	/**
-	 * White-label-aware product label for the SEO module. Returns the saved white-label brand name
-	 * when one is set, on every install, otherwise "Nexter SEO". Used for both
+	 * Product label for the SEO module: the brand name from the nexter_ext_branding filter when
+	 * one is set, otherwise "Nexter SEO". Used for both
 	 * dashboard branding and any frontend attribution so a rebranded site never leaks "Nexter".
 	 *
 	 * @return string
 	 */
 	public static function seo_brand_label() {
 		if ( class_exists( 'Nxt_Options' ) ) {
-			$wl = Nxt_Options::white_label();
-			if ( is_array( $wl ) && ! empty( $wl['brand_name'] ) ) {
+			$wl = Nxt_Options::branding();
+			if ( ! empty( $wl['brand_name'] ) ) {
 				$brand = trim( (string) $wl['brand_name'] );
 				if ( '' !== $brand ) {
 					// Always keep the word "SEO" so the module stays identifiable as an SEO tool,
@@ -43,14 +43,14 @@ class Nexter_Content_SEO {
 	}
 
 	/**
-	 * White-label brand logo URL for the SEO dashboard when one is saved, or '' to use the default Nexter logo.
+	 * Brand logo URL for the SEO dashboard from the nexter_ext_branding filter, or '' to use the default Nexter logo.
 	 *
 	 * @return string
 	 */
 	public static function seo_brand_logo() {
 		if ( class_exists( 'Nxt_Options' ) ) {
-			$wl = Nxt_Options::white_label();
-			if ( is_array( $wl ) && ! empty( $wl['theme_logo'] ) ) {
+			$wl = Nxt_Options::branding();
+			if ( ! empty( $wl['theme_logo'] ) ) {
 				return (string) $wl['theme_logo'];
 			}
 		}

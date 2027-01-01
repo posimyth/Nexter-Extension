@@ -45,6 +45,7 @@ if ( ! defined( 'NXT_BUILD_POST' ) ) {
 require_once NEXTER_EXT_DIR . 'include/classes/class-nxt-options.php';
 require_once NEXTER_EXT_DIR . 'include/classes/class-nxt-secret.php';
 require_once NEXTER_EXT_DIR . 'include/classes/class-nxt-storage.php';
+require_once NEXTER_EXT_DIR . 'include/classes/class-nxt-page-filter.php';
 
 /**
  * Load Custom Login Redirect early if enabled.
@@ -138,12 +139,6 @@ function nxt_ext_flush_rewrite_rules() { // phpcs:ignore WordPress.NamingConvent
  * Handle plugin deactivation.
  */
 function nxt_ext_deactivate() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing public name; renaming would break integrations.
-	require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/class-deactivation.php';
-
-	if ( is_admin() && class_exists( 'Nexter_Ext_Deactivation' ) ) {
-		$deactivation = new Nexter_Ext_Deactivation();
-		$deactivation->remove_login_attempt_table();
-	}
 	delete_transient( 'nxtext_cached_feed_data' );
 
 	// Weekly event scheduled by earlier versions, which had usage analytics.

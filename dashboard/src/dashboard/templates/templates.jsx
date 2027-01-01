@@ -284,7 +284,7 @@ const Wdtemplates = () => {
     };
 
     useEffect(() => {
-        if ( (nxtext_ajax_object.pro || nxtext_ajax_object.tpgb_pro) && nxtext_ajax_object.dashData.whiteLabel?.nxt_template_tab == 'on') {
+        if ( nxtext_ajax_object.dashData.whiteLabel?.nxt_template_tab == 'on') {
             Navigate('/');
         }
     }, [nxtext_ajax_object.dashData.whiteLabel?.nxt_template_tab]);

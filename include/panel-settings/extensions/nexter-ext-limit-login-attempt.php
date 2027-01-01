@@ -100,7 +100,7 @@ class Nexter_Ext_Limit_Login_Attempt {
 		$failed_limit  = isset( self::$limit_login_opt['failed_login'] ) ? self::$limit_login_opt['failed_login'] : 5;
 		$lockout_limit = isset( self::$limit_login_opt['lockout_login'] ) ? self::$limit_login_opt['lockout_login'] : 5;
 		$ip_list_raw   = isset( self::$limit_login_opt['ip_address_list'] ) ? self::$limit_login_opt['ip_address_list'] : '';
-		$whitelist     = array_map( 'trim', explode( PHP_EOL, $ip_list_raw ) );
+		$whitelist     = array_filter( array_map( 'trim', preg_split( '/\R/', (string) $ip_list_raw ) ), 'strlen' );
 
 		$ip = $this->get_client_ip( 'ip', 'limit-login-attempt' );
 
@@ -125,7 +125,7 @@ class Nexter_Ext_Limit_Login_Attempt {
 		);
 
 		// Skip checks if IP is whitelisted.
-		if ( ( defined( 'NXT_PRO_EXT' ) && in_array( $ip, $whitelist, true ) ) || ! $table_exists ) {
+		if ( in_array( $ip, $whitelist, true ) || ! $table_exists ) {
 			return $user_or_error;
 		}
 

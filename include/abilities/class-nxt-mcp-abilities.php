@@ -106,6 +106,7 @@ class Nxt_MCP_Abilities {
 	 * registration callbacks into the abilities API.
 	 */
 	private function __construct() {
+		// Settings option shared with our companion plugin Nexter Blocks (prefix `tpgb_`).
 		$mcp_option        = get_option( 'tpgb_connection_data', array() );
 		$mcp_ability_value = isset( $mcp_option['nxt_enable_mcp_abilities'] ) ? $mcp_option['nxt_enable_mcp_abilities'] : 'enable';
 		if ( 'enable' !== $mcp_ability_value ) {

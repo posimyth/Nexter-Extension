@@ -100,12 +100,11 @@ if ( ! class_exists( 'Nxt_Seo_Notice' ) ) {
 				return false;
 			}
 
-			// White-label (Pro): never show a Nexter-branded promo (with a nexterwp.com "Learn
-			// More" link) on a rebranded install. Suppress when a brand name is set or help links
-			// are hidden — both strong signals the site is white-labeled.
-			if ( ( defined( 'NXT_PRO_EXT' ) || defined( 'TPGBP_VERSION' ) ) && class_exists( 'Nxt_Options' ) ) {
-				$wl = Nxt_Options::white_label();
-				if ( is_array( $wl ) && ( ! empty( $wl['brand_name'] ) || ( ! empty( $wl['nxt_help_link'] ) && 'on' === $wl['nxt_help_link'] ) ) ) {
+			// Never show a Nexter-branded promo (with a nexterwp.com "Learn More" link) on a rebranded
+			// install. Suppress when a brand name is set or help links are hidden.
+			if ( class_exists( 'Nxt_Options' ) ) {
+				$wl = Nxt_Options::branding();
+				if ( ( ! empty( $wl['brand_name'] ) || ( ! empty( $wl['nxt_help_link'] ) && 'on' === $wl['nxt_help_link'] ) ) ) {
 					return false;
 				}
 			}
