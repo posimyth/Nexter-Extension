@@ -285,6 +285,26 @@ class Nexter_Content_SEO_Redirection {
 	}
 
 	/**
+	 * Whether a regex rule decides for itself which query strings it accepts.
+	 *
+	 * True for a literal "?" ("\?"), a "?" in a character class ("^/shop/[^?]*$") and a negative
+	 * lookaround ("^/shop/(?!.*add-to-cart)"). Trying such a rule on the path alone would hide the
+	 * query it is meant to leave out, and redirect an address it excludes.
+	 *
+	 * @param string $pattern Stored pattern.
+	 * @return bool
+	 */
+	private static function regex_handles_query( $pattern ) {
+		if ( false !== strpos( $pattern, '\\?' ) ) {
+			return true;
+		}
+		// Escaped characters are dropped first, so "\[" does not read as the start of a class.
+		$bare = (string) preg_replace( '/\\\\./s', '', $pattern );
+
+		return 1 === preg_match( '/\[(?:\[:\^?\w+:\]|[^\]])*\?|\(\?<?!/', $bare );
+	}
+
+	/**
 	 * Substitute $1..$9 backreferences in a regex rule's destination.
 	 *
 	 * @param string           $to       Destination URL.
@@ -420,9 +440,9 @@ class Nexter_Content_SEO_Redirection {
 				// as a match, so a runaway pattern degrades to "no redirect".
 				$candidates = array( $compare_path, ltrim( $compare_path, '/' ) );
 				// In a pattern "?" is usually a quantifier (^/old/?$), not a query string. Unless the
-				// pattern asks for a literal "?", a request such as /old/?utm_source=x is also tried
-				// by its path alone.
-				if ( $compare_path !== $request_path && false === strpos( $compare_from, '\\?' ) ) {
+				// pattern itself decides about the query, a request such as /old/?utm_source=x is also
+				// tried by its path alone.
+				if ( $compare_path !== $request_path && ! self::regex_handles_query( $compare_from ) ) {
 					$candidates[] = $request_path;
 					$candidates[] = ltrim( $request_path, '/' );
 				}
