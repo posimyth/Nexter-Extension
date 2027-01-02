@@ -1,0 +1,913 @@
+/* Code Snippets on the design system.
+   Tokens and components come from the dashboard stylesheet, which WordPress
+   already loads on this page; this file only places things. No literal
+   colours or sizes - every value is a --nx-* / --nxt-* token. */
+
+/* WordPress pads #wpcontent and #wpbody-content; the shell sets its own
+   gutters, as on the main dashboard. */
+.nexter_page_nxt_code_snippets #wpcontent,
+.admin_page_nxt_code_snippets #wpcontent {
+    padding-left: 0;
+}
+
+.nexter_page_nxt_code_snippets #wpbody-content,
+.admin_page_nxt_code_snippets #wpbody-content {
+    padding-bottom: 0;
+}
+
+#nexter-code-snippets {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    margin-left: 0;
+    background: none;
+}
+
+/* ---- Title bar ---------------------------------------------------------- */
+.nxt_cs_title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-3);
+}
+
+.nxt_cs_brand {
+    display: inline-flex;
+    color: var(--nx-primary);
+    border-radius: var(--nx-radius-md);
+}
+
+.nxt_cs_brand img {
+    display: block;
+    width: var(--nx-ctrl-h-sm);
+    height: var(--nx-ctrl-h-sm);
+    object-fit: contain;
+}
+
+.nxt_cs_brand:focus-visible {
+    outline: none;
+    box-shadow: var(--nx-focus-ring);
+}
+
+/* ---- Cloud notice ------------------------------------------------------- */
+.nxt_cs_notice {
+    position: relative;
+}
+
+.nxt_cs_notice .nx-alert {
+    padding-right: calc(var(--nx-space-4) + var(--nx-ctrl-h-sm));
+}
+
+.nxt_cs_notice__x {
+    position: absolute;
+    top: 50%;
+    right: var(--nx-space-2);
+    transform: translateY(-50%);
+}
+
+.nxt_linkbtn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* ---- Table cells -------------------------------------------------------- */
+.nxt_cs_name {
+    font-weight: var(--nx-weight-medium);
+    color: var(--nx-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.nxt_cs_name:hover,
+.nxt_cs_name:focus-visible {
+    color: var(--nx-primary);
+    text-decoration: underline;
+}
+
+.nxt_cs_desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.nxt_cs_lang {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+    color: var(--nx-text);
+}
+
+.nxt_cs_lang svg {
+    flex: none;
+}
+
+.nxt_cs_tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nx-space-1);
+    min-width: 0;
+}
+
+.nxt_cs_tag {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nxt_cs_num {
+    font-variant-numeric: tabular-nums;
+    color: var(--nx-text-secondary);
+}
+
+/* A snippet that is off reads quieter, but its switch stays at full strength
+   so turning it back on is the obvious move. */
+.nxt_cs_row--off .nxt_cs_name,
+.nxt_cs_row--off .nxt_cs_lang,
+.nxt_cs_row--off .nxt_cs_tags {
+    opacity: 0.6;
+}
+
+/* ---- Side panels -------------------------------------------------------- */
+.nxt_panel_switch--first {
+    padding-top: 0;
+    border-top: 0;
+}
+
+/* The table drops its secondary columns as its card narrows - when a side
+   panel opens beside it, or on a small screen - so the name never wraps word
+   by word. The card is the container, so this follows the space the table
+   really has rather than the window. */
+.nxt_cs_main .nxt_tablecard {
+    container-type: inline-size;
+}
+
+@container (max-width: 1000px) {
+    .nxt_cs_col--updated { display: none; }
+}
+
+@container (max-width: 860px) {
+    .nxt_cs_col--tags { display: none; }
+}
+
+@container (max-width: 640px) {
+    .nxt_cs_col--prio,
+    .nxt_cs_col--lang { display: none; }
+}
+
+.nxt_cs_list {
+    margin: var(--nx-space-1) 0 0;
+    padding-left: var(--nx-space-4);
+    list-style: disc;
+}
+
+/* ======================================================================
+   Snippet editor
+   ====================================================================== */
+.nxt_cs_crumbs {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+    min-width: 0;
+}
+
+.nxt_cs_crumbs__root {
+    color: var(--nx-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nxt_cs_crumbs__root:hover,
+.nxt_cs_crumbs__root:focus-visible {
+    color: var(--nx-text);
+    text-decoration: underline;
+}
+
+.nxt_cs_crumbs__sep {
+    flex: none;
+    color: var(--nx-text-tertiary);
+}
+
+.nxt_cs_crumbs__here {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--nx-text);
+}
+
+.nxt_cs_active {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+    cursor: pointer;
+}
+
+.nxt_cs_pro {
+    margin-left: var(--nx-space-1);
+    vertical-align: middle;
+}
+
+/* Editor first, details beside it; one column when there is no room. */
+.nxt_cs_editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--nxt-cs-rail-w);
+    align-items: start;
+    gap: var(--nx-space-4);
+}
+
+.nxt_cs_main {
+    --nxt-cs-rail-w: 320px;
+    --nxt-cs-code-h: 460px;
+}
+
+.nxt_cs_editor__main,
+.nxt_cs_editor__rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-4);
+    min-width: 0;
+}
+
+.nxt_cs_editor__rail {
+    position: sticky;
+    /* clear the page's own sticky title bar, which shares this scroller */
+    top: calc(var(--nxt-titlebar-h) + var(--nx-space-4));
+}
+
+@container nxtcs (max-width: 900px) {
+    .nxt_cs_editor { grid-template-columns: minmax(0, 1fr); }
+    .nxt_cs_editor__rail { position: static; }
+}
+
+.nxt_cs_main .nxt_page_body {
+    container: nxtcs / inline-size;
+}
+
+.nxt_cs_card {
+    padding: 0;
+    overflow: visible;
+}
+
+.nxt_cs_card__head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--nx-space-4) var(--nx-space-4) 0;
+}
+
+.nxt_cs_card__title {
+    margin: 0;
+    font-size: var(--nx-body-size);
+    line-height: var(--nx-body-lh);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+.nxt_cs_card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-4);
+    padding: var(--nx-space-4);
+}
+
+.nxt_cs_error {
+    font-size: var(--nx-caption-1-size);
+    line-height: var(--nx-caption-1-lh);
+    color: var(--nx-danger);
+}
+
+/* ---- Code card -------------------------------------------------------- */
+.nxt_cs_code {
+    padding: 0;
+    overflow: hidden;
+}
+
+.nxt_cs_code__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nx-space-3);
+    padding: var(--nx-space-2) var(--nx-space-2) var(--nx-space-2) var(--nx-space-4);
+    border-bottom: 1px solid var(--nx-border);
+}
+
+.nxt_cs_code__title {
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+.nxt_cs_code__tools {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+}
+
+.nxt_cs_lang_select {
+    min-width: 160px;
+}
+
+.nxt_cs_code__body {
+    min-height: var(--nxt-cs-code-h);
+}
+
+/* ---- Tags ------------------------------------------------------------- */
+.nxt-ds .nx-input.nxt_cs_tagbox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nx-space-1);
+    height: auto;
+    min-height: var(--nx-ctrl-h);
+    padding: var(--nx-space-1) var(--nx-space-2);
+    cursor: text;
+}
+
+.nxt_cs_tagbox__input {
+    flex: 1 0 80px;
+    min-width: 80px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--nx-text);
+    box-shadow: none;
+    outline: none;
+}
+
+.nxt-ds .nxt_cs_tagbox__input:focus {
+    border: 0;
+    box-shadow: none;
+}
+
+.nxt_cs_tagbox:focus-within {
+    border-color: var(--nx-border-focus);
+    box-shadow: var(--nx-focus-ring);
+}
+
+.nxt_cs_priority {
+    max-width: 120px;
+}
+
+/* ---- Schedule --------------------------------------------------------- */
+.nxt_cs_dates {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--nx-space-2);
+}
+
+.nxt_cs_dates .nxt-shortcode-field,
+.nxt_cs_dates .flatpickr-wrapper {
+    position: relative;
+    width: 100%;
+    margin: 0;
+}
+
+.nxt_cs_dates .nx-input {
+    width: 100%;
+}
+
+.nxt_cs_dates.is-locked .nxt-shortcode-field {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.nxt_cs_dates__lock {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+/* ---- Legacy placement + conditions markup on design tokens ----------------
+   These sections keep their old markup (and every handler on it); the rules
+   below re-dress it so it reads as part of the same system. Scoped to the
+   shell so they outrank the old stylesheet without !important. */
+.nxt_cs_main .nxt_cs_code__body .CodeMirror {
+    height: var(--nxt-cs-code-h);
+}
+
+.nxt_cs_main .nxt_cs_placement .nxt-code-snippet-common-box {
+    padding: var(--nx-space-2) var(--nx-space-4) var(--nx-space-4);
+    border: 0;
+    background: none;
+    box-shadow: none;
+    margin: 0;
+}
+
+.nxt_cs_main .nxt-smart-conditional-logic {
+    margin: 0;
+}
+
+.nxt_cs_main .nxt-smart-conditional-logic > .nxt-code-snippet-common-box {
+    margin: 0;
+    padding: var(--nx-space-4);
+    background: var(--nx-surface);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-xl);
+    box-shadow: var(--nx-shadow-xs);
+}
+
+.nxt_cs_main .nxt-code-condition-login-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nx-space-3);
+}
+
+.nxt_cs_main .nxt-code-condition-login-inner .nxt-code-sec-head {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: var(--nx-body-size);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text);
+}
+
+.nxt_cs_main .nxt-code-sec-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-4);
+}
+
+/* label-left / control-right rows, as in the settings cards */
+.nxt_cs_main .nxt-selct-run-code-wrapper,
+.nxt_cs_main .nxt-shortcode-inner .nxt-shortcode-field {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-space-3);
+    width: 100%;
+    margin: 0;
+}
+
+.nxt_cs_main .nxt-shortcode-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-4);
+    margin: 0;
+}
+
+.nxt_cs_main .nxt-selct-run-code-wrapper > label.nxt-common-info-title,
+/* A label with an info icon: one centred row, so the icon sits level with the text. */
+.nxt_cs_main .nxt-shortcode-strip .nxtext_h_with_tip {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+}
+
+.nxt_cs_main .nxt-shortcode-strip .nxtext_h_with_tip > * {
+    margin: 0;
+}
+
+.nxt_cs_main .nxt-shortcode-strip .nxtext_h_with_tip .nxp-px-8 {
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+}
+
+.nxt_cs_main .nxt-shortcode-field .nxt-shortcode-strip {
+    flex: 0 0 var(--nxt-cs-label-w);
+    min-width: 0;
+    margin: 0;
+    white-space: normal;
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+    color: var(--nx-text);
+}
+
+.nxt_cs_main {
+    --nxt-cs-label-w: 180px;
+}
+
+.nxt_cs_main .nxp-title-label {
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+    color: var(--nx-text);
+}
+
+/* insertion method: radio cards */
+.nxt_cs_main .nxt-selct-run-code-wrapper .nxt-radio-container.nxt-snippet-insertion {
+    flex: 1 1 0;
+    width: auto;
+    gap: var(--nx-space-2);
+    padding: var(--nx-space-3);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-lg);
+    background: var(--nx-surface);
+    transition: border-color var(--nx-dur) var(--nx-ease), background-color var(--nx-dur) var(--nx-ease);
+}
+
+.nxt_cs_main .nxt-selct-run-code-wrapper .nxt-radio-container.nxt-snippet-insertion:hover {
+    border-color: var(--nx-border-hover);
+}
+
+.nxt_cs_main .nxt-selct-run-code-wrapper .nxt-radio-container.nxt-snippet-insertion:has(input:checked) {
+    border-color: var(--nx-primary);
+    background: var(--nx-primary-subtle);
+}
+
+.nxt_cs_main .nxt-radio-container input[type="radio"].custom-radio,
+.nxt_cs_main .nxt-selct-run-code-wrapper input[type="radio"].custom-radio:checked {
+    position: static;
+    flex: none;
+    width: var(--nx-space-4);
+    height: var(--nx-space-4);
+    margin: 0;
+    border: 1px solid var(--nx-checkbox-border);
+    border-radius: var(--nx-radius-full);
+    background: var(--nx-surface);
+    box-shadow: none;
+}
+
+.nxt_cs_main .nxt-radio-container input[type="radio"].custom-radio:checked {
+    border: 5px solid var(--nx-primary);
+}
+
+.nxt_cs_main .nxt-radio-container input[type="radio"].custom-radio::before,
+.nxt_cs_main .nxt-radio-container input[type="radio"].custom-radio:checked::before {
+    content: none;
+}
+
+.nxt_cs_main .nxt-radio-container .nxt-common-box,
+.nxt_cs_main .nxt-radio-container input[type="radio"].custom-radio:checked + .nxt-common-box {
+    background: none;
+}
+
+.nxt_cs_main .nxt-everyewhere-title {
+    margin: 0;
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+    color: var(--nx-text);
+}
+
+/* the location trigger and text fields take the input's look */
+.nxt_cs_main .nxt-location-selector,
+.nxt_cs_main .nxt-shortcode-field .nxtext_text_field,
+.nxt_cs_main input.nxtext_text_field {
+    box-sizing: border-box;
+    height: var(--nx-ctrl-h-md);
+    padding: 0 var(--nx-space-3);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-ctrl);
+    background: var(--nx-surface);
+    color: var(--nx-text);
+    font-size: var(--nx-body-2-size);
+    box-shadow: var(--nx-shadow-xs);
+}
+
+.nxt_cs_main .nxt-location-selector:hover,
+.nxt_cs_main .nxtext_text_field:hover {
+    border-color: var(--nx-border-hover);
+}
+
+.nxt_cs_main .nxt-location-selector.active,
+.nxt_cs_main .nxtext_text_field:focus {
+    border-color: var(--nx-border-focus);
+    box-shadow: var(--nx-focus-ring);
+    outline: none;
+}
+
+.nxt_cs_main .nxt-location-selector span {
+    font-size: var(--nx-body-2-size);
+    color: var(--nx-text);
+}
+
+.nxt_cs_main .nxt-location-selector svg {
+    fill: var(--nx-text-tertiary);
+}
+
+/* the location picker */
+.nxt_cs_main .nxt-auto-dropdown-panel {
+    margin: 0;
+    padding: var(--nx-space-3);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-xl);
+    background: var(--nx-surface);
+    box-shadow: var(--nx-shadow-dropdown);
+}
+
+.nxt_cs_main .nxt-auto-dropdown-panel .nxt-auto-tabs {
+    gap: var(--nx-space-1);
+    padding: var(--nx-space-1);
+    border-radius: var(--nx-radius-lg);
+    background: var(--nx-bg-muted);
+}
+
+.nxt_cs_main .nxt-auto-dropdown-panel .nxt-auto-tabs .nxt-auto-tab {
+    flex: 1 1 0;
+    width: auto;
+    padding: var(--nx-space-2) var(--nx-space-3);
+    border-radius: var(--nx-radius-md);
+    background: none;
+    font-size: var(--nx-body-2-size);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_cs_main .nxt-auto-dropdown-panel .nxt-auto-tabs .nxt-auto-tab:hover {
+    color: var(--nx-text);
+    background: var(--nx-surface-hover);
+    border-radius: var(--nx-radius-md);
+}
+
+.nxt_cs_main .nxt-auto-dropdown-panel .nxt-auto-tabs .nxt-auto-tab.active {
+    color: var(--nx-text);
+    background: var(--nx-surface);
+    border-radius: var(--nx-radius-md);
+    box-shadow: var(--nx-shadow-xs);
+}
+
+.nxt_cs_main .nxt-auto-dropdown-panel .nxt-auto-group-title {
+    margin: var(--nx-space-3) 0 var(--nx-space-2);
+    font-size: var(--nx-caption-1-size);
+    color: var(--nx-text-secondary);
+}
+
+.nxt_cs_main .nxt-auto-dropdown-panel .nxt-auto-options {
+    gap: var(--nx-space-2);
+}
+
+.nxt_cs_main .nxt-auto-dropdown-panel .nxt-auto-option {
+    padding: var(--nx-space-2) var(--nx-space-3);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-lg);
+    background: var(--nx-surface);
+    font-size: var(--nx-body-2-size);
+    color: var(--nx-text);
+}
+
+.nxt_cs_main .nxt-auto-dropdown-panel .nxt-auto-option:hover:not(.selected) {
+    background: var(--nx-surface-hover);
+    border-color: var(--nx-border-hover);
+}
+
+.nxt_cs_main .nxt-auto-dropdown-panel .nxt-auto-option.selected {
+    border-color: var(--nx-primary);
+    background: var(--nx-primary-subtle);
+    font-weight: var(--nx-weight-medium);
+}
+
+.nxt_cs_main .nxt-auto-dropdown-panel .nxt-auto-option.disabled {
+    background: var(--nx-bg-muted);
+    border-color: var(--nx-border);
+}
+
+.nxt_cs_main .nxt-auto-option-check path {
+    stroke: var(--nx-primary);
+}
+
+/* A field with a help line: the label and input stay in one row and the help line goes under the
+   input, in the input's column. It sat in the same row, squeezed to a narrow column right against
+   the input, with no space around it. */
+.nxt_cs_main .nxt-shortcode-inner .nxt-shortcode-field:has(> .nxt-field-description) {
+    display: grid;
+    grid-template-columns: var(--nxt-cs-label-w) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--nx-space-3);
+    row-gap: var(--nx-space-2);
+}
+
+.nxt_cs_main .nxt-shortcode-inner .nxt-shortcode-field:has(> .nxt-field-description) > .nxt-field-description {
+    grid-column: 2;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.nxt_cs_main .nxt-field-description {
+    font-size: var(--nx-caption-1-size);
+    color: var(--nx-text-secondary);
+}
+
+/* tag input: the browser and WP admin dress text inputs; undo that here */
+.nxt-ds .nxt_cs_tagbox input.nxt_cs_tagbox__input,
+.nxt-ds .nxt_cs_tagbox input.nxt_cs_tagbox__input:focus {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    outline: none;
+}
+
+@container nxtcs (max-width: 700px) {
+    .nxt_cs_main .nxt-shortcode-inner .nxt-shortcode-field:has(> .nxt-field-description) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .nxt_cs_main .nxt-shortcode-inner .nxt-shortcode-field:has(> .nxt-field-description) > .nxt-field-description {
+        grid-column: 1;
+    }
+    .nxt_cs_main .nxt-selct-run-code-wrapper,
+    .nxt_cs_main .nxt-shortcode-inner .nxt-shortcode-field {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .nxt_cs_main .nxt-selct-run-code-wrapper > label.nxt-common-info-title,
+    .nxt_cs_main .nxt-shortcode-field .nxt-shortcode-strip {
+        flex-basis: auto;
+    }
+}
+
+/* ---- Conditions builder ------------------------------------------------ */
+.nxt_cs_main .nxt-conditional-group-wrapper {
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-lg);
+    background: var(--nx-bg-subtle);
+}
+
+.nxt_cs_main .nxt-conditional-dropdown-button,
+.nxt_cs_main .nxt-smart-conditional-logic .nxt-code-dropdown-btn,
+.nxt_cs_main .nxt-conditional-input,
+.nxt_cs_main .nxt-conditional-value-wrapper .nxt-commpon-input,
+.nxt_cs_main .nxt-conditional-value-wrapper .flatpickr-input {
+    min-height: var(--nx-ctrl-h-md);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-ctrl);
+    background: var(--nx-surface);
+    color: var(--nx-text);
+    font-size: var(--nx-body-2-size);
+    box-shadow: var(--nx-shadow-xs);
+}
+
+.nxt_cs_main .nxt-conditional-dropdown-button:hover,
+.nxt_cs_main .nxt-smart-conditional-logic .nxt-code-dropdown-btn:hover {
+    border-color: var(--nx-border-hover);
+}
+
+.nxt_cs_main .nxt-conditional-dropdown-button.active,
+.nxt_cs_main .nxt-smart-conditional-logic .nxt-code-dropdown-btn.active,
+.nxt_cs_main .nxt-conditional-input:focus,
+.nxt_cs_main .nxt-conditional-value-wrapper .flatpickr-input:focus {
+    border-color: var(--nx-border-focus);
+    box-shadow: var(--nx-focus-ring);
+    outline: none;
+}
+
+.nxt_cs_main .nxt-conditional-dropdown-panel {
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-xl);
+    background: var(--nx-surface);
+    box-shadow: var(--nx-shadow-dropdown);
+}
+
+.nxt_cs_main .nxt-conditional-tab-nav {
+    gap: var(--nx-space-1);
+    padding: var(--nx-space-1);
+    border-radius: var(--nx-radius-lg);
+    background: var(--nx-bg-muted);
+}
+
+.nxt_cs_main .nxt-conditional-tab-btn {
+    border: 0;
+    border-radius: var(--nx-radius-md);
+    background: none;
+    color: var(--nx-text-secondary);
+    font-size: var(--nx-body-2-size);
+}
+
+.nxt_cs_main .nxt-conditional-tab-btn:hover:not(.active) {
+    background: var(--nx-surface-hover);
+    color: var(--nx-text);
+}
+
+.nxt_cs_main .nxt-conditional-tab-btn.active {
+    background: var(--nx-surface);
+    color: var(--nx-text);
+    box-shadow: var(--nx-shadow-xs);
+}
+
+.nxt_cs_main .nxt-conditional-field-option {
+    border-radius: var(--nx-radius-md);
+    color: var(--nx-text);
+    font-size: var(--nx-body-2-size);
+}
+
+.nxt_cs_main .nxt-conditional-field-option:hover,
+.nxt_cs_main .nxt-conditional-field-option.selected {
+    background: var(--nx-surface-hover);
+}
+
+.nxt_cs_main .nxt-conditional-or-label {
+    border-radius: var(--nx-radius-full);
+    background: var(--nx-bg-muted);
+    color: var(--nx-text-secondary);
+    font-size: var(--nx-caption-1-size);
+    font-weight: var(--nx-weight-medium);
+}
+
+.nxt_cs_main .nxt-conditional-separator::before {
+    background: var(--nx-border);
+}
+
+.nxt_cs_main .nxt-conditional-remove-btn {
+    width: var(--nx-ctrl-h-sm);
+    height: var(--nx-ctrl-h-sm);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--nx-text-secondary);
+}
+
+.nxt_cs_main .nxt-conditional-remove-btn:hover {
+    background: var(--nx-danger-subtle);
+    color: var(--nx-danger);
+}
+
+/* The date picker marks its field read-only so it can own the typing, which
+   gave it the disabled-looking fill; it is fully usable, so it looks it. */
+.nxt-ds .nxt_cs_dates .nx-input.flatpickr-input[readonly] {
+    background: var(--nx-surface);
+    color: var(--nx-text);
+    cursor: pointer;
+}
+
+.nxt_cs_dates .nxt-time-remove {
+    top: 50%;
+    bottom: auto;
+    right: var(--nx-space-2);
+    transform: translateY(-50%);
+    color: var(--nx-text-tertiary);
+}
+
+/* Cards in the rail let the date picker's calendar hang outside them. */
+.nxt-ds .nx-card.nxt_cs_card {
+    overflow: visible;
+}
+
+/* shortcode parameters: the old chip field, dressed as one input */
+.nxt_cs_main .nxt-shortcode-field .tags-input-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nx-space-1);
+    min-height: var(--nx-ctrl-h-md);
+    padding: var(--nx-space-1) var(--nx-space-2);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-ctrl);
+    background: var(--nx-surface);
+    box-shadow: var(--nx-shadow-xs);
+}
+
+.nxt_cs_main .nxt-shortcode-field .tags-input-container:focus-within {
+    border-color: var(--nx-border-focus);
+    box-shadow: var(--nx-focus-ring);
+}
+
+.nxt_cs_main .tags-input-container input.nxt-tag-custom-add,
+.nxt_cs_main .tags-input-container input.nxt-tag-custom-add:focus {
+    flex: 1 0 120px;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    outline: none;
+}
+
+.nxt_cs_main .nxt-select-custom-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-1);
+    padding: 2px var(--nx-space-2);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-full);
+    background: var(--nx-bg-muted);
+    font-size: var(--nx-caption-1-size);
+    color: var(--nx-text);
+}
+
+.nxt_cs_main .nxt-sc-find-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-space-2);
+    width: auto;
+    height: var(--nx-ctrl-h-md);
+    padding: 0 var(--nx-space-3);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-ctrl);
+    background: var(--nx-surface);
+    color: var(--nx-text);
+    font-size: var(--nx-body-2-size);
+    font-weight: var(--nx-weight-medium);
+    box-shadow: var(--nx-shadow-btn);
+    cursor: pointer;
+}
+
+.nxt_cs_main .nxt-sc-find-btn:hover {
+    background: var(--nx-surface-hover);
+}
+
+/* Inside the main dashboard the scope wrapper only lends its class. */
+.nxt_cs_embed {
+    display: contents;
+}
